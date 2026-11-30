@@ -1555,9 +1555,16 @@ assert.ok(printNames.includes('平面図') && printNames.some((n) => /^写真①
 // チェックを入れると、そのページへ飛ぶ（上の帯のすぐ下に出る。ユーザーの指示「チェックを入れたら、チェックしたページにとべるようにする」2026-11-04）
 const jumpIdx = printNames.length - 1;
 await printPages.getByRole('checkbox').nth(jumpIdx).check();
-await page.waitForTimeout(900);
+// なめらかに動かすので、ページが多い（写真①まで）と 0.9 秒ではまだ動いている。止まるまで待つ（5 秒まで）
+let jumped = await page.locator('.shinsei-sheet').nth(jumpIdx).boundingBox();
+for (let t = 0; t < 50; t++) {
+  await page.waitForTimeout(100);
+  const now = await page.locator('.shinsei-sheet').nth(jumpIdx).boundingBox();
+  const still = Math.abs(now.y - jumped.y) < 0.5;
+  jumped = now;
+  if (still && t >= 3) break;
+}
 const barBottom = (await page.locator('.print-toolbar').boundingBox()).y + (await page.locator('.print-toolbar').boundingBox()).height;
-const jumped = await page.locator('.shinsei-sheet').nth(jumpIdx).boundingBox();
 assert.ok(jumped.y >= barBottom - 1 && jumped.y < barBottom + 40, `飛んだページの上 ${jumped.y}・帯の下 ${barBottom}`);
 await page.screenshot({path: path.join(outDir, '81f-shinsei-print-jump.png')});
 await printPages.getByRole('checkbox').nth(jumpIdx).uncheck();

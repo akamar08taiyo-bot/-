@@ -100,7 +100,8 @@ const sheets = new Map();
 for (const m of wb.matchAll(/<sheet [^>]*name="([^"]*)"[^>]*r:id="([^"]+)"/g)) sheets.set(m[1], strFromU8(files[`xl/${new RegExp(`Id="${m[2]}"[^>]*Target="([^"]+)"`).exec(rels)[1]}`]));
 const text = (name, ref) => (/<t[^>]*>([\s\S]*?)<\/t>/.exec(new RegExp(`<c r="${ref}"[^>]*?(?:/>|>([\\s\\S]*?)</c>)`).exec(sheets.get(name))?.[0] ?? '')?.[1] ?? '').replace(/&#10;/g, '\n');
 const a = '支給申請兼施工承認申請書';
-assert.deepEqual([text(a, 'L3'), text(a, 'L4'), text(a, 'L11'), text(a, 'AO11')], ['サンプル　ヤマダ', '（サンプル）山田', '大分県大分市見本町1-2-3', '097-111-2222']);
+// 被保険者氏名（L4）は頭に全角の余白（shinsei.ts の oita の nameFormat。2026-11-26 の「申請書の氏名に余白を入れる」）
+assert.deepEqual([text(a, 'L3'), text(a, 'L4'), text(a, 'L11'), text(a, 'AO11')], ['サンプル　ヤマダ', '　（サンプル）山田', '大分県大分市見本町1-2-3', '097-111-2222']);
 assert.equal(text(a, 'L7'), '明･大･昭　　15年　3月　15日生');
 assert.equal(text(a, 'AG7'), '要支援 (　　）　･　要介護 (　２　）');
 assert.equal(text(a, 'L9'), '令和8年4月1日　～　令和10年3月31日');

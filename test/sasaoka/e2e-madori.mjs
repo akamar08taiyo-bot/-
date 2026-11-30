@@ -235,8 +235,8 @@ await inplace.waitFor();
 await page.keyboard.type('手すり位置');
 await page.keyboard.press('Enter');
 assert.match(await art(), />手すり位置</);
-// 部屋はダブルクリックでその場で名前を直す
-const hall = await toPx(1 * M, 4.5 * M);
+// 部屋はダブルクリックでその場で名前を直す（廊下の、和室との間の壁に付けたドアの開く所より右。ドアの上を押すとドアを選ぶ）
+const hall = await toPx(2.3 * M, 4.5 * M);
 await page.mouse.dblclick(hall.x, hall.y);
 await inplace.waitFor();
 assert.equal(await inplace.inputValue(), '廊下');

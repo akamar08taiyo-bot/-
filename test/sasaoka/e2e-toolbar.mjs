@@ -159,7 +159,8 @@ log('販売見積書：売上伝票を作成・商品がなければ受注簿は
 await open(TABS[4]);
 await row1.getByRole('button', {name: '🖨 理由書を印刷'}).click();
 const printPages = page.getByRole('group', {name: '印刷するページ'});
-await page.locator('.print-overlay').getByText('理由書（A4縦）').waitFor();
+// 理由書は A4 横で印刷する（2026-11-26 の「理由書を横印刷にする」。ShinseiPrint.tsx の landscape）
+await page.locator('.print-overlay').getByText('理由書（A4横）').waitFor();
 const checks = await printPages.getByRole('checkbox').evaluateAll((xs) => xs.map((x) => x.checked));
 assert.deepEqual(checks, [true, true]);
 assert.equal(await page.title(), '見本六郎様住宅改修理由書');

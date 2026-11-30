@@ -72,16 +72,19 @@ export function JobHeader({
     'max-sm:[&:has(>:nth-child(3):last-child)]:grid-cols-3 max-sm:[&:has(>:nth-child(3):last-child)>*:last-child]:!col-span-1 max-sm:[&:has(>:nth-child(3):last-child)>*:last-child]:!mx-0 max-sm:[&:has(>:nth-child(3):last-child)>*:last-child]:!w-full max-sm:[&:has(>:nth-child(3):last-child)>button]:!px-1 max-sm:[&:has(>:nth-child(3):last-child)>button]:!text-[13px] max-sm:[&:has(>:nth-child(3):last-child)>div>button]:!px-1 max-sm:[&:has(>:nth-child(3):last-child)>div>button]:!text-[13px]';
   // 1段：← 一覧へ戻る・様邸の名前、そのすぐ右に Excelで保存・〇〇を印刷・その他 ▼（・売上月）、右の端に extra（介護保険証の欄）。
   // 様邸のタブ（住宅改修申請書・工事見積書…）は画面の上の帯（App.tsx の JobTabs。ユーザーの指示「メインタブが二つある為、わかりづらい」2026-11-03。
-  // 前はこの段の上に「← 一覧へ戻る」とタブの段があった）。狭い画面（lg 未満）は、名前の段・ボタンの段をそれぞれ1行にしてまん中に
+  // 前はこの段の上に「← 一覧へ戻る」とタブの段があった）。狭い画面（lg 未満）は、名前の段・ボタンの段をそれぞれ1行にしてまん中に。
+  // 名前とボタンの間は 16px のまま（12px のすき間＋ボタンの段の lg:ml-1）。ボタンより右（保険者の欄・介護保険証の枠）のすき間は少し詰める
+  // （1366px の画面に Windows の縦のスクロールバー（15px）が出ても、介護保険証の枠が その他 ▼ と同じ段に入るように。住宅改修申請書のタブは
+  // 保険者・保険者番号の欄も並ぶので、すき間 16px では 8px 足りず枠だけ次の行に落ちていた。2026-11-30）
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2 max-lg:w-full max-lg:justify-center">
         <BackButton onClick={onBack} />
         {title}
         {/* 携帯・タブレットの「📷 写真へ」（PhotoJump.tsx） */}
         <PhotoJumpButton className="hidden rounded-md bg-sky-50 px-3 py-1.5 text-base shadow-sm ring-2 ring-sky-300 md:inline-flex md:items-center" />
       </div>
-      <div role="group" aria-label="保存・印刷" className={row}>
+      <div role="group" aria-label="保存・印刷" className={`${row} lg:ml-1`}>
         {primary}
         {(secondary || remove) && (
           <MoreMenu>
@@ -91,7 +94,7 @@ export function JobHeader({
         )}
         {tail}
       </div>
-      {fields && <div role="group" aria-label="保険者・保険者番号" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 max-lg:w-full max-lg:justify-center">{fields}</div>}
+      {fields && <div role="group" aria-label="保険者・保険者番号" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 max-lg:w-full max-lg:justify-center">{fields}</div>}
       {extra && <div className="min-w-0 max-lg:w-full max-lg:[&>*]:mx-auto lg:ml-auto">{extra}</div>}
     </div>
   );
