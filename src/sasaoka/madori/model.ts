@@ -240,9 +240,11 @@ export function numberItems(floors: MFloor[], placeNo: (placeId: string) => numb
 /**
  * 番号（①②…）の字の大きさ（mm。図の上の大きさ。印刷・Excel も同じ）。前は 230〜260mm（部屋の名前と同じ）で、
  * 携帯で図全体を見ると 8px ほどしかなかった（ユーザーの指示「番号があまりにも小さすぎる」2026-11-11 で 360mm・画面で 28px まで大きく）。
- * そのあと「番号はもう少し小さくする」（同じ日）で 300mm・画面では 22px より小さく見えるときだけ 22px ほどまで大きくして描く（render.ts の numMin）
+ * そのあと「番号はもう少し小さくする」（同じ日）で 300mm・画面では 22px より小さく見えるときだけ 22px ほどまで大きくして描く（render.ts の numMin）。
+ * 「数字の部分ももう少しだけデフォルトを大きくしてください」（2026-11-30。申請書の平面図の①〜⑦）で 340mm（大きすぎた 360mm より少し小さく）。
+ * 大きさを手で変えていない番号（size なし）は、前に置いたものもこの大きさになる
  */
-export const NUM_SIZE = 300;
+export const NUM_SIZE = 340;
 
 export function circled(n: number): string {
   return n >= 1 && n <= 20 ? String.fromCharCode(0x2460 + n - 1) : `(${n})`;
