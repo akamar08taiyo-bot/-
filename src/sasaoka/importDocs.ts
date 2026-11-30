@@ -32,7 +32,7 @@ export const DOC_LABEL: Record<DocKind, string> = {shinsei: '申請書', estimat
 /** 読んだ書類1つ */
 export type ReadDoc = {
   file: string;
-  sourceSheet?: string; // 大分営業所の下請け見積書で採用したシート
+  sourceSheet?: string; // 見積書の画面の「見積もりを取り込む」で読んだシート（大分営業所の下請け見積書・readEstimateToImport の工事費見積書）
   hash: string;
   kind: DocKind;
   name: string; // お客様名（被保険者氏名。「様」「様邸」は除く）
@@ -554,6 +554,25 @@ export function readDoc(bytes: Uint8Array, file: string, s: EstimateSettings, mo
   const doc = readTokutei(sheets, file, hash) ?? readEstimate(sheets, file, hash, s) ?? readOtherShinsei(sheets, file, hash);
   if (doc && !doc.date) doc.date = fileDate;
   return doc;
+}
+
+/**
+ * 大分市以外の見積書の画面の「見積もりを取り込む」で読む見積書（ユーザーの指示「大分市以外は一旦この方式で取り込めるようにしてください」2026-11-30）。
+ * 工事費見積書兼工事費内訳書（このアプリの苅田町・行橋市・みやこ町用と同じ並び。右に「利用者」「元請様入り」の列があっても読まない）か広域連合用の内訳書で、
+ * 明細の行で見積書の小計・諸経費・消費税・合計になるときだけ（readEstimate の rows）。ほかの書類・合計の合わない見積書は null
+ */
+export function readEstimateToImport(bytes: Uint8Array, file: string, s: EstimateSettings, modified = 0): ReadDoc | null {
+  if (!isXlsx(bytes)) return null;
+  let sheets: Sheet[];
+  try {
+    sheets = readXlsx(bytes);
+  } catch {
+    return null;
+  }
+  const doc = readEstimate(sheets, file, hashOf(bytes), s);
+  if (!doc?.rows || !doc.places.length) return null;
+  const sheet = sheets.find((sh) => parseYukuhashi(sh.rows) ?? parseKouiki(sh.rows));
+  return sheet ? {...doc, sourceSheet: sheet.name, date: doc.date || (modified > 0 ? isoDate(modified) : '')} : null;
 }
 
 // ---------------------------------------------------------------- 特定福祉用具の申請書

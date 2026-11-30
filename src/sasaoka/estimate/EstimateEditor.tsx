@@ -26,7 +26,7 @@ import {rememberStaff} from '../lastStaff.ts';
 import {staffFull, thisMonth, todayIso, yen} from '../util.ts';
 import {duplicateEstimate} from './EstimateList.tsx';
 import {UriageDialog} from './UriageDialog.tsx';
-import {applyImport, compactName, readDoc} from '../importDocs.ts';
+import {applyImport, compactName, readDoc, readEstimateToImport} from '../importDocs.ts';
 import type {ReadDoc} from '../importDocs.ts';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 
@@ -70,7 +70,10 @@ export function EstimateEditor({
   const [uriageOpen, setUriageOpen] = useState(false);
 
   const setJob = (fn: (j: Job) => Job) => update('jobs', (list) => list.map((j) => (j.id === job.id ? startEstimate(j, {...fn(j), updatedAt: Date.now()}) : j)));
-  const canImport = canImportOitaEstimate(s.officeName, insurer);
+  // 「見積もりを取り込む」はどの営業所にも出す。大分市（大分営業所）は下請け見積書、ほかは工事費見積書兼工事費内訳書を読む
+  // （ユーザーの指示「大分市と同様に見積もりを添付できるようにする」「大分市以外は一旦この方式で取り込めるようにしてください」2026-11-30）
+  const oitaImport = canImportOitaEstimate(s.officeName, insurer);
+  const canImport = !DEMO;
   const importInput = useRef<HTMLInputElement>(null);
   const [readingEstimate, setReadingEstimate] = useState(false);
   const [estimateImport, setEstimateImport] = useState<ReadDoc | null>(null);
@@ -80,9 +83,14 @@ export function EstimateEditor({
   const readEstimateFile = async (file: File) => {
     setReadingEstimate(true);
     try {
-      const d = readDoc(new Uint8Array(await file.arrayBuffer()), file.name, s, file.lastModified, s.officeName, insurer);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const d = oitaImport
+        ? readDoc(bytes, file.name, s, file.lastModified, s.officeName, insurer)
+        : readEstimateToImport(bytes, file.name, s, file.lastModified);
       if (!d?.sourceSheet || !d.rows) {
-        toast('大分営業所の下請け見積書を読み取れませんでした。Excel形式と明細の合計を確認してください。', 'error');
+        toast(oitaImport
+          ? '大分営業所の下請け見積書を読み取れませんでした。Excel形式と明細の合計を確認してください。'
+          : '工事費見積書兼工事費内訳書を読み取れませんでした。Excel形式と、明細の金額と小計・諸経費・消費税・合計が合っているかを確認してください。', 'error');
       } else {
         setEstimateImport(d);
       }

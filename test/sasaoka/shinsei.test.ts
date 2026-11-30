@@ -2534,3 +2534,15 @@ test('行橋担当の保険者・広域連合の4市町では別営業所を指�
     assert.equal(shinseiBookValues(j, settingsForOffice(defaultSettings(), '大分営業所')).office?.name, '行橋営業所');
   }
 });
+
+test('苅田町・行橋市・みやこ町は共通情報（振込先・担当者の携帯番号）を使わないので、申請書のタブに登録欄を出さない。ほかの保険者は出す', async () => {
+  const {applicationNeedsAccount, applicationSetupUsed} = await import('../../src/sasaoka/applicationBank.ts');
+  const hidden: Insurer[] = ['kanda', 'yukuhashi', 'miyako'];
+  const shown: Insurer[] = ['kouiki', 'fukuoka', 'kitakyushu', 'kurume', 'iizuka', 'oita'];
+  for (const insurer of hidden) {
+    assert.equal(applicationSetupUsed(insurer), false, insurer);
+    assert.equal(applicationNeedsAccount(insurer), false, insurer); // 様式に振込先の欄がない
+  }
+  for (const insurer of shown) assert.equal(applicationSetupUsed(insurer), true, insurer);
+  assert.equal(applicationSetupUsed(''), true); // 保険者をまだ選んでいない
+});

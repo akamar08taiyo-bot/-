@@ -59,6 +59,12 @@ const BANK_SHEETS: Partial<Record<Insurer, Record<string, BankCells>>> = {
 
 export const applicationNeedsAccount = (insurer: Insurer | '') => !!(insurer && BANK_SHEETS[insurer]);
 
+// 苅田町・行橋市・みやこ町の申請書には振込先の欄も担当者の携帯番号の欄もなく、施工業者も行橋営業所に決まっている（fixedApplicationOffice）。
+// そのため申請書のタブに「共通情報の初回登録」の欄と「共通情報を初回登録／変更」のボタンを出さない
+// （ユーザーの指示「苅田町・行橋市はこれは不要です」「みやこ町も同様です」2026-11-30）
+const NO_APPLICATION_SETUP: readonly Insurer[] = ['kanda', 'yukuhashi', 'miyako'];
+export const applicationSetupUsed = (insurer: Insurer | '') => !(insurer && NO_APPLICATION_SETUP.includes(insurer));
+
 export function applicationBankCells(insurer: Insurer | '', sheet: string, account: BankAccount) {
   const mapping = insurer ? BANK_SHEETS[insurer]?.[sheet] : undefined;
   const values = new Map<string, string>();

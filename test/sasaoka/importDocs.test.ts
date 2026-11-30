@@ -8,7 +8,7 @@ import {estimateTotals} from '../../src/sasaoka/calc.ts';
 import {DEFAULT_LABOR, defaultSettings} from '../../src/sasaoka/defaults.ts';
 import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
 import {estimateXlsx} from '../../src/sasaoka/estimateXlsx.ts';
-import {applyImport, cleanName, dateOf, placeFromShinsei, planImport, readDoc, surnameOf} from '../../src/sasaoka/importDocs.ts';
+import {applyImport, cleanName, dateOf, placeFromShinsei, planImport, readDoc, readEstimateToImport, surnameOf} from '../../src/sasaoka/importDocs.ts';
 import {NO_RIYU, RIYU_MAP, riyuValues} from '../../src/sasaoka/riyu.ts';
 import {laborRow, manualRow, newPlace} from '../../src/sasaoka/rows.ts';
 import {jutakuSales, jutakuSalesSummary, planRows} from '../../src/sasaoka/salesPlan.ts';
@@ -495,4 +495,74 @@ test('大分営業所の下請け見積は表紙と明細を照合し、別シ�
   assert.equal(readDoc(bytes, '見本.xlsx', S, 0, '', 'oita')?.total, 9702);
   assert.equal(readDoc(bytes, '見本.xlsx', S, 0, '行橋営業所', 'yukuhashi'), null);
   assert.equal(readDoc(book(7819), '見本.xlsx', S, 0, '大分営業所'), null);
+});
+
+test('大分市以外の見積書の画面で取り込む工事費見積書兼工事費内訳書（利用者・元請様入りの列・2ページ目の見出しつき）は、明細の行と合計が合えば明細ごと読む', () => {
+  const rows = (values: [number, string | number][][]) =>
+    values.map((row) => ({h: 5, cells: new Map(row.map(([c, v]) => [c, {v}]))}));
+  const sheet = {
+    cols: Array(15).fill(10), merges: [], breaks: [], landscape: true, font: {name: 'Calibri', size: 11},
+    margins: {l: 5, r: 5, t: 5, b: 5, header: 0, footer: 0},
+  };
+  const title: [number, string][] = [[0, '①　工事費見積書兼工事費内訳書']];
+  const head: [number, string][][] = [
+    [[0, '改修内容\n（付帯工事含む）'], [1, '改修場所\n（写真No．）'], [2, '内容（　規格・範囲　）'], [3, '数量'], [5, '単価'], [6, '金額'], [7, '介護保険対象部分'], [11, '介護保険\n対象外金額'], [12, '備考（定価等）'], [13, '利用者'], [14, '元請様入り']],
+    [[7, '数量'], [9, '単価'], [10, '金額']],
+  ];
+  // 部材（数量・単位・単価・金額、対象部分も同じ、備考に定価、右に利用者・元請様入り）と施工費（1 式）
+  const line = (kind: string, place: string, text: string, qty: number, unit: string, price: number, note = ''): [number, string | number][] => {
+    const amount = Math.floor(qty * price);
+    return [[0, kind], [1, place], [2, text], [3, qty], [4, unit], [5, price], [6, amount], [7, qty], [8, unit], [9, price], [10, amount], [12, note], [13, amount], [14, Math.floor(amount * 0.8)]]
+      .filter(([, v]) => v !== '') as [number, string | number][];
+  };
+  const total = (label: string, v: number): [number, string | number][] => [[2, label], [6, v], [10, v], [13, v], [14, Math.floor(v * 0.8)]];
+  const details = [
+    line('手すりの取付', '玄関 ①', '見本 木の手すり 35φ', 0.6, 'm', 2880, '定価：￥3,600'),
+    line('', '', '見本 ブラケット', 2, '個', 4000, '定価：￥5,000'),
+    line('', '', '施工費  ', 1, '式', 6000),
+    line('', '廊下 ②', '見本 木の手すり 35φ', 1.5, 'ｍ', 3720, '定価：￥4,650'),
+    line('', '', '見本 支柱 コア抜き', 1, '箇所', 5000),
+    line('', '浴室 ③', '見本 I型手すり', 1, '本', 8400, '定価：￥10,500'),
+    line('', '', '施工費  ', 1, '式', 4000),
+  ];
+  const subtotal = details.reduce((sum, r) => sum + Number(r.find(([c]) => c === 6)?.[1]), 0); // 38,708円
+  // shown：見積書に書いた小計（明細の行の合計とちがう見積書を作るため）
+  const book = (overhead: number, shown = subtotal) => writeXlsx([
+    {...sheet, name: '送付用見積書', rows: rows([
+      title, [[0, '見本　花子'], [2, '様邸　住宅改修']], [[0, '介護保険被保険者番号（ ）']], [[0, '工事場所（住所）'], [1, '苅田町見本1-1']], [], ...head,
+      ...details.slice(0, 5),
+      title, [[0, '見本　花子'], [2, '様邸　住宅改修']], [[0, '工事場所（住所）'], [1, '苅田町見本1-1']], ...head,
+      ...details.slice(5),
+      total('小計', shown), total('諸経費', overhead), total('消費税', Math.floor((shown + overhead) * 0.1)), total('合計', shown + overhead + Math.floor((shown + overhead) * 0.1)),
+    ])},
+    {...sheet, name: 'Sheet1', rows: rows([])},
+  ]);
+  const bytes = book(3870);
+  const d = readEstimateToImport(bytes, '見本.xlsx', S, Date.UTC(2026, 10, 30));
+  assert.ok(d);
+  assert.equal(d.kind, 'estimate');
+  assert.equal(d.sourceSheet, '送付用見積書'); // 取り込む前の窓の「対象シート」
+  assert.equal(d.name, '見本　花子'); // 名前の欄のまま（全角のすき間も）
+  assert.equal(d.address, '苅田町見本1-1');
+  assert.equal(d.date, '2026-11-30'); // 作成日の欄がないのでファイルの日付
+  assert.equal(subtotal, 38708);
+  assert.equal(d.total, 46835);
+  assert.deepEqual(d.places.map((p) => [p.name, p.photo, p.kind, p.rows.map((r) => r.kind)]), [
+    ['玄関', 1, 1, ['material', 'material', 'labor']],
+    ['廊下', 2, 1, ['material', 'material']],
+    ['浴室', 3, 1, ['material', 'labor']],
+  ]);
+  const [rail] = d.places[0].rows;
+  assert.deepEqual([rail.name, rail.qty, rail.unit, rail.estPrice, rail.listPrice], ['見本 木の手すり 35φ', 0.6, 'm', 2880, 3600]);
+  // 取り込んだ見積書の合計は Excel の「金額」の列と同じ（右の「元請様入り」の列は読まない）
+  const job = applyImport(null, [d], d.name, '2026-11', S);
+  assert.deepEqual(estimateTotals(job, S).all, {subtotal: 38708, overhead: 3870, tax: 4257, total: 46835});
+  // 家の画面の「取り込む」（readDoc）は今までどおり。下請け見積書の印（sourceSheet）は付けない
+  const home = readDoc(bytes, '見本.xlsx', S);
+  assert.equal(home?.rows, true);
+  assert.equal(home?.sourceSheet, undefined);
+  // 小計が明細の行の合計と合わない見積書・Excel でないファイルは読まない
+  assert.equal(readEstimateToImport(book(3870, 38000), '見本.xlsx', S), null);
+  assert.ok(readEstimateToImport(book(3000), '見本.xlsx', S)); // 諸経費を手で直した見積書は読む
+  assert.equal(readEstimateToImport(new Uint8Array([1, 2, 3, 4, 5]), '見本.xlsx', S), null);
 });

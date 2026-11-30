@@ -26,7 +26,7 @@ import type {PvPage, ShinseiField as Field} from '../shinseiPreview.ts';
 import type {AppData, BankAccount, BuilderOffice, Insurer, Job, Material, PhotoEdit, Place, PlaceDims, Settings, ShinseiInfo, ShinseiMarks} from '../types.ts';
 import {builderChoices, builderOffice, fixedApplicationOffice, primeKey, primeName, shinseiOfficeGroup} from '../shinseiOffice.ts';
 import type {Update} from '../useStore.ts';
-import {applicationNeedsAccount} from '../applicationBank.ts';
+import {applicationNeedsAccount, applicationSetupUsed} from '../applicationBank.ts';
 import {OFFICES} from '../company.ts';
 import {defaultStaff} from '../lastStaff.ts';
 import {yen} from '../util.ts';
@@ -163,6 +163,8 @@ export function ShinseiEditor({
   const currentAccount = savedOfficeAccount(effectiveOffice);
   const setupNeeded = !s.applicationOffice || (accountRequired ? !currentAccount || (kanaRequired && !currentAccount.kana?.trim()) : !currentAccount && !s.bank.trim()) ||
     !s.applicationStaff?.trim() || !s.applicationMobile?.trim();
+  // 苅田町・行橋市・みやこ町は共通情報の欄・ボタンを出さない（applicationSetupUsed）
+  const setupUsed = !DEMO && applicationSetupUsed(insurer);
   const [editingSetup, setEditingSetup] = useState(false);
   const [dismissedOffice, setDismissedOffice] = useState<string | null>(null);
   const [draftOffice, setDraftOffice] = useState('');
@@ -581,7 +583,7 @@ export function ShinseiEditor({
         secondary={
           <>
             {docs?.mail}
-            {!DEMO && <Btn color="white" onClick={() => setEditingSetup(true)}>{setupNeeded ? '共通情報を初回登録' : '共通情報を変更'}</Btn>}
+            {setupUsed && <Btn color="white" onClick={() => setEditingSetup(true)}>{setupNeeded ? '共通情報を初回登録' : '共通情報を変更'}</Btn>}
           </>
         }
         // 保険者・保険者番号は上の段の空いた所（ユーザーの指示「この部分も空いた部分に記載して、その分上にずらす」2026-11-03。前は上の段の下の1段）
@@ -613,7 +615,7 @@ export function ShinseiEditor({
           </>
         }
       />
-      {!DEMO && (editingSetup || (setupNeeded && dismissedOffice !== effectiveOffice)) && (
+      {setupUsed && (editingSetup || (setupNeeded && dismissedOffice !== effectiveOffice)) && (
         <ApplicationSetup
           key={accountOffice}
           bank={officeAccount ? bankText(officeAccount) : sameOffice ? s.bank : ''}
