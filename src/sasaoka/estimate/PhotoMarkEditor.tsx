@@ -136,8 +136,12 @@ const doneTool = (t: Tool | null): Tool | null => (t && KEEP_TOOL.has(t) ? t : n
  * 手書きのペン（ぐしゃぐしゃで消すのを線の上から始める）・折れ線（押すたびに角）・消しゴムは、今までどおり押すと描く
  */
 const MOVE_TOOL = new Set<Tool>(['quad', 'line', 'arrow', 'arrow2', 'rect', 'ellipse', 'board', 'text', 'num', 'hbar', 'circle', 'square', 'wide']);
-/** 開いたときの道具：写真はいつも直線（ユーザーの指示「デフォルトは棒線にする」「デフォルトはただの横棒」2026-10-29。前は最後に使った道具を覚えていた）。平面図は番号（startTool） */
-const START_TOOL = 'line' as const;
+/**
+ * 開いたときの道具：写真はいつも折れ線（押すたびに角）。ユーザーの指示「デフォルトをこの設定にする」2026-11-30（書き込みの画面の図形の挿入の折れ線に赤い枠）。
+ * 前は直線（「デフォルトは棒線にする」「デフォルトはただの横棒」2026-10-29）、その前は最後に使った道具を覚えていた。平面図は番号（startTool）。
+ * 描き終えたら「選択」に戻るのは今までどおり（KEEP_TOOL に入れない）
+ */
+const START_TOOL = 'poly' as const;
 const LONG_PRESS = 550; // 手書きの線を、止めてからまっすぐにするまでの時間（ミリ秒。iPhone のメモと同じぐらい）
 
 /** 書式の欄の色（よく使う色。黄＝線・ペン、茶＝枠囲み・補強板の初めの色） */
@@ -535,7 +539,7 @@ export function PhotoMarkEditor({
   onClose: () => void;
   onRotate?: (dir: 1 | -1) => void; // 写真を 90°回す（書き込みも一緒に回して、marks・photo.rot・size を渡し直してもらう）
   what?: string; // 何に書き込むか（画面の名前「…の写真に書き込む」。平面図は「図」）
-  startTool?: 'num' | 'line'; // 開いたときの道具（平面図は番号＝開いてすぐ押すたびに①②③。写真は直線）
+  startTool?: 'num' | 'line' | 'poly'; // 開いたときの道具（平面図は番号＝開いてすぐ押すたびに①②③。写真は折れ線＝START_TOOL）
   planTools?: boolean; // 平面図の記号のボタン（番号・横棒・丸・四角・横長）を上の帯の下に出す
   // 図を差し替える・消す（平面図。プレビューの図を押すとすぐこの画面なので、上の帯の右に置く。2026-11-04）
   onReplace?: () => void;

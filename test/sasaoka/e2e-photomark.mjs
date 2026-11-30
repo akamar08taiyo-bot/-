@@ -5,7 +5,7 @@
 //   押して選ぶ・ドラッグで動かす・つまみで大きさ・端の○で長さ、Ctrl+C／V・Delete・Ctrl+Z／Y・Ctrl を押したままドラッグで複製、サイズの欄（cm）、回転、右クリックのメニュー。
 //   閉じると写真の欄・プレビュー・印刷の写真に重なり、読み直しても残り、Excel の写真貼付用紙には Excel の図形（直線矢印コネクタ・正方形/長方形・テキスト ボックス）で入る。
 //   写真を 90°回すと書き込みも一緒に回り、写真を差し替えると消える。スマホ（390px）・iPad でも描ける。
-//   2026-10-29：開いたときはいつも直線・直線・番号・テキストは描いても道具はそのまま（続けて描く）、ほかの道具は1つ描いたら「選択」に戻る・線の端に吸い付く（L字）・折れ線・手書きのペン（長押しでまっすぐ・ぐしゃぐしゃで消す）・
+//   2026-10-29：開いたときはいつも直線（2026-11-30 から折れ線）・直線・番号・テキストは描いても道具はそのまま（続けて描く）、ほかの道具は1つ描いたら「選択」に戻る・線の端に吸い付く（L字）・折れ線・手書きのペン（長押しでまっすぐ・ぐしゃぐしゃで消す）・
 //   番号（①②）・選択。線は黄色・枠囲みは茶色が初め。リボンは大きく、まん中。補強板の道具は外した（ユーザーの指示「茶色の斜線の…機能は不要」2026-10-29）。
 //   写真を回すのは上の帯の「左へ回す」「右へ回す」（ユーザーの指示「写真回転がわかりづらい」2026-10-29。前は書式の欄の ↺ ↻）。
 //   消しゴム（なぞった線・図形を消す。1回で戻せる）・上の「戻る」「進む」は文字付き（ユーザーの指示「消しゴム機能をつける。戻る、進むボタンはもう少しわかりやすく」2026-10-29）
@@ -102,9 +102,10 @@ const kinds = () => marks().evaluateAll((els) => els.map((e) => e.getAttribute('
 /** 書き込みの画面の中の図形の線（SVG）の属性 */
 const svgOf = (i, sel) => marks().nth(i).locator(sel).first().evaluate((el) => Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])));
 
-// 開いたときは直線（ユーザーの指示「デフォルトは棒線にする」2026-10-29）。リボンは画面のまん中
+// 開いたときは折れ線（ユーザーの指示「デフォルトをこの設定にする」2026-11-30。前は直線＝「デフォルトは棒線にする」2026-10-29）。リボンは画面のまん中
 const pressed = (name) => ribbon.getByRole('button', {name, exact: true}).getAttribute('aria-pressed');
-assert.equal(await pressed('直線'), 'true');
+assert.equal(await pressed(/^折れ線/), 'true');
+assert.equal(await pressed('直線'), 'false');
 // 線の太さの初めは 2pt（一覧に 2.25 はなく 2）
 {
   const fmt = dlg.getByRole('complementary', {name: '書式'});
@@ -405,7 +406,7 @@ log('写真を 90°回すと書き込みも回る・差し替えると消える 
 // ---------------- プレビューの写真の道具の「✏️ 書き込み」から（ダブルクリックでも）
 await pvSlot.getByRole('button', {name: '写真貼付用紙①の改修前'}).dblclick();
 await dlg.waitFor();
-assert.equal(await pressed('直線'), 'true'); // 開いたときはいつも直線
+assert.equal(await pressed(/^折れ線/), 'true'); // 開いたときはいつも折れ線
 await ribbon.getByRole('button', {name: '双方向矢印'}).click();
 await dragOn([0.2, 0.3], [0.8, 0.3]);
 assert.equal(await marks().nth(0).locator('polygon').count(), 2); // 両端に矢印
@@ -867,12 +868,12 @@ await clickOn(0.85, 0.85);
 assert.deepEqual(await marks().evaluateAll((els) => els.slice(-2).map((e) => e.querySelector('[data-mark-text]')?.textContent)), ['①', '②']);
 assert.equal(await pressed(/^番号/), 'true'); // 番号は続けて置ける（道具はそのまま）
 await page.screenshot({path: path.join(outDir, 'mark-06-pen-board-num.png')});
-// 番号の道具のまま閉じて開き直しても、開いたときは直線（ユーザーの指示「デフォルトはただの横棒」2026-10-29。前は最後に使った道具を覚えていた）
+// 番号の道具のまま閉じて開き直しても、開いたときは折れ線（ユーザーの指示「デフォルトをこの設定にする」2026-11-30。前は直線・その前は最後に使った道具を覚えていた）
 await dlg.getByRole('button', {name: '閉じる', exact: true}).click();
 await dlg.waitFor({state: 'detached'});
 await photoBoard.getByRole('button', {name: '①玄関 改修前に書き込む'}).click();
 await dlg.waitFor();
-assert.equal(await pressed('直線'), 'true');
+assert.equal(await pressed(/^折れ線/), 'true');
 // テキストは続けて打てる：押して打つ → 別の所を押すと次のテキスト（道具はテキストのまま）
 {
   const n0 = (await kinds()).length;
