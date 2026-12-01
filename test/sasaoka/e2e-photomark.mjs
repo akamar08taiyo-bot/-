@@ -892,6 +892,38 @@ assert.equal(await pressed(/^折れ線/), 'true');
   assert.equal((await kinds()).length, n0);
   await ribbon.getByRole('button', {name: '選択', exact: true}).click();
 }
+// 塗りつぶしの丸（ユーザーの指示「図を書くときに、塗り潰しの丸を作ってください」2026-11-30）：押すと決まった大きさの正円・なぞると大きさ（横長になぞっても正円）・
+// 青の塗りつぶし・続けて置ける（道具はそのまま）。図形の挿入は2段のまま（8列）
+{
+  const n0 = (await kinds()).length;
+  const tools = ribbon.getByRole('group', {name: '図形の挿入'});
+  const rows = new Set(await tools.getByRole('button').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top))));
+  assert.equal(rows.size, 2, `図形の挿入は2段 ${[...rows]}`);
+  await ribbon.getByRole('button', {name: /^塗りつぶしの丸/}).click();
+  assert.equal(await pressed(/^塗りつぶしの丸/), 'true');
+  await clickOn(0.3, 0.3);
+  await dragOn([0.6, 0.2], [0.8, 0.3]);
+  assert.equal(await pressed(/^塗りつぶしの丸/), 'true', '続けて置ける');
+  const circles = await marks().evaluateAll((els) =>
+    els.filter((e) => e.getAttribute('data-kind') === 'ellipse' && e.querySelector('ellipse')?.getAttribute('fill') !== 'none').map((e) => {
+      const el = e.querySelector('ellipse');
+      return {fill: el.getAttribute('fill'), rx: Number(el.getAttribute('rx')), ry: Number(el.getAttribute('ry'))};
+    }),
+  );
+  assert.equal((await kinds()).length, n0 + 2);
+  assert.equal(circles.length, 2, JSON.stringify(circles));
+  for (const c of circles) {
+    assert.match(c.fill, /^#0070c0$/i, '青の塗りつぶし');
+    assert.ok(Math.abs(c.rx - c.ry) < 0.01, `正円 ${c.rx}×${c.ry}`);
+  }
+  assert.ok(circles[1].rx > circles[0].rx * 1.5, `なぞった丸は大きい ${circles[0].rx} → ${circles[1].rx}`);
+  await page.screenshot({path: path.join(outDir, 'mark-03c-filled-circle.png')});
+  // このあとの確かめのため、戻るで2つの丸を消す
+  for (let i = 0; i < 4 && (await kinds()).length > n0; i++) await dlg.getByRole('button', {name: '戻る', exact: true}).click();
+  assert.equal((await kinds()).length, n0);
+  await ribbon.getByRole('button', {name: '選択', exact: true}).click();
+}
+log('塗りつぶしの丸（押す・なぞる・正円・青・続けて置ける）OK');
 // 選択：押して選ぶ（四角形の枠）
 await ribbon.getByRole('button', {name: '選択', exact: true}).click();
 await clickOn(0.55, 0.62);

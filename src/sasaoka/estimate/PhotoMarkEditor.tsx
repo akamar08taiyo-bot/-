@@ -81,7 +81,8 @@ const PLAN_CIRCLE_STYLE: MarkStyle = {...SHAPE_STYLE, line: '0070C0', fill: '007
 const PLAN_TOOLS: {key: Tool; label: string; title: string}[] = [
   {key: 'num', label: '① 番号', title: '番号（①②…。押すたびに次の番号）'},
   {key: 'hbar', label: '― 横棒', title: '横棒（横手すり）：押すとその所に置く・なぞると長さを決める（横か縦にまっすぐ）'},
-  {key: 'circle', label: '○ 丸', title: '丸（縦手すり）：押すとその所に置く・なぞると大きさを決める'},
+  // 塗りつぶして描くので名前も ●（前は ○ で、塗りつぶしの丸がないように見えた。平面図のタブの「● 丸」と同じ。2026-11-30）
+  {key: 'circle', label: '● 丸', title: '丸（縦手すり。塗りつぶし）：押すとその所に置く・なぞると大きさを決める'},
   {key: 'square', label: '□ 四角', title: '四角（踏み台など）：押すとその所に置く・なぞると大きさを決める'},
   {key: 'wide', label: '▭ 横長', title: '横長の四角（段差の解消など）：押すとその所に置く・なぞると大きさを決める'},
 ];
@@ -117,6 +118,9 @@ const TOOLS: {key: Tool; label: string}[] = [
   {key: 'arrow2', label: '双方向矢印'},
   {key: 'rect', label: '正方形/長方形'},
   {key: 'ellipse', label: '楕円'},
+  // 塗りつぶしの丸（ユーザーの指示「図を書くときに、塗り潰しの丸を作ってください」2026-11-30）：平面図の記号の丸（circle）と同じ道具を写真にも。
+  // 押すとその所に 0.8cm の丸・なぞると大きさ（いつも正円）・青の塗りつぶし（色は図形の塗りつぶしで変えられ、写真と平面図で別々に覚える）・続けて置ける
+  {key: 'circle', label: '塗りつぶしの丸（押すとその所に置く・なぞると大きさを決める）'},
   {key: 'text', label: 'テキスト ボックス'},
   // ユーザーの指示「消しゴム機能をつける」2026-10-29。Excel の「描画」の消しゴム（ストローク）と同じく、なぞった線・図形を1つずつまるごと消す
   {key: 'eraser', label: '消しゴム（なぞった線・図形を消す）'},
@@ -406,6 +410,9 @@ function Icon({name, color}: {name: string; color?: string}) {
       return <svg {...s}><rect x="2.5" y="4.5" width="15" height="11" /></svg>;
     case 'ellipse':
       return <svg {...s}><ellipse cx="10" cy="10" rx="7.5" ry="5.5" /></svg>;
+    case 'circle':
+      // 塗りつぶしの丸（楕円の輪と見分けられるよう、中を塗った正円）
+      return <svg {...s}><circle cx="10" cy="10" r="6.5" fill="currentColor" /></svg>;
     case 'text':
       return <svg {...s}><rect x="2.5" y="3.5" width="15" height="13" strokeWidth="1.2" /><path d="M6.5 13.5 L10 6 L13.5 13.5 M7.8 11 H12.2" /></svg>;
     case 'fill':
@@ -2382,7 +2389,8 @@ export function PhotoMarkEditor({
         <div role="toolbar" aria-label="図形の書式" className="overflow-x-auto pb-0.5">
           <div className="mx-auto flex w-max items-stretch px-1">
             <Group label="図形の挿入">
-              <div className="grid grid-cols-7 gap-0.5">
+              {/* 8列×2段（選択・道具12・頂点の編集＝2つ分。塗りつぶしの丸を足して 7列から 8列に。2026-11-30） */}
+              <div className="grid grid-cols-8 gap-0.5">
                 {[{key: null, label: '選択（図形を選ぶ・動かす）'} as const, ...TOOLS].map((t) => (
                   <button
                     key={t.key ?? 'select'}
