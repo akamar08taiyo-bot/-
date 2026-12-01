@@ -68,6 +68,10 @@ export type MItem = {
   curve?: boolean;
   color?: string; // 図形の色（#rrggbb。なければ赤）
   fill?: boolean; // 箱の図形を薄く塗る・段差の解消を塗りつぶしの四角（横四角）に
+  // 部屋の名前（と広さ）を動かした量（mm。自動の位置＝部屋のまん中・空いた所から。render.ts の roomLabelLayout）。
+  // ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を変更できるようにする。中心がずれることがあるため」2026-11-30。部屋を動かすと名前も一緒に、90°回すとずらす向きも回る
+  labelDx?: number;
+  labelDy?: number;
 };
 
 /** 下絵（スクリーンショット・手書きの間取りの写真をうすく敷いて、なぞって描く。写真はこの端末の IndexedDB の番号。photos.ts） */
@@ -346,6 +350,8 @@ export function cleanMadori(raw: unknown): Madori | undefined {
       if (it.turn === 1 || it.turn === -1) o.turn = it.turn;
       if (typeof it.color === 'string' && /^#[0-9a-f]{6}$/i.test(it.color)) o.color = it.color;
       if (it.fill === true) o.fill = true;
+      // 部屋の名前を動かした量（0 でない数だけ。左・上へはマイナス）
+      if (o.kind === 'room') for (const k of ['labelDx', 'labelDy'] as const) if (num(it[k]) !== 0) o[k] = Math.round(num(it[k]));
       // 多角形の部屋の頂点（3つ以上の数の組だけ。囲む四角も頂点にそろえる）
       if (o.kind === 'room' && Array.isArray(it.pts)) {
         const pts = (it.pts as unknown[]).filter((q): q is {x: number; y: number} => !!q && typeof q === 'object' && Number.isFinite((q as Pt).x) && Number.isFinite((q as Pt).y)).map((q) => ({x: q.x, y: q.y}));

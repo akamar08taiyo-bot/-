@@ -22,7 +22,7 @@ import type {Handle, P, Tool} from './edit.ts';
 import {MadoriPrint} from './MadoriPrint.tsx';
 import {bounds, circled, emptyMadori, NUM_SIZE, hasMadori, joLabel, lineLength, mid, normRot, numberItems, railPts, railSegs, roomAreaOf, snapStep, withFloor} from './model.ts';
 import type {Madori, MFloor, MItem} from './model.ts';
-import {floorSvg, patternDefs, ROOM_NAME_SIZE, thumbSvg, viewOf} from './render.ts';
+import {floorSvg, patternDefs, ROOM_NAME_SIZE, roomLabelBox, thumbSvg, viewOf} from './render.ts';
 import {linkPlan, placeLookup, planLinked, sheetTitle} from './sheet.ts';
 
 type Cat = 'room' | 'stair' | 'door' | 'fix' | 'furn' | 'draw';
@@ -63,6 +63,8 @@ type Drag =
   | {mode: 'create'; a: P; sx: number; sy: number; path: P[]; sp: SP[]} // path：なぞった道（手すりの一筆の L 字・曲げた棒）
   | {mode: 'move'; orig: MItem; a: P; sx: number; sy: number; before: Madori; moved: boolean; sp: SP[]}
   | {mode: 'resize'; orig: MItem; h: Handle; before: Madori; vtx?: boolean} // vtx＝頂点の編集
+  // 選んだ部屋の名前（点線の枠の中）をつかんで、名前だけ動かしている（labelDx・labelDy。2026-11-30）
+  | {mode: 'label'; orig: MItem; a: P; sx: number; sy: number; before: Madori; moved: boolean}
   | {mode: 'rotate'; orig: MItem; before: Madori; c: P; a: P; sx: number; sy: number; moved: boolean} // ↻ のつまみをドラッグして回している（c＝まん中・a＝押した所）
   | {mode: 'pan'; sx: number; sy: number; v0: View; sp?: SP[]}
   | {mode: 'erase'; sp: SP[]; v0: View; all?: boolean} // ぐしゃぐしゃに書いて消している（v0＝書き始めたときの見え方。all＝「🗑 削除」を押してからなぞった＝部屋なども消す）
@@ -587,7 +589,17 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         return;
       }
     }
+    // 選んでいる部屋の名前（点線の枠）の中を押した：名前だけ動かす（部屋はそのまま。ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を
+    // 変更できるようにする。中心がずれることがあるため」2026-11-30）。枠の外の部屋の中は今までどおり部屋を動かす
+    // 名前の枠の上に重なっている部屋でない部品（建具・番号・手すりなど）は、今までどおりその部品を選ぶ
     const hit = hitTest(items, p, tol);
+    if (selItem?.kind === 'room' && !vtx && (!hit || hit.kind === 'room')) {
+      const lb = roomLabelBox(items, selItem.id, m.module, m.showArea);
+      if (lb && p.x >= lb.x && p.x <= lb.x + lb.w && p.y >= lb.y && p.y <= lb.y + lb.h) {
+        drag.current = {mode: 'label', orig: selItem, a: p, sx: e.clientX, sy: e.clientY, before: base, moved: false};
+        return;
+      }
+    }
     if (hit) {
       setSel(hit.id);
       drag.current = {mode: 'move', orig: hit, a: p, sx: e.clientX, sy: e.clientY, before: base, moved: false, sp};
@@ -662,6 +674,15 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       d.moved = true;
       // 吸い付くのは、そろえたい所（方眼の線・ほかの部屋の辺・壁の面）から画面で 6px 以内のときだけ。Alt を押しながらは吸い付かない（Excel と同じ）
       const next = moved(d.orig, {x: p.x - d.a.x, y: p.y - d.a.y}, items, step, {tol: MOVE_SNAP_PX / v.k, free: e.altKey});
+      setDraft(withFloor(d.before, floor.id, (list) => list.map((it) => (it.id === d.orig.id ? next : it))));
+    } else if (d.mode === 'label') {
+      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+      d.moved = true;
+      // 10mm 刻み（Alt を押しながらは 1mm）。名前のまん中は部屋の囲む四角の外に出ない（render.ts の roomLabelLayout）
+      const g = e.altKey ? 1 : 10;
+      const dx = Math.round(((d.orig.labelDx ?? 0) + p.x - d.a.x) / g) * g;
+      const dy = Math.round(((d.orig.labelDy ?? 0) + p.y - d.a.y) / g) * g;
+      const next = {...d.orig, labelDx: dx || undefined, labelDy: dy || undefined};
       setDraft(withFloor(d.before, floor.id, (list) => list.map((it) => (it.id === d.orig.id ? next : it))));
     } else if (d.mode === 'rotate') {
       if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
@@ -744,7 +765,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       setSel(it.id);
     } else if (d.mode === 'rotate' && !d.moved) {
       setItem(d.orig.id, (it) => turnedItem(it, step)); // 押しただけ：90° 回す（今までと同じ）
-    } else if ((d.mode === 'move' || d.mode === 'resize' || d.mode === 'under' || d.mode === 'rotate') && draft) {
+    } else if ((d.mode === 'move' || d.mode === 'resize' || d.mode === 'under' || d.mode === 'rotate' || d.mode === 'label') && draft) {
       save(draft, d.before);
       setDraft(null);
     }
@@ -1244,6 +1265,41 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             <span className="text-slate-600">名前</span>
             <TextInput value={it.label ?? ''} onChange={(label) => setItem(it.id, {label: label || undefined})} placeholder={it.type} className="mt-0.5 w-full" aria-label="部屋の名前" />
           </label>
+          {/* 名前の位置（ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を変更できるようにする。中心がずれることがあるため」2026-11-30）：
+              図の名前の緑の点線の中をドラッグ、または矢印で 100mm ずつ。「まん中に戻す」で自動の位置（部屋のまん中・空いた所） */}
+          <div role="group" aria-label="名前の位置" className="text-sm">
+            <span className="text-slate-600">名前の位置</span>
+            <span className="ml-1 text-xs text-slate-500">（図の緑の点線をドラッグでも）</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1">
+              {(
+                [
+                  ['←', '名前を左へ', -100, 0],
+                  ['↑', '名前を上へ', 0, -100],
+                  ['↓', '名前を下へ', 0, 100],
+                  ['→', '名前を右へ', 100, 0],
+                ] as const
+              ).map(([mark, label, dx, dy]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setItem(it.id, (r) => ({...r, labelDx: (r.labelDx ?? 0) + dx || undefined, labelDy: (r.labelDy ?? 0) + dy || undefined}))}
+                  className="h-9 w-9 rounded-md border border-slate-300 bg-white text-base hover:bg-slate-50"
+                >
+                  {mark}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={!it.labelDx && !it.labelDy}
+                onClick={() => setItem(it.id, {labelDx: undefined, labelDy: undefined})}
+                className="h-9 rounded-md border border-slate-300 bg-white px-2 hover:bg-slate-50 disabled:opacity-40"
+              >
+                まん中に戻す
+              </button>
+            </div>
+          </div>
           <MmInput label="幅" value={it.w} onChange={(w) => setItem(it.id, {w})} />
           <MmInput label="奥行" value={it.h} onChange={(h) => setItem(it.id, {h})} />
           <div className="text-sm text-slate-600">
@@ -2039,6 +2095,14 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             {selBox && (
               <g pointerEvents="none">
                 <rect x={selBox.x} y={selBox.y} width={Math.max(selBox.w, 1)} height={Math.max(selBox.h, 1)} fill="none" stroke="#2563eb" strokeWidth={2 / v.k} strokeDasharray={`${6 / v.k} ${4 / v.k}`} />
+                {/* 選んだ部屋の名前のまわりの緑の点線：この中をドラッグすると名前だけ動く（2026-11-30） */}
+                {it?.kind === 'room' &&
+                  !vtx &&
+                  !editing &&
+                  (() => {
+                    const lb = roomLabelBox(items, it.id, m.module, m.showArea);
+                    return lb ? <rect x={lb.x} y={lb.y} width={lb.w} height={lb.h} rx={30} fill="#10b98110" stroke="#059669" strokeWidth={1.5 / v.k} strokeDasharray={`${4 / v.k} ${3 / v.k}`} data-label-box /> : null;
+                  })()}
                 {handles.map((hd) => (
                   // 頂点・角は塗った ■、辺のまん中は □（マイホームクラウドと同じ）
                   <rect

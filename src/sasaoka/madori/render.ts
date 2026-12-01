@@ -81,19 +81,23 @@ export function tatami(x: number, y: number, w: number, h: number, module: Modul
 export const ROOM_NAME_SIZE = 420;
 export const ROOM_AREA_SIZE = 260;
 
-/** 部屋の名前と広さ（部屋の大きさに入るように字を小さくする） */
-function roomLabel(it: MItem, module: Module, showArea: boolean, inner: MItem[] = []): string {
+/** 部屋の名前と広さの置き場所と大きさ（mm）。roomLabel（描く）と roomLabelBox（編集の画面で名前をつかむ枠）で同じ計算をする */
+type RoomLabelLayout = {name: string; areaText: string; cx: number; cy: number; ns: number; as: number; both: boolean};
+function roomLabelLayout(it: MItem, module: Module, showArea: boolean, inner: MItem[] = []): RoomLabelLayout | null {
   const name = (it.label?.trim() || it.type || '').trim();
   // 中に置いたほかの部屋の分は引く（廊下を大きく描いて中に部屋を置いたとき、廊下の広さは空いた所だけ）
   const own = roomAreaOf(it, module);
   const area = {...own, jo: Math.max(0, Math.round((own.jo - inner.reduce((a, r) => a + roomAreaOf(r, module).jo, 0)) * 10) / 10)};
   // 広さは帖だけ（ユーザーの指示「ここの長さとヘーベーは不要」2026-11-10。前は「4.5帖（7.45㎡）」。㎡・坪は右の枠に出す）
   const areaText = showArea && roomFinish(it.type) !== 'void' && area.jo >= 0.5 ? joLabel(area.jo) : '';
-  if (!name && !areaText) return '';
+  if (!name && !areaText) return null;
   // 多角形の部屋は、部屋の中のいちばん広く空いた所に書く（L 字の角の外に出さない）
   const spot = it.pts || inner.length ? labelSpot(roomPts(it), inner.map(roomPts)) : {x: it.x + it.w / 2, y: it.y + it.h / 2, maxW: Math.abs(it.w), maxH: Math.abs(it.h)};
-  const cx = spot.x;
-  const cy = spot.y;
+  // 名前を動かした部屋は、その分ずらす（labelDx・labelDy。ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を変更できるようにする。
+  // 中心がずれることがあるため」2026-11-30）。字の大きさは動かす前の所で決めたまま。名前のまん中は部屋の囲む四角の外には出さない
+  const b = bounds(it);
+  const cx = Math.min(b.x + b.w, Math.max(b.x, spot.x + (it.labelDx ?? 0)));
+  const cy = Math.min(b.y + b.h, Math.max(b.y, spot.y + (it.labelDy ?? 0)));
   const maxW = Math.max(100, spot.maxW - 120);
   const fit = (s: string, size: number) => (s ? Math.min(size, (maxW / textWidth(s, 1)) * 0.95, Math.max(120, spot.maxH * 0.7)) : size);
   let ns = fit(name, ROOM_NAME_SIZE);
@@ -105,10 +109,43 @@ function roomLabel(it: MItem, module: Module, showArea: boolean, inner: MItem[] 
     ns *= k;
     as *= k;
   }
+  return {name, areaText, cx, cy, ns, as, both};
+}
+
+/** 部屋の名前と広さ（部屋の大きさに入るように字を小さくする） */
+function roomLabel(it: MItem, module: Module, showArea: boolean, inner: MItem[] = []): string {
+  const l = roomLabelLayout(it, module, showArea, inner);
+  if (!l) return '';
+  const {name, areaText, cx, cy, ns, as, both} = l;
   const rows: string[] = [];
   if (name) rows.push(`<text x="${r1(cx)}" y="${r1(both ? cy - as * 0.35 : cy + ns * 0.35)}" font-size="${r1(ns)}" text-anchor="middle" fill="#1f2937">${esc(name)}</text>`);
   if (areaText && (both || !name)) rows.push(`<text x="${r1(cx)}" y="${r1(both ? cy + ns * 0.55 + as * 0.3 : cy + as * 0.35)}" font-size="${r1(as)}" text-anchor="middle" fill="#475569">${esc(areaText)}</text>`);
   return rows.join('');
+}
+
+/** 部屋の大きさの順（大きい部屋から先に塗る）と、部屋の中に（囲む四角ごと）入っているほかの部屋（floorSvg・roomLabelBox で同じ） */
+const roomSize = (r: MItem) => (r.pts ? polyArea(r.pts) : Math.abs(r.w * r.h));
+function innerRooms(rooms: MItem[], r: MItem): MItem[] {
+  return rooms.filter((q) => q !== r && roomSize(q) < roomSize(r) && q.x >= r.x && q.y >= r.y && q.x + q.w <= r.x + r.w && q.y + q.h <= r.y + r.h);
+}
+
+/**
+ * 部屋の名前（と広さ）の囲む四角（mm）。編集の画面で、選んだ部屋の名前のまわりに点線の枠を出し、その中を押してドラッグすると名前だけ動かす。
+ * 名前も広さもない部屋は null
+ */
+export function roomLabelBox(items: MItem[], id: string, module: Module, showArea: boolean): {x: number; y: number; w: number; h: number} | null {
+  const rooms = items.filter((it) => it.kind === 'room');
+  const it = rooms.find((r) => r.id === id);
+  if (!it) return null;
+  const l = roomLabelLayout(it, module, showArea, innerRooms(rooms, it));
+  if (!l) return null;
+  const nameOn = Boolean(l.name);
+  const areaOn = Boolean(l.areaText) && (l.both || !l.name);
+  const w = Math.max(nameOn ? textWidth(l.name, l.ns) : 0, areaOn ? textWidth(l.areaText, l.as) : 0) + 80;
+  // 字の上下（ベースラインから、上は字の大きさの 0.9・下は 0.15 ほど）
+  const top = nameOn ? (l.both ? l.cy - l.as * 0.35 : l.cy + l.ns * 0.35) - l.ns * 0.9 : l.cy + l.as * 0.35 - l.as * 0.9;
+  const bottom = areaOn ? (l.both ? l.cy + l.ns * 0.55 + l.as * 0.3 : l.cy + l.as * 0.35) + l.as * 0.15 : l.cy + l.ns * 0.35 + l.ns * 0.15;
+  return {x: l.cx - w / 2, y: top - 40, w, h: bottom - top + 80};
 }
 
 /** 建具・窓（壁の上。rot 0 の形で描いて回す） */
@@ -478,10 +515,9 @@ export type RenderOpts = {
 export function floorSvg(items: MItem[], o: RenderOpts): string {
   const pid = o.pid ?? 'md';
   // 大きい部屋から先に塗る（廊下を大きく描いて、中に部屋を置けるように。描いた順は問わない）
-  const sizeOf = (r: MItem) => (r.pts ? polyArea(r.pts) : Math.abs(r.w * r.h));
-  const rooms = items.filter((it) => it.kind === 'room').sort((a, b) => sizeOf(b) - sizeOf(a));
+  const rooms = items.filter((it) => it.kind === 'room').sort((a, b) => roomSize(b) - roomSize(a));
   // 部屋の中に（囲む四角ごと）入っているほかの部屋
-  const innerOf = (r: MItem) => rooms.filter((q) => q !== r && sizeOf(q) < sizeOf(r) && q.x >= r.x && q.y >= r.y && q.x + q.w <= r.x + r.w && q.y + q.h <= r.y + r.h);
+  const innerOf = (r: MItem) => innerRooms(rooms, r);
   const out: string[] = [];
   for (const r of rooms) out.push(roomPattern(r, o.module, pid));
   for (const r of rooms)

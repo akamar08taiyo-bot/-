@@ -8,7 +8,7 @@ import {cleanJobs} from '../../src/sasaoka/storage.ts';
 import {copied, fixInRoom, floorArea, hitTest, makeItem, moved, nudged, placeFixture, resized, spunTo, placeOpening, railLine, turnedItem, walls} from '../../src/sasaoka/madori/edit.ts';
 import {bounds, cleanMadori, emptyMadori, hasMadori, legendLines, legendText, numberItems, roomArea} from '../../src/sasaoka/madori/model.ts';
 import type {Madori, MItem} from '../../src/sasaoka/madori/model.ts';
-import {floorSvg} from '../../src/sasaoka/madori/render.ts';
+import {floorSvg, roomLabelBox} from '../../src/sasaoka/madori/render.ts';
 import {ROOM_ROWS, ROOM_TYPES} from '../../src/sasaoka/madori/catalog.ts';
 import {floorLegend, pageSvg, planSvg, sheetLayout, sheetLegend, sheetText, sheetTitle, sheetWorks} from '../../src/sasaoka/madori/sheet.ts';
 import {madoriXlsx} from '../../src/sasaoka/madori/xlsx.ts';
@@ -550,4 +550,38 @@ test('手すりの一筆の L 字：横へなぞって角で下へ曲げると1�
   const t = turnedItem(it, 455);
   assert.equal(t.h, 600);
   assert.equal(t.turn, -1);
+});
+
+test('部屋の名前を動かす（labelDx・labelDy）：絵の名前と広さがその分ずれる・部屋の外には出ない・つかむ枠も一緒・読み込みで残る・90°回すと向きも回る', () => {
+  // ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を変更できるようにする。中心がずれることがあるため」2026-11-30
+  const opts = {module: 910 as const, showArea: true, showDims: false, nums: new Map<string, number>(), pid: 't'};
+  const hall: MItem = {...room('h', 0, 0, 4 * M, 2 * M, '廊下'), label: '廊下'};
+  const at = (svg: string, text: string) => {
+    const m = new RegExp(`<text x="([\\d.-]+)" y="([\\d.-]+)"[^>]*>${text}</text>`).exec(svg);
+    assert.ok(m, `${text} がない`);
+    return {x: Number(m[1]), y: Number(m[2])};
+  };
+  const base = at(floorSvg([hall], opts), '廊下');
+  assert.equal(base.x, 2 * M); // 自動はまん中
+  const moved = at(floorSvg([{...hall, labelDx: -900, labelDy: 300}], opts), '廊下');
+  assert.deepEqual([moved.x - base.x, moved.y - base.y], [-900, 300]);
+  // 広さ（帖）も一緒に動く
+  assert.equal(at(floorSvg([{...hall, labelDx: -900, labelDy: 300}], opts), '4帖').x - at(floorSvg([hall], opts), '4帖').x, -900);
+  // 部屋の囲む四角の外には出ない（名前のまん中は部屋の端まで）
+  assert.equal(at(floorSvg([{...hall, labelDx: -99999}], opts), '廊下').x, 0);
+  // 編集の画面のつかむ枠（名前のまわり）も同じだけ動く
+  const b0 = roomLabelBox([hall], 'h', 910, true)!;
+  const b1 = roomLabelBox([{...hall, labelDx: -900, labelDy: 300}], 'h', 910, true)!;
+  assert.ok(b0.x < 2 * M && b0.x + b0.w > 2 * M && b0.y < M && b0.y + b0.h > M, JSON.stringify(b0));
+  assert.deepEqual([Math.round(b1.x - b0.x), Math.round(b1.y - b0.y), Math.round(b1.w - b0.w)], [-900, 300, 0]);
+  assert.equal(roomLabelBox([hall], 'none', 910, true), null);
+  // 読み込みで残る（部屋だけ・0 は持たない）
+  const kept = cleanMadori({floors: [{id: 'f', name: '1階', items: [{...hall, labelDx: -900.4, labelDy: 0}, {id: 'd', kind: 'door', type: '片開き戸', x: 0, y: 0, w: 780, h: 0, labelDx: 50}]}]})!;
+  const [r, d] = kept.floors[0].items;
+  assert.deepEqual([r.labelDx, r.labelDy, d.labelDx], [-900, undefined, undefined]);
+  // 部屋を動かしても名前のずれはそのまま（部屋と一緒に動く）、90°回すと右回りに向きも回る
+  assert.equal(nudged({...hall, labelDx: -900}, 100, 0).labelDx, -900);
+  const t = turnedItem({...hall, labelDx: -900, labelDy: 300}, M / 2);
+  assert.deepEqual([t.labelDx, t.labelDy], [-300, -900]);
+  assert.deepEqual([turnedItem(hall, M / 2).labelDx, turnedItem(hall, M / 2).labelDy], [undefined, undefined]);
 });

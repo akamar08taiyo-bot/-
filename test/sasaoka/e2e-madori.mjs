@@ -244,6 +244,41 @@ await page.keyboard.press('Control+a');
 await page.keyboard.type('通路');
 await page.keyboard.press('Enter');
 assert.match(await art(), />通路</);
+// 部屋の名前を動かす（ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を変更できるようにする。中心がずれることがあるため」2026-11-30）：
+// 部屋を選ぶと名前のまわりに緑の点線 → その中をドラッグすると名前だけ動く（部屋は動かない）・右の欄の矢印で 100mm ずつ・「まん中に戻す」
+{
+  const nameX = async () => Number(/<text x="([\d.-]+)"[^>]*>通路<\/text>/.exec(await art())?.[1]);
+  const walls = async () => (await art()).match(/<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" fill="none" stroke="#203a55"[^>]*>/g)?.join('|');
+  await click(0.5 * M, 4.6 * M); // 通路（ドアと名前にかからない所）を選ぶ
+  const box = page.locator('[data-label-box]');
+  await box.waitFor();
+  const [x0, w0] = [await nameX(), await walls()];
+  const b = await box.boundingBox();
+  const k = (await toPx(1000, 0)).x - (await toPx(0, 0)).x; // 画面の 1000mm の画素
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 - 0.25 * k, b.y + b.height / 2, {steps: 3});
+  await page.mouse.move(b.x + b.width / 2 - 0.5 * k, b.y + b.height / 2, {steps: 3});
+  await page.mouse.up();
+  const x1 = await nameX();
+  assert.ok(Math.abs(x1 - x0 + 500) <= 20, `名前を左へ 500mm ${x0} → ${x1}`);
+  assert.equal(await walls(), w0, '部屋は動かない');
+  const panel = page.getByRole('group', {name: '名前の位置'});
+  await panel.getByRole('button', {name: '名前を右へ'}).click();
+  assert.equal(await nameX(), x1 + 100);
+  await page.keyboard.press('ControlOrMeta+z');
+  assert.equal(await nameX(), x1, 'Ctrl+Z で1つ戻る');
+  await page.screenshot({path: path.join(outDir, 'madori-label-moved.png')});
+  await panel.getByRole('button', {name: 'まん中に戻す'}).click();
+  assert.equal(await nameX(), x0);
+  assert.equal(await panel.getByRole('button', {name: 'まん中に戻す'}).isDisabled(), true);
+  // このあとの確かめ（Ctrl+Z を決まった回数押して元の図に戻す）のため、ここで動かした2つ（まん中に戻す・ドラッグ）を戻しておく
+  await page.keyboard.press('ControlOrMeta+z');
+  assert.equal(await nameX(), x1);
+  await page.keyboard.press('ControlOrMeta+z');
+  assert.equal(await nameX(), x0);
+}
+log('部屋の名前を動かす（点線の中をドラッグ・矢印・Ctrl+Z・まん中に戻す）OK');
 // 選んだまま打ち始めると、その字から書きかえる
 await click(3.3 * M, 1.3 * M); // トイレの部屋（便器の下の空いた所）
 await page.keyboard.type('WC');

@@ -879,11 +879,13 @@ export function nudged(it: MItem, dx: number, dy: number): MItem {
 
 /** 90°回す：部屋は縦横を入れかえ（まん中のまま）、設備・階段・段差の解消は右回り、線の部品はまん中で、ドア・窓は開く向きを回す */
 export function turnedItem(it: MItem, step: number): MItem {
-  if (it.kind === 'room' && it.pts) return {...it, ...shapeOf(turnedPts(it.pts, step))};
+  // 部屋の名前を動かしてあれば、ずらす向きも一緒に右回り（turnedPts と同じ向き：(x, y) → (−y, x)）
+  const label = it.kind === 'room' && (it.labelDx || it.labelDy) ? {labelDx: -(it.labelDy ?? 0) || undefined, labelDy: it.labelDx || undefined} : {};
+  if (it.kind === 'room' && it.pts) return {...it, ...shapeOf(turnedPts(it.pts, step)), ...label};
   if (it.kind === 'room') {
     const cx = it.x + it.w / 2;
     const cy = it.y + it.h / 2;
-    return {...it, x: snapTo(cx - it.h / 2, step), y: snapTo(cy - it.w / 2, step), w: it.h, h: it.w};
+    return {...it, x: snapTo(cx - it.h / 2, step), y: snapTo(cy - it.w / 2, step), w: it.h, h: it.w, ...label};
   }
   if (it.kind === 'rail' && it.pts) return railFrom(it, turnedPts(it.pts, 10));
   if (it.kind === 'shape' && it.pts) {
