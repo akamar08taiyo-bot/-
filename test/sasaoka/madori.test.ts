@@ -585,3 +585,32 @@ test('部屋の名前を動かす（labelDx・labelDy）：絵の名前と広さ
   assert.deepEqual([t.labelDx, t.labelDy], [-300, -900]);
   assert.deepEqual([turnedItem(hall, M / 2).labelDx, turnedItem(hall, M / 2).labelDy], [undefined, undefined]);
 });
+
+test('ベッドは寝室の中・キッチンは台所（K）の中：その部屋があるときだけ。入っている部屋・部屋がないときは今までどおり押して置く', () => {
+  // ユーザーの指示「寝室があるときに、ベッドボタンをおしたら、寝室の中にベッドが入るようにする。寝室があるときのみです。台所も同様です。
+  // 台所があるときに、キッチン図をおしたら台所に入るようにする」2026-11-30
+  const inside = (r: MItem, it: MItem) => {
+    const [a, b] = [bounds(r), bounds(it)];
+    return b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
+  };
+  const bed = room('s', 0, 0, 3 * M, 4 * M, '寝室');
+  const b1 = fixInRoom('ベッド', [bed])!;
+  assert.equal(b1.room.id, 's');
+  assert.ok(inside(bed, b1.item), JSON.stringify(b1.item));
+  assert.deepEqual([b1.item.w, b1.item.h], [1000, 2000]); // ベッドは決まった大きさのまま
+  assert.equal(fixInRoom('介護ベッド', [bed])!.room.id, 's');
+  assert.equal(fixInRoom('ベッド', [{...room('w', 0, 0, 3 * M, 4 * M, '和室'), label: '寝室（和室）'}])!.room.id, 'w'); // 名前に「寝室」
+  assert.equal(fixInRoom('ベッド', [room('y', 0, 0, 3 * M, 4 * M, '洋室')]), null); // 寝室がなければ今までどおり
+  assert.equal(fixInRoom('ベッド', [bed, b1.item]), null); // もうベッドのある寝室には入れない
+  // キッチン（I型 2550×650）は台所＝K の長い壁に
+  const k = room('k', 0, 0, 2 * M, 3 * M, 'K');
+  const k1 = fixInRoom('I型キッチン', [k])!;
+  assert.equal(k1.room.id, 'k');
+  assert.ok(inside(k, k1.item), JSON.stringify(k1.item));
+  assert.equal(Math.max(bounds(k1.item).w, bounds(k1.item).h), 2550);
+  assert.ok(fixInRoom('対面キッチン', [{...room('d', 0, 0, 3 * M, 3 * M, '洋室'), label: '台所'}])); // 名前に「台所」
+  // DK・LDK は台所（K）ではない（種類の字に K があっても入れない）
+  assert.equal(fixInRoom('I型キッチン', [room('dk', 0, 0, 4 * M, 4 * M, 'DK')]), null);
+  assert.equal(fixInRoom('I型キッチン', [room('ldk', 0, 0, 4 * M, 4 * M, 'LDK')]), null);
+  assert.equal(fixInRoom('I型キッチン', [k, k1.item]), null);
+});

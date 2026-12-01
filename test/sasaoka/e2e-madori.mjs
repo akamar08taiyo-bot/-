@@ -435,12 +435,22 @@ log('図の上で文字を打つ・回すつまみ・L字の手すり・頂点�
   assert.deepEqual(await bar.locator('[data-quick-fix]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), ['トイレ（便器）', '浴槽', 'キッチン', 'ベッド', '下駄箱']);
   {
     const n0 = (await art()).length;
+    // 寝室があれば、ベッドを押すとすぐ寝室の中に入る（ユーザーの指示「寝室があるときに、ベッドボタンをおしたら、寝室の中にベッドが入るようにする」2026-11-30）。
+    // その寝室にもうベッドがあれば、今までどおり押してから方眼を押して置く
+    await bar.getByRole('button', {name: 'ベッド', exact: true}).click();
+    await page.getByText('寝室（和室）に入れました').last().waitFor();
+    assert.notEqual(await bar.getByRole('button', {name: 'ベッド', exact: true}).getAttribute('aria-pressed'), 'true');
+    const n1 = (await art()).length;
+    assert.ok(n1 > n0, 'ベッドを寝室に入れた');
     await bar.getByRole('button', {name: 'ベッド', exact: true}).click();
     assert.equal(await bar.getByRole('button', {name: 'ベッド', exact: true}).getAttribute('aria-pressed'), 'true');
     await click(9 * M, 6 * M);
-    assert.ok((await art()).length > n0, 'ベッドを置いた');
+    assert.ok((await art()).length > n1, 'ベッドを置いた');
+    await page.keyboard.press('Control+z');
     await page.keyboard.press('Control+z');
     assert.equal((await art()).length, n0);
+    // お知らせ（画面の下）が消えるのを待つ（このあと方眼の下の方を押すので、お知らせの上を押さないように）
+    await page.getByText('寝室（和室）に入れました').waitFor({state: 'detached', timeout: 15000});
   }
   const dimBox = await page.getByRole('checkbox', {name: '寸法'}).boundingBox();
   assert.ok(dimBox.x > mid(bb), '寸法は右');

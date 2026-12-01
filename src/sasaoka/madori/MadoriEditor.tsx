@@ -932,7 +932,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   const pick = (t: Tool) => {
     setDelMode(false);
     if (t.t === 'fix') {
-      // 便器・浴槽は、トイレ・浴室の部屋があればその中にすぐ入れる（edit.ts の fixInRoom。部屋がなければ今までどおり押した所に置く）
+      // 便器・浴槽・ベッド・キッチンは、トイレ・浴室・寝室・台所の部屋があればその中にすぐ入れる（edit.ts の fixInRoom。部屋がなければ今までどおり押した所に置く）
       const put = fixInRoom(t.type, items);
       if (put) {
         editItems((list) => [...list, put.item]);
@@ -940,7 +940,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         setSel(put.item.id);
         setPreview(null);
         setPoly(null);
-        toast(`${put.room.label || put.room.type}に入れました`);
+        toast(`${put.room.label || ROOM_TYPES.find((r) => r.name === put.room.type)?.full || put.room.type}に入れました`); // K は「キッチンに入れました」
         return;
       }
     }

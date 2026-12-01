@@ -221,11 +221,15 @@ export function placeFixture(type: string, p: P, ws: Wall[]): MItem {
 
 /**
  * 住設の入る部屋（ユーザーの指示「便器を選択したらトイレの中にいれる。浴槽を選択したら、浴室の中に入れる」2026-11-12）。
- * 部屋の種類か名前にこの字があればその部屋。family＝同じ仲間（もう入っている部屋には入れない）
+ * 部屋の種類か名前にこの字があればその部屋（type＝種類がこれと同じ部屋も。K は DK・LDK に含まれるので「字がある」では探さない）。
+ * fix＝同じ仲間（もう入っている部屋には入れない）。ベッドは寝室、キッチンは台所（K）にも（ユーザーの指示「寝室があるときに、ベッドボタンをおしたら、
+ * 寝室の中にベッドが入るようにする。寝室があるときのみです。台所も同様です。台所があるときに、キッチン図をおしたら台所に入るようにする」2026-11-30）
  */
-const FIX_HOME: {fix: string[]; room: string[]}[] = [
+const FIX_HOME: {fix: string[]; room: string[]; type?: string[]}[] = [
   {fix: ['洋式便器', '和式便器'], room: ['トイレ']},
   {fix: ['浴槽', 'ユニットバス'], room: ['浴室']},
+  {fix: ['ベッド', '介護ベッド'], room: ['寝室']},
+  {fix: ['I型キッチン', '対面キッチン', 'アイランド型キッチン', 'L型キッチン', 'キッチン'], room: ['台所', 'キッチン'], type: ['K']},
 ];
 
 /**
@@ -251,7 +255,7 @@ function fixSizeIn(type: string, along: number, depth: number, def: {w: number; 
 }
 
 /**
- * 便器・浴槽を、その階のトイレ・浴室の部屋の中に置く（まだ便器・浴槽の入っていない部屋のうち、いちばん初めに描いたもの）。
+ * 便器・浴槽・ベッド・キッチンを、その階のトイレ・浴室・寝室・台所の部屋の中に置く（まだ入っていない部屋のうち、いちばん初めに描いたもの）。
  * 背中（上の辺）を壁の面に付けてまん中に。どの壁に付けるかは、入る壁 → ドアのない壁 → 縦長の便器は短い壁・横長の浴槽は長い壁 →
  * ドアからいちばん遠い壁 の順で選ぶ。入る部屋がなければ null（今までどおり、押した所に置く）
  */
@@ -259,7 +263,7 @@ export function fixInRoom(type: string, items: MItem[]): {item: MItem; room: MIt
   const home = FIX_HOME.find((h) => h.fix.includes(type));
   const def = fixType(type);
   if (!home || !def) return null;
-  const isHome = (r: MItem) => r.kind === 'room' && home.room.some((n) => (r.type ?? '').includes(n) || (r.label ?? '').includes(n));
+  const isHome = (r: MItem) => r.kind === 'room' && (home.room.some((n) => (r.type ?? '').includes(n) || (r.label ?? '').includes(n)) || (home.type ?? []).includes(r.type ?? ''));
   const inside = (r: MItem, it: MItem) => {
     const b = bounds(r);
     const c = bounds(it);
