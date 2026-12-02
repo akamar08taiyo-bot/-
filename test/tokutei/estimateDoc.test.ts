@@ -130,3 +130,13 @@ test('ページの上限：maxPages までつづきのページを足す（ペ�
   // 上限（3ページ）を超える分は入れない
   assert.equal(docLayout(doc({items: many(150)})).items.length, 20 + 41 + 41);
 });
+
+test('合計を出さない（showTotal: false）：御見積合計と合計の表の数は空（式もなし）。明細の金額はそのまま', () => {
+  const f = fill(doc({showTotal: false}));
+  for (const r of ['E21', 'C46', 'E46', 'C47', 'E47', 'C50']) {
+    assert.equal(readCell(f, SH, r), '', r);
+    assert.equal(cellFormula(f, SH, r), '', r);
+  }
+  assert.equal(readCell(f, SH, 'I23'), '9960');
+  assert.equal(readCell(fill(doc()), SH, 'E21'), String(docTotals(doc()).total));
+});

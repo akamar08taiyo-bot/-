@@ -173,6 +173,11 @@ export type EstimateDoc = {
   roundAmount?: boolean;
   /** ページの数の上限（なければ 3） */
   maxPages?: number;
+  /**
+   * 合計を出すか（false＝御見積合計と下の合計の表の数を空ける。明細の金額はそのまま）。チラシ作成（消耗品）の「合計金額を印刷する」・消耗品売上管理の「合計」・
+   * 見積・提案書作成の「合計を表示」が初めは出さない／切りかえられるので（明細だけを渡す場面が多い）。なければ出す
+   */
+  showTotal?: boolean;
 };
 
 /** 備考の行（御見積合計の右の「備　　考」の下の5行。H〜K を1つにした欄） */
@@ -406,6 +411,8 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
     put('I22', lay.items.every((_, k) => doc.items[k].heading || doc.items[k].included) ? '金額（税込）' : '金額');
   }
   for (const [ref, n] of [...answers, ['E21', tot.total] as [string, number]]) xml = setCached(xml, ref, n);
+  // 合計を出さない：御見積合計と合計の表の数を空ける（式も消す。開いても数が出ないように）
+  if (doc.showTotal === false) for (const ref of ['E21', 'C46', 'E46', 'C47', 'C48', 'C49', 'C50', 'C51', 'E47', 'E48', 'E49']) put(ref, '');
   files[path] = strToU8(xml);
   // 題の「御　見　積　書」は少し大きく（原本は 22pt。D1:I2 の結合に入る大きさ）
   sizeCell(files, ESTIMATE_SHEET, 'D1', TITLE_PT);

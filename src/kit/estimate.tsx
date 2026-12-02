@@ -86,6 +86,7 @@ export function normalize(raw: Partial<EstimateDoc> & Record<string, unknown>): 
     tax: TAXES.includes(raw.tax as EstimateTax) ? (raw.tax as EstimateTax) : 'lineFloor',
     roundAmount: !!raw.roundAmount,
     maxPages: Math.max(1, Math.min(20, Math.floor(num(raw.maxPages) ?? 3))),
+    showTotal: raw.showTotal !== false,
   };
 }
 
@@ -155,7 +156,8 @@ export function renderInto(el: HTMLElement, doc: Partial<EstimateDoc>): void {
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 /** ファイル名に使えない字を _ に */
-export const safeName = (name: string) => name.replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim();
+// 空白はそのまま（全角の空白を半角にしない。アプリの今のファイル名と同じに）
+export const safeName = (name: string) => name.replace(/[\\/:*?"<>|]/g, '_').trim();
 
 /** Excel を保存する（ダウンロード） */
 export function saveXlsx(doc: Partial<EstimateDoc>, fileName: string): void {
