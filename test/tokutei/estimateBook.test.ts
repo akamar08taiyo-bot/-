@@ -216,7 +216,7 @@ test('販売見積書の原本：所長の印影の画像・作った人・パ�
   // 作った人・コメントを書いた人（パソコンの名前）も消した
   assert.match(strFromU8(t['docProps/core.xml']), /<dc:creator><\/dc:creator><cp:lastModifiedBy><\/cp:lastModifiedBy>/);
   assert.ok(!t['xl/comments1.xml']); // 「リストから営業所を選択してください」のメモも消した（営業所の一覧から選ぶ式をやめたので。2026-10-26）
-  // ユーザーの指示「保存のときの名前は、木村 米子様 販売見積書 とする」2026-10-26（名前のすき間は全角でも半角1つ）
+  // ユーザーの指示「保存のときの名前は、〇〇様 販売見積書 とする」2026-10-26（名前のすき間は全角でも半角1つ）
   assert.equal(estimateFileName(sale()), '見本 花子様 販売見積書.xlsx');
   assert.equal(estimateFileName(sale({customer: '見本　花子'})), '見本 花子様 販売見積書.xlsx');
   assert.equal(estimateFileName(sale({customer: '見本花子 様'})), '見本花子様 販売見積書.xlsx');
