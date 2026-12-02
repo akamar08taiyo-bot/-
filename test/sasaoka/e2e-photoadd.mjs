@@ -177,6 +177,66 @@ const natural = (img) =>
   assert.ok(sizes.some((s) => s.w === four.w && s.h === four.h), `Excel に並べた写真 ${JSON.stringify(sizes)} ${JSON.stringify(four)}`);
   assert.ok(Object.keys(files).some((n) => /drawing/.test(n) && strFromU8(files[n]).includes('<xdr:pic')), 'Excel の写真');
   log('Excel にも並べた写真 OK');
+
+  // 写真のある枠にファイルをドロップすると、差し替えではなく足して並べる（2枚目・3枚目。ユーザーの指示「踏み台の部分など、2枚目、3枚目も添付したい時が
+  // あるので、2枚目いこうもドロップしたら添付できるようにする」2026-12-02）。空いた枠へのドロップは今までどおり入れるだけ
+  const dropOn = async (target, files, release = true) => {
+    const dt = await page.evaluateHandle((fs) => {
+      const d = new DataTransfer();
+      for (const f of fs) d.items.add(new File([new Uint8Array(f.bytes)], f.name, {type: 'image/png'}));
+      return d;
+    }, await Promise.all(files.map(async (f) => ({name: f.name, bytes: [...f.buffer]}))));
+    for (const ev of release ? ['dragenter', 'dragover', 'drop'] : ['dragenter', 'dragover']) await target.dispatchEvent(ev, {dataTransfer: dt});
+  };
+  const toilet = board.getByRole('button', {name: '②トイレ 改修後', exact: true});
+  const tilesOf = (name) =>
+    page.evaluate(async (name) => {
+      const db = await new Promise((res, rej) => {
+        const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      const jobs = await new Promise((res) => {
+        const g = db.transaction('kv').objectStore('kv').get('jobs');
+        g.onsuccess = () => res(g.result);
+      });
+      const place = jobs.find((x) => x.customer.includes('山田')).places.find((p) => p.name === name);
+      return {photo: place.photos?.after ?? null, n: place.photoTiles?.after?.ids.length ?? 0};
+    }, name);
+  await dropOn(toilet, [await file(page, 'step1.png', 1200, 900, '#2563eb')]);
+  await toilet.locator('img').waitFor();
+  await page.waitForTimeout(1200);
+  const first = await tilesOf('トイレ');
+  assert.ok(first.photo && first.n === 0, JSON.stringify(first));
+  // 重ねると「ここに離す（足して並べる）」
+  await dropOn(toilet, [await file(page, 'step2.png', 1200, 900, '#16a34a')], false);
+  assert.match(await toilet.innerText(), /ここに離す（足して並べる）/);
+  await dropOn(toilet, [await file(page, 'step2.png', 1200, 900, '#16a34a')]);
+  await page.waitForFunction(async (old) => {
+    const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
+    const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
+    const jobs = await new Promise((res) => {
+      const g = db.transaction('kv').objectStore('kv').get('jobs');
+      g.onsuccess = () => res(g.result);
+    });
+    const p = jobs.find((x) => x.customer.includes('山田')).places.find((q) => q.name === 'トイレ');
+    return p.photos?.after && p.photos.after !== old && p.photoTiles?.after?.ids.length === 2;
+  }, first.photo, {timeout: 15000});
+  // 3枚目も同じ枠に（3枚の並べた写真）
+  await dropOn(toilet, [await file(page, 'step3.png', 900, 1200, '#dc2626')]);
+  await page.waitForFunction(async () => {
+    const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
+    const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
+    const jobs = await new Promise((res) => {
+      const g = db.transaction('kv').objectStore('kv').get('jobs');
+      g.onsuccess = () => res(g.result);
+    });
+    return jobs.find((x) => x.customer.includes('山田')).places.find((q) => q.name === 'トイレ').photoTiles?.after?.ids.length === 3;
+  }, null, {timeout: 15000});
+  // 次の写真番号の空いた枠には入らない（同じ枠に足した）
+  assert.equal(await board.getByRole('button', {name: '①玄関 改修後', exact: true}).locator('img').count(), 1);
+  await board.screenshot({path: path.join(outDir, 'photoadd-4-drop-add.png')});
+  log('写真のある枠にドロップ：差し替えずに足して並べる（2枚目・3枚目。重ねると「ここに離す（足して並べる）」）OK');
   await ctx.close();
 }
 

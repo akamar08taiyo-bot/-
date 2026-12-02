@@ -286,6 +286,10 @@ export function ShinseiEditor({
     return {w: vb.w, h: vb.h};
   };
   const addPhotos = (key: PhotoKey) => pickPhoto(key, true);
+  // 写真の枠（写真の欄・プレビューの写真貼付用紙）にファイルをドロップ：写真のある枠なら足して並べる（2枚目・3枚目。「＋ 追加」と同じ add。1つの枠に4枚まで）、
+  // 空いた枠ならその枠から入れる（add の中で put）。ユーザーの指示「踏み台の部分など、2枚目、3枚目も添付したい時があるので、2枚目いこうもドロップしたら添付できるようにする」
+  // 2026-12-02。前は写真のある枠にドロップすると差し替えだった（差し替えは写真を押して「差し替え」）
+  const dropPhotos = (files: File[], key: PhotoKey) => void photoActions.add(files, key, (w, h, edit) => shownSize(key, w, h, edit));
   // 書き込みの画面（写真の欄・プレビューの ✏️）
   const [marking, setMarking] = useState<PhotoKey | null>(null);
   const markPlace = marking ? photoList.find((p) => p.place.id === marking.placeId) : undefined;
@@ -318,7 +322,10 @@ export function ShinseiEditor({
     },
     onDrop: (no, slot, e) => {
       const key = photoKey(no, slot);
-      if (key) photoActions.drop(e, key);
+      if (!key) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer.files.length) dropPhotos([...e.dataTransfer.files], key);
     },
     onPick: (no, slot) => {
       const key = photoKey(no, slot);
@@ -728,7 +735,7 @@ export function ShinseiEditor({
                 if (files.length) void planActions.put(files);
               }}
             />
-            <PhotoBoard job={job} rates={s} sheetNos={sheetNos} dates={!!map?.sheets.some((x) => x.photoPlace?.dates)} actions={photoActions} onPick={pickPhoto} onAdd={addPhotos} onMark={setMarking} paperSize={paperSize} />
+            <PhotoBoard job={job} rates={s} sheetNos={sheetNos} dates={!!map?.sheets.some((x) => x.photoPlace?.dates)} actions={photoActions} onPick={pickPhoto} onAdd={addPhotos} onDropFiles={dropPhotos} onMark={setMarking} paperSize={paperSize} />
             <PhotoOrderDialog ordering={photoActions.ordering} />
             {marking && markPlace && markPhoto && (
               <PhotoMarkEditor
