@@ -503,6 +503,9 @@ export function SaleEditor({
             onCatalogPicked={onCatalogPicked}
             onHideSuggest={hideSuggest}
             changeSettings={(f) => update('settings', f)}
+            // 住宅改修の様邸のタブの中では、福祉用具の行の左に「📖 カタログを表示」「🖨 カタログを印刷」（ユーザーの指示「カタログを印刷ボタンを移動する」2026-12-02。
+            // 前は住宅改修の画面の左の 🪪 の枠の下）。ひとりで開いたときは上の段の「🖨 カタログを印刷」のまま
+            catalogButtons={fixedView ? {show: () => setCatalogView((c) => c ?? {query: ''}), print: () => setPrintingCatalog({})} : undefined}
           />
           </div>
           <div className="min-w-0 space-y-3 lg:sticky lg:top-3 lg:self-start">

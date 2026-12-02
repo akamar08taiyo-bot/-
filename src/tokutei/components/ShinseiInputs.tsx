@@ -52,6 +52,7 @@ export function ShinseiInputs({
   onCatalogPicked,
   onHideSuggest,
   changeSettings,
+  catalogButtons,
 }: {
   sale: Sale;
   data: AppData;
@@ -73,6 +74,9 @@ export function ShinseiInputs({
   onCatalogPicked: (item: SaleItem) => void; // カタログの商品の一覧から選んだ（カタログの窓を閉じる・お気に入りに入れる。SaleEditor）
   onHideSuggest: (v: string) => void; // 居宅介護支援事業所・ケアマネジャーの▼のリストから消す（設定の hiddenSuggest）
   changeSettings: (f: (s: Settings) => Settings) => void; // 福岡市・北九州市の受任者（販売事業者）の営業所・事業者番号（設定のまま。見積書の発行元も同じ営業所）
+  // 福祉用具の行の左（申請書の言葉の欄）に出す「📖 カタログを表示」「🖨 カタログを印刷」（住宅改修の様邸のタブの中だけ渡す。前は住宅改修の画面の左の
+  // 🪪 の枠の下にあった。ユーザーの指示「カタログを印刷ボタンを移動する」2026-12-02＝その2つのボタンの赤い枠から、福祉用具の欄の左の空いた所へ矢印）
+  catalogButtons?: {show: () => void; print: () => void};
 }) {
   const makers = useMemo(() => makerChoices(data.products, data.sales), [data.products, data.sales]);
   const s = data.settings;
@@ -253,7 +257,19 @@ export function ShinseiInputs({
             'carePlan',
           )}
         {row(
-          '福祉用具',
+          catalogButtons ? (
+            <div className="flex w-full flex-wrap gap-2 self-stretch sm:flex-col">
+              福祉用具
+              <Btn color="white" className="!px-2 !text-xs sm:w-full" onClick={catalogButtons.show}>
+                📖 カタログを表示
+              </Btn>
+              <Btn color="softSky" className="!px-2 !text-xs sm:w-full" onClick={catalogButtons.print}>
+                🖨 カタログを印刷
+              </Btn>
+            </div>
+          ) : (
+            '福祉用具'
+          ),
           <div className="w-full space-y-2">
             {rows.map((l, idx) => {
               const i = l.item;

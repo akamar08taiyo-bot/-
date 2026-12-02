@@ -409,6 +409,8 @@ URL は `#jutaku=<様邸の id>&embed=1`：その様邸の案件を開き（な�
    読んだページは窓を閉じても覚えている（モジュールの `loaded`）。住宅改修の様邸の画面の左（🪪 の枠の下）の「📖 カタログを表示」「🖨 カタログを印刷」は、
    住宅改修が 🛁 のタブを開いて postMessage `{type: 'taiyo-tokutei-catalog', action: 'show'|'print'}`（`jutaku.ts` の `FROM_JUTAKU_CATALOG`）を送り、`App.tsx` が受けて
    `SaleEditor` の `catalogAsk` で窓・印刷を出す（案件が開く前に届いても、開いたら出す）。住宅改修の側は src/sasaoka/tokuteiLink.ts の `askCatalog`・`TokuteiEditor.tsx`。
+   **2026-12-02 から、この2つのボタンは住宅改修の左の枠から、申請書の画面の福祉用具の行の左（申請書の言葉の欄）に移した**（ユーザーの指示「カタログを印刷ボタンを移動する」。
+   `ShinseiInputs.tsx` の `catalogButtons`。住宅改修のタブの中＝`fixedView` のときだけ。押すと同じ `setCatalogView`・`setPrintingCatalog`。確かめは住宅改修の `e2e-tokutei.mjs`）。
    e2e の落とし穴：カタログの窓を開いているあいだは「カタログから検索」の欄が2つ（商品の所と窓の中）→ 窓の中は `getByRole('dialog', {name: 'カタログ'})` から探す。
    窓を動かすテストは、帯の「📖 カタログ」の字をつかむ（帯の検索の欄・ボタンの上ではつかめない）。窓は画面の外へ出ないので、下へ動かすテストは画面の高さで止まる。
    2026-10-28 に p.214 段差解消スロープ（固定用スロープ。ダンスロープミニ・インタースロープ など）を足した（ユーザーの指示「スロープのカタログも追加してください」。商品名に「スロープ」「段差解消」があれば初めからチェック）。
