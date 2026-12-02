@@ -1,0 +1,191 @@
+/* 太陽ポータルの御見積書の部品（taiyo-estimate.js）の書式。特定福祉用具の販売見積書の印刷（src/tokutei/tokutei.css の .print-overlay・.est-sheet と、
+   ShinseiPreview.tsx の印刷で使う Tailwind のクラス）と同じ見た目を、ほかのアプリの書式に負けないように .tse- の名前と見積書の紙の中だけで書く */
+
+.tse-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: auto;
+  background: #525659;
+}
+.tse-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background: #0f4c5c;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-family: 'Yu Gothic UI', 'Meiryo', 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.tse-toolbar .tse-title {
+  font-weight: 700;
+}
+.tse-toolbar .tse-btn {
+  border-radius: 6px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.tse-toolbar .tse-print {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+.tse-toolbar .tse-print:hover {
+  background: #bae6fd;
+}
+.tse-toolbar .tse-excel {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.tse-toolbar .tse-excel:hover {
+  background: #d1fae5;
+}
+.tse-toolbar .tse-close {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+}
+.tse-toolbar .tse-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.tse-root {
+  padding: 16px 8px 40px;
+}
+
+/* 見積書の紙（A4縦）。原本の印刷の余白（左 17mm・右 10mm・上 14mm・下 8mm）の内側に1枚で */
+.tse-sheet {
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  padding: 14mm 10mm 8mm 17mm;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  color: #000;
+  font-family: 'Yu Gothic UI', 'Meiryo', 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  letter-spacing: normal;
+}
+.tse-sheet + .tse-sheet {
+  margin-top: 8mm;
+}
+/* 紙の中は特定福祉用具のアプリ（Tailwind の preflight）と同じ決まり */
+.tse-sheet *,
+.tse-sheet *::before,
+.tse-sheet *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+.tse-sheet svg {
+  display: block;
+  vertical-align: middle;
+}
+.tse-sheet .relative {
+  position: relative;
+}
+.tse-sheet .absolute {
+  position: absolute;
+}
+.tse-sheet .mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
+.tse-sheet .left-0 {
+  left: 0;
+}
+.tse-sheet .top-0 {
+  top: 0;
+}
+.tse-sheet .origin-top-left {
+  transform-origin: top left;
+}
+.tse-sheet .bg-white {
+  background-color: #fff;
+}
+.tse-sheet .pointer-events-none {
+  pointer-events: none;
+}
+.tse-sheet .overflow-visible {
+  overflow: visible;
+}
+.tse-sheet .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ---------------------------------------------------------------- 印刷するとき */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* body の直下に出した見積書だけを紙に出す（うしろのアプリの画面は出さない。アプリの印刷の決まりで隠されないように id で） */
+  body:has(> #taiyo-estimate-print) > :not(#taiyo-estimate-print) {
+    display: none !important;
+  }
+  body > #taiyo-estimate-print {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  #taiyo-estimate-print,
+  #taiyo-estimate-print * {
+    visibility: visible !important;
+  }
+  #taiyo-estimate-print .tse-toolbar {
+    display: none !important;
+  }
+  #taiyo-estimate-print .tse-root {
+    padding: 0;
+    zoom: 1 !important; /* 画面で縮めて見せていても、印刷は原寸 */
+  }
+  .tse-sheet {
+    height: 296mm;
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+  /* 地の色（題名・見出しの水色など）も、画面のプレビューのとおりに印刷する */
+  .tse-sheet,
+  .tse-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .tse-sheet:last-child {
+    break-after: auto;
+  }
+  .tse-sheet + .tse-sheet {
+    margin-top: 0;
+  }
+}

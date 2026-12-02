@@ -311,7 +311,11 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
     const i = doc.items[k];
     const r = rows[it.start];
     (i.lines.length ? i.lines : ['']).forEach((text, j) => put(`A${rows[it.start + j]}`, text));
-    if (i.heading) return;
+    // 見出しの行は数量・単位・単価・税率・備考を空に（原本の23行目の税率には 10% が入っている）
+    if (i.heading) {
+      for (const c of ['F', 'G', 'H', 'J', 'K']) put(`${c}${r}`, '');
+      return;
+    }
     put(`F${r}`, i.qty === undefined || i.qty === null ? '' : i.qty);
     put(`G${r}`, i.unit ?? '');
     put(`H${r}`, i.price || '');

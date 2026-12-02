@@ -14,3 +14,10 @@ declare module '*.xlsx?inline' {
   const src: string;
   export default src;
 }
+
+/** 御見積書の部品（taiyo-estimate.js）をビルドした日時（vite.kit.config.ts） */
+declare const __KIT_BUILD__: string;
+declare module '*.css?inline' {
+  const css: string;
+  export default css;
+}
