@@ -6,7 +6,6 @@
 // 保険証の画像は保存せず、どこにも送らない（確かめる画面に出すだけ）。入口は点線の枠に「ここにドロップ・Ctrl+V」（ドロップできることが分かるように。ui.tsx の DropArea）
 
 import {useEffect, useRef, useState} from 'react';
-import {DEMO} from '../demo/flag.ts';
 import type {ReactNode} from 'react';
 import {addCardRead, applyCard, birthText, CARD_FIELDS, currentOf, defaultPicks, fieldText, fillZipAddress, linkZipAddress, sameText} from '../cardApply.ts';
 import type {CardField} from '../cardApply.ts';
@@ -14,7 +13,6 @@ import {isCardFile, readCards} from '../cardOcr.ts';
 import type {CardProgress} from '../cardOcr.ts';
 import {INSURER_IDS, INSURER_INFO, MARK_INFO, NO_SHINSEI} from '../estimateForms.ts';
 import type {CardInfo, CardRead} from '../hokensho.ts';
-import {askCatalog} from '../tokuteiLink.ts';
 import type {Insurer, Job} from '../types.ts';
 import {Btn, DropArea, KanaInput, Modal, pastedFiles, TextInput, useToast} from './ui.tsx';
 
@@ -462,17 +460,9 @@ export function CardFill({job, setJob}: {job: Job; setJob: (fn: (j: Job) => Job)
           >
             🪪 介護保険証から自動入力
           </CardDrop>
-          {/* 介援隊のカタログ（ユーザーの指示「赤枠の部分にカタログを表示とカタログを印刷という２つのボタンを設置する」2026-10-26。🛁 のタブの中で開く。tokuteiLink.ts） */}
-          {!DEMO && (
-            <>
-              <Btn color="white" className="w-full !text-base" onClick={() => askCatalog('show')}>
-                📖 カタログを表示
-              </Btn>
-              <Btn color="softSky" className="w-full !text-base" onClick={() => askCatalog('print')}>
-                🖨 カタログを印刷
-              </Btn>
-            </>
-          )}
+          {/* 介援隊のカタログの「📖 カタログを表示」「🖨 カタログを印刷」は、ここ（2026-10-26 の「赤枠の部分にカタログを表示とカタログを印刷という２つのボタンを設置する」）から、
+              🛁 特定福祉用具申請書の福祉用具の行の左（中のアプリの ShinseiInputs.tsx の catalogButtons）へ移した（ユーザーの指示「カタログを印刷ボタンを移動する」2026-12-02）。
+              特定福祉用具の2つのタブの上の段の「その他 ▼」の「🖨 カタログを印刷」はそのまま */}
         </div>
       ) : (
         // 上の段の右の小さな枠。名前が長くなった（「介護保険証から自動入力」）ので、字を少し小さく・左右の余白を詰めて、1366px（Windows の縦のスクロールバーあり）でも保険者・保険者番号と同じ段に入れる

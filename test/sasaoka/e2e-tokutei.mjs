@@ -238,7 +238,8 @@ if (withTokutei) {
   await page.waitForFunction((id) => JSON.parse(localStorage.getItem('taiyo-jutaku-sales-v1') || '{}').tokuteiMonths?.[id], saleId);
   assert.equal(await page.evaluate((id) => JSON.parse(localStorage.getItem('taiyo-jutaku-sales-v1')).tokuteiMonths[id], saleId), ym(nextM));
   await page.getByRole('button', {name: '次の月'}).click();
-  assert.equal((await hanako.innerText()).replace(/\s+/g, ''), `◀${nextM.getFullYear() === now.getFullYear() ? `${nextM.getMonth() + 1}月` : `${nextM.getFullYear()}年${nextM.getMonth() + 1}月`}▶`);
+  // 年は一覧の月と年がちがうときだけ書く（EstimateList.tsx の shortMonth）。一覧も次の月にしたので同じ年＝「1月」（前は今日の年と比べていて、12月に落ちた。2026-12-02）
+  assert.equal((await hanako.innerText()).replace(/\s+/g, ''), `◀${nextM.getMonth() + 1}月▶`);
   await page.getByRole('button', {name: '前の月'}).click();
   log('一覧の売上月：特定福祉用具の案件の月も移る（受注残に渡す月）OK');
 
@@ -307,49 +308,40 @@ assert.equal(await page.evaluate(() => new URLSearchParams(location.hash.slice(1
 log('特定福祉用具申請書のタブを開いた様邸は、空でも消さない・一覧にお客様名・白紙の申請書は Excelで保存で選べない OK');
 
 if (withTokutei) {
-  // ---------------- 広い画面：左の 🪪 の枠の下に「📖 カタログを表示」「🖨 カタログを印刷」（ユーザーの指示「赤枠の部分にカタログを表示とカタログを印刷という
-  // ２つのボタンを設置する」2026-10-26）。カタログは特定福祉用具のアプリにあるので、🛁 のタブを開いて中にカタログの窓・カタログの印刷を出す（販売見積書のタブならそのまま）
+  // ---------------- 「📖 カタログを表示」「🖨 カタログを印刷」は 🛁 特定福祉用具申請書の福祉用具の行の左（申請書の言葉の欄）。左の 🪪 の枠の下には出さない
+  // （ユーザーの指示「カタログを印刷ボタンを移動する」2026-12-02。前は 2026-10-26 の「赤枠の部分にカタログを表示とカタログを印刷という２つのボタンを設置する」で左の枠の下）
   await page.setViewportSize({width: 2000, height: 1000});
   await page.getByRole('tab', {name: '📝 住宅改修申請書'}).click();
-  const showCat = page.getByRole('button', {name: '📖 カタログを表示'});
-  const printCat = page.getByRole('button', {name: '🖨 カタログを印刷'}).first(); // 左の欄（特定福祉用具の2つのタブでは上の段の2段目にもある）
-  await showCat.waitFor();
-  const drop = showCat.locator('xpath=../*[1]'); // 🪪 の枠（同じ箱の最初）
-  const [dropBox, showBox, printBox] = [await drop.boundingBox(), await showCat.boundingBox(), await printCat.boundingBox()];
-  // 枠の文字は「🪪 介護保険証から自動入力」だけ（ユーザーの指示「全てから外してください」2026-10-29）
-  assert.equal((await drop.innerText()).replace(/\s+/g, ' ').trim(), '🪪 介護保険証から自動入力 ここにドロップ・Ctrl+V（押して選んでもよい）');
-  assert.ok(Math.abs(showBox.x - dropBox.x) < 1 && Math.abs(showBox.width - dropBox.width) < 1 && showBox.y >= dropBox.y + dropBox.height && printBox.y >= showBox.y + showBox.height, `${JSON.stringify(dropBox)} ${JSON.stringify(showBox)} ${JSON.stringify(printBox)}`);
-  assert.ok(printBox.y + printBox.height <= 1000, '画面の下にはみ出す');
-  await page.screenshot({path: path.join(outDir, 'tokutei-3-catalog-buttons.png')});
+  await page.getByRole('form', {name: '申請書'}).waitFor();
+  await page.getByRole('button', {name: '🪪 介護保険証から自動入力'}).first().waitFor();
+  assert.equal(await page.getByRole('button', {name: '📖 カタログを表示'}).count(), 0);
   const tkf = page.frameLocator('iframe[title="特定福祉用具 購入申請書・見積もり作成"]');
-  await showCat.click();
+  await page.getByRole('tab', {name: '🛁 特定福祉用具申請書'}).click();
   await page.waitForFunction(() => location.hash.includes('view=tokutei'));
+  const itemsRow = tkf.locator('[data-field="items"]');
+  const showCat = itemsRow.getByRole('button', {name: '📖 カタログを表示'});
+  const printCat = itemsRow.getByRole('button', {name: '🖨 カタログを印刷'});
+  await showCat.waitFor({timeout: 30000});
+  assert.equal(await page.getByRole('button', {name: '📖 カタログを表示'}).count(), 0); // 左の枠の下にはない
+  // 福祉用具の欄の左（商品の欄より左）に、カタログを表示・カタログを印刷の順で縦に
+  const [showBox, printBox, cardBox] = [await showCat.boundingBox(), await printCat.boundingBox(), await itemsRow.locator('[data-item]').first().boundingBox()];
+  assert.ok(showBox.x + showBox.width <= cardBox.x && printBox.y >= showBox.y + showBox.height && Math.abs(printBox.x - showBox.x) < 1, `${JSON.stringify([showBox, printBox, cardBox])}`);
+  await itemsRow.screenshot({path: path.join(outDir, 'tokutei-3-catalog-buttons.png')});
+  await showCat.click();
   await tkf.getByRole('dialog', {name: 'カタログ'}).waitFor({timeout: 30000});
   await page.waitForTimeout(1500);
   await page.screenshot({path: path.join(outDir, 'tokutei-4-catalog-show.png')});
   await tkf.getByRole('dialog', {name: 'カタログ'}).getByRole('button', {name: 'カタログを閉じる'}).click();
-  // 販売見積書のタブでは、そのタブのまま印刷の画面
-  await page.getByRole('tab', {name: '🏷 販売見積書'}).click();
-  await page.waitForFunction(() => location.hash.includes('view=hanbai'));
-  await tkf.locator('input[aria-label="お客様名"]').first().waitFor();
   await printCat.click();
   await tkf.getByRole('group', {name: '印刷するページ'}).waitFor({timeout: 30000});
-  assert.equal(await page.getByRole('tab', {name: '🏷 販売見積書'}).getAttribute('aria-selected'), 'true');
   await tkf.getByRole('button', {name: '閉じる', exact: true}).click();
-  // 工事見積書のタブには出さない（ユーザーの指示「工事費見積書作成のときは、このカタログ部分や介護保険証貼り付け部分は不要なのでなくす」2026-10-27）
+  // 工事見積書のタブにもない
   await page.getByRole('tab', {name: '📋 工事見積書'}).click();
   await page.waitForFunction(() => !location.hash.includes('view=')); // 工事見積書のタブは view を書かない
   await page.getByRole('region', {name: '見積書', exact: true}).waitFor();
-  assert.equal(await printCat.count(), 0);
-  // 住宅改修申請書のタブからは 🛁 のタブを開いて印刷の画面
-  await page.getByRole('tab', {name: '📝 住宅改修申請書'}).click();
-  await page.getByRole('form', {name: '申請書'}).waitFor();
-  await printCat.click();
-  await page.waitForFunction(() => location.hash.includes('view=tokutei'));
-  await tkf.getByRole('group', {name: '印刷するページ'}).waitFor({timeout: 30000});
-  await tkf.getByRole('button', {name: '閉じる', exact: true}).click();
+  assert.equal(await page.getByRole('button', {name: '📖 カタログを表示'}).count(), 0);
   await page.setViewportSize({width: 1366, height: 900});
-  log('左の「📖 カタログを表示」「🖨 カタログを印刷」 OK');
+  log('「📖 カタログを表示」「🖨 カタログを印刷」は特定福祉用具申請書の福祉用具の行の左（左の枠の下にはない）OK');
 }
 
 // ---------------- スマホの幅（390px）：横にはみ出さない
