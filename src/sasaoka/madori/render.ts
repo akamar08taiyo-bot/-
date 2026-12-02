@@ -327,7 +327,7 @@ function placed(it: MItem, inner: string, mirror = false): string {
   return `<g transform="translate(${r1(it.x)} ${r1(it.y)})${rot ? ` rotate(${rot} ${r1(it.w / 2)} ${r1(it.h / 2)})` : ''}${mirror ? ` translate(${r1(it.w)} 0) scale(-1 1)` : ''}">${inner}</g>`;
 }
 
-/** 階段（下から上へ上がる。矢印の先が上） */
+/** 階段（下から上へ上がる。矢印の先が上。back は上から下へ） */
 function stair(it: MItem, module: Module): string {
   const {w, h} = it;
   const t = it.type ?? '直階段';
@@ -344,7 +344,9 @@ function stair(it: MItem, module: Module): string {
     }
     return `<path d="${d.join('')}" stroke="${WALL}" stroke-width="10"/>`;
   };
-  const arrow = (pts: [number, number][]) => {
+  // back＝上る向きを反対に（矢印を逆にたどる。どの種類の階段も）
+  const arrow = (line: [number, number][]) => {
+    const pts = it.back ? [...line].reverse() : line;
     const [ax, ay] = pts[pts.length - 2];
     const [bx, by] = pts[pts.length - 1];
     const ang = Math.atan2(by - ay, bx - ax);

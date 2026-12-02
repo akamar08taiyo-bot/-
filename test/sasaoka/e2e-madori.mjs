@@ -311,8 +311,15 @@ assert.match(await art(), /rotate\(90 /);
 for (const name of ['折返し階段', '折返し回り階段', 'L字階段', '回り階段', '直階段', '直階段（踊り場）', 'コ字階段', 'らせん階段', '外階段（3段）']) {
   assert.equal(await page.locator(`[data-madori-palette] button[aria-label="${name}"]`).count(), 1, name);
 }
+// 上る向きを反対に（ユーザーの指示「階段の向きを変えようと思っても変わらないことがあったので、帰れるようにしてほしい」2026-12-02）：直階段の矢印が逆向きに。
+// まっすぐの階段は左右反転しても形が同じなので、左右反転のボタンは出さない（曲がる階段だけ）
+assert.match(await art(), /M455 3458L455 291\.2/);
+await page.getByRole('button', {name: '⇅ 上る向きを反対に'}).click();
+assert.match(await art(), /M455 291\.2L455 3458/);
+assert.equal(await page.getByRole('button', {name: '⇆ 左右反転'}).count(), 0);
+await page.getByRole('combobox', {name: '種類'}).selectOption('L字階段');
 await page.getByRole('button', {name: '⇆ 左右反転'}).click();
-assert.match(await art(), /rotate\(90 [\d.]+ [\d.]+\) translate\(910 0\) scale\(-1 1\)/);
+assert.match(await art(), /rotate\(90 [\d.]+ [\d.]+\) translate\(1820 0\) scale\(-1 1\)/);
 await page.getByRole('combobox', {name: '種類'}).selectOption('らせん階段');
 assert.match(await art(), /<circle cx="910" cy="910" r="855.4"/);
 // 横手すりを一筆で L 字に（横へなぞって、角で下へ）
@@ -330,7 +337,7 @@ await tool('自在棒');
 await page.keyboard.press('Escape');
 assert.ok((await railPaths()).some((d) => /l9\d0 0L[\d.]+ [\d.]+$/.test(d)), `一筆の L 字 ${JSON.stringify(await railPaths())}`);
 await page.keyboard.press('Control+z');
-for (let i = 0; i < 7; i++) await page.keyboard.press('Control+z'); // 文字・通路・WC・階段・回す・左右反転・らせん階段
+for (let i = 0; i < 9; i++) await page.keyboard.press('Control+z'); // 文字・通路・WC・階段・回す・上る向き・L字階段・左右反転・らせん階段
 // ---------------- 部屋の描き方（描く道具の段の左。ユーザーの指示「この辺に枠がこみか頂点で図を書くかの選択をできるようにする。デフォルトは枠が込み。
 // はじめから開いた状態ではなく、自分で□のサイズを編集できるようにする（以前の使い方と同様）」2026-11-17）：
 // 初めは「□ 枠込み」。押しただけでは部屋を置かず（角も置かない）、ドラッグした大きさの四角を枠ごと置く

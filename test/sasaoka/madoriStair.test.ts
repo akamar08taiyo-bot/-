@@ -55,3 +55,15 @@ test('左右反転：四角の中で左右を入れかえる（回しても・�
   const m = cleanMadori({module: 910, snap: 2, floors: [{id: 'f', name: '1階', items: [it]}], optRev: 2})!;
   assert.equal(m.floors[0].items[0].flip, true);
 });
+
+test('上る向きを反対に（back）：矢印を逆にたどる（直階段は下向きに・L字は右から入って下へ）。回しても・読み直しても残る。階段のほかには残さない', () => {
+  const st: MItem = {id: 'b', kind: 'stair', type: '直階段', x: 0, y: 0, w: 910, h: 3640};
+  assert.ok(draw(st).includes('M455 3458L455 291.2'));
+  assert.ok(draw({...st, back: true}).includes('M455 291.2L455 3458'));
+  const l: MItem = {id: 'l', kind: 'stair', type: 'L字階段', x: 0, y: 0, w: 1820, h: 2730, back: true};
+  assert.ok(draw(l).includes('M1674.4 455L455 455L455 2593.5'), draw(l));
+  assert.equal(turnedItem(l, 455).back, true);
+  const m = cleanMadori({module: 910, snap: 2, floors: [{id: 'f', name: '1階', items: [l, {id: 'r', kind: 'room', type: '洋室', x: 0, y: 0, w: 910, h: 910, back: true}]}], optRev: 2})!;
+  assert.equal(m.floors[0].items[0].back, true);
+  assert.equal(m.floors[0].items[1].back, undefined);
+});

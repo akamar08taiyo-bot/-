@@ -201,6 +201,8 @@ export const STAIR_TYPES: {name: string; size: [number, number]}[] = [
   {name: 'らせん階段', size: [2, 2]},
   {name: '外階段（3段）', size: [1.5, 1]},
 ];
+/** まっすぐの階段（左右反転しても形が同じ。向きは「⇅ 上る向きを反対に」と「↻ 回す」で変える。2026-12-02） */
+export const STRAIGHT_STAIRS = new Set(['直階段', '直階段（踊り場）', '外階段（3段）']);
 
 /** 段差の解消（w×h mm） */
 export const STEP_TYPES: {name: string; w: number; h: number}[] = [
