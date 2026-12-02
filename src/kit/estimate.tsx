@@ -171,6 +171,63 @@ export function saveXlsx(doc: Partial<EstimateDoc>, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/** アプリの中の html2canvas・jsPDF（アプリが持っているものを渡す。この JS には入れない） */
+export type PdfLibs = {html2canvas: (el: HTMLElement, opt?: Record<string, unknown>) => Promise<HTMLCanvasElement>; jsPDF: new (opt?: Record<string, unknown>) => any};
+
+/**
+ * PDF を保存する（ダウンロード）。印刷と同じ紙（原本の印刷の余白の内側に、1ページずつ）を絵にして A4縦の PDF に。
+ * CSS の zoom は html2canvas が描けないので、紙を原寸（倍率 1）で描いてから絵にして、PDF の上で印刷と同じ大きさ・位置に置く
+ */
+export async function pdf(doc: Partial<EstimateDoc>, fileName: string, libs: PdfLibs, opt: {quality?: number; pixelRatio?: number} = {}): Promise<void> {
+  ensureCss();
+  const pages = estimateDocPreview(template(), normalize(doc as EstimateDoc & Record<string, unknown>));
+  const first = pages[0];
+  if (!first) return;
+  const scale = Math.min(INNER.w / (first.width + 36), INNER.h / (first.height + 36));
+  // 作っているあいだは「PDF を作っています」を上に重ねる（絵にする紙はその下）
+  const veil = document.createElement('div');
+  veil.className = 'tse-veil';
+  veil.textContent = 'PDF を作っています…';
+  const box = document.createElement('div');
+  box.className = 'tse-capture';
+  box.innerHTML = pages
+    .map((p) => `<div class="tse-sheet tse-cap">${renderToStaticMarkup(<ShinseiPages pages={[p]} missing={NONE} active={null} label={() => ''} onOpen={() => undefined} title="御見積書" print fixedScale={1} />)}</div>`)
+    .join('');
+  document.body.append(box, veil);
+  try {
+    fitTexts(box);
+    await document.fonts?.ready;
+    fitTexts(box);
+    // html2canvas は SVG を絵にするとき、<g> の線の色・太さを中の線に受け継がない（二重線＝題の下の線が消えた）・SVG の枠の外を切る（紙のいちばん下の線が消えた）ので、
+    // 絵にする写しだけ、線に色・太さを書き、SVG の枠を少し広げる（印刷の紙はそのまま）
+    for (const g of Array.from(box.querySelectorAll<SVGGElement>('svg g[stroke]')))
+      for (const l of Array.from(g.querySelectorAll('line'))) {
+        if (!l.getAttribute('stroke')) l.setAttribute('stroke', g.getAttribute('stroke') ?? '#000');
+        if (!l.getAttribute('stroke-width')) l.setAttribute('stroke-width', g.getAttribute('stroke-width') ?? '1');
+      }
+    for (const svg of Array.from(box.querySelectorAll<SVGSVGElement>('svg'))) {
+      svg.setAttribute('width', String(Number(svg.getAttribute('width')) + 4));
+      svg.setAttribute('height', String(Number(svg.getAttribute('height')) + 4));
+    }
+    const out = new libs.jsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
+    const sheets = Array.from(box.querySelectorAll<HTMLElement>('.tse-cap [role="group"]'));
+    for (const [i, el] of sheets.entries()) {
+      const canvas = await libs.html2canvas(el, {scale: (opt.pixelRatio ?? 3) * scale, backgroundColor: '#ffffff', logging: false, useCORS: true});
+      if (i > 0) out.addPage();
+      const w = (el.offsetWidth * scale) / MM;
+      const h = (el.offsetHeight * scale) / MM;
+      // 原本の印刷の余白（左 17mm・上 14mm）の所に、印刷と同じ大きさで
+      out.addImage(canvas.toDataURL('image/jpeg', opt.quality ?? 0.92), 'JPEG', 17, 14, w, h);
+    }
+    out.save(safeName(fileName || '御見積書').replace(/(\.pdf)?$/i, '.pdf'));
+  } finally {
+    box.remove();
+    veil.remove();
+  }
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 export type PrintOptions = {
   /** ページの題名（PDF に保存するときのファイル名の元。閉じると元に戻す） */
   title?: string;

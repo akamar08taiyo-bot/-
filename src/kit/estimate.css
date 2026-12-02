@@ -139,6 +139,35 @@
   border-width: 0;
 }
 
+/* PDF にするときの紙（原寸で描いて絵にする。画面では「PDF を作っています」の下） */
+.tse-capture {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147482000;
+  pointer-events: none;
+}
+.tse-sheet.tse-cap {
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  overflow: visible;
+  background: none;
+}
+.tse-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f4c5c;
+  font: 700 18px 'Yu Gothic UI', 'Meiryo', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+}
+
 /* ---------------------------------------------------------------- 印刷するとき */
 @media print {
   @page {
