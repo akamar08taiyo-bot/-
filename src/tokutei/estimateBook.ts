@@ -530,7 +530,7 @@ export function estimatePreview(template: Files, all: Sale, s: Settings): PvPage
 }
 
 /**
- * 保存する名前（ユーザーの指示「保存のときの名前は、木村 米子様 販売見積書 とする」2026-10-26。前は「御見積書_木村　米子様」）：「山田 花子様 販売見積書」。
+ * 保存する名前（ユーザーの指示「保存のときの名前は、〇〇様 販売見積書 とする」2026-10-26。前は「御見積書_〇〇様」）：「山田 花子様 販売見積書」。
  * 名前の中のすき間（全角・半角）は半角1つに。お客様名がなければ「販売見積書」。Excel は .xlsx を付け、印刷の PDF（PrintView の題名）も同じ名前
  */
 export function estimateBaseName(sale: Pick<Sale, 'customer'>): string {
