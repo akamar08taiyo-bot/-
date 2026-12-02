@@ -52,7 +52,7 @@ test('請求書の消費税：前の版の設定（様邸ごと）は「すべ�
   assert.equal(cleanSettings({}).totalTaxRounding, 'floor');
   // 新しい版で保存した設定は、選んだまま
   assert.equal(cleanSettings({invoiceTaxMode: 'perJob', rev: 2}).invoiceTaxMode, 'perJob');
-  assert.equal(cleanSettings({rev: 1}).rev, 6);
+  assert.equal(cleanSettings({rev: 1}).rev, 7);
 });
 
 test('見積の設定：最初は定価×0.8・諸経費10%・施工費1時間2,500円・書式は苅田町・行橋市・みやこ町用', () => {
@@ -302,7 +302,11 @@ test('「手摺」ではなく「手すり」（ユーザーの指示）：施�
 test('箇所の候補は写真の用紙の改修箇所の名前（ユーザーの指示）。前の版の初期値のままなら新しい候補に、自分で直した候補はそのまま', () => {
   assert.deepEqual(cleanSettings(undefined).placePresets, DEFAULT_PLACES);
   assert.deepEqual(cleanSettings({rev: 4, placePresets: OLD_DEFAULT_PLACES}).placePresets, DEFAULT_PLACES);
-  assert.deepEqual(cleanSettings({rev: 4, placePresets: ['玄関', '自分の箇所']}).placePresets, ['玄関', '自分の箇所']);
+  assert.deepEqual(cleanSettings({rev: 4, placePresets: ['玄関', '自分の箇所']}).placePresets, ['玄関', '自分の箇所', '勝手口']); // 版7で勝手口を足す
+  // 版7（2026-12-02）：前の初期値（勝手口なし）にも自分で直した候補にも、勝手口を最後に足す。版7からは消したら消えたまま
+  assert.deepEqual(cleanSettings({rev: 6, placePresets: DEFAULT_PLACES.slice(0, -1)}).placePresets, DEFAULT_PLACES);
+  assert.deepEqual(cleanSettings({rev: 6, placePresets: ['勝手口', '玄関']}).placePresets, ['勝手口', '玄関']);
+  assert.deepEqual(cleanSettings({rev: 7, placePresets: ['玄関']}).placePresets, ['玄関']);
   assert.deepEqual(cleanSettings({rev: 5, placePresets: OLD_DEFAULT_PLACES}).placePresets, OLD_DEFAULT_PLACES); // 新しい版で選び直したもの
 });
 

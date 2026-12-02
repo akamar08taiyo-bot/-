@@ -642,6 +642,9 @@ export function cleanSettings(raw: unknown): Settings {
   if (numv(raw.rev, 1) < 5 && s.placePresets.join('\n') === OLD_DEFAULT_PLACES.join('\n')) s.placePresets = DEFAULT_PLACES;
   // 版6より前の設定：前の初期値の請求先「笹岡工務店」は空にする（画面は「工務店」。笹岡工務店にしたいときは設定で入れる。ユーザーの指示 2026-11-03）
   if (numv(raw.rev, 1) < 6 && s.clientName.trim() === '笹岡工務店') s.clientName = '';
+  // 版7より前の設定：箇所の候補に「勝手口」がなければ最後に足す（ユーザーの指示「勝手口もリストに加える」2026-12-02。自分で直した候補にも足す。
+  // 版7からは設定で消せば消えたまま）
+  if (numv(raw.rev, 1) < 7 && !s.placePresets.includes('勝手口')) s.placePresets = [...s.placePresets, '勝手口'];
   s.rev = SETTINGS_REV;
   return s;
 }

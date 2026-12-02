@@ -1375,10 +1375,10 @@ assert.deepEqual([await listDate('改修前').inputValue(), await listDate('改�
 // 改修の内容：箇所を足して、手すりは長さ・高さ、段差の解消は幅・奥行・高さ（ユーザーの指示の書き方）。
 // 箇所を足すと、その箇所の長さの欄にすぐ打ち込める（ユーザーの指示「廊下、玄関など選択すると、長さの部分をすぐに入力できるようにする」）
 const where = () => page.evaluate(() => [document.activeElement?.closest('[role="listitem"]')?.getAttribute('aria-label'), document.activeElement?.getAttribute('aria-label')]);
-// 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 箇所を足す」、候補は写真の用紙の改修箇所の順＋そのほか
+// 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 箇所を足す」、候補は写真の用紙の改修箇所の順＋勝手口（2026-12-02）＋そのほか
 const placeSelect = works.getByRole('combobox', {name: '箇所を足す'});
 assert.equal(await works.getByRole('button', {name: /^＋ /}).count(), 0);
-assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 箇所を足す', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', 'そのほか（名前を打つ）']);
+assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 箇所を足す', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', '勝手口', 'そのほか（名前を打つ）']);
 await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
 assert.deepEqual(await where(), ['①玄関', '長さ（mm）']);
 await page.keyboard.type('800');

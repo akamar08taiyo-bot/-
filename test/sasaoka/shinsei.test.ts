@@ -262,9 +262,10 @@ test('箇所の候補（箇所を足す・改修場所の候補）は、苅田�
     .find((t) => t.includes('□廊下'))!;
   const labels = boxLabels(text);
   assert.equal(labels.at(-1)?.replace(/[（）\s　]/g, ''), 'その他');
-  assert.deepEqual(DEFAULT_PLACES, labels.slice(0, -1));
-  // どの候補も、その写真の用紙の□に当たる
-  assert.deepEqual(DEFAULT_PLACES.map((name) => placeBox(labels, name)), DEFAULT_PLACES.map((_, i) => i));
+  // 最後の「勝手口」は□にない（その他の所に「■勝手口」と書く。ユーザーの指示「勝手口もリストに加える」2026-12-02）
+  assert.deepEqual(DEFAULT_PLACES, [...labels.slice(0, -1), '勝手口']);
+  // どの候補も、その写真の用紙の□に当たる（勝手口は当たらない＝その他）
+  assert.deepEqual(DEFAULT_PLACES.map((name) => placeBox(labels, name)), [...labels.slice(0, -1).map((_, i) => i), null]);
 });
 
 test('みやこ町の写真の用紙の撮影日：原本の「撮影日」のうしろに日付（改修前 D7・改修後 D32）。日付のない写真番号もほかの写真と同じ日。広域連合は書かない', () => {
