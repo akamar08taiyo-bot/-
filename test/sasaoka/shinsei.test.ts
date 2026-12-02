@@ -13,6 +13,8 @@ import {NO_RIYU, shinseiBookValues} from '../../src/sasaoka/riyu.ts';
 import {printLabels, shinseiPreview} from '../../src/sasaoka/shinseiPreview.ts';
 import type {PvPage} from '../../src/sasaoka/shinseiPreview.ts';
 import {cleanSettings} from '../../src/sasaoka/storage.ts';
+import {cleanMarks} from '../../src/sasaoka/photoMarks.ts';
+import {TEXTURES, textureColor, texturePng} from '../../src/sasaoka/textures.ts';
 import type {Insurer, Job, PhotoMark, Place, Row, ShinseiInfo, ShinseiMarks} from '../../src/sasaoka/types.ts';
 
 const RATES = {estimateRate: 0.8, estimateLaborRate: 1.5, estimateOverheadRate: 0.1, taxRate: 0.1};
@@ -1167,6 +1169,44 @@ test('手書きの線・補強板（Excel）：Excel のフリーフォーム（
   const text = anchors[at + 3];
   assert.match(text, /<a:rPr lang="ja-JP" altLang="en-US" sz="1100"><a:solidFill><a:srgbClr val="FF0000"\/><\/a:solidFill><a:latin typeface="メイリオ"\/><a:ea typeface="メイリオ"\/><a:cs typeface="メイリオ"\/><\/a:rPr><a:t>①<\/a:t>/);
   assert.match(text, /<a:endParaRPr lang="ja-JP" altLang="en-US" sz="1100"><a:latin typeface="メイリオ"\/><a:ea typeface="メイリオ"\/><a:cs typeface="メイリオ"\/><\/a:endParaRPr>/);
+});
+
+test('塗りつぶしのテクスチャ（Excel）：四角（閉じた形）・長方形を木目で塗ると、テクスチャの PNG を1回だけ入れて敷きつめる（blipFill の tile）', () => {
+  // ユーザーの指示「こんな感じの塗りつぶしの選択肢をあたえる」（2026-12-02。Excel の「図形の塗りつぶし → テクスチャ」）
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 7, 0xff, 0xd9]);
+  const base = {width: 2, dash: 'solid', size: 11, color: '000000', line: 'FFFF00'} as const;
+  const quad: [number, number][] = [[0, 0], [1, 0.1], [0.9, 1], [0.1, 0.9], [0, 0]];
+  const marks: PhotoMark[] = [
+    {...base, id: 'q', kind: 'pen', x1: 0.1, y1: 0.1, x2: 0.5, y2: 0.3, fill: textureColor('wood'), tex: 'wood', pts: quad},
+    {...base, id: 'r', kind: 'rect', x1: 0.6, y1: 0.6, x2: 0.9, y2: 0.8, fill: textureColor('wood'), tex: 'wood'},
+    {...base, id: 'o', kind: 'pen', x1: 0.1, y1: 0.5, x2: 0.4, y2: 0.6, fill: textureColor('wood'), tex: 'wood', pts: [[0, 0], [1, 1]]}, // 開いた線は塗らない
+  ];
+  const j = job({insurer: 'kanda'});
+  const files = unzipSync(fillShinsei(KANDA, SHINSEI.kanda!, {...shinseiValues(j, RATES), photoImages: {1: {before: {bytes: jpeg, w: 1600, h: 1200, marks}}}}));
+  const drawing = drawingPath(files, '1 ')!;
+  const anchors = anchorsOf(strFromU8(files[drawing]));
+  const at = anchors.findIndex((a) => a.includes('<xdr:pic>'));
+  const [q, r, o] = anchors.slice(at + 1, at + 4);
+  const blip = /<a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="(rId\d+)"\/><a:srcRect\/><a:tile tx="0" ty="0" sx="50000" sy="50000" flip="none" algn="tl"\/><\/a:blipFill>/;
+  const [rq, rr] = [blip.exec(q)?.[1], blip.exec(r)?.[1]];
+  assert.ok(rq && rr && rq === rr, `${q}\n${r}`); // 同じテクスチャは同じ絵
+  assert.doesNotMatch(q, /fill="none">/); // 四角の線の形も塗る
+  assert.match(o, /<a:noFill\/>/);
+  const rels = strFromU8(files[drawing.replace(/([^/]+)$/, '_rels/$1.rels')]);
+  const target = new RegExp(`Id="${rq}"[^>]*Target="\\.\\./media/(image\\d+\\.png)"`).exec(rels)?.[1];
+  assert.ok(target, rels);
+  assert.deepEqual(files[`xl/media/${target}`], texturePng('wood'));
+  assert.match(strFromU8(files['[Content_Types].xml']), /<Default Extension="png" ContentType="image\/png"\/>/);
+  // PNG（128×128・RGB）。同じテクスチャはいつも同じ絵・平均の色
+  const png = texturePng('wood');
+  assert.deepEqual([...png.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(new DataView(png.buffer, png.byteOffset).getUint32(16), 128);
+  assert.match(textureColor('wood'), /^[0-9A-F]{6}$/);
+  assert.equal(TEXTURES.length, 12);
+  // 書き込みをそろえるとき：塗れる図形で色があるときだけテクスチャを残す
+  const cleaned = cleanMarks(marks);
+  assert.deepEqual(cleaned.map((m) => m.tex ?? ''), ['wood', 'wood', '']);
+  assert.equal(cleanMarks([{...marks[1], tex: 'nothing'}])[0].tex, undefined);
 });
 
 test('平面図の図：表題と工事内容のあいだの範囲に、縦横の比のまま・範囲に収まるだけ大きく貼る（図形のいちばんうしろ）。図がなければ貼らない（4つの保険者）', () => {

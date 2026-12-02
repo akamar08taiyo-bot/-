@@ -53,6 +53,8 @@ import {
 import type {MarkBox, MarkStyle} from '../photoMarks.ts';
 import type {PhotoMark, PhotoMarkDash} from '../types.ts';
 import {MarkLayer, markTextCss} from './MarkLayer.tsx';
+import {TEXTURES, textureColor, textureUrl} from '../textures.ts';
+import type {TextureId} from '../textures.ts';
 
 type Pt = {x: number; y: number};
 type Tool = 'pen' | 'poly' | 'quad' | 'line' | 'arrow' | 'arrow2' | 'rect' | 'ellipse' | 'text' | 'board' | 'num' | 'eraser' | PlanTool;
@@ -671,7 +673,7 @@ export function PhotoMarkEditor({
     if (ids.size) {
       const next = marks.map((m) => {
         if (!ids.has(m.id)) return m;
-        const {fill: _fill, ...forLine} = patch; // 直線・手書きの線（開いた線）に塗りつぶしはない。四角・閉じた折れ線は塗れる（canFill。2026-12-02）
+        const {fill: _fill, tex: _tex, ...forLine} = patch; // 直線・手書きの線（開いた線）に塗りつぶし・テクスチャはない。四角・閉じた折れ線は塗れる（canFill。2026-12-02）
         const n = {...m, ...(canFill(m) ? patch : forLine)} as PhotoMark;
         return n.kind === 'text' && (patch.size !== undefined || patch.bold !== undefined || patch.font !== undefined) ? fitText(n) : n;
       });
@@ -684,7 +686,7 @@ export function PhotoMarkEditor({
     // 塗りつぶしは、選んだ図形を塗ったときは覚えない（次の枠囲みまで塗りつぶされて写真が隠れないように）。何も選ばずに選んだときだけ、次に描く図形に。
     // 線の色も同じ（選んだ図形を茶色にしても、次に描く線は黄色のまま。ユーザーの指示「デフォルトの色は黄色にする」2026-12-02。前はベースプレートを茶色にすると
     // 次の線も茶色になった）
-    const {fill: _f, line: _l, ...keep} = patch;
+    const {fill: _f, line: _l, tex: _t, ...keep} = patch;
     const remember = ids.size ? keep : patch;
     setStyles((s) => {
       const out = Object.fromEntries((Object.keys(s) as StyleKey[]).map((key) => [key, kinds.has(key) ? {...s[key], ...remember} : s[key]])) as Styles;
@@ -1122,6 +1124,7 @@ export function PhotoMarkEditor({
       width: st.width,
       dash: st.dash,
       fill: kind === 'line' || kind === 'pen' ? '' : st.fill,
+      ...(kind !== 'line' && kind !== 'pen' && st.fill && st.tex ? {tex: st.tex} : {}),
       size: st.size,
       color: st.color,
       ...(st.bold ? {bold: true} : {}),
@@ -1823,6 +1826,7 @@ export function PhotoMarkEditor({
   const fontStyle = styles[tool === 'num' ? 'num' : 'text'];
   const lineStyle = first ?? {...toolStyle};
   const fillValue = first ? first.fill : toolStyle.fill;
+  const texValue = (first ? first.tex : toolStyle.tex) || ''; // 塗りつぶしのテクスチャ（木目など。textures.ts）
   const lineValue = first ? first.line : toolStyle.line;
   const widthValue = first ? first.width : toolStyle.width;
   const dashValue: PhotoMarkDash = first ? first.dash : toolStyle.dash;
@@ -1860,7 +1864,7 @@ export function PhotoMarkEditor({
   const lineSel = selected.some((m) => m.kind === 'line');
   /** 色のメニューで選んだ：選んだ図形とこれから描く図形に。ボタンの下の色もその色に（なしは除く） */
   const pickColor = (what: 'fill' | 'line' | 'color', c: string) => {
-    restyle({[what]: c}, what === 'color' ? 'text' : 'shape');
+    restyle(what === 'fill' ? {fill: c, tex: undefined} : {[what]: c}, what === 'color' ? 'text' : 'shape'); // 色を選んだらテクスチャはやめる
     if (c) setRecent((r) => ({...r, [what]: c}));
     setMenu(null);
   };
@@ -2287,18 +2291,36 @@ export function PhotoMarkEditor({
       type="button"
       aria-label={`塗りつぶし ${name}`}
       title={name}
-      aria-pressed={fillValue === hex}
+      aria-pressed={fillValue === hex && !texValue}
       disabled={selected.length > 0 && selected.every((m) => !canFill(m))}
       onClick={() => {
-        restyle({fill: hex}, 'shape');
+        restyle({fill: hex, tex: undefined}, 'shape'); // 色を選んだらテクスチャはやめる
         if (hex) setRecent((r) => ({...r, fill: hex}));
       }}
-      className={`relative h-8 w-8 shrink-0 touch-manipulation overflow-hidden rounded border border-slate-300 disabled:opacity-35 ${fillValue === hex ? 'outline outline-2 outline-offset-1 outline-emerald-600' : ''}`}
+      className={`relative h-8 w-8 shrink-0 touch-manipulation overflow-hidden rounded border border-slate-300 disabled:opacity-35 ${fillValue === hex && !texValue ? 'outline outline-2 outline-offset-1 outline-emerald-600' : ''}`}
       style={{background: hex ? `#${hex}` : 'white'}}
     >
       {!hex && <span className="absolute left-1/2 top-[-4px] h-10 w-0.5 -translate-x-1/2 rotate-45 bg-red-500" />}
     </button>
   ));
+  // 塗りつぶしのテクスチャ（木目・コルク・大理石など。ユーザーの指示「こんな感じの塗りつぶしの選択肢をあたえる」2026-12-02＝Excel の「図形の塗りつぶし → テクスチャ」。
+  // ベースプレートを木目で塗る）。押すと選んだ図形（四角・閉じた折れ線・長方形・楕円など）を、そのテクスチャで敷きつめて塗る
+  const fillDisabled = selected.length > 0 && selected.every((m) => !canFill(m));
+  const pickTexture = (t: TextureId) => restyle({fill: textureColor(t), tex: t}, 'shape');
+  const textureButton = (t: (typeof TEXTURES)[number], size: string) => (
+    <button
+      key={t.id}
+      type="button"
+      aria-label={`テクスチャ ${t.name}`}
+      title={t.name}
+      aria-pressed={texValue === t.id}
+      disabled={fillDisabled}
+      onClick={() => pickTexture(t.id)}
+      className={`${size} shrink-0 touch-manipulation rounded border border-slate-300 bg-cover disabled:opacity-35 ${texValue === t.id ? 'outline outline-2 outline-offset-1 outline-emerald-600' : ''}`}
+      style={{backgroundImage: `url(${textureUrl(t.id)})`, backgroundSize: '64px 64px'}}
+    />
+  );
+  const textureButtons = TEXTURES.map((t) => textureButton(t, 'h-8 w-8'));
   const textColorButtons = PANEL_COLORS.map(([hex, name]) => (
     <button
       key={hex}
@@ -2451,7 +2473,7 @@ export function PhotoMarkEditor({
             </Group>
             <Group label="図形のスタイル">
               <div className="flex flex-col">
-                {split('fill', '図形の塗りつぶし', <Icon name="fill" color={recent.fill ? `#${recent.fill}` : ''} />, () => restyle({fill: recent.fill}, 'shape'), selected.length > 0 && selected.every((m) => m.kind === 'line'))}
+                {split('fill', '図形の塗りつぶし', <Icon name="fill" color={recent.fill ? `#${recent.fill}` : ''} />, () => restyle({fill: recent.fill, tex: undefined}, 'shape'), fillDisabled)}
                 {split('line', '図形の枠線', <Icon name="outline" color={recent.line ? `#${recent.line}` : ''} />, () => restyle({line: recent.line}, 'shape'))}
               </div>
             </Group>
@@ -2545,6 +2567,7 @@ export function PhotoMarkEditor({
             <PanelSection label="線の太さ">{lineWidthButtons}</PanelSection>
             <PanelSection label="線の種類">{dashButtons}</PanelSection>
             <PanelSection label="塗りつぶし">{fillButtons}</PanelSection>
+            <PanelSection label="テクスチャ">{textureButtons}</PanelSection>
             <PanelSection label="文字の色">{textColorButtons}</PanelSection>
           </div>
           {/* スマホ：今の色・太さのボタンを1段に（横に動かさなくても見える。ユーザーの指示「携帯版 色と太さに関しては、閉じた状態でもいいので、
@@ -2577,6 +2600,9 @@ export function PhotoMarkEditor({
                     </PanelSection>
                     <PanelSection label="塗りつぶし" wrap>
                       {fillButtons}
+                    </PanelSection>
+                    <PanelSection label="テクスチャ" wrap>
+                      {textureButtons}
                     </PanelSection>
                     <PanelSection label="文字の色" wrap>
                       {textColorButtons}
@@ -2800,7 +2826,24 @@ export function PhotoMarkEditor({
       </div>
       {/* メニュー */}
       {menu?.name === 'fill' &&
-        menuBox(<ColorPicker value={fillValue} none="塗りつぶしなし" onPick={(c) => pickColor('fill', c)} />, '図形の塗りつぶし', true)}
+        menuBox(
+          <div>
+            <ColorPicker value={texValue ? '-' : fillValue} none="塗りつぶしなし" onPick={(c) => pickColor('fill', c)} />
+            {/* テクスチャ（Excel の「図形の塗りつぶし → テクスチャ」と同じく4つずつ。2026-12-02） */}
+            <div role="group" aria-label="テクスチャ" className="mt-1 border-t border-slate-200 px-1 pt-1.5 text-[12px]">
+              <div className="pb-1 font-medium text-slate-600">テクスチャ</div>
+              <div className="grid w-[236px] grid-cols-4 gap-1.5">
+                {TEXTURES.map((t) => (
+                  <span key={t.id} onClick={() => setMenu(null)} className="contents">
+                    {textureButton(t, 'h-[52px] w-[52px]')}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>,
+          '図形の塗りつぶし',
+          true,
+        )}
       {menu?.name === 'color' && menuBox(<ColorPicker value={fontColor} onPick={(c) => pickColor('color', c)} />, '文字の色', true)}
       {menu?.name === 'line' &&
         menuBox(

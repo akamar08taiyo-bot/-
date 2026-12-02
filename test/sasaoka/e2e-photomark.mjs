@@ -566,6 +566,23 @@ await page.screenshot({path: path.join(outDir, 'mark-04c-quad.png')});
   // 戻るで塗る前に（あとの「戻る」で四角を消す確かめのため、戻る・進むの並びを増やさない）
   await dlg.getByRole('button', {name: '戻る', exact: true}).click();
   assert.equal((await svgOf(4, 'polyline')).fill, 'none');
+  // テクスチャ（木目など。ユーザーの指示「こんな感じの塗りつぶしの選択肢をあたえる」2026-12-02＝Excel の「図形の塗りつぶし → テクスチャ」）：
+  // 左の「テクスチャ」の木目 → 四角が木目の絵で敷きつめて塗られる（SVG の pattern）。上の「図形の塗りつぶし ▼」にも同じテクスチャ → 戻るで戻す
+  await dlg.getByRole('button', {name: 'テクスチャ 木目', exact: true}).first().click();
+  const wood = await svgOf(4, 'polyline');
+  assert.match(wood.fill, /^url\(#tx/);
+  assert.equal(await marks().nth(4).locator('pattern image').count(), 1);
+  assert.match(await marks().nth(4).locator('pattern image').getAttribute('href'), /^data:image\/png;base64,/);
+  await page.screenshot({path: path.join(outDir, 'mark-04c3-quad-wood.png')});
+  await ribbon.getByRole('button', {name: '図形の塗りつぶしの一覧'}).click();
+  const fillMenu = page.getByRole('menu', {name: '図形の塗りつぶし'});
+  assert.equal(await fillMenu.getByRole('group', {name: 'テクスチャ'}).getByRole('button').count(), 12);
+  assert.equal(await fillMenu.getByRole('button', {name: 'テクスチャ 木目', exact: true}).getAttribute('aria-pressed'), 'true');
+  await page.screenshot({path: path.join(outDir, 'mark-04c4-fill-menu.png')});
+  await page.mouse.click(3, 3); // メニューの外を押して閉じる
+  await fillMenu.waitFor({state: 'detached'});
+  await dlg.getByRole('button', {name: '戻る', exact: true}).click();
+  assert.equal((await svgOf(4, 'polyline')).fill, 'none');
 }
 // 「選択」にして、描いた四角（選んだまま）の中の、線のない所を押してドラッグ：そのまま動く（折れ線のままだと中を押すと次の線を描く。ユーザーの指示「この図形を、そのまま位置の変更をできるようにする」2026-10-29。
 // 前は細い線の上を押さないとつかめず、中を押すと選ぶのが外れた）。戻るで戻る
