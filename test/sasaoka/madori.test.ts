@@ -334,8 +334,8 @@ test('部屋の一覧の2段目は英語の略称（廊下・L・K・DK・LDK・
 test('床面積：屋外・バルコニーと、ほかの部屋の中に描いた部屋は数えない', () => {
   const items = [room('a', 0, 0, 4 * M, 4 * M), room('in', 0, 0, M, M, '収納'), room('b', 4 * M, 0, 4 * M, M, 'バルコニー'), room('c', 0, 4 * M, M, M, 'トイレ')];
   assert.equal(floorArea(items), Math.round(((16 + 1) * M * M) / 1e4) / 100);
-  // 道路・駐車場・ベランダも外（2026-11-11。道路を一覧に足したとき）
-  const out = ['道路', '駐車場', 'ベランダ'].map((t, i) => room(`o${i}`, 10 * M, i * 5 * M, 8 * M, 4 * M, t));
+  // 道路・駐車場・ベランダも外（2026-11-11。道路を一覧に足したとき）・玄関アプローチも外（2026-12-02）
+  const out = ['道路', '駐車場', 'ベランダ', '玄関アプローチ'].map((t, i) => room(`o${i}`, 10 * M, i * 5 * M, 8 * M, 4 * M, t));
   assert.equal(floorArea([...items, ...out]), floorArea(items));
 });
 

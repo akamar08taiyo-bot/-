@@ -52,6 +52,7 @@ export const ROOM_TYPES: RoomType[] = [
   {name: '寝室', finish: 'floor', size: [3, 4], tone: TONE.live, row: 1},
   {name: '床の間', finish: 'wood', size: [1, 0.5], tone: TONE.store, row: 1},
   {name: '広縁', finish: 'floor', size: [1, 3], tone: TONE.store, row: 1},
+  {name: '縁側', finish: 'floor', size: [1, 3], tone: TONE.store, row: 1}, // ユーザーの指示「縁側も作成する」2026-12-02（広縁と同じ板の柄・色。1×3マス）
   {name: '応接間', finish: 'floor', size: [3, 4], tone: TONE.live, row: 1}, // ユーザーの指示「応接間をいれる」2026-11-10
   {name: '収納', finish: 'plain', size: [1, 1], tone: TONE.store, row: 1},
   {name: '廊下', finish: 'floor', size: [1, 3], tone: TONE.hall, row: 2},
@@ -74,6 +75,8 @@ export const ROOM_TYPES: RoomType[] = [
   {name: '駐車場', finish: 'doma', size: [3, 6], tone: TONE.out, row: 4},
   {name: 'テラス', finish: 'tile', size: [3, 1], tone: TONE.out, row: 4},
   {name: '道路', finish: 'doma', size: [8, 4], tone: TONE.out, row: 4}, // ユーザーの指示「箇所の中に道路もいれる」2026-11-11（玄関～道路の手すり・スロープの位置を描くため。幅4マス＝約3.6m）
+  // ユーザーの指示「玄関アプローチもつくる」2026-12-02（一覧の道路の右の空いた所に赤い枠。玄関から道路までの外の通路＝土間の柄・外の色。1×3マス）
+  {name: '玄関アプローチ', finish: 'doma', size: [1, 3], tone: TONE.out, row: 4},
   // 一覧に出さない前の種類（2026-11-09 の一覧。前に描いた部屋のため）
   {name: 'シューズクローク', finish: 'floor', size: [1, 1], tone: TONE.entry, hidden: true},
   {name: '主寝室', finish: 'floor', size: [4, 4], tone: TONE.live, hidden: true},
@@ -105,7 +108,7 @@ export const roomColor = (type?: string): {key: ToneKey | 'base'; fill: string; 
 };
 
 /** 一覧のボタンに出す短い名前（マイホームクラウドと同じく、長い名前は小さく2行） */
-export const ROOM_SHORT: Record<string, string> = {シューズクローク: 'シューズ\nクローク', ファミリールーム: 'ファミリー\nルーム', 洗面脱衣室: '洗面\n脱衣室', シャワールーム: 'シャワー\nルーム', ユーティリティ: 'ユーティ\nリティ', ウォークインクローゼット: 'ウォークイン\nクローゼット', 小屋裏収納: '小屋裏\n収納'};
+export const ROOM_SHORT: Record<string, string> = {シューズクローク: 'シューズ\nクローク', ファミリールーム: 'ファミリー\nルーム', 洗面脱衣室: '洗面\n脱衣室', シャワールーム: 'シャワー\nルーム', ユーティリティ: 'ユーティ\nリティ', 玄関アプローチ: '玄関\nアプローチ', ウォークインクローゼット: 'ウォークイン\nクローゼット', 小屋裏収納: '小屋裏\n収納'};
 
 /** 間口の建具（w＝開口の幅 mm。マイホームクラウドの「開口」と同じ並び。ユーザーの指示「間口を選択したら」2026-11-10） */
 export const DOOR_TYPES: {name: string; w: number}[] = [
