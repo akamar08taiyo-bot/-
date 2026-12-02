@@ -10,9 +10,20 @@ export const initializeApp = (options, name = '[DEFAULT]') => { const a = {name,
 `;
 
 const AUTH = `
-let user = null;
+// Google のログイン（にせ）。ログインしている人は localStorage の __fakeGoogleUser（開き直しても続く。本物の端末に保存するログインのまね）。
+// 「Google でログイン」でログインする人は __fakeGoogleLogin（なければ見本の人）
+const KEY = '__fakeGoogleUser';
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+let user = read(KEY);
 export const getAuth = () => ({ get currentUser() { return user; }, authStateReady: async () => {} });
-export const signInAnonymously = async () => { user = {uid: 'anon-' + Math.random().toString(36).slice(2), isAnonymous: true}; return {user}; };
+export class GoogleAuthProvider { setCustomParameters() {} }
+export const signInWithPopup = async () => {
+  user = read('__fakeGoogleLogin') || {uid: 'g-mihon', email: 'mihon@example.com', displayName: '見本 太郎', providerData: [{providerId: 'google.com'}]};
+  localStorage.setItem(KEY, JSON.stringify(user));
+  return {user};
+};
+export const signOut = async () => { user = null; localStorage.removeItem(KEY); };
+export const signInAnonymously = async () => { user = {uid: 'anon-' + Math.random().toString(36).slice(2), isAnonymous: true, providerData: []}; return {user}; };
 `;
 
 const FIRESTORE = `
@@ -96,6 +107,9 @@ export function onSnapshot(q, next, error) {
 }
 `;
 
+/** 見本の Google のアカウント（テストでは承認済みにしておく） */
+export const MEMBER = {uid: 'g-mihon', email: 'mihon@example.com', displayName: '見本 太郎', providerData: [{providerId: 'google.com'}]};
+
 /** テストの中のクラウド（いくつもの端末で共有）。docs：'artifacts/…/jobs/id' → {rev, created, data（ブラウザから届いた形）} */
 export function fakeCloud() {
   const docs = new Map();
@@ -130,6 +144,9 @@ export function fakeCloud() {
       case 'set':
         put(body.path, body.data);
         state.writes++;
+        return {result: true};
+      case 'delete':
+        if (docs.delete(body.path)) rev++;
         return {result: true};
       case 'count':
         return {result: [...docs].filter(([p, d]) => inColl(p, body.path) && match(d.data, body.conds)).length};

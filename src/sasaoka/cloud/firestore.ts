@@ -1,6 +1,7 @@
 // 常時同期のクラウド：受注残・進捗管理（solar-silver-progress-app）と同じ Firebase の Firestore（ユーザーの指示「受注残管理アプリみたいに、常時同期させる」2026-11-01）。
 // 部品（Firebase の JavaScript）は受注残・進捗管理と同じ版を、同期を始めたときだけ gstatic から読む（アプリの大きさを増やさない。テストでは手元のにせものに差しかえる）。
-// ログインは受注残・進捗管理と同じく匿名。置き場所は artifacts/<合言葉から作った名前>/public/data/ の下（受注残・進捗管理と同じ形）で、中身はみな暗号（cloud/crypto.ts）。
+// ログインは受注残・進捗管理と同じ Google アカウント（同じ端末なら、どちらかで一度ログインすれば両方で使える）。使えるのは管理者が承認した人（members/<メール>）だけで、
+// Firestore のルールが確かめる。申請は accessRequests/<メール>（受注残・進捗管理の「利用者の管理」で承認する）。置き場所は artifacts/<合言葉から作った名前>/public/data/ の下（受注残・進捗管理と同じ形）で、中身はみな暗号（cloud/crypto.ts）。
 //   jobs/<様邸の id>・sales/<特定福祉用具の案件の id>・keys/<まとまり>：{ver, at（クラウドの時計）, del, v（暗号）}
 //   photos/<写真の番号>：{w, h, type, parts, at}（写真の大きさだけ）、photoParts/<写真の番号>~<0,1,…>：{v（暗号の一部。1件の上限 1MiB に入るよう 700KB ずつ）}
 
@@ -18,8 +19,8 @@ export const FIREBASE_CONFIG = {
   messagingSenderId: '1021858690729',
   appId: '1:1021858690729:web:eb0e263f8f27fe7aaf5bb8',
 };
-/** このアプリの Firebase の名前（同じページのほかの Firebase とまぎれないように） */
-const APP_NAME = 'taiyo-jutaku-cloud';
+/** 受注残・進捗管理と同じ既定の名前にする（同じサイト・同じ名前なら、ログインがこの端末で共有される） */
+const APP_NAME = '[DEFAULT]';
 const PART = 700_000;
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- gstatic から読む部品には型がない */
@@ -38,14 +39,66 @@ function loadLibs() {
 
 const millis = (v: Any): number => (v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : 0);
 
-/** Firestore につなぐ（匿名でログイン）。space は合言葉から作った置き場所の名前 */
-export async function connectFirestore(space: string): Promise<Remote> {
+async function authOf() {
   const {app: A, auth: Au, fs: F} = await loadLibs();
-  const app = A.getApps().find((x: Any) => x.name === APP_NAME) ?? A.initializeApp(FIREBASE_CONFIG, APP_NAME);
+  const app = A.getApps().find((x: Any) => x.name === APP_NAME) ?? A.initializeApp(FIREBASE_CONFIG);
   const auth = Au.getAuth(app);
-  // 前に匿名でログインしていれば、そのまま使う（開くたびに新しい匿名の人を作らない）
   if (typeof auth.authStateReady === 'function') await auth.authStateReady();
-  if (!auth.currentUser) await Au.signInAnonymously(auth);
+  return {app, auth, Au, F};
+}
+const googleOf = (u: Any): CloudUser | null =>
+  u && u.email && (u.providerData || []).some((p: Any) => p?.providerId === 'google.com') ? {email: String(u.email), name: String(u.displayName || '')} : null;
+
+/** ログインしている Google のアカウント（なければ null。前の版の匿名ログインは外す） */
+export type CloudUser = {email: string; name: string};
+export async function cloudUser(): Promise<CloudUser | null> {
+  const {auth, Au} = await authOf();
+  const g = googleOf(auth.currentUser);
+  if (!g && auth.currentUser) await Au.signOut(auth).catch(() => undefined);
+  return g;
+}
+/** 「Google でログイン」（小さな画面で選ぶ） */
+export async function googleLogin(): Promise<CloudUser | null> {
+  const {auth, Au} = await authOf();
+  const provider = new Au.GoogleAuthProvider();
+  provider.setCustomParameters?.({prompt: 'select_account'});
+  const r = await Au.signInWithPopup(auth, provider);
+  return googleOf(r?.user);
+}
+export async function googleLogout(): Promise<void> {
+  const {auth, Au} = await authOf();
+  await Au.signOut(auth);
+}
+
+/** 承認されているか。member＝使える、requested＝申請して承認待ち、none＝まだ申請していない */
+export type Membership = {state: 'member' | 'requested' | 'none'; branchName?: string};
+export async function membership(email: string): Promise<Membership> {
+  const {app, F} = await authOf();
+  const db = F.getFirestore(app);
+  const denied = (e: unknown) => String((e as {code?: string})?.code || '') === 'permission-denied';
+  try {
+    if ((await F.getDoc(F.doc(db, 'members', email))).exists()) return {state: 'member'};
+  } catch (e) {
+    if (!denied(e)) throw e;
+  }
+  try {
+    const r = await F.getDoc(F.doc(db, 'accessRequests', email));
+    if (r.exists()) return {state: 'requested', branchName: String(r.data()?.branchName || '')};
+  } catch (e) {
+    if (!denied(e)) throw e;
+  }
+  return {state: 'none'};
+}
+/** 利用の申請（管理者が受注残・進捗管理の「利用者の管理」で承認する） */
+export async function requestAccess(email: string, name: string, branchName: string): Promise<void> {
+  const {app, F} = await authOf();
+  await F.setDoc(F.doc(F.getFirestore(app), 'accessRequests', email), {email, name: name.trim().slice(0, 50), branchName, requestedAt: new Date().toISOString()});
+}
+
+/** Firestore につなぐ（承認された Google のアカウントで）。space は合言葉から作った置き場所の名前 */
+export async function connectFirestore(space: string): Promise<Remote> {
+  const {app, auth, F} = await authOf();
+  if (!googleOf(auth.currentUser)) throw new Error('Google でログインしてください（設定のタブの「スマホ・パソコンの同期」）');
   const db = F.getFirestore(app);
   const base = ['artifacts', space, 'public', 'data'];
   const col = (c: string) => F.collection(db, ...base, c);

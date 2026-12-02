@@ -7,11 +7,18 @@ import {photoIdsInUse, photosArrived} from '../photos.ts';
 import {deriveKeys} from './crypto.ts';
 import {CloudEngine, errorText, isOffline} from './engine.ts';
 import type {CloudState} from './engine.ts';
-import {connectFirestore} from './firestore.ts';
+import {cloudUser, connectFirestore, googleLogin, googleLogout, membership, requestAccess} from './firestore.ts';
+import type {CloudUser, Membership} from './firestore.ts';
 import {allSources, clearCloudState, CLOUD_FROM, idbState, JUTAKU_DB, listSource, loadConfig, photoStore, saveConfig, TOKUTEI_DB} from './local.ts';
 
 /** 画面に出す同期のようす。off＝この端末は同期していない、waiting＝ほかのタブで同期している */
 export type CloudView = {state: 'off' | 'waiting' | CloudState; at: number | null; message: string};
+
+/**
+ * ログインと承認のようす（設定の欄で、合言葉の前に出す）。idle＝この端末ではまだ使っていない（Firebase を読まない）、checking＝確かめ中、out＝ログインしていない、
+ * none＝ログインしたが申請していない、requested＝承認待ち、member＝使える（合言葉を入れて同期できる）、error＝確かめられない
+ */
+export type CloudAccount = {status: 'idle' | 'checking' | 'out' | 'none' | 'requested' | 'member' | 'error'; user: CloudUser | null; branchName?: string};
 
 /** 同期を始める前に見せる件数（クラウドの様邸・この端末の様邸） */
 export type CloudPlan = {remoteJobs: number; localJobs: number; commit: () => Promise<void>};
@@ -23,8 +30,13 @@ const LOCK = 'taiyo-jutaku-cloud';
  * 前に同期を始めた端末でも同期を動かさない（その端末の覚え＝合言葉の鍵はそのまま。true に戻せば、またその設定で動く）。
  * ブラウザのテスト（e2e-cloud.mjs）は localStorage の CLOUD_TRY を '1' にして、保留のままでも試せる
  */
-const CLOUD_ON = false;
+// 2026-12-02 ユーザーの指示「申請書アプリも同様にして、パソコン、タブレットで連携」で再開（Google ログイン＋管理者の承認＋合言葉の暗号）
+const CLOUD_ON = true;
 export const CLOUD_TRY = 'taiyo-jutaku-cloud-try';
+/** この端末で一度 Google でログインした印（あれば、開くたびにログインと承認を確かめる。なければ Firebase を読まない） */
+export const CLOUD_ACCOUNT = 'taiyo-jutaku-cloud-account';
+const seen = () => { try { return !!localStorage.getItem(CLOUD_ACCOUNT); } catch { return false; } };
+const markSeen = (email: string | null) => { try { email ? localStorage.setItem(CLOUD_ACCOUNT, email) : localStorage.removeItem(CLOUD_ACCOUNT); } catch { /* 保存できなくても動く */ } };
 export function cloudEnabled(): boolean {
   if (CLOUD_ON) return true;
   try {
@@ -36,6 +48,7 @@ export function cloudEnabled(): boolean {
 
 export function useCloud(enabled = true) {
   const [view, setView] = useState<CloudView>({state: 'off', at: null, message: ''});
+  const [account, setAccount] = useState<CloudAccount>({status: 'idle', user: null});
   const engine = useRef<CloudEngine | null>(null);
   const release = useRef<(() => void) | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -50,8 +63,38 @@ export function useCloud(enabled = true) {
     release.current = null;
   }, []);
 
+  /** ログイン・承認を確かめる。承認されていなければ同期は動かさない（ルールでも読めない） */
+  const checkAccount = useCallback(async (): Promise<CloudAccount> => {
+    let next: CloudAccount;
+    try {
+      const user = await cloudUser();
+      markSeen(user ? user.email : null);
+      if (!user) next = {status: 'out', user: null};
+      else {
+        const m: Membership = await membership(user.email);
+        next = {status: m.state, user, branchName: m.branchName};
+      }
+    } catch {
+      next = {status: 'error', user: null};
+    }
+    if (alive.current) setAccount(next);
+    return next;
+  }, []);
+
   /** 覚えている設定で同期を始める（ほかのタブが同期していれば、そのタブが閉じるまで待つ） */
   const run = useCallback(async () => {
+    // この端末でまだ使っていない（ログインも合言葉もない）なら、Firebase を読まない（使わない人の通信を増やさない）
+    if (!seen() && !(await loadConfig())) {
+      if (alive.current) setAccount({status: 'idle', user: null});
+      return;
+    }
+    if (alive.current) setAccount((a) => (a.status === 'idle' ? {...a, status: 'checking'} : a));
+    const acc = await checkAccount();
+    if (acc.status !== 'member') {
+      stop();
+      if (alive.current) setView({state: 'off', at: null, message: ''});
+      return;
+    }
     const config = await loadConfig();
     if (!config || !alive.current) {
       setView({state: 'off', at: null, message: ''});
@@ -94,7 +137,7 @@ export function useCloud(enabled = true) {
         await new Promise<void>((resolve) => (release.current = resolve));
       })
       .catch(() => undefined);
-  }, [stop]);
+  }, [stop, checkAccount]);
 
   useEffect(() => {
     if (!enabled) return; // 保留のあいだは何もしない（クラウドにもつながない）
@@ -158,7 +201,35 @@ export function useCloud(enabled = true) {
 
   const syncNow = useCallback(() => engine.current?.syncNow().catch(() => undefined), []);
 
-  return {view, prepare, disable, syncNow};
+  /** 「Google でログイン」→ 承認されていれば、覚えている合言葉で同期を始める */
+  const login = useCallback(async () => {
+    // ほかのアプリ（受注残・進捗管理）でログイン済みなら、小さな画面を出さずにそのまま使う
+    const acc = await checkAccount();
+    if (acc.status === 'out') {
+      const u = await googleLogin();
+      markSeen(u ? u.email : null);
+    }
+    await run();
+  }, [checkAccount, run]);
+  /** この端末のログアウト（同期も止める。この端末のデータ・覚えている合言葉はそのまま） */
+  const logout = useCallback(async () => {
+    stop();
+    await googleLogout().catch(() => undefined);
+    setView({state: 'off', at: null, message: ''});
+    await checkAccount();
+  }, [stop, checkAccount]);
+  /** 利用の申請（管理者が受注残・進捗管理の「利用者の管理」で承認する） */
+  const request = useCallback(
+    async (name: string, branchName: string) => {
+      const u = account.user;
+      if (!u) return;
+      await requestAccess(u.email, name, branchName);
+      await checkAccount();
+    },
+    [account.user, checkAccount],
+  );
+
+  return {view, account, prepare, disable, syncNow, login, logout, request, recheck: run};
 }
 
 export type Cloud = ReturnType<typeof useCloud>;

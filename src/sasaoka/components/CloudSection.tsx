@@ -7,6 +7,82 @@ import {PASSPHRASE_MIN, normalizePassphrase} from '../cloud/crypto.ts';
 import type {Cloud, CloudPlan, CloudView} from '../cloud/useCloud.ts';
 import {Btn, Modal, TextInput, useToast} from './ui.tsx';
 
+const OFFICES = ['小倉営業所', '小倉南営業所', '八幡西営業所', '八幡東営業所', '行橋営業所', '田川営業所', '飯塚営業所', '福岡南営業所', '福岡西営業所', '福岡東営業所', '久留米営業所', '大牟田営業所', '佐賀営業所', '長崎営業所', '大村営業所', '壱岐営業所', '熊本営業所', '熊本北営業所', '大分営業所'];
+const portalOffice = () => {
+  try {
+    return String(JSON.parse(localStorage.getItem('taiyo_portal_session') || 'null')?.office || '');
+  } catch {
+    return '';
+  }
+};
+
+/** ログイン・申請・承認待ち（合言葉の前。承認された人だけが同期できる。承認は受注残・進捗管理の「利用者の管理」） */
+function AccountGate({cloud}: {cloud: Cloud}) {
+  const toast = useToast();
+  const a = cloud.account;
+  const [office, setOffice] = useState(portalOffice);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const act = async (f: () => Promise<void>, fail: string) => {
+    setBusy(true);
+    try {
+      await f();
+    } catch (e) {
+      const code = String((e as {code?: string})?.code || '');
+      if (!code.includes('popup-closed') && !code.includes('cancelled-popup')) toast(code.includes('popup-blocked') ? 'ログインの小さな画面が止められました。ポップアップを許可してください' : fail, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (a.status === 'checking') return <p className="text-sm text-slate-500">確かめています…</p>;
+  if (a.status === 'error')
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-rose-700">ログインのようすを確かめられませんでした（通信を確かめてください）</span>
+        <Btn color="white" small onClick={() => void cloud.recheck()}>⟳ もう一度</Btn>
+      </div>
+    );
+  if (a.status === 'out' || a.status === 'idle')
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-sm text-slate-700">同期には Google でログインします（受注残・進捗管理と同じアカウント）。</span>
+        <Btn color="softBlue" disabled={busy} onClick={() => void act(cloud.login, 'ログインできませんでした')}>Google でログイン</Btn>
+      </div>
+    );
+  if (a.status === 'requested')
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-sm text-slate-700">申請しました（{a.branchName}・承認待ち）。管理者が承認したら「⟳ 確かめる」を押してください。</span>
+        <Btn color="white" small disabled={busy} onClick={() => void act(cloud.recheck, '確かめられませんでした')}>⟳ 確かめる</Btn>
+      </div>
+    );
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (office && name.trim()) void act(() => cloud.request(name, office), '申請できませんでした');
+      }}
+    >
+      <p className="w-full text-sm text-slate-700">このアカウントはまだ使えません。営業所とお名前を入れて申請してください。</p>
+      <label className="grid gap-1 text-xs font-bold text-slate-600">
+        営業所
+        <select aria-label="申請する営業所" value={office} onChange={(e) => setOffice(e.target.value)} className="h-9 rounded border border-slate-300 px-2 text-sm">
+          <option value="">選んでください</option>
+          {OFFICES.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+      </label>
+      <label className="grid min-w-0 flex-1 basis-48 gap-1 text-xs font-bold text-slate-600">
+        お名前
+        <TextInput value={name} onChange={setName} className="w-full" aria-label="お名前" />
+      </label>
+      <Btn type="submit" color="softBlue" disabled={busy || !office || !name.trim()}>利用を申請</Btn>
+    </form>
+  );
+}
+
 const hm = (t: number | null) => (t ? new Date(t).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'}) : '');
 
 /** 同期のようすの短い言葉（上の段・設定の欄） */
@@ -82,7 +158,17 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
       <p className="mb-3 text-xs leading-5 text-slate-500">
         同じ合言葉のスマホ・パソコンで、様邸（申請書・見積書・理由書・写真）・特定福祉用具・部材リスト・設定がいつも同じになります。合言葉で暗号にしてから送るので、合言葉を知らない人は読めません。
       </p>
-      {on ? (
+      {cloud.account.user && (
+        <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span className="break-all">ログイン中：{cloud.account.user.email}</span>
+          <button type="button" className="underline" onClick={() => void cloud.logout()}>
+            ログアウト
+          </button>
+        </p>
+      )}
+      {cloud.account.status !== 'member' ? (
+        <AccountGate cloud={cloud} />
+      ) : on ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm font-bold text-slate-700" data-cloud-state={v.state}>
             {cloudLabel(v)}

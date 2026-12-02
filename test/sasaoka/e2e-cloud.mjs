@@ -8,7 +8,7 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {fakeCloud, useFakeFirebase} from './fakeFirebase.mjs';
+import {fakeCloud, MEMBER, useFakeFirebase} from './fakeFirebase.mjs';
 import {navItem} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
@@ -18,14 +18,16 @@ const errors = [];
 const TK = 'iframe[title="特定福祉用具 購入申請書・見積もり作成"]';
 const PASS = 'みほんの合言葉2026';
 const cloud = fakeCloud();
+// 見本の人は管理者が承認済み（members）。承認は受注残・進捗管理の「利用者の管理」でする
+cloud.handle({op: 'set', path: `members/${MEMBER.email}`, data: {email: MEMBER.email, branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-test'}});
 
-async function context(options, tryCloud = true) {
+async function context(options, login = true) {
   const ctx = await browser.newContext({locale: 'ja-JP', acceptDownloads: true, ...options});
   await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await useFakeFirebase(ctx, cloud);
   await ctx.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
-  // 常時同期は保留中（useCloud.ts の CLOUD_ON）。このテストは試しの印（CLOUD_TRY）を付けて動かす
-  if (tryCloud) await ctx.addInitScript(() => localStorage.setItem('taiyo-jutaku-cloud-try', '1'));
+  // 承認済みの見本の人で Google にログインしている端末（login が false なら、ログインしていない端末）
+  if (login) await ctx.addInitScript((u) => { if (!sessionStorage.getItem('__seededLogin')) { localStorage.setItem('__fakeGoogleUser', JSON.stringify(u)); localStorage.setItem('taiyo-jutaku-cloud-account', u.email); sessionStorage.setItem('__seededLogin', '1'); } }, MEMBER);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('dialog', (d) => void d.accept());
@@ -67,21 +69,42 @@ async function startSync(p, pass = PASS) {
   return text;
 }
 
-// ---------------- 保留中：試しの印のない端末には、設定の同期の欄も上の段の印も出ず、クラウドにもつながない
+// ---------------- ログインと承認：ログインしていない端末は合言葉の欄を出さない → ログイン → 申請 → 承認されたら合言葉の欄
 {
-  const plain = await context({viewport: {width: 1366, height: 900}}, false);
+  const out = await context({viewport: {width: 1366, height: 900}}, false);
+  const op = out.page;
+  await op.addInitScript(() => localStorage.setItem('__fakeGoogleLogin', JSON.stringify({uid: 'g-new', email: 'shinki@example.com', displayName: '見本 新人', providerData: [{providerId: 'google.com'}]})));
   const reqs = [];
-  plain.page.on('request', (r) => /gstatic\.com\/firebasejs|fake-firestore/.test(r.url()) && reqs.push(r.url()));
-  await plain.page.goto(`${site}/jutaku-mitsumori/index.html`);
-  await goTab(plain.page, '⚙ 設定');
-  await plain.page.getByRole('heading', {name: '請求先'}).first().waitFor();
-  assert.equal(await plain.page.getByRole('region', {name: 'スマホ・パソコンの同期'}).count(), 0, '保留中は同期の欄を出さない');
-  assert.equal(await plain.page.locator('[data-cloud]').count(), 0, '保留中は上の段の印を出さない');
-  await plain.page.waitForTimeout(1000);
-  assert.deepEqual(reqs, [], '保留中はクラウドにつながない');
-  await plain.page.screenshot({path: path.join(outDir, 'cloud-hold-settings.png')});
-  await plain.ctx.close();
-  log('保留中：同期の欄・印なし、クラウドにつながない');
+  op.on('request', (r) => /gstatic\.com\/firebasejs|fake-firestore/.test(r.url()) && reqs.push(r.url()));
+  await op.goto(`${site}/jutaku-mitsumori/index.html`);
+  await goTab(op, '⚙ 設定');
+  const sec = op.getByRole('region', {name: 'スマホ・パソコンの同期'});
+  await sec.getByRole('button', {name: 'Google でログイン'}).waitFor({timeout: 20000});
+  await op.waitForTimeout(1000);
+  assert.deepEqual(reqs, [], 'まだ使っていない端末は Firebase を読まない（ボタンを押すまで）');
+  assert.equal(await sec.getByLabel('合言葉').count(), 0, 'ログインしていなければ合言葉の欄を出さない');
+  assert.equal(await op.locator('[data-cloud]').count(), 0, 'ログインしていなければ同期しない');
+  await sec.getByRole('button', {name: 'Google でログイン'}).click();
+  await sec.getByRole('button', {name: '利用を申請'}).waitFor({timeout: 20000});
+  assert.equal(await sec.getByLabel('合言葉').count(), 0, '承認されていなければ合言葉の欄を出さない');
+  assert.equal(await sec.getByLabel('申請する営業所').inputValue(), '行橋営業所', 'ポータルで選んだ営業所が初めから入る');
+  await sec.getByLabel('お名前').fill('見本 新人');
+  await sec.getByRole('button', {name: '利用を申請'}).click();
+  await sec.getByText(/承認待ち/).waitFor({timeout: 20000});
+  assert.equal(cloud.docs.get('accessRequests/shinki@example.com')?.data.branchName, '行橋営業所');
+  await op.screenshot({path: path.join(outDir, 'cloud-0-requested.png')});
+  // 管理者が承認した（受注残・進捗管理の「利用者の管理」がすることのまね）
+  cloud.handle({op: 'set', path: 'members/shinki@example.com', data: {email: 'shinki@example.com', branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-test'}});
+  cloud.handle({op: 'delete', path: 'accessRequests/shinki@example.com'});
+  await sec.getByRole('button', {name: '⟳ 確かめる'}).click();
+  await sec.getByLabel('合言葉').waitFor({timeout: 20000});
+  assert.ok(await sec.getByText('ログイン中：shinki@example.com').isVisible());
+  // ログアウトすると、合言葉の欄は消えて、ログインのボタンに戻る
+  await sec.getByRole('button', {name: 'ログアウト'}).click();
+  await sec.getByRole('button', {name: 'Google でログイン'}).waitFor({timeout: 20000});
+  await out.ctx.close();
+  cloud.handle({op: 'delete', path: 'members/shinki@example.com'});
+  log('ログイン → 申請（承認待ち）→ 承認で合言葉の欄 → ログアウトで戻る。ログイン・承認がなければ同期しない');
 }
 
 // ---------------- パソコン：様邸を作ってから同期を始める
@@ -125,14 +148,14 @@ await p.getByRole('tab', {name: '📝 住宅改修申請書', selected: true}).w
 await p.waitForTimeout(800);
 // 同期していない端末は、上の段に ☁ を出さない・クラウドに何も送らない
 assert.equal(await p.locator('[data-cloud]').count(), 0);
-assert.equal(cloud.docs.size, 0);
+assert.equal([...cloud.docs.keys()].filter((k) => k.startsWith('artifacts/')).length, 0); // 承認の登録（members）のほかは何もない
 const first = await startSync(p);
 assert.match(first, /まだ空です/);
 assert.match(first, /様邸 1 件/);
 await p.screenshot({path: path.join(outDir, 'cloud-1-pc-settings.png')});
 // クラウドに様邸・特定福祉用具の案件・まとまり・写真。中身は暗号（お客様名・商品名が見えない）
 for (let i = 0; i < 40 && ![...cloud.docs.keys()].some((k) => k.includes('/photos/')); i++) await p.waitForTimeout(250);
-const paths = [...cloud.docs.keys()];
+const paths = [...cloud.docs.keys()].filter((k) => !/^(members|accessRequests)\//.test(k)); // 承認の登録は別
 const where = (c) => paths.filter((k) => new RegExp(`/public/data/${c}/`).test(k)).length;
 assert.equal(where('jobs'), 1, paths.join('\n'));
 assert.equal(where('sales'), 1);
@@ -142,7 +165,7 @@ assert.ok(
   paths.every((k) => /^artifacts\/taiyo-jutaku-[0-9a-f]{32}\/public\/data\//.test(k)),
   '置き場所は artifacts/<合言葉から作った名前>/public/data/',
 );
-const dump = JSON.stringify([...cloud.docs.values()]);
+const dump = JSON.stringify(paths.map((k) => cloud.docs.get(k)));
 for (const t of ['見本', '七郎', 'ミホン', '多点杖', '玄関']) assert.ok(!dump.includes(t), `クラウドに「${t}」が見える`);
 log('パソコン：同期を始める（クラウドは空）→ 様邸・特定福祉用具・まとまり・写真を暗号にして送る OK');
 
