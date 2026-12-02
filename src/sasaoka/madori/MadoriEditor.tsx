@@ -1752,8 +1752,10 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       </Btn>
     </div>
   );
+  // 右の端から少し左へ（広い画面だけ。ユーザーの指示「少しだけ左によせる」2026-12-02＝段の右の端の方眼・寸法・広さ・−・＋・全体を、左向きの矢印で少し左へ。
+  // 1700px より狭い画面は、寄せるとまん中の戻す・削除などが2行に折れるので、今のまま右の端）
   const viewGroup = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:justify-self-end">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:justify-self-end min-[1700px]:mr-36" data-view-group>
       {/* 方眼（尺）：編集の画面のマス目を出すか（初めは出す。外したら false を覚える。そろえる幅は同じ） */}
       <label className="flex items-center gap-1">
         <input type="checkbox" checked={m.showGrid !== false} onChange={(e) => change((mm) => ({...mm, showGrid: e.target.checked, updatedAt: Date.now()}))} className="h-4 w-4" />
