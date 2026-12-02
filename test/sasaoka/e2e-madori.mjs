@@ -183,6 +183,18 @@ assert.equal(await page.getByRole('combobox', {name: '申請書の箇所'}).coun
 await page.keyboard.press('Escape');
 await page.getByRole('button', {name: '丸（塗りつぶし）'}).click();
 await click(3.9 * M, 0.7 * M);
+// 置いた丸（選んでいる）の塗りつぶしの色を変えられる：はじめは青 → 茶（ユーザーの指示「塗りつぶしの色も変更できるようにする」2026-12-02）。
+// Ctrl+Z で青に戻す（あとで Ctrl+Z を決まった回数押すので、足した操作は戻しておく）
+{
+  const colors = page.getByRole('group', {name: '塗りつぶしの色'});
+  await colors.waitFor();
+  assert.equal(await colors.getByRole('button', {name: '塗りつぶしの色 青'}).getAttribute('aria-pressed'), 'true');
+  await colors.getByRole('button', {name: '塗りつぶしの色 茶'}).click();
+  await page.waitForFunction(() => document.querySelector('[data-madori-canvas] svg g:not([opacity])')?.innerHTML.includes('fill="#734a2b"'));
+  await page.screenshot({path: path.join(outDir, 'madori-fill-color.png')});
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => !document.querySelector('[data-madori-canvas] svg g:not([opacity])')?.innerHTML.includes('fill="#734a2b"'));
+}
 await page.keyboard.press('Escape');
 assert.doesNotMatch(await art(), /[①-⑳]/, '棒・丸には番号を付けない');
 {

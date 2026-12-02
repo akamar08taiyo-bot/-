@@ -15,7 +15,7 @@ import type {AppData, Job} from '../types.ts';
 import type {Update} from '../useStore.ts';
 import {DOOR_TYPES, FIX_TYPES, ROOM_ROWS, ROOM_SHORT, ROOM_TYPES, STAIR_TYPES, STEP_TYPES, WINDOW_TYPES} from './catalog.ts';
 import {isScribble} from '../photoMarks.ts';
-import {canSpin, canVertexEdit, copied, DRAG_TOOLS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, turnedItem} from './edit.ts';
+import {canSpin, canVertexEdit, copied, DRAG_TOOLS, FILL_COLORS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, turnedItem} from './edit.ts';
 import {bboxOf, closedShape, nearOrthoNext, pointRemoved, roomPts, shapeOf, snapPt} from './poly.ts';
 import {shapeDef, shapeIcon, SHAPES_SHOWN, shapeToPts} from './shapes.ts';
 import type {Handle, P, Tool} from './edit.ts';
@@ -1453,6 +1453,29 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
           <input type="checkbox" checked={!!it.fill} onChange={(e) => setItem(it.id, {fill: e.target.checked || undefined})} className="h-4 w-4" />
           塗りつぶし（横四角）
         </label>
+      )}
+      {/* 丸・横四角の塗りつぶしの色（ユーザーの指示「塗りつぶしの色も変更できるようにする」2026-12-02。はじめは青＝色を持たない） */}
+      {(it.kind === 'vrail' || (it.kind === 'step' && it.fill)) && (
+        <div className="flex flex-wrap items-center gap-1.5 text-sm" role="group" aria-label="塗りつぶしの色">
+          <span className="text-slate-600">塗りつぶしの色</span>
+          {FILL_COLORS.map((c) => {
+            const on = (it.color ?? FILL_COLORS[0].hex) === c.hex;
+            return (
+              <button
+                key={c.hex}
+                type="button"
+                aria-pressed={on}
+                aria-label={`塗りつぶしの色 ${c.name}`}
+                title={c.name}
+                onClick={() => setItem(it.id, {color: c.hex === FILL_COLORS[0].hex ? undefined : c.hex})}
+                className={`flex h-8 items-center gap-1 rounded-md border px-2 ${on ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-300'}`}
+              >
+                <span className="h-3.5 w-3.5 rounded-full border border-slate-300" style={{background: c.hex}} />
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
       )}
       {it.kind === 'text' && (
         <>
