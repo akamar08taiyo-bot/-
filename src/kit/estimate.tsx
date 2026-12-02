@@ -67,6 +67,8 @@ export function normalize(raw: Partial<EstimateDoc> & Record<string, unknown>): 
     const tax = num(r.tax);
     if (tax !== null) it.tax = tax;
     if (r.included) it.included = true;
+    if (r.red) it.red = true;
+    if (r.mark) it.mark = true;
     return it;
   });
   const is = (raw.issuer ?? {}) as Record<string, unknown>;
@@ -196,6 +198,11 @@ export async function pdf(doc: Partial<EstimateDoc>, fileName: string, libs: Pdf
   box.innerHTML = pages
     .map((p) => `<div class="tse-sheet tse-cap">${renderToStaticMarkup(<ShinseiPages pages={[p]} missing={NONE} active={null} label={() => ''} onOpen={() => undefined} title="御見積書" print fixedScale={1} />)}</div>`)
     .join('');
+  // html2canvas は字の高さの位置（ベースライン）を、body に一時的に置く 1px の <img> で測る。Tailwind の書式（img { display:block }）のアプリだと
+  // その <img> が次の行に回り、PDF の字が下にずれて罫線に重なった（見積・提案書作成で見つけた）。絵にしているあいだだけ、その <img> を行の中に戻す
+  const fixImg = document.createElement('style');
+  fixImg.textContent = 'body > div > img[width="1"][height="1"] { display: inline !important; }';
+  document.head.appendChild(fixImg);
   document.body.append(box, veil);
   try {
     fitTexts(box);
@@ -226,6 +233,7 @@ export async function pdf(doc: Partial<EstimateDoc>, fileName: string, libs: Pdf
   } finally {
     box.remove();
     veil.remove();
+    fixImg.remove();
   }
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -258,7 +266,8 @@ export function openPrint(doc: Partial<EstimateDoc>, opt: PrintOptions = {}): ()
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-label', '御見積書の印刷');
   const excel = opt.onExcel === false ? '' : '<button type="button" class="tse-btn tse-excel" data-tse="excel">📗 Excelで保存</button>';
-  ov.innerHTML = `<div class="tse-toolbar"><span class="tse-title">${escHtml(opt.label ?? '御見積書（A4縦）')}</span><button type="button" class="tse-btn tse-print" data-tse="print">🖨 印刷する</button>${excel}<button type="button" class="tse-btn tse-close" data-tse="close">閉じる</button></div><div class="tse-root">${pagesHtml(doc)}</div>`;
+  // 紙の余白は 0（見積書の紙の中に原本の余白がある）。アプリの書式の @page が後ろにあると負けて紙が縮んだので、いちばん後ろ（body の終わりのこの画面の中）にも書く
+  ov.innerHTML = `<style>@media print{@page{size:A4 portrait;margin:0}}</style><div class="tse-toolbar"><span class="tse-title">${escHtml(opt.label ?? '御見積書（A4縦）')}</span><button type="button" class="tse-btn tse-print" data-tse="print">🖨 印刷する</button>${excel}<button type="button" class="tse-btn tse-close" data-tse="close">閉じる</button></div><div class="tse-root">${pagesHtml(doc)}</div>`;
   document.body.appendChild(ov);
   const root = ov.querySelector<HTMLElement>('.tse-root')!;
   const zoom = () => {

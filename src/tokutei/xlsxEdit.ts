@@ -206,7 +206,7 @@ export function cellStyle(files: Files, xml: string, ref: string): CellStyle {
  * 書式（cellXfs の番号）の文字の大きさ（pt）・配置（alignment の XML）だけを替えた書式を足して、その番号を返す（同じものがあればそれ）。
  * 罫線・塗り・表示形式はもとの書式のまま
  */
-function variantStyle(files: Files, style: number, change: {pt?: number; alignment?: string; color?: string; numFmt?: number; edges?: {top?: string; bottom?: string}}): number {
+function variantStyle(files: Files, style: number, change: {pt?: number; alignment?: string; color?: string; numFmt?: number; fill?: string; edges?: {top?: string; bottom?: string}}): number {
   const {fonts, xfs} = styleParts(files);
   const xf = xfs[style];
   if (xf === undefined) return style;
@@ -265,6 +265,19 @@ function variantStyle(files: Files, style: number, change: {pt?: number; alignme
     next = /\sfontId=/.test(next) ? next.replace(/\sfontId="\d+"/, ` fontId="${fontId}"`) : next.replace(/^<xf\b/, `<xf fontId="${fontId}"`);
     next = /\sapplyFont=/.test(next) ? next.replace(/\sapplyFont="[^"]*"/, ' applyFont="1"') : next.replace(/^<xf\b/, '<xf applyFont="1"');
   }
+  if (change.fill !== undefined) {
+    // 塗りつぶし（rgb。例 FFFFF59D＝薄い黄色。べた塗り）
+    const fills = [...(/<fills\b[^>]*>([\s\S]*?)<\/fills>/.exec(xml)?.[1] ?? '').matchAll(/<fill\b[^>]*?(?:\/>|>[\s\S]*?<\/fill>)/g)].map((m) => m[0]);
+    const fill = `<fill><patternFill patternType="solid"><fgColor rgb="${change.fill}"/><bgColor indexed="64"/></patternFill></fill>`;
+    let fillId = fills.indexOf(fill);
+    if (fillId < 0) {
+      fillId = fills.length;
+      xml = xml.replace('</fills>', `${fill}</fills>`);
+      count('fills', fills.length + 1);
+    }
+    next = /\sfillId=/.test(next) ? next.replace(/\sfillId="\d+"/, ` fillId="${fillId}"`) : next.replace(/^<xf\b/, `<xf fillId="${fillId}"`);
+    next = /\sapplyFill=/.test(next) ? next.replace(/\sapplyFill="[^"]*"/, ' applyFill="1"') : next.replace(/^<xf\b/, '<xf applyFill="1"');
+  }
   if (change.numFmt !== undefined) {
     // 表示形式（組み込みの番号。3＝#,##0）
     next = /\snumFmtId=/.test(next) ? next.replace(/\snumFmtId="\d+"/, ` numFmtId="${change.numFmt}"`) : next.replace(/^<xf\b/, `<xf numFmtId="${change.numFmt}"`);
@@ -291,6 +304,10 @@ function variantStyle(files: Files, style: number, change: {pt?: number; alignme
 export const edgeStyle = (files: Files, style: number, edges: {top?: string; bottom?: string}): number => variantStyle(files, style, {edges});
 /** 字の色だけ変えた書式（なければ足す）。新しい書式の番号 */
 export const colorStyle = (files: Files, style: number, rgb: string): number => variantStyle(files, style, {color: rgb});
+/** 表示形式（組み込みの番号。4＝#,##0.00）だけ変えた書式（なければ足す）。新しい書式の番号 */
+export const numFmtStyle = (files: Files, style: number, numFmt: number): number => variantStyle(files, style, {numFmt});
+/** 塗りつぶし（rgb）だけ変えた書式（なければ足す）。新しい書式の番号 */
+export const fillStyle = (files: Files, style: number, rgb: string): number => variantStyle(files, style, {fill: rgb});
 /** 字の大きさ（pt）だけ変えた書式（styles.xml に足す。同じものがあればそれ）。sizeCell とちがい、書いている途中のシートの XML に使う */
 export const sizeStyle = (files: Files, style: number, pt: number): number => variantStyle(files, style, {pt});
 

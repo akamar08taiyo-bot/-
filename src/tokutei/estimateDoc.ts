@@ -8,7 +8,7 @@ import {strFromU8, strToU8} from 'fflate';
 import {excelDate} from './shinsei.ts';
 import {sheetPreviewPages} from './shinseiPreview.ts';
 import type {PvPage, Range} from './shinseiPreview.ts';
-import {attrOf, cellRe, colorStyle, dropCalcChain, edgeStyle, esc, finishWorkbook, numOf, setCell, setStyle, sheetLayout, sheetPath, sizeCell, sizeStyle} from './xlsxEdit.ts';
+import {attrOf, cellRe, colorStyle, dropCalcChain, edgeStyle, esc, fillStyle, finishWorkbook, numFmtStyle, numOf, setCell, setStyle, sheetLayout, sheetPath, sizeCell, sizeStyle} from './xlsxEdit.ts';
 import type {CellValue, Files} from './xlsxEdit.ts';
 
 export const ESTIMATE_SHEET = '見積書';
@@ -138,6 +138,10 @@ export type EstimateItem = {
   included?: boolean;
   /** 見出しの行（カテゴリの名前など）：数量・単価・税率を書かない。次の商品と同じページに置き、下に区切りの線を引かない */
   heading?: boolean;
+  /** 赤字の行（見積・提案書作成の「赤字」。値引きなど） */
+  red?: boolean;
+  /** マーカーの行（見積・提案書作成の「マーカー」。薄い黄色で塗る） */
+  mark?: boolean;
 };
 
 /** 消費税の出し方：行ごとに切り捨て（販売見積書）・行ごとに四捨五入・税率ごとの合計で切り捨て（原本の式）・合計で四捨五入 */
@@ -326,7 +330,28 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
     put(`H${r}`, i.price || '');
     put(`J${r}`, RATE_CELL[i.rate ?? '10%']);
     put(`K${r}`, i.note ?? '');
-    xml = setFormula(xml, `I${r}`, amountF(r), itemAmount(i, doc.roundAmount) || '', amountStyle);
+    const amount = itemAmount(i, doc.roundAmount);
+    xml = setFormula(xml, `I${r}`, amountF(r), amount || '', amountStyle);
+    // 単価・金額に小数があるときは小数2けたまで出す（原本の #,##0 だと 99.5 が 100 に見えた）
+    for (const [c, n] of [['H', i.price ?? 0], ['I', amount]] as [string, number][]) {
+      if (Number.isInteger(Math.round(n * 1e6) / 1e6)) continue;
+      const m = cellRe(`${c}${r}`).exec(xml);
+      if (m) xml = setStyle(xml, `${c}${r}`, String(numFmtStyle(files, numOf(attrOf(m[1], 's'), 0), 4)));
+    }
+  });
+  // 赤字の行・マーカーの行（品名のどの行も、A〜K の欄）
+  lay.items.forEach((it, k) => {
+    const i = doc.items[k];
+    if (!i.red && !i.mark) return;
+    for (let j = 0; j < it.rows; j++)
+      for (const c of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']) {
+        const ref = `${c}${rows[it.start + j]}`;
+        if (!cellRe(ref).test(xml)) xml = setCell(xml, ref, '');
+        let st = numOf(attrOf(cellRe(ref).exec(xml)![1], 's'), 0);
+        if (i.red) st = colorStyle(files, st, 'FFFF0000');
+        if (i.mark) st = fillStyle(files, st, 'FFFFF59D');
+        xml = setStyle(xml, ref, String(st));
+      }
   });
   // 商品の区切りは実線（1つの商品の中の行の間・商品とあけた行の間は原本の細い点線のまま。ページの最後の行は原本の太い線のまま）。
   // 商品の欄の終わり（下の行との境）も実線。見出しの行の下は引かない
@@ -408,7 +433,9 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
   // 税込の行（金額の欄が税込）があるときは、合計の表は式でなく答えを書く（税込の金額は税率ごとの SUMIF では税抜に分けられないので）。見出しも「金額」に
   if (lay.items.some((_, k) => doc.items[k].included)) {
     for (const [ref, n] of answers) put(ref, n);
-    put('I22', lay.items.every((_, k) => doc.items[k].heading || doc.items[k].included) ? '金額（税込）' : '金額');
+    const label = lay.items.every((_, k) => doc.items[k].heading || doc.items[k].included) ? '金額（税込）' : '金額';
+    put('I22', label);
+    for (let p = 2; p <= pages; p++) put(`I${contBlock(p).head}`, label); // 2ページ目からの明細の見出しも
   }
   for (const [ref, n] of [...answers, ['E21', tot.total] as [string, number]]) xml = setCached(xml, ref, n);
   // 合計を出さない：御見積合計と合計の表の数を空ける（式も消す。開いても数が出ないように）

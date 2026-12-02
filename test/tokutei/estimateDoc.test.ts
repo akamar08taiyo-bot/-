@@ -140,3 +140,36 @@ test('合計を出さない（showTotal: false）：御見積合計と合計の�
   assert.equal(readCell(f, SH, 'I23'), '9960');
   assert.equal(readCell(fill(doc()), SH, 'E21'), String(docTotals(doc()).total));
 });
+
+test('小数の単価・金額は小数2けたまで（#,##0.00）。整数はそのまま（#,##0）', () => {
+  const f = fill(doc({items: [{lines: ['見本'], qty: 3, price: 99.5}, {lines: ['見本2'], qty: 2, price: 100}]}));
+  const fmt = (ref: string) => {
+    const xml = strFromU8(f['xl/worksheets/sheet1.xml']);
+    const st = new RegExp(`<c r="${ref}"[^>]*?\\ss="(\\d+)"`).exec(xml)?.[1];
+    const xfs = [...(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(strFromU8(f['xl/styles.xml']))?.[1] ?? '').matchAll(/<xf\b[^>]*/g)].map((m) => m[0]);
+    return /numFmtId="(\d+)"/.exec(xfs[Number(st)] ?? '')?.[1];
+  };
+  assert.equal(fmt('H23'), '4');
+  assert.equal(fmt('I23'), '4');
+  assert.notEqual(fmt('H25'), '4');
+  assert.equal(readCell(f, SH, 'I23'), '298.5');
+});
+
+test('赤字の行・マーカーの行：その商品の行の A〜K の字を赤・地を薄い黄色に', () => {
+  const f = fill(doc({items: [{lines: ['値引き'], qty: 1, price: -500, red: true}, {lines: ['おすすめ', '2行目'], qty: 1, price: 100, mark: true}, ...many(2)]}));
+  const xml = strFromU8(f['xl/worksheets/sheet1.xml']);
+  const styles = strFromU8(f['xl/styles.xml']);
+  const xfs = [...(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(styles)?.[1] ?? '').matchAll(/<xf\b[^>]*/g)].map((m) => m[0]);
+  const fonts = [...(/<fonts\b[^>]*>([\s\S]*?)<\/fonts>/.exec(styles)?.[1] ?? '').matchAll(/<font\b[\s\S]*?<\/font>|<font\b[^>]*\/>/g)].map((m) => m[0]);
+  const fills = [...(/<fills\b[^>]*>([\s\S]*?)<\/fills>/.exec(styles)?.[1] ?? '').matchAll(/<fill\b[\s\S]*?<\/fill>|<fill\b[^>]*\/>/g)].map((m) => m[0]);
+  const xf = (ref: string) => xfs[Number(new RegExp(`<c r="${ref}"[^>]*?\\ss="(\\d+)"`).exec(xml)?.[1])] ?? '';
+  for (const ref of ['A23', 'H23', 'K23']) assert.match(fonts[Number(/fontId="(\d+)"/.exec(xf(ref))?.[1])] ?? '', /FFFF0000/, ref);
+  for (const ref of ['A24', 'A25', 'I24', 'K25']) assert.match(fills[Number(/fillId="(\d+)"/.exec(xf(ref))?.[1])] ?? '', /FFFFF59D/, ref);
+  assert.doesNotMatch(fonts[Number(/fontId="(\d+)"/.exec(xf('A26'))?.[1])] ?? '', /FFFF0000/);
+});
+
+test('税込の行があるときは、2ページ目からの明細の見出しも「金額」', () => {
+  const f = fill(doc({items: many(40, (k) => ({included: k === 0})), maxPages: 3}));
+  assert.equal(readCell(f, SH, 'I22'), '金額');
+  assert.equal(readCell(f, SH, `I${contBlock(2).head}`), '金額');
+});
