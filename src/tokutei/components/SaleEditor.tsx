@@ -554,6 +554,7 @@ export function SaleEditor({
             onCatalogPicked={onCatalogPicked}
             onHideSuggest={hideSuggest}
             withShinsei={fixedView !== 'quote'}
+            catalogButtons={fixedView ? {show: () => setCatalogView((c) => c ?? {query: ''}), print: () => setPrintingCatalog({})} : undefined}
           />
 
             <aside ref={estBox} className="min-w-0 space-y-3 lg:sticky lg:top-3 lg:max-h-[calc(100vh-1.5rem)] lg:self-start lg:overflow-y-auto" style={{scrollbarGutter: 'stable'}}>

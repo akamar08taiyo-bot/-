@@ -50,6 +50,7 @@ export function EstimateInputs({
   onCatalogPicked,
   onHideSuggest,
   withShinsei,
+  catalogButtons,
 }: {
   sale: Sale;
   data: AppData;
@@ -71,6 +72,9 @@ export function EstimateInputs({
   onCatalogPicked: (item: SaleItem) => void; // カタログの商品の一覧から選んだ（カタログの窓を閉じる・お気に入りに入れる。SaleEditor）
   onHideSuggest: (v: string) => void; // 居宅介護支援事業所・ケアマネジャーの▼のリストから消す（設定の hiddenSuggest）
   withShinsei: boolean; // 下の「お客様・申請」の行も出す（住宅改修の販売見積書のタブの中では、お客様の情報は住宅改修と特定福祉用具申請書のタブで入れるので出さない）
+  // 商品の行の左（見積書の言葉の欄）に出す「📖 カタログを表示」「🖨 カタログを印刷」（住宅改修の様邸のタブの中だけ渡す。申請書のタブの福祉用具の行と同じ。
+  // ユーザーの指示「カタログを印刷ボタンをここにもおく」2026-12-02＝販売見積書のタブの商品の欄の左の空いた所に赤い枠）
+  catalogButtons?: {show: () => void; print: () => void};
 }) {
   const makers = useMemo(() => makerChoices(data.products, data.sales), [data.products, data.sales]);
   const s = data.settings;
@@ -135,7 +139,19 @@ export function EstimateInputs({
           </>,
         )}
         {row(
-          '商品',
+          catalogButtons ? (
+            <div className="flex w-full flex-wrap gap-2 self-stretch sm:flex-col">
+              商品
+              <Btn color="white" className="!px-2 !text-xs sm:w-full" onClick={catalogButtons.show}>
+                📖 カタログを表示
+              </Btn>
+              <Btn color="softSky" className="!px-2 !text-xs sm:w-full" onClick={catalogButtons.print}>
+                🖨 カタログを印刷
+              </Btn>
+            </div>
+          ) : (
+            '商品'
+          ),
           <div className="w-full space-y-3">
             {t.lines.map((l, idx) => (
               <ItemBlock
