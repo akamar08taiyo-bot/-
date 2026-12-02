@@ -68,6 +68,7 @@ export const ROOM_TYPES: RoomType[] = [
   {name: '脱衣室', finish: 'floor', size: [1.5, 1.5], tone: TONE.water, row: 3},
   {name: 'ポーチ', finish: 'tile', size: [2, 1], tone: TONE.entry, row: 4},
   {name: '玄関', finish: 'tile', size: [1.5, 1], tone: TONE.entry, row: 4},
+  {name: '勝手口', finish: 'doma', size: [1, 1], tone: TONE.entry, row: 4}, // ユーザーの指示「勝手口をつくる」2026-12-02（台所の裏口の土間。1マス）
   {name: '土間', finish: 'doma', size: [2, 1], tone: TONE.hall, row: 4},
   {name: 'ベランダ', finish: 'outside', size: [4, 1], tone: TONE.out, row: 4},
   {name: '駐車場', finish: 'doma', size: [3, 6], tone: TONE.out, row: 4},
