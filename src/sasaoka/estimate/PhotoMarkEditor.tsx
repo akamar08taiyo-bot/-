@@ -15,6 +15,7 @@ import {
   BOARD_PTS,
   BOARD_STYLE,
   BROWN,
+  canFill,
   cleanMarks,
   cmToPx,
   colorName,
@@ -131,15 +132,22 @@ const TOOLS: {key: Tool; label: string}[] = [
  * （ユーザーの指示「デフォルトはただの横棒、横棒と数字記入、文字の場合は連続で入力できるようにする。折れ線などそれ以外は、一度選択して入力し終えたら、
  * 選択なしにもどる」2026-10-29。前は「連続で線を引くことができない」で全部の描く道具をそのままにしていた）。やめるときは「選択」・同じ道具をもう一度・Esc
  */
-// 平面図の記号も続けて置ける（横棒・丸・四角・横長。2026-11-02）
-const KEEP_TOOL = new Set<Tool>(['line', 'num', 'text', 'eraser', 'hbar', 'circle', 'square', 'wide']);
-/** 1つ描き終えたら「選択」に戻す（KEEP_TOOL のほか） */
-const doneTool = (t: Tool | null): Tool | null => (t && KEEP_TOOL.has(t) ? t : null);
+// 平面図の記号も続けて置ける（横棒・丸・四角・横長。2026-11-02）。
+// 線（折れ線・手書きの線・矢印・双方向矢印）も続けて引ける（ユーザーの指示「線をひいても、連続で線をひけるようにする」「デフォルトはここにする」＝折れ線と黄色に赤い枠
+// 2026-12-02。10/29 の「折れ線などは入力し終えたら選択なしにもどる」から変えた）。四角・正方形/長方形・楕円は1つ描いたら「選択」に戻る（描いたあと塗りつぶしなどを選びやすく）
+const KEEP_TOOL = new Set<Tool>(['line', 'poly', 'pen', 'arrow', 'arrow2', 'num', 'text', 'eraser', 'hbar', 'circle', 'square', 'wide']);
+/**
+ * 1つ描き終えたあとの道具：KEEP_TOOL はそのまま、ほか（四角・正方形/長方形・楕円・塗りつぶしの丸など）は写真では初めの道具（折れ線）に戻る
+ * （ユーザーの指示「一度入力をし終えたら、元にもどるので、一度図を書き終えたらデフォルトのモードに戻るようにする」2026-12-02＝選択から折れ線へ矢印。
+ * 前は「選択」に戻った）。平面図（planTools）は今までどおり「選択」に戻る
+ */
+const afterDraw = (t: Tool | null, plan: boolean): Tool | null => (t && KEEP_TOOL.has(t) ? t : plan ? null : START_TOOL);
 /**
  * 描く道具のまま、選んでいる図形（描いたばかりの線など）の線の上を押してドラッグすると、その図形を動かす道具（ユーザーの指示「ひいた線は、ドロップしたら位置を動かせるようにする」2026-10-29）。
  * 手書きのペン（ぐしゃぐしゃで消すのを線の上から始める）・折れ線（押すたびに角）・消しゴムは、今までどおり押すと描く
  */
-const MOVE_TOOL = new Set<Tool>(['quad', 'line', 'arrow', 'arrow2', 'rect', 'ellipse', 'board', 'text', 'num', 'hbar', 'circle', 'square', 'wide']);
+// 折れ線も（描いている途中でなければ）：図を描き終えると折れ線に戻るので、描いたばかりの図形（選んだまま）を、選択に替えずにそのまま動かせるように（2026-12-02）
+const MOVE_TOOL = new Set<Tool>(['quad', 'poly', 'line', 'arrow', 'arrow2', 'rect', 'ellipse', 'board', 'text', 'num', 'hbar', 'circle', 'square', 'wide']);
 /**
  * 開いたときの道具：写真はいつも折れ線（押すたびに角）。ユーザーの指示「デフォルトをこの設定にする」2026-11-30（書き込みの画面の図形の挿入の折れ線に赤い枠）。
  * 前は直線（「デフォルトは棒線にする」「デフォルトはただの横棒」2026-10-29）、その前は最後に使った道具を覚えていた。平面図は番号（startTool）。
@@ -235,10 +243,13 @@ function loadStyles(plan = false): Styles {
       const old = JSON.parse(localStorage.getItem(OLD_STYLE_KEY) ?? 'null') as Partial<Record<StyleKey, Record<string, unknown>>> | null;
       raw = old && typeof old === 'object' ? Object.fromEntries(Object.entries(old).map(([key, st]) => [key, st && typeof st === 'object' && (key === 'shape' || key === 'rect' || key === 'pen') ? (({width: _w, ...rest}) => rest)(st) : st])) : null;
     }
+    // 線の色・塗りつぶしは、開くたびに初めの色（写真は黄色・平面図は赤、塗りつぶしなし）。太さ・線の種類・字は覚えたまま
+    // （ユーザーの指示「デフォルトの色は黄色にする」2026-12-02。前は前回の色を覚えていて、茶色のベースプレートのあとは開き直しても線が茶色だった）
+    const firstColor = (st: MarkStyle, b: MarkStyle): MarkStyle => ({...st, line: b.line, fill: b.fill});
     return {
-      shape: pick(raw?.shape, shapeBase, 'rect'),
+      shape: firstColor(pick(raw?.shape, shapeBase, 'rect'), shapeBase),
       rect: pick(raw?.rect, BOARD_STYLE, 'rect'),
-      pen: pick(raw?.pen, penBase, 'rect'),
+      pen: firstColor(pick(raw?.pen, penBase, 'rect'), penBase),
       text: pick(raw?.text, TEXT_STYLE, 'text'),
       num: pick(raw?.num, NUM_STYLE, 'text'),
       plan: pick(raw?.plan, PLAN_STYLE, 'rect'),
@@ -289,6 +300,15 @@ function moveBy(list: PhotoMark[], W: number, H: number, dx: number, dy: number)
   const [ux, uy] = [lx > hx ? 0 : clamp(dx, lx, hx) / W, ly > hy ? 0 : clamp(dy, ly, hy) / H];
   return list.map((m) => ({...m, x1: r5(m.x1 + ux), x2: r5(m.x2 + ux), y1: r5(m.y1 + uy), y2: r5(m.y2 + uy)}));
 }
+/** 点が多角形（点の並び）の中か（交わる回数で数える） */
+function inPolygon(p: Pt, pts: Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [a, b] = [pts[i], pts[j]];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y || 1e-9) + a.x) inside = !inside;
+  }
+  return inside;
+}
 /** 押した所の図形：2＝線・枠・塗り・文字の上、1＝塗りのない図形の中、0＝外 */
 function hitMark(m: PhotoMark, p: Pt, W: number, H: number, tol: number): 0 | 1 | 2 {
   const V = {x: 0, y: 0, w: W, h: H};
@@ -304,7 +324,8 @@ function hitMark(m: PhotoMark, p: Pt, W: number, H: number, tol: number): 0 | 1 
   if (hasPts(m.kind)) {
     const pts = markPts(m, V);
     for (let i = 1; i < pts.length; i++) if (segDist(q, pts[i - 1], pts[i]) <= tol + sw) return 2;
-    if (m.kind === 'pen') return 0;
+    // 塗りつぶした四角・閉じた折れ線（茶色のベースプレートなど。2026-12-02）は中も図形の上
+    if (m.kind === 'pen') return m.fill && canFill(m) && inPolygon(q, pts) ? 2 : 0;
   }
   const [lx, ly, hw, hh] = [q.x - c.x, q.y - c.y, b.w / 2, b.h / 2];
   const edge = tol + sw;
@@ -650,8 +671,8 @@ export function PhotoMarkEditor({
     if (ids.size) {
       const next = marks.map((m) => {
         if (!ids.has(m.id)) return m;
-        const {fill: _fill, ...forLine} = patch; // 直線・手書きの線に塗りつぶしはない
-        const n = {...m, ...(m.kind === 'line' || m.kind === 'pen' ? forLine : patch)} as PhotoMark;
+        const {fill: _fill, ...forLine} = patch; // 直線・手書きの線（開いた線）に塗りつぶしはない。四角・閉じた折れ線は塗れる（canFill。2026-12-02）
+        const n = {...m, ...(canFill(m) ? patch : forLine)} as PhotoMark;
         return n.kind === 'text' && (patch.size !== undefined || patch.bold !== undefined || patch.font !== undefined) ? fitText(n) : n;
       });
       commit(next);
@@ -660,8 +681,10 @@ export function PhotoMarkEditor({
     const kinds: Set<StyleKey> = ids.size
       ? new Set(selected.map((m) => styleKeyOf(m.kind)))
       : new Set([target === 'text' ? (tool === 'num' ? 'num' : 'text') : tool ? toolStyleKey(tool) : target === 'auto' ? 'shape' : target]);
-    // 塗りつぶしは、選んだ図形を塗ったときは覚えない（次の枠囲みまで塗りつぶされて写真が隠れないように）。何も選ばずに選んだときだけ、次に描く図形に
-    const {fill: _f, ...keep} = patch;
+    // 塗りつぶしは、選んだ図形を塗ったときは覚えない（次の枠囲みまで塗りつぶされて写真が隠れないように）。何も選ばずに選んだときだけ、次に描く図形に。
+    // 線の色も同じ（選んだ図形を茶色にしても、次に描く線は黄色のまま。ユーザーの指示「デフォルトの色は黄色にする」2026-12-02。前はベースプレートを茶色にすると
+    // 次の線も茶色になった）
+    const {fill: _f, line: _l, ...keep} = patch;
     const remember = ids.size ? keep : patch;
     setStyles((s) => {
       const out = Object.fromEntries((Object.keys(s) as StyleKey[]).map((key) => [key, kinds.has(key) ? {...s[key], ...remember} : s[key]])) as Styles;
@@ -1188,14 +1211,19 @@ export function PhotoMarkEditor({
     }
     return best;
   };
-  /** 線の向き：Shift で 15°ずつ。押さなくても、横・縦から 4°までは横・縦にそろえる（まっすぐな L字を指でも描けるように） */
+  /**
+   * 線の向き：Shift で 15°ずつ。押さなくても、横・縦にほぼそろっていれば横・縦にそろえる（まっすぐな L字を指でも描けるように）。
+   * そろえるのは、横・縦から 4°までで、しかも押している所が横・縦の線から画面で 4画素まで（ユーザーの指示「線を横にずらす、段階調整が大きいため、微調整が
+   * できない」2026-12-02。前は 4°までなら長い線ほど大きく（30cm の縦の線なら 20画素あまり）縦のままで、そこを越えると急に斜めになった）
+   */
   const aim = (p0: Pt, p: Pt, shift: boolean): Pt => {
     if (shift) return clampP(snap15(p0, p));
     const [dx, dy] = [p.x - p0.x, p.y - p0.y];
     const len = Math.hypot(dx, dy);
     const a = (Math.atan2(dy, dx) * 180) / Math.PI;
     const near = Math.round(a / 90) * 90;
-    if (Math.abs(a - near) > 4 || len * k < 12) return p;
+    const off = len * Math.abs(Math.sin(((a - near) * Math.PI) / 180)) * k; // 横・縦の線からのずれ（画面の画素）
+    if (Math.abs(a - near) > 4 || off > 4 || len * k < 12) return p;
     const r = (near * Math.PI) / 180;
     return clampP({x: p0.x + len * Math.cos(r), y: p0.y + len * Math.sin(r)});
   };
@@ -1282,7 +1310,7 @@ export function PhotoMarkEditor({
     if (m) {
       commit([...latest.current.marks, m]);
       setSel([m.id]);
-      setTool(doneTool); // 折れ線・四角は1つ描いたら「選択」に戻る
+      setTool((t) => afterDraw(t, planTools)); // 折れ線は続けて引ける・四角は1つ描いたら折れ線に戻る（afterDraw）
     }
   };
   /** 折れ線の3つ目の点からは、はじめの点の近く（closeTol 以内）を押すと、はじめの点へ戻って閉じた形で終える（Excel のフリーフォームと同じ） */
@@ -1696,7 +1724,7 @@ export function PhotoMarkEditor({
         if (ids.size) {
           commit(marks.filter((m) => !ids.has(m.id)));
           setSel([]);
-          setTool(doneTool);
+          setTool((t) => afterDraw(t, planTools));
           return;
         }
       }
@@ -1705,7 +1733,7 @@ export function PhotoMarkEditor({
       if (m && b && Math.max(b.w, b.h) * k >= 3) {
         commit([...marks, m]);
         setSel([m.id]);
-        setTool(doneTool); // ペンは1本描いたら「選択」に戻る
+        setTool((t) => afterDraw(t, planTools)); // ペンは続けて描ける（afterDraw）
       } else tapSelect(d.pts[0], e);
       return;
     }
@@ -1750,7 +1778,7 @@ export function PhotoMarkEditor({
       if (m.kind === 'text') m = fitText(m);
       commit([...marks, m]);
       setSel([m.id]);
-      if (!KEEP_TOOL.has(d.tool)) setTool(null); // 矢印・長方形・楕円などは1つ描いたら「選択」に戻る（直線・テキストはそのまま）
+      setTool(afterDraw(d.tool, planTools)); // 長方形・楕円などは1つ描いたら初めの道具（写真は折れ線）に戻る（線・テキストはそのまま。afterDraw）
       if (m.kind === 'text') {
         proxyRef.current?.focus({preventScroll: true}); // iPad：押したその場でキーボードを出す
         editStart.current = [...marks, m];
@@ -2260,7 +2288,7 @@ export function PhotoMarkEditor({
       aria-label={`塗りつぶし ${name}`}
       title={name}
       aria-pressed={fillValue === hex}
-      disabled={selected.length > 0 && selected.every((m) => m.kind === 'line' || m.kind === 'pen')}
+      disabled={selected.length > 0 && selected.every((m) => !canFill(m))}
       onClick={() => {
         restyle({fill: hex}, 'shape');
         if (hex) setRecent((r) => ({...r, fill: hex}));

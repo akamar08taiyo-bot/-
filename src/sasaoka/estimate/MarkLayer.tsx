@@ -3,7 +3,7 @@
 // ただし番号（①②…）はいつもいちばん前（frontOrder）
 
 import type {CSSProperties} from 'react';
-import {arrowHead, dashArray, frontOrder, isBoxKind, lineEnds, MARK_INSET, MARK_LINE_K, markFontCss, markPts, PT_PX, shapeBox} from '../photoMarks.ts';
+import {arrowHead, canFill, dashArray, frontOrder, isBoxKind, lineEnds, MARK_INSET, MARK_LINE_K, markFontCss, markPts, PT_PX, shapeBox} from '../photoMarks.ts';
 import {familyOf} from '../shinseiPreview.ts';
 import type {PhotoMark} from '../types.ts';
 
@@ -65,7 +65,8 @@ function ShapeSvg({m, w, h}: {m: PhotoMark; w: number; h: number}) {
     return (
       <g transform={turn}>
         {m.kind === 'board' && <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={m.fill ? `#${m.fill}` : 'none'} stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={cap} />}
-        <polyline points={pts} fill="none" stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={m.kind === 'pen' && !array ? 'round' : cap} strokeLinejoin="round" />
+        {/* 四角（ななめの四角も）・閉じた折れ線は塗りつぶせる（photoMarks.ts の canFill。ベースプレートを茶色で塗る。2026-12-02） */}
+        <polyline points={pts} fill={m.kind === 'pen' && m.fill && canFill(m) ? `#${m.fill}` : 'none'} stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={m.kind === 'pen' && !array ? 'round' : cap} strokeLinejoin="round" />
       </g>
     );
   }

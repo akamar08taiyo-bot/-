@@ -126,7 +126,7 @@ await ribbon.getByRole('button', {name: '矢印', exact: true}).click();
 assert.equal(await pressed('矢印'), 'true');
 await dragOn([0.15, 0.85], [0.42, 0.55]);
 assert.deepEqual(await kinds(), ['line']);
-assert.equal(await pressed('選択'), 'true'); // 1つ描いたら「選択」に戻る
+assert.equal(await pressed('矢印'), 'true'); // 線は続けて引ける（道具はそのまま。ユーザーの指示「線をひいても、連続で線をひけるようにする」2026-12-02）
 assert.equal(await marks().nth(0).locator('polygon').count(), 1); // 矢印の先
 assert.equal((await svgOf(0, 'line')).stroke, '#FFFF00'); // 黄色（最初の書式。ユーザーの指示「初期の色は黄色」）
 // 図形の枠線 → 太さ 4.5pt・青・破線
@@ -147,7 +147,7 @@ log('矢印をドラッグで描く・枠線の色・太さ・破線 OK');
 await ribbon.getByRole('button', {name: '正方形/長方形'}).click();
 await dragOn([0.06, 0.55], [0.4, 0.75], ['Shift']);
 assert.deepEqual(await kinds(), ['line', 'rect']);
-assert.equal(await pressed('選択'), 'true'); // 1つ描いたら「選択」に戻る
+assert.equal(await pressed('折れ線（押すたびに角。ダブルクリック・Enter で終わる）'), 'true'); // 1つ描いたら初めの道具（折れ線）に戻る（ユーザーの指示「一度図を書き終えたらデフォルトのモードに戻るようにする」2026-12-02）
 const rect = await svgOf(1, 'rect');
 assert.ok(Math.abs(Number(rect.width) - Number(rect.height)) < 0.5, `正方形 ${rect.width}×${rect.height}`);
 assert.equal(rect.fill, 'none'); // 塗りつぶしなし
@@ -315,6 +315,8 @@ await dragOn([0.5, 0.92], [0.95, 0.94], ['Shift']);
 assert.deepEqual(await kinds(), ['rect', 'line', 'text', 'ellipse', 'line']);
 const flat = await svgOf(4, 'line');
 assert.equal(Number(flat.y1).toFixed(2), Number(flat.y2).toFixed(2)); // 水平
+// 線の色は黄色から（はじめの矢印を青にしても、次の線は青にしない。ユーザーの指示「デフォルトの色は黄色にする」2026-12-02）
+assert.equal(flat.stroke, '#FFFF00');
 assert.equal(await marks().nth(4).locator('polygon').count(), 0); // 直線は矢印なし
 await page.keyboard.press('Escape'); // 道具と、選ぶのをやめる
 assert.deepEqual(await selected(), []);
@@ -442,6 +444,16 @@ log('直線を続けて描く・L字（線の端に吸い付く）OK');
   assert.deepEqual(pt(await svgOf(2, 'line')).map((v) => v.toFixed(2)), before.map((v) => v.toFixed(2)));
 }
 log('描いた線を描く道具のままドラッグで動かす・戻る OK');
+// 縦の線を少しだけ横にずらして引ける：縦から 4°以内でも、押した所が縦の線から画面で 4画素より離れていれば斜めのまま
+// （ユーザーの指示「線を横にずらす、段階調整が大きいため、微調整ができない」2026-12-02。前は長い線ほど大きく縦のままだった）→ 戻るで消す
+await dragOn([0.3, 0.12], [0.32, 0.88]);
+{
+  const sl = pt(await svgOf(3, 'line'));
+  assert.ok(Math.abs(sl[2] - sl[0]) > 0.5, `少しだけ斜めの線のまま ${sl}`);
+}
+await dlg.getByRole('button', {name: '戻る', exact: true}).click();
+assert.deepEqual(await kinds(), ['line', 'line', 'line']);
+log('縦の線を少しだけ斜めに引ける OK');
 
 // ---------------- 折れ線（押すたびに角 → ✓ 折れ線を終える）
 // 押した点には小さな丸と番号（1・2・3…）。1つ目を押しただけでも見える（ユーザーの指示「折れ線で四角をつくるとき、点をうった場所がわかるように、
@@ -493,9 +505,8 @@ assert.equal(await dlg.locator('[data-poly-points]').count(), 0); // 終えた�
 assert.deepEqual(await kinds(), ['line', 'line', 'line', 'pen']);
 assert.equal((await svgOf(3, 'polyline')).points.trim().split(/\s+/).length, 4);
 assert.equal((await svgOf(3, 'polyline')).stroke, '#FFFF00');
-assert.equal(await pressed('選択'), 'true'); // 1つ描いたら「選択」に戻る
+assert.equal(await pressed('折れ線（押すたびに角。ダブルクリック・Enter で終わる）'), 'true'); // 折れ線は続けて引ける（道具はそのまま。2026-12-02）
 // 3つ目の点からは、はじめの点の近くを押すと閉じた形で終える（四角を折れ線で描く。Excel のフリーフォームと同じ）→ 戻るで消す
-await ribbon.getByRole('button', {name: /^折れ線/}).click();
 for (const [fx, fy] of [
   [0.5, 0.62],
   [0.7, 0.62],
@@ -511,11 +522,10 @@ assert.deepEqual(await kinds(), ['line', 'line', 'line', 'pen', 'pen']);
   assert.equal(q[0], q[4], 'はじめの点へ戻って閉じる');
 }
 assert.equal(await dlg.locator('[data-poly-points]').count(), 0);
-assert.equal(await pressed('選択'), 'true');
+assert.equal(await pressed('折れ線（押すたびに角。ダブルクリック・Enter で終わる）'), 'true');
 await dlg.getByRole('button', {name: '戻る', exact: true}).click();
 assert.deepEqual(await kinds(), ['line', 'line', 'line', 'pen']);
-// 1つ目の点まで戻すと、描くのをやめる（図形は増えない）
-await ribbon.getByRole('button', {name: /^折れ線/}).click();
+// 1つ目の点まで戻すと、描くのをやめる（図形は増えない）。道具は折れ線のまま
 await clickOn(0.5, 0.62);
 await clickOn(0.7, 0.62);
 await dlg.getByRole('button', {name: '戻る', exact: true}).click();
@@ -542,11 +552,26 @@ assert.deepEqual(await kinds(), ['line', 'line', 'line', 'pen', 'pen']);
   assert.equal(q[0], q[4], '閉じている');
 }
 assert.equal((await svgOf(4, 'polyline')).stroke, '#FFFF00');
-assert.equal(await pressed('選択'), 'true'); // 1つ描いたら「選択」に戻る
+assert.equal(await pressed('折れ線（押すたびに角。ダブルクリック・Enter で終わる）'), 'true'); // 1つ描いたら初めの道具（折れ線）に戻る（2026-12-02）
 assert.equal(await dlg.getByRole('button', {name: '✕ 四角をやめる'}).count(), 0);
 await page.screenshot({path: path.join(outDir, 'mark-04c-quad.png')});
-// 描いた四角（選んだまま）の中の、線のない所を押してドラッグ：そのまま動く（ユーザーの指示「この図形を、そのまま位置の変更をできるようにする」2026-10-29。
+// 四角（閉じた形）は塗りつぶせる：塗りつぶしの「茶」でベースプレートの色（ユーザーの指示「ベースプレートの色茶色を加えてください」2026-12-02。
+// 前は四角・折れ線は塗りつぶしの色が押せなかった）→ 戻るで戻す
+{
+  const brown = dlg.getByRole('button', {name: '塗りつぶし 茶', exact: true});
+  assert.equal(await brown.isDisabled(), false);
+  await brown.click();
+  assert.equal((await svgOf(4, 'polyline')).fill, '#734A2B');
+  await page.screenshot({path: path.join(outDir, 'mark-04c2-quad-brown.png')});
+  // 戻るで塗る前に（あとの「戻る」で四角を消す確かめのため、戻る・進むの並びを増やさない）
+  await dlg.getByRole('button', {name: '戻る', exact: true}).click();
+  assert.equal((await svgOf(4, 'polyline')).fill, 'none');
+}
+// 「選択」にして、描いた四角（選んだまま）の中の、線のない所を押してドラッグ：そのまま動く（折れ線のままだと中を押すと次の線を描く。ユーザーの指示「この図形を、そのまま位置の変更をできるようにする」2026-10-29。
 // 前は細い線の上を押さないとつかめず、中を押すと選ぶのが外れた）。戻るで戻る
+await ribbon.getByRole('button', {name: '選択', exact: true}).click();
+await clickOn(0.1, 0.12); // 四角の角を押して選び直す（道具を替えると選ぶのが外れる）
+assert.equal((await selected()).length, 1);
 {
   const pts0 = (await svgOf(4, 'polyline')).points.trim().split(/\s+/).map((q) => q.split(',').map(Number));
   const c = await at(0.25, 0.25); // 四角のまん中（線から離れた所）
@@ -798,8 +823,7 @@ await ribbon.getByRole('button', {name: /^ペン/}).click();
 assert.deepEqual(await kinds(), ['line', 'line', 'line', 'pen', 'pen']);
 assert.ok((await svgOf(4, 'polyline')).points.trim().split(/\s+/).length > 4, '手書きの線');
 assert.equal((await svgOf(4, 'polyline'))['stroke-linecap'], 'round');
-assert.equal(await pressed('選択'), 'true'); // 1本描いたら「選択」に戻る
-await ribbon.getByRole('button', {name: /^ペン/}).click();
+assert.equal(await pressed('ペン（手書き。長押しでまっすぐ・ぐしゃぐしゃで消す）'), 'true'); // ペンも続けて描ける（道具はそのまま。2026-12-02）
 {
   // 長押し：描いて止める（0.8秒）→ まっすぐな線に
   const [p, q] = [await at(0.1, 0.72), await at(0.45, 0.74)];
@@ -811,7 +835,7 @@ await ribbon.getByRole('button', {name: /^ペン/}).click();
 }
 assert.deepEqual(await kinds(), ['line', 'line', 'line', 'pen', 'pen', 'line']);
 assert.equal((await svgOf(5, 'line')).stroke, '#FFFF00');
-await ribbon.getByRole('button', {name: /^ペン/}).click();
+assert.equal(await pressed('ペン（手書き。長押しでまっすぐ・ぐしゃぐしゃで消す）'), 'true'); // まっすぐにしてもペンのまま
 {
   // ぐしゃぐしゃ：L字の縦の線の上 → その線が消える
   const top = await at(0.5, 0.55);
@@ -1254,6 +1278,12 @@ for (const [name, vp, touch] of [
     await tapAt(0.56, 0.16); // はじめの点の近く
     await p2.waitForFunction(() => document.querySelectorAll('[role="dialog"] [data-photo-stage] [data-mark]').length === 2, null, {timeout: 5000});
     assert.equal(await d2.locator('[data-poly-points]').count(), 0, `${name} 閉じたら印は消える`);
+    // 折れ線は続けて引ける（道具はそのまま。2026-12-02）ので、「選択」にしてから四角の角を押して選ぶ（このあとの動かす確かめのため）
+    await p2.waitForTimeout(800);
+    await d2.getByRole('button', {name: '選択', exact: true}).tap();
+    await p2.waitForTimeout(800);
+    await tapAt(0.55, 0.15);
+    await d2.getByRole('group', {name: '少しずつ動かす'}).waitFor();
     // 少しずつ動かす ◀ ▲ ▼ ▶（スマホ・iPad だけ）：1回押すと画面の1画素ぶん（紙の1画素より小さくはしない）・押したままだと続けて動く・戻る1回で戻る
     {
       const bar = d2.getByRole('group', {name: '少しずつ動かす'});

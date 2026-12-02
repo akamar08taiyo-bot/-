@@ -213,7 +213,7 @@ export function cleanMarks(raw: unknown): PhotoMark[] {
       dash: DASH_KEYS.has(m.dash as PhotoMarkDash) ? (m.dash as PhotoMarkDash) : 'solid',
       ...(kind === 'line' && m.start === true ? {start: true} : {}),
       ...(kind === 'line' && m.end === true ? {end: true} : {}),
-      fill: kind === 'line' || kind === 'pen' ? '' : recolor(hexOf(m.fill)),
+      fill: canFill({kind, pts}) ? recolor(hexOf(m.fill)) : '',
       ...(text ? {text} : {}),
       ...(hasPts(kind) ? {pts: pts.length >= 2 ? pts : BOARD_PTS} : {}),
       size: Number.isFinite(size) && size > 0 ? Math.round(clamp(size, 1, 400) * 10) / 10 : SHAPE_STYLE.size,
@@ -226,6 +226,17 @@ export function cleanMarks(raw: unknown): PhotoMark[] {
 }
 
 /** 点（[x, y] の 0〜1）をそろえる：数でないものは捨て、4けたに丸め、多ければ間引く（4000点まで） */
+/** 点の並びが閉じているか（はじめと終わりの点が同じ。四角・はじめの点で閉じた折れ線。点は図形の四角の中の 0〜1） */
+export const closedPts = (pts: [number, number][] | undefined): boolean =>
+  !!pts && pts.length >= 4 && Math.abs(pts[0][0] - pts[pts.length - 1][0]) < 1e-3 && Math.abs(pts[0][1] - pts[pts.length - 1][1]) < 1e-3;
+
+/**
+ * 塗りつぶせる図形か：直線と開いた線（手書きの線・閉じていない折れ線）は塗らない。四角（ななめの四角も）・閉じた折れ線は塗れる
+ * （ユーザーの指示「ベースプレートの色茶色を加えてください」2026-12-02＝ななめの四角で描いたベースプレートを茶色で塗りたい。前は四角・折れ線（kind 'pen'）は
+ * 塗りつぶしの色が押せなかった）
+ */
+export const canFill = (m: Pick<PhotoMark, 'kind' | 'pts'>): boolean => m.kind !== 'line' && (m.kind !== 'pen' || closedPts(m.pts));
+
 function cleanPts(raw: unknown): [number, number][] {
   if (!Array.isArray(raw)) return [];
   const pts = raw.filter((p): p is [unknown, unknown] => Array.isArray(p) && p.length >= 2).map(([x, y]) => [unit(x), unit(y)] as [number, number]);

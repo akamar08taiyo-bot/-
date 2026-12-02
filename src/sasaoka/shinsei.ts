@@ -22,7 +22,7 @@ import {DEMO} from './demo/flag.ts';
 import {builderOffice, fixedApplicationOffice, shinseiOfficeName, withBuilder, withPrime} from './shinseiOffice.ts';
 import {readyLengths} from './railSlots.ts';
 import {clampOff, clampScale, normRot} from './photoEdit.ts';
-import {BOARD_PTS, frontOrder, lineEnds, MARK_INSET, photoBounds, shapeBox} from './photoMarks.ts';
+import {BOARD_PTS, canFill, frontOrder, lineEnds, MARK_INSET, photoBounds, shapeBox} from './photoMarks.ts';
 import {textEm} from './print/fit.ts';
 import type {RiyuValues} from './riyu.ts';
 import type {Insurer, Job, PhotoEdit, PhotoMark, Place, PlacePhotos, Settings, ShinseiInfo, ShinseiMarks} from './types.ts';
@@ -3641,7 +3641,8 @@ function markLineXml(m: PhotoMark): string {
 function markGeomXml(m: PhotoMark, w: number, h: number): string {
   const pt = ([x, y]: [number, number]) => `<a:pt x="${Math.round(x * w)}" y="${Math.round(y * h)}"/>`;
   const pts = m.pts?.length ? m.pts : BOARD_PTS;
-  const line = `<a:path w="${w}" h="${h}" fill="none"><a:moveTo>${pt(pts[0])}</a:moveTo>${pts
+  // 四角・閉じた折れ線で塗りつぶしの色があれば塗る（canFill。2026-12-02）
+  const line = `<a:path w="${w}" h="${h}"${m.kind === 'pen' && m.fill && canFill(m) ? '' : ' fill="none"'}><a:moveTo>${pt(pts[0])}</a:moveTo>${pts
     .slice(1)
     .map((p) => `<a:lnTo>${pt(p)}</a:lnTo>`)
     .join('')}</a:path>`;
@@ -3687,7 +3688,7 @@ function markShapeXml(lay: SheetLayout, vb: Box, m: PhotoMark, id: number): stri
   }
   const b = shapeBox(m, vb);
   if (m.kind === 'pen' || m.kind === 'board') {
-    const fill = m.kind === 'board' && m.fill ? solid(m.fill) : '<a:noFill/>';
+    const fill = m.fill && canFill(m) ? solid(m.fill) : '<a:noFill/>'; // 補強板・四角・閉じた折れ線の塗りつぶし（開いた線は塗らない）
     return (
       `<xdr:twoCellAnchor>${fromTo(lay, anchorBox(b, b.rot))}<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${m.kind === 'pen' ? 'フリーフォーム' : '補強板'} ${id}"/><xdr:cNvSpPr/></xdr:nvSpPr>` +
       `<xdr:spPr>${xfrm(b, b.rot)}${markGeomXml(m, Math.max(1, emu(b.w)), Math.max(1, emu(b.h)))}${fill}${markLineXml(m)}</xdr:spPr>` +
