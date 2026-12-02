@@ -222,7 +222,7 @@ try {
   assert.equal(await page.getByRole('tab', {name: '📄 申請書（行橋市）'}).getAttribute('aria-selected'), 'true');
   const preview = page.getByLabel('申請書のプレビュー');
   await preview.getByRole('group', {name: '用具・受領委任払', exact: true}).waitFor();
-  assert.deepEqual(await preview.getByRole('group').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), ['用具・受領委任払', '委任状', '完了写真']);
+  assert.deepEqual(await preview.getByRole('group').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), ['用具・受領委任払', '委任状', '請求書', '完了写真']); // 請求書（委任）は 2026-11-17 から（fad01f5）
   // 委任状：保険給付額は大きく、委任者の氏名は自筆なので書かない（ユーザーの指示「委任状では、名前の部分は自筆となるため、印字しない」
   // 「委任状の金額部分は、もう少し大きくする」2026-10-27）
   const proxy = preview.getByRole('group', {name: '委任状', exact: true});
