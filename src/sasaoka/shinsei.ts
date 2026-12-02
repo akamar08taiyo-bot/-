@@ -1407,14 +1407,15 @@ export function workText(p: Pick<Place, 'kind' | 'rows' | 'dims' | 'plateLength'
 }
 
 /**
- * 写真に書く内容の自動の文：寸法だけ（手すりは長さ「L=600mm」だけ、段差の解消は「W600mm D350mm H150mm」）と、そのほか（`Place.shinseiText`）。
+ * 写真に書く内容の自動の文：寸法だけ（手すりは長さと高さ「L=600mm H=800mm」、段差の解消は「W600mm D350mm H150mm」）と、そのほか（`Place.shinseiText`）。
  * 改修の種類の名前は書かない（用紙の「実施した工事種類」の■で分かる。ユーザーの指示「青丸の部分では、手すりの取り付けなどの項目の名前はいらない。
- * Ｌ＝600mmのみでよい」2026-11-01。前は申請書の改修の内容と同じ「手すりの取り付け　L=800mm H=800mm」）
+ * Ｌ＝600mmのみでよい」2026-11-01。前は申請書の改修の内容と同じ「手すりの取り付け　L=800mm H=800mm」）。
+ * 手すりの高さも書く（ユーザーの指示「ここは長さと高さどちらも表示する」2026-12-02。11/01 から高さ H は書いていなかった。高さを入れていなければ長さだけ）
  */
 export function photoNoteAuto(p: Pick<Place, 'kind' | 'rows' | 'dims' | 'plateLength' | 'shinseiText'>): string[] {
-  // 手すりの長さは「手すり　L=600mm」（下のベースプレートの行「ベースプレート　L=800mm」と同じ書き方。ユーザーの指示「手すり　L＝６００ｍｍ　ベースプレート　Ｌ＝８００ｍｍ
+  // 手すりの寸法は「手すり　L=600mm H=800mm」（下のベースプレートの行「ベースプレート　L=800mm」と同じ書き方。ユーザーの指示「手すり　L＝６００ｍｍ　ベースプレート　Ｌ＝８００ｍｍ
   // のような記載方法にする」2026-11-03。前は「L=600mm」だけで、何の長さか分かりにくかった）
-  const dims = p.kind === 1 ? dimsText({...p, dims: {...p.dims, h: ''}}) : dimsText(p);
+  const dims = dimsText(p);
   return [p.kind === 1 && dims ? `手すり　${dims}` : dims, plateText(p), p.shinseiText?.trim() ?? ''].filter(Boolean);
 }
 

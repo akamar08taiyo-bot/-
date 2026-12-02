@@ -1029,9 +1029,10 @@ test('写真の用紙の写真の横（下）に書く欄：縦の写真はま�
   // 低い枠・行の多い書く欄でも、書く欄はなくならず、字は入る大きさ（6pt まで小さく）
   const many = photoNoteLayout({x: 0, y: 0, w: 600, h: 120}, {w: 1600, h: 1200}, [...lines, ...lines, ...lines]);
   assert.ok(many.note!.h > 20 && many.note!.y + many.note!.h === 120 && photoNotePt(many.note!, [...lines, ...lines, ...lines]) >= 6, JSON.stringify(many));
-  // 書く内容：自動の文（寸法だけ。手すりは長さだけ＝高さ H は書かない、段差の解消は W・D・H）のあとに、手で足した行（空の行は書かない）
-  // （ユーザーの指示「手すりの取り付けなどの項目の名前はいらない。Ｌ＝600mmのみでよい」2026-11-01）
-  assert.deepEqual(photoNoteLines({kind: 1, rows: [], dims: {l: '800', h: '600'}, photoNote: 'ベースプレート　L=800mm\n\n 補強板 '}), ['手すり　L=800mm', 'ベースプレート　L=800mm', '補強板']);
+  // 書く内容：自動の文（寸法だけ。手すりは長さと高さ、段差の解消は W・D・H）のあとに、手で足した行（空の行は書かない）
+  // （ユーザーの指示「手すりの取り付けなどの項目の名前はいらない。Ｌ＝600mmのみでよい」2026-11-01・「ここは長さと高さどちらも表示する」2026-12-02）
+  assert.deepEqual(photoNoteLines({kind: 1, rows: [], dims: {l: '800', h: '600'}, photoNote: 'ベースプレート　L=800mm\n\n 補強板 '}), ['手すり　L=800mm H=600mm', 'ベースプレート　L=800mm', '補強板']);
+  assert.deepEqual(photoNoteLines({kind: 1, rows: [], dims: {h: '850'}}), ['手すり　H=850mm']); // 高さだけでも
   assert.deepEqual(photoNoteLines({kind: 2, rows: [], dims: {w: '600', d: '350', h: '150'}}), ['W600mm D350mm H150mm']);
   assert.deepEqual(photoNoteLines({kind: 1, rows: [], dims: {l: '400×600'}, shinseiText: '見本の補足'}), ['手すり　L=400mm×600mm', '見本の補足']);
 });
