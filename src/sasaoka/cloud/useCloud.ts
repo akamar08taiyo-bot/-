@@ -4,10 +4,10 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {photoIdsInUse, photosArrived} from '../photos.ts';
-import {deriveKeys} from './crypto.ts';
+import {deriveKeys, open as openSealed, seal} from './crypto.ts';
 import {CloudEngine, errorText, isOffline} from './engine.ts';
 import type {CloudState} from './engine.ts';
-import {cloudUser, connectFirestore, googleLogin, googleLogout, membership, requestAccess} from './firestore.ts';
+import {cloudUser, connectFirestore, googleLogin, googleLogout, membership, personalSpace, readCheck, requestAccess, writeCheck} from './firestore.ts';
 import type {CloudUser, Membership} from './firestore.ts';
 import {allSources, clearCloudState, CLOUD_FROM, idbState, JUTAKU_DB, listSource, loadConfig, photoStore, saveConfig, TOKUTEI_DB} from './local.ts';
 
@@ -96,6 +96,12 @@ export function useCloud(enabled = true) {
       return;
     }
     const config = await loadConfig();
+    // ほかの人のアカウントで同期していた端末（共用のパソコンなど）なら、その覚えは使わない（その人の合言葉を入れ直してもらう）
+    if (config && acc.user && config.space !== personalSpace(acc.user.uid)) {
+      await clearCloudState();
+      if (alive.current) setView({state: 'off', at: null, message: ''});
+      return;
+    }
     if (!config || !alive.current) {
       setView({state: 'off', at: null, message: ''});
       return;
@@ -174,7 +180,18 @@ export function useCloud(enabled = true) {
    */
   const prepare = useCallback(
     async (passphrase: string): Promise<CloudPlan> => {
-      const {key, space} = await deriveKeys(passphrase);
+      // 鍵は合言葉から（各自が自分で決める）。置き場所はその人のアカウントだけのもの（合言葉からは作らない）
+      const {key} = await deriveKeys(passphrase);
+      const user = await cloudUser();
+      if (!user) throw new Error('Google でログインしてください');
+      const space = personalSpace(user.uid);
+      // 前にこのアカウントで同期していたら、同じ合言葉か確かめる（ちがう合言葉で始めると、前のデータが読めない）
+      const CHECK = new TextEncoder().encode('taiyo-jutaku-check-v1');
+      const check = await readCheck(space);
+      if (check) {
+        const ok = await openSealed(key, 'meta/check', check).then((b) => new TextDecoder().decode(b) === 'taiyo-jutaku-check-v1', () => false);
+        if (!ok) throw new Error('合言葉がちがいます。このアカウントで前に使った合言葉を入れてください');
+      }
       const remote = await connectFirestore(space);
       const remoteJobs = await remote.count('jobs');
       const localJobs = (await listSource('jobs', JUTAKU_DB, 'jobs').read()).size;
@@ -182,6 +199,7 @@ export function useCloud(enabled = true) {
         remoteJobs,
         localJobs,
         commit: async () => {
+          if (!check) await writeCheck(space, await seal(key, 'meta/check', CHECK));
           const old = await loadConfig();
           if (!old || old.space !== space) await clearCloudState(); // 前に別の合言葉で同期していた覚えは使わない
           await saveConfig({space, key, since: {}, startedAt: Date.now()});

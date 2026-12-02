@@ -156,7 +156,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="スマホ・パソコンの同期">
       <h2 className="mb-1 text-base font-bold text-[#0c315e]">☁ スマホ・パソコンの同期</h2>
       <p className="mb-3 text-xs leading-5 text-slate-500">
-        同じ合言葉のスマホ・パソコンで、様邸（申請書・見積書・理由書・写真）・特定福祉用具・部材リスト・設定がいつも同じになります。合言葉で暗号にしてから送るので、合言葉を知らない人は読めません。
+        同じ Google アカウントでログインしたご自分のスマホ・パソコンで、様邸（申請書・見積書・理由書・写真）・特定福祉用具・部材リスト・設定がいつも同じになります。ほかの人には見えません。合言葉（ご自分で決める言葉）で暗号にしてから送ります。
       </p>
       {cloud.account.user && (
         <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -190,7 +190,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
           }}
         >
           <label className="grid min-w-0 flex-1 basis-64 gap-1 text-xs font-bold text-slate-600">
-            合言葉（営業所で決めた言葉。{PASSPHRASE_MIN}文字以上）
+            合言葉（ご自分で決める言葉。{PASSPHRASE_MIN}文字以上。ほかの人に教えない・忘れない）
             <TextInput type={show ? 'text' : 'password'} value={pass} onChange={setPass} autoComplete="off" className="w-full" aria-label="合言葉" />
           </label>
           <label className="flex h-9 items-center gap-1 text-xs text-slate-600">
@@ -219,9 +219,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
         >
           {plan.remoteJobs === 0 ? (
             <p className="text-sm leading-6">
-              この合言葉のクラウドは、まだ空です（はじめての合言葉）。この端末の様邸 {plan.localJobs} 件などを送って、同期を始めます。
-              <br />
-              <span className="text-rose-700">ほかの端末で同期しているはずのときは、合言葉がちがっていないか確かめてください。</span>
+              あなたのクラウドは、まだ空です（はじめて）。この端末の様邸 {plan.localJobs} 件などを送って、同期を始めます。
             </p>
           ) : (
             <p className="text-sm leading-6">

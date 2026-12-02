@@ -47,10 +47,10 @@ async function authOf() {
   return {app, auth, Au, F};
 }
 const googleOf = (u: Any): CloudUser | null =>
-  u && u.email && (u.providerData || []).some((p: Any) => p?.providerId === 'google.com') ? {email: String(u.email), name: String(u.displayName || '')} : null;
+  u && u.email && (u.providerData || []).some((p: Any) => p?.providerId === 'google.com') ? {uid: String(u.uid), email: String(u.email), name: String(u.displayName || '')} : null;
 
 /** ログインしている Google のアカウント（なければ null。前の版の匿名ログインは外す） */
-export type CloudUser = {email: string; name: string};
+export type CloudUser = {uid: string; email: string; name: string};
 export async function cloudUser(): Promise<CloudUser | null> {
   const {auth, Au} = await authOf();
   const g = googleOf(auth.currentUser);
@@ -93,6 +93,23 @@ export async function membership(email: string): Promise<Membership> {
 export async function requestAccess(email: string, name: string, branchName: string): Promise<void> {
   const {app, F} = await authOf();
   await F.setDoc(F.doc(F.getFirestore(app), 'accessRequests', email), {email, name: name.trim().slice(0, 50), branchName, requestedAt: new Date().toISOString()});
+}
+
+/**
+ * その人だけの置き場所の名前（ユーザーの指示「申請書アプリは各営業担当が保管する」2026-12-02）。ルールで本人しか読み書きできない。
+ * 前は合言葉から置き場所も作っていた（同じ合言葉の端末どうしがつながる）が、たまたま同じ合言葉の人どうしがつながらないよう、アカウントで分ける
+ */
+export const personalSpace = (uid: string): string => `taiyo-jutaku-u-${uid}`;
+/** 合言葉の確かめ（その置き場所の meta/check。決まった文を合言葉の鍵で暗号にしたもの）。なければ null */
+export async function readCheck(space: string): Promise<Uint8Array | null> {
+  const {app, F} = await authOf();
+  const snap = await F.getDoc(F.doc(F.getFirestore(app), 'artifacts', space, 'public', 'data', 'meta', 'check'));
+  const v = snap.exists() ? snap.data()?.v : null;
+  return v && typeof v.toUint8Array === 'function' ? v.toUint8Array() : null;
+}
+export async function writeCheck(space: string, v: Uint8Array): Promise<void> {
+  const {app, F} = await authOf();
+  await F.setDoc(F.doc(F.getFirestore(app), 'artifacts', space, 'public', 'data', 'meta', 'check'), {v: F.Bytes.fromUint8Array(v)});
 }
 
 /** Firestore につなぐ（承認された Google のアカウントで）。space は合言葉から作った置き場所の名前 */
