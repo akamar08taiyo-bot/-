@@ -89,11 +89,11 @@ const roomNames = await page.locator('[data-madori-palette]').locator('button[ar
 // 段ごとの並び（ユーザーの指示「和室、洋室、仏間、寝室、床の間、広縁／廊下、リビング、キッチン、ダイニングキッチン、リビングダイニングキッチン／
 // トイレ、浴室、洗面脱衣室、洗面所、脱衣室／ポーチ、玄関、土間、ベランダ、駐車場、テラス の順番に並べる」2026-11-10。応接間・収納・リビングダイニング・ダイニングは段の終わり）
 assert.deepEqual(roomNames, [
-  ...['和室', '洋室', '仏間', '寝室', '床の間', '広縁', '応接間', '収納'],
+  ...['和室', '洋室', '仏間', '寝室', '床の間', '広縁', '縁側', '応接間', '収納'], // 縁側（ユーザーの指示「縁側も作成する」2026-12-02）
   // リビング…は英語の略称（ボタンは L・K・DK・LDK・LD・D、マウスを乗せると言葉。ユーザーの指示「K、L、D、DK、LDK みたいな形で、略称、英語の略称で、に戻してください」2026-11-12）
   ...['廊下', 'L（リビング）', 'K（キッチン）', 'DK（ダイニングキッチン）', 'LDK（リビングダイニングキッチン）', 'LD（リビングダイニング）', 'D（ダイニング）'],
   ...['トイレ', '浴室', '洗面脱衣室', '洗面所', '脱衣室'],
-  ...['ポーチ', '玄関', '土間', 'ベランダ', '駐車場', 'テラス', '道路'], // 道路（ユーザーの指示「箇所の中に道路もいれる」2026-11-11）
+  ...['ポーチ', '玄関', '勝手口', '土間', 'ベランダ', '駐車場', 'テラス', '道路', '玄関アプローチ'], // 道路（ユーザーの指示「箇所の中に道路もいれる」2026-11-11）・勝手口（「勝手口をつくる」2026-12-02）
 ]);
 // 白紙の平面図は、開いたときから洋室が選ばれている（なぞればすぐ描ける）。同じ道具をもう一度押しても外れない
 const pressed = (name) => page.getByRole('button', {name, exact: true}).first().getAttribute('aria-pressed');
@@ -183,6 +183,18 @@ assert.equal(await page.getByRole('combobox', {name: '申請書の箇所'}).coun
 await page.keyboard.press('Escape');
 await page.getByRole('button', {name: '丸（塗りつぶし）'}).click();
 await click(3.9 * M, 0.7 * M);
+// 置いた丸（選んでいる）の塗りつぶしの色を変えられる：はじめは青 → 茶（ユーザーの指示「塗りつぶしの色も変更できるようにする」2026-12-02）。
+// Ctrl+Z で青に戻す（あとで Ctrl+Z を決まった回数押すので、足した操作は戻しておく）
+{
+  const colors = page.getByRole('group', {name: '塗りつぶしの色'});
+  await colors.waitFor();
+  assert.equal(await colors.getByRole('button', {name: '塗りつぶしの色 青'}).getAttribute('aria-pressed'), 'true');
+  await colors.getByRole('button', {name: '塗りつぶしの色 茶'}).click();
+  await page.waitForFunction(() => document.querySelector('[data-madori-canvas] svg g:not([opacity])')?.innerHTML.includes('fill="#734a2b"'));
+  await page.screenshot({path: path.join(outDir, 'madori-fill-color.png')});
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => !document.querySelector('[data-madori-canvas] svg g:not([opacity])')?.innerHTML.includes('fill="#734a2b"'));
+}
 await page.keyboard.press('Escape');
 assert.doesNotMatch(await art(), /[①-⑳]/, '棒・丸には番号を付けない');
 {
@@ -299,8 +311,15 @@ assert.match(await art(), /rotate\(90 /);
 for (const name of ['折返し階段', '折返し回り階段', 'L字階段', '回り階段', '直階段', '直階段（踊り場）', 'コ字階段', 'らせん階段', '外階段（3段）']) {
   assert.equal(await page.locator(`[data-madori-palette] button[aria-label="${name}"]`).count(), 1, name);
 }
+// 上る向きを反対に（ユーザーの指示「階段の向きを変えようと思っても変わらないことがあったので、帰れるようにしてほしい」2026-12-02）：直階段の矢印が逆向きに。
+// まっすぐの階段は左右反転しても形が同じなので、左右反転のボタンは出さない（曲がる階段だけ）
+assert.match(await art(), /M455 3458L455 291\.2/);
+await page.getByRole('button', {name: '⇅ 上る向きを反対に'}).click();
+assert.match(await art(), /M455 291\.2L455 3458/);
+assert.equal(await page.getByRole('button', {name: '⇆ 左右反転'}).count(), 0);
+await page.getByRole('combobox', {name: '種類'}).selectOption('L字階段');
 await page.getByRole('button', {name: '⇆ 左右反転'}).click();
-assert.match(await art(), /rotate\(90 [\d.]+ [\d.]+\) translate\(910 0\) scale\(-1 1\)/);
+assert.match(await art(), /rotate\(90 [\d.]+ [\d.]+\) translate\(1820 0\) scale\(-1 1\)/);
 await page.getByRole('combobox', {name: '種類'}).selectOption('らせん階段');
 assert.match(await art(), /<circle cx="910" cy="910" r="855.4"/);
 // 横手すりを一筆で L 字に（横へなぞって、角で下へ）
@@ -318,7 +337,7 @@ await tool('自在棒');
 await page.keyboard.press('Escape');
 assert.ok((await railPaths()).some((d) => /l9\d0 0L[\d.]+ [\d.]+$/.test(d)), `一筆の L 字 ${JSON.stringify(await railPaths())}`);
 await page.keyboard.press('Control+z');
-for (let i = 0; i < 7; i++) await page.keyboard.press('Control+z'); // 文字・通路・WC・階段・回す・左右反転・らせん階段
+for (let i = 0; i < 9; i++) await page.keyboard.press('Control+z'); // 文字・通路・WC・階段・回す・上る向き・L字階段・左右反転・らせん階段
 // ---------------- 部屋の描き方（描く道具の段の左。ユーザーの指示「この辺に枠がこみか頂点で図を書くかの選択をできるようにする。デフォルトは枠が込み。
 // はじめから開いた状態ではなく、自分で□のサイズを編集できるようにする（以前の使い方と同様）」2026-11-17）：
 // 初めは「□ 枠込み」。押しただけでは部屋を置かず（角も置かない）、ドラッグした大きさの四角を枠ごと置く

@@ -5,6 +5,8 @@
 // （PhotoOrderDialog。ユーザーの指示「5つセットしたら、その5つのチェックした順番に、1枚目…5枚目に一度にいっぺんに写真が貼り付けられる」2026-10-29。
 // ファイルを選ぶ画面で選んだ順は、パソコンによって守られない）。
 // 写真の入れ替え：写真を押して選んでから入れ替えたい枠を押す（空いた枠なら移す）。差し替え・削除もできる。
+// 写真のある枠にドロップすると、差し替えではなく足して並べる（2枚目・3枚目。「＋ 追加」と同じ。1つの枠に4枚まで。ユーザーの指示「踏み台の部分など、2枚目、
+// 3枚目も添付したい時があるので、2枚目いこうもドロップしたら添付できるようにする」2026-12-02。ShinseiEditor.tsx の dropPhotos）。差し替えは写真を押して「差し替え」、Ctrl+V は今までどおり差し替え。
 // 写真は縮めてこの端末に保存し（photos.ts）、申請書の Excel の写真貼付用紙（写真番号の用紙）に貼る。
 // 撮影日（申請書の一覧の「改修前日付・改修後日付」。苅田町・みやこ町の写真の用紙の「撮影日」）：写真を入れると、写真の撮影日時（Exif）、
 // なければ写真に写っている日付（日付入り写真。stampDate.ts）にする（ユーザーの指示「日付入り写真を添付した場合は、その日付に合わせて自動入力」2026-10-22）。
@@ -508,6 +510,7 @@ export function PhotoBoard({
   actions,
   onPick,
   onAdd,
+  onDropFiles,
   onMark,
   paperSize,
 }: {
@@ -518,6 +521,8 @@ export function PhotoBoard({
   actions: PhotoActions;
   onPick: (key?: PhotoKey) => void; // 写真のファイルを選ぶ（枠を決めるときは key）
   onAdd?: (key: PhotoKey) => void; // その枠の写真に、写真を足して並べる（「＋ 追加」。usePhotoActions の add）
+  // 枠にファイルをドロップしたとき（ShinseiEditor.tsx の dropPhotos：写真のある枠は足して並べる・空いた枠はそこから入れる）。渡さなければ actions.drop（差し替え）
+  onDropFiles?: (files: File[], key: PhotoKey) => void;
   onMark?: (key: PhotoKey) => void; // 写真に書き込む（PhotoMarkEditor.tsx）
   paperSize?: (key: PhotoKey) => {w: number; h: number} | null; // 写真貼付用紙の上の写真の大きさ（書き込みを同じ割合で描く）
 }) {
@@ -871,7 +876,11 @@ export function PhotoBoard({
                                 onDragLeave={() => setOver((o) => (o === k ? '' : o))}
                                 onDrop={(e) => {
                                   setOver('');
-                                  actions.drop(e, key);
+                                  if (onDropFiles) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    if (e.dataTransfer.files.length) onDropFiles([...e.dataTransfer.files], key);
+                                  } else actions.drop(e, key);
                                   setSelected(null);
                                 }}
                                 onClick={() => press(key, !!id)}
@@ -899,7 +908,8 @@ export function PhotoBoard({
                                   </span>
                                 )}
                                 {id && <span className="absolute left-1 top-1 rounded bg-white/85 px-1 text-[10px] font-bold text-slate-700">{SLOT_LABEL[slot]}</span>}
-                                {over === k && <DropOverlay text={id ? 'ここに離す（差し替え）' : 'ここに離す'} />}
+                                {/* 写真のある枠は足して並べる（2枚目・3枚目。ユーザーの指示「2枚目いこうもドロップしたら添付できるようにする」2026-12-02） */}
+                                {over === k && <DropOverlay text={id ? (onDropFiles ? 'ここに離す（足して並べる）' : 'ここに離す（差し替え）') : 'ここに離す'} />}
                               </button>
                               {/* 右に 90°回す（押すたびに。iPad でもすぐに。続けて押しても画面が拡大しないように touch-manipulation） */}
                               {id && (

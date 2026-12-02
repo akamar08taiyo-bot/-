@@ -1199,11 +1199,13 @@ await page.waitForFunction(() => document.querySelector('[aria-label="①玄関 
 assert.equal(await listDate('改修後').inputValue(), '2026-09-17');
 assert.equal(await dateOf('②', 'トイレ', '改修後').inputValue(), '2026-12-01'); // 写真のある枠の撮影日はそのまま
 await pvHas('令和8年9月17日');
-// PDF（スキャンした日付入り写真など）をそのままドロップ：ページを写真にして入れ（写真のある枠なら差し替え）、写っている日付も読む
-// （ユーザーの指示「PDFファイルをドラッグ＆ドロップでそのまま添付できるようにする」）
-const stampedSrc = await srcOf(slot('①', '玄関', '改修後'));
+// PDF（スキャンした日付入り写真など）をそのままドロップ：ページを写真にして入れ、写っている日付も読む
+// （ユーザーの指示「PDFファイルをドラッグ＆ドロップでそのまま添付できるようにする」）。写真のある枠へのドロップは足して並べる（2026-12-02）ので、先に消して空いた枠に
+await slot('①', '玄関', '改修後').click();
+await page.getByRole('status', {name: '選んでいる写真'}).getByRole('button', {name: '削除'}).click();
+assert.ok(await emptySlot(slot('①', '玄関', '改修後')));
 await dropFile(slot('①', '玄関', '改修後'), await pdfOf(await stampedJpeg('2026年9月18日金曜日')), 'scan.pdf', 'application/pdf');
-await page.waitForFunction((old) => { const img = document.querySelector('[aria-label="①玄関 改修後"] img'); return img && img.getAttribute('src') !== old; }, stampedSrc, {timeout: 30000});
+await slot('①', '玄関', '改修後').locator('img').waitFor({timeout: 30000});
 await page.waitForFunction(() => document.querySelector('[aria-label="①玄関 改修後撮影日"]')?.value === '2026-09-18', null, {timeout: 60000});
 await photoBoard.screenshot({path: path.join(outDir, '88b-photo-pdf-stamp.png')});
 // 写真でも PDF でもないファイルは入れない
@@ -1375,10 +1377,10 @@ assert.deepEqual([await listDate('改修前').inputValue(), await listDate('改�
 // 改修の内容：箇所を足して、手すりは長さ・高さ、段差の解消は幅・奥行・高さ（ユーザーの指示の書き方）。
 // 箇所を足すと、その箇所の長さの欄にすぐ打ち込める（ユーザーの指示「廊下、玄関など選択すると、長さの部分をすぐに入力できるようにする」）
 const where = () => page.evaluate(() => [document.activeElement?.closest('[role="listitem"]')?.getAttribute('aria-label'), document.activeElement?.getAttribute('aria-label')]);
-// 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 箇所を足す」、候補は写真の用紙の改修箇所の順＋そのほか
+// 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 箇所を足す」、候補は写真の用紙の改修箇所の順＋勝手口（2026-12-02）＋そのほか
 const placeSelect = works.getByRole('combobox', {name: '箇所を足す'});
 assert.equal(await works.getByRole('button', {name: /^＋ /}).count(), 0);
-assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 箇所を足す', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', 'そのほか（名前を打つ）']);
+assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 箇所を足す', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', '勝手口', 'そのほか（名前を打つ）']);
 await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
 assert.deepEqual(await where(), ['①玄関', '長さ（mm）']);
 await page.keyboard.type('800');

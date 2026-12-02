@@ -5,6 +5,7 @@
 // 位置は写真の見えている四角（向き・大きさ・位置を直したあとの写真の外側の四角）の中の割合（0〜1）で持つ：写真を縮める・動かす・写真に書く内容で写真の所が変わっても、
 // 写真の同じ所に付いていく。線の太さ・文字の大きさは紙の上の pt。画面のプレビュー・印刷（MarkLayer.tsx）と Excel の図形（shinsei.ts の markShapesXml）で同じ位置・同じ見た目にする
 
+import {isTexture} from './textures.ts';
 import type {PhotoMark, PhotoMarkDash} from './types.ts';
 import {uid} from './util.ts';
 
@@ -131,7 +132,7 @@ export function markFontCss(name: string): string | null {
   return [f.name, ...f.css].map((n) => `"${n}"`).join(', ') + ', ' + (f.serif ? SERIF_NEAR : SANS_NEAR);
 }
 
-export type MarkStyle = Pick<PhotoMark, 'line' | 'width' | 'dash' | 'fill' | 'color' | 'size'> & {bold?: boolean; font?: string};
+export type MarkStyle = Pick<PhotoMark, 'line' | 'width' | 'dash' | 'fill' | 'color' | 'size' | 'tex'> & {bold?: boolean; font?: string};
 /** 新しい図形の書式（直線・矢印・楕円）：黄色の 2pt・塗りつぶしなし（ユーザーの指示「初期の色は黄色」2026-10-29。前は赤） */
 export const SHAPE_STYLE: MarkStyle = {line: 'FFFF00', width: DEFAULT_LINE_WIDTH, dash: 'solid', fill: '', color: 'FF0000', size: 11, font: MARK_FONT_DEFAULT};
 /** 新しいテキストボックスの書式：白地に赤の 11pt・枠線なし（写真の上でも読めるように） */
@@ -213,7 +214,9 @@ export function cleanMarks(raw: unknown): PhotoMark[] {
       dash: DASH_KEYS.has(m.dash as PhotoMarkDash) ? (m.dash as PhotoMarkDash) : 'solid',
       ...(kind === 'line' && m.start === true ? {start: true} : {}),
       ...(kind === 'line' && m.end === true ? {end: true} : {}),
-      fill: kind === 'line' || kind === 'pen' ? '' : recolor(hexOf(m.fill)),
+      fill: canFill({kind, pts}) ? recolor(hexOf(m.fill)) : '',
+      // テクスチャ（木目など）は塗れる図形で、色（平均の色）もあるときだけ
+      ...(canFill({kind, pts}) && hexOf(m.fill) && isTexture(m.tex) ? {tex: m.tex} : {}),
       ...(text ? {text} : {}),
       ...(hasPts(kind) ? {pts: pts.length >= 2 ? pts : BOARD_PTS} : {}),
       size: Number.isFinite(size) && size > 0 ? Math.round(clamp(size, 1, 400) * 10) / 10 : SHAPE_STYLE.size,
@@ -226,6 +229,17 @@ export function cleanMarks(raw: unknown): PhotoMark[] {
 }
 
 /** 点（[x, y] の 0〜1）をそろえる：数でないものは捨て、4けたに丸め、多ければ間引く（4000点まで） */
+/** 点の並びが閉じているか（はじめと終わりの点が同じ。四角・はじめの点で閉じた折れ線。点は図形の四角の中の 0〜1） */
+export const closedPts = (pts: [number, number][] | undefined): boolean =>
+  !!pts && pts.length >= 4 && Math.abs(pts[0][0] - pts[pts.length - 1][0]) < 1e-3 && Math.abs(pts[0][1] - pts[pts.length - 1][1]) < 1e-3;
+
+/**
+ * 塗りつぶせる図形か：直線と開いた線（手書きの線・閉じていない折れ線）は塗らない。四角（ななめの四角も）・閉じた折れ線は塗れる
+ * （ユーザーの指示「ベースプレートの色茶色を加えてください」2026-12-02＝ななめの四角で描いたベースプレートを茶色で塗りたい。前は四角・折れ線（kind 'pen'）は
+ * 塗りつぶしの色が押せなかった）
+ */
+export const canFill = (m: Pick<PhotoMark, 'kind' | 'pts'>): boolean => m.kind !== 'line' && (m.kind !== 'pen' || closedPts(m.pts));
+
 function cleanPts(raw: unknown): [number, number][] {
   if (!Array.isArray(raw)) return [];
   const pts = raw.filter((p): p is [unknown, unknown] => Array.isArray(p) && p.length >= 2).map(([x, y]) => [unit(x), unit(y)] as [number, number]);

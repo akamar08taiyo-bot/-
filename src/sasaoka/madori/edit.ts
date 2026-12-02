@@ -41,6 +41,21 @@ export const SHAPE_COLORS: {name: string; hex: string}[] = [
   {name: '緑', hex: '#15803d'},
 ];
 
+/**
+ * 丸（縦手すり）・横四角（塗りつぶしの踏み台）の塗りつぶしの色（ユーザーの指示「塗りつぶしの色も変更できるようにする」2026-12-02＝上の段の「丸」「横四角」に赤い枠）。
+ * はじめは青（render.ts の VRAIL。写真の書き込みの丸と同じ）。茶は写真の書き込みのベースプレートの茶色と同じ
+ */
+export const FILL_COLORS: {name: string; hex: string}[] = [
+  {name: '青', hex: '#0070c0'},
+  {name: '赤', hex: '#e01b24'},
+  {name: '黄', hex: '#ffd400'},
+  {name: 'オレンジ', hex: '#ff9900'},
+  {name: '緑', hex: '#15803d'},
+  {name: '茶', hex: '#734a2b'},
+  {name: '灰', hex: '#808080'},
+  {name: '黒', hex: '#111827'},
+];
+
 /** ドラッグで大きさ・長さを決める道具（ほかは押した所に置く） */
 export const DRAG_TOOLS: Tool['t'][] = ['room', 'stair', 'rail', 'vrail', 'step', 'line', 'dim', 'shape'];
 
@@ -923,7 +938,7 @@ export function copied(it: MItem, step: number): MItem {
 /** 延べ床の広さ（屋外・吹抜・バルコニー・テラス・ポーチ・車庫を除いた部屋の合計 ㎡）。ほかの部屋の中に描いた部屋（洋室の中の収納など）は二重に数えない */
 export function floorArea(items: MItem[]): number {
   // 床面積に入れない外の所（道路・駐車場・ベランダも。2026-11-11）
-  const skip = new Set(['屋外', '吹抜', 'バルコニー', 'ベランダ', 'テラス', 'ポーチ', '車庫', '駐車場', '道路']);
+  const skip = new Set(['屋外', '吹抜', 'バルコニー', 'ベランダ', 'テラス', 'ポーチ', '車庫', '駐車場', '道路', '玄関アプローチ']);
   const rooms = items.filter((it) => it.kind === 'room' && !skip.has(it.type ?? ''));
   // 中に入っている部屋（大きい部屋の中に描いた収納など）は数えない
   const inside = (a: MItem, b: MItem) => a !== b && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;

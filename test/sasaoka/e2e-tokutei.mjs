@@ -335,13 +335,29 @@ if (withTokutei) {
   await printCat.click();
   await tkf.getByRole('group', {name: '印刷するページ'}).waitFor({timeout: 30000});
   await tkf.getByRole('button', {name: '閉じる', exact: true}).click();
+  // 🏷 販売見積書のタブの商品の行の左にも同じ2つ（ユーザーの指示「カタログを印刷ボタンをここにもおく」2026-12-02）
+  await page.getByRole('tab', {name: '🏷 販売見積書'}).click();
+  await page.waitForFunction(() => location.hash.includes('view=hanbai'));
+  const quoteItems = tkf.locator('[data-field="items"]').filter({has: tkf.locator('[data-item]')}).first();
+  const showCat2 = quoteItems.getByRole('button', {name: '📖 カタログを表示'});
+  const printCat2 = quoteItems.getByRole('button', {name: '🖨 カタログを印刷'});
+  await showCat2.waitFor({timeout: 30000});
+  const [showBox2, printBox2, cardBox2] = [await showCat2.boundingBox(), await printCat2.boundingBox(), await quoteItems.locator('[data-item]').first().boundingBox()];
+  assert.ok(showBox2.x + showBox2.width <= cardBox2.x && printBox2.y >= showBox2.y + showBox2.height && Math.abs(printBox2.x - showBox2.x) < 1, `${JSON.stringify([showBox2, printBox2, cardBox2])}`);
+  await quoteItems.screenshot({path: path.join(outDir, 'tokutei-3b-quote-catalog-buttons.png')});
+  await showCat2.click();
+  await tkf.getByRole('dialog', {name: 'カタログ'}).waitFor({timeout: 30000});
+  await tkf.getByRole('dialog', {name: 'カタログ'}).getByRole('button', {name: 'カタログを閉じる'}).click();
+  await printCat2.click();
+  await tkf.getByRole('group', {name: '印刷するページ'}).waitFor({timeout: 30000});
+  await tkf.getByRole('button', {name: '閉じる', exact: true}).click();
   // 工事見積書のタブにもない
   await page.getByRole('tab', {name: '📋 工事見積書'}).click();
   await page.waitForFunction(() => !location.hash.includes('view=')); // 工事見積書のタブは view を書かない
   await page.getByRole('region', {name: '見積書', exact: true}).waitFor();
   assert.equal(await page.getByRole('button', {name: '📖 カタログを表示'}).count(), 0);
   await page.setViewportSize({width: 1366, height: 900});
-  log('「📖 カタログを表示」「🖨 カタログを印刷」は特定福祉用具申請書の福祉用具の行の左（左の枠の下にはない）OK');
+  log('「📖 カタログを表示」「🖨 カタログを印刷」は特定福祉用具申請書の福祉用具の行の左と販売見積書の商品の行の左（左の枠の下にはない）OK');
 }
 
 // ---------------- スマホの幅（390px）：横にはみ出さない

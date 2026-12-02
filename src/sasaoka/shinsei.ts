@@ -22,7 +22,9 @@ import {DEMO} from './demo/flag.ts';
 import {builderOffice, fixedApplicationOffice, shinseiOfficeName, withBuilder, withPrime} from './shinseiOffice.ts';
 import {readyLengths} from './railSlots.ts';
 import {clampOff, clampScale, normRot} from './photoEdit.ts';
-import {BOARD_PTS, frontOrder, lineEnds, MARK_INSET, photoBounds, shapeBox} from './photoMarks.ts';
+import {BOARD_PTS, canFill, frontOrder, lineEnds, MARK_INSET, photoBounds, shapeBox} from './photoMarks.ts';
+import {isTexture, TEX_PX, TEX_TILE, texturePng} from './textures.ts';
+import type {TextureId} from './textures.ts';
 import {textEm} from './print/fit.ts';
 import type {RiyuValues} from './riyu.ts';
 import type {Insurer, Job, PhotoEdit, PhotoMark, Place, PlacePhotos, Settings, ShinseiInfo, ShinseiMarks} from './types.ts';
@@ -3538,7 +3540,7 @@ function drawPhotos(files: Files, sheet: ShinseiSheet, images: PhotoImages, note
     pics.push(media.pic(lay, img.bytes, box, box.rot, id, slot === 'before' ? '改修前' : '改修後'));
     id++;
     // 写真への書き込み：写真のすぐ上（前面）に Excel の図形で（Excel で開いて、そのまま動かす・直すことができる）
-    for (const m of frontOrder(img.marks ?? [])) pics.push(markShapeXml(lay, photoBounds(box), m, id++));
+    for (const m of frontOrder(img.marks ?? [])) pics.push(markShapeXml(lay, photoBounds(box), m, id++, media.tex));
   }
   media.done(d.replace('</xdr:wsDr>', `${pics.join('')}${texts.join('')}</xdr:wsDr>`));
 }
@@ -3553,7 +3555,24 @@ function pictures(files: Files, drawing: string) {
   const relsPath = drawing.replace(/([^/]+)$/, '_rels/$1.rels');
   let rels = files[relsPath] ? strFromU8(files[relsPath]) : EMPTY_RELS;
   let added = 0;
+  let pngAdded = false;
+  const texRel = new Map<TextureId, number>();
   return {
+    /** 塗りつぶしのテクスチャ（textures.ts の PNG）を xl/media に入れて、つながりの番号（rId の数）を返す。同じテクスチャは1つの図形のファイルに1回だけ */
+    tex(t: TextureId): number {
+      const hit = texRel.get(t);
+      if (hit) return hit;
+      let n = 1;
+      while (files[`xl/media/image${n}.png`] || files[`xl/media/image${n}.jpeg`]) n++;
+      files[`xl/media/image${n}.png`] = texturePng(t);
+      let k = 1;
+      while (rels.includes(`Id="rId${k}"`)) k++;
+      rels = rels.replace('</Relationships>', `<Relationship Id="rId${k}" Type="${REL_IMAGE}" Target="../media/image${n}.png"/></Relationships>`);
+      added++;
+      pngAdded = true;
+      texRel.set(t, k);
+      return k;
+    },
     /** 写真の図形：box は回す前の四角、rot は右回りの角度（置き場所の from・to は anchorBox）。縦横の比を変えない設定。名前は「改修前 3」「平面図 5」 */
     pic(lay: SheetLayout, bytes: Uint8Array, box: Box, rot: number, id: number, name: string): string {
       let n = 1;
@@ -3574,8 +3593,10 @@ function pictures(files: Files, drawing: string) {
         files[relsPath] = strToU8(rels);
         const root = /<xdr:wsDr\b[^>]*>/.exec(d)?.[0] ?? '';
         if (root && !/\sxmlns:r=/.test(root)) d = d.replace(root, root.replace('<xdr:wsDr', `<xdr:wsDr xmlns:r="${NS_R}"`));
-        const ct = strFromU8(files['[Content_Types].xml']);
-        if (!/<Default\b[^>]*Extension="jpeg"/i.test(ct)) files['[Content_Types].xml'] = strToU8(ct.replace(/(<Types\b[^>]*>)/, '$1<Default Extension="jpeg" ContentType="image/jpeg"/>'));
+        let ct = strFromU8(files['[Content_Types].xml']);
+        if (!/<Default\b[^>]*Extension="jpeg"/i.test(ct)) ct = ct.replace(/(<Types\b[^>]*>)/, '$1<Default Extension="jpeg" ContentType="image/jpeg"/>');
+        if (pngAdded && !/<Default\b[^>]*Extension="png"/i.test(ct)) ct = ct.replace(/(<Types\b[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>');
+        files['[Content_Types].xml'] = strToU8(ct);
       }
       files[drawing] = strToU8(d);
     },
@@ -3601,7 +3622,7 @@ function drawPlan(files: Files, sheet: ShinseiSheet, img: PhotoImage): void {
   let id = nextShapeId(d);
   const pic = media.pic(lay, img.bytes, box, 0, id++, '平面図');
   // 図への書き込み（①②の番号・線など）：図のすぐ上に Excel の図形で（写真への書き込みと同じ。Excel で開いて動かす・直すことができる）
-  const marks = frontOrder(img.marks ?? []).map((m) => markShapeXml(lay, box, m, id++)).join('');
+  const marks = frontOrder(img.marks ?? []).map((m) => markShapeXml(lay, box, m, id++, media.tex)).join('');
   media.done(d.replace(/<xdr:wsDr\b[^>]*>/, (root) => root + pic + marks));
 }
 
@@ -3641,7 +3662,8 @@ function markLineXml(m: PhotoMark): string {
 function markGeomXml(m: PhotoMark, w: number, h: number): string {
   const pt = ([x, y]: [number, number]) => `<a:pt x="${Math.round(x * w)}" y="${Math.round(y * h)}"/>`;
   const pts = m.pts?.length ? m.pts : BOARD_PTS;
-  const line = `<a:path w="${w}" h="${h}" fill="none"><a:moveTo>${pt(pts[0])}</a:moveTo>${pts
+  // 四角・閉じた折れ線で塗りつぶしの色があれば塗る（canFill。2026-12-02）
+  const line = `<a:path w="${w}" h="${h}"${m.kind === 'pen' && m.fill && canFill(m) ? '' : ' fill="none"'}><a:moveTo>${pt(pts[0])}</a:moveTo>${pts
     .slice(1)
     .map((p) => `<a:lnTo>${pt(p)}</a:lnTo>`)
     .join('')}</a:path>`;
@@ -3673,7 +3695,15 @@ function markTextXml(m: PhotoMark): string {
  * 写真への書き込み1つを Excel の図形に（vb＝写真の見えている四角。シートの左上からの画素）：直線は直線コネクタ（矢印は頭・尾の三角）、
  * 四角形・楕円・テキストボックスは図形（回していれば置き場所は anchorBox）。名前は Excel で挿入したときと同じ（「直線矢印コネクタ 5」「テキスト ボックス 6」）
  */
-function markShapeXml(lay: SheetLayout, vb: Box, m: PhotoMark, id: number): string {
+function markShapeXml(lay: SheetLayout, vb: Box, m: PhotoMark, id: number, texRel?: (t: TextureId) => number): string {
+  // 塗りつぶし：色（solidFill）か、テクスチャ（木目など。Excel の「図形の塗りつぶし → テクスチャ」と同じ、敷きつめた絵の blipFill。2026-12-02）
+  const scale = Math.round((TEX_TILE / TEX_PX) * 100000);
+  const fillXml = (on: boolean) =>
+    !on || !m.fill
+      ? '<a:noFill/>'
+      : m.tex && isTexture(m.tex) && texRel
+        ? `<a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId${texRel(m.tex)}"/><a:srcRect/><a:tile tx="0" ty="0" sx="${scale}" sy="${scale}" flip="none" algn="tl"/></a:blipFill>`
+        : solid(m.fill);
   if (m.kind === 'line') {
     const e = lineEnds(m, vb);
     const box = {x: Math.min(e.x1, e.x2), y: Math.min(e.y1, e.y2), w: Math.abs(e.x2 - e.x1), h: Math.abs(e.y2 - e.y1)};
@@ -3687,7 +3717,7 @@ function markShapeXml(lay: SheetLayout, vb: Box, m: PhotoMark, id: number): stri
   }
   const b = shapeBox(m, vb);
   if (m.kind === 'pen' || m.kind === 'board') {
-    const fill = m.kind === 'board' && m.fill ? solid(m.fill) : '<a:noFill/>';
+    const fill = fillXml(canFill(m)); // 補強板・四角・閉じた折れ線の塗りつぶし（開いた線は塗らない）
     return (
       `<xdr:twoCellAnchor>${fromTo(lay, anchorBox(b, b.rot))}<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${m.kind === 'pen' ? 'フリーフォーム' : '補強板'} ${id}"/><xdr:cNvSpPr/></xdr:nvSpPr>` +
       `<xdr:spPr>${xfrm(b, b.rot)}${markGeomXml(m, Math.max(1, emu(b.w)), Math.max(1, emu(b.h)))}${fill}${markLineXml(m)}</xdr:spPr>` +
@@ -3696,7 +3726,7 @@ function markShapeXml(lay: SheetLayout, vb: Box, m: PhotoMark, id: number): stri
     );
   }
   const name = m.kind === 'text' ? 'テキスト ボックス' : m.kind === 'ellipse' ? '楕円' : '正方形/長方形';
-  const fill = m.fill ? solid(m.fill) : '<a:noFill/>';
+  const fill = fillXml(true);
   return (
     `<xdr:twoCellAnchor>${fromTo(lay, anchorBox(b, b.rot))}<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${name} ${id}"/><xdr:cNvSpPr${m.kind === 'text' ? ' txBox="1"' : ''}/></xdr:nvSpPr>` +
     `<xdr:spPr>${xfrm(b, b.rot)}<a:prstGeom prst="${m.kind === 'ellipse' ? 'ellipse' : 'rect'}"><a:avLst/></a:prstGeom>${fill}${markLineXml(m)}</xdr:spPr>` +

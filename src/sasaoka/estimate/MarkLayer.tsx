@@ -2,9 +2,11 @@
 // w・h＝写真の見えている四角の紙の上の大きさ（画素）、k＝紙の画素 → 画面の画素。図形は1つずつ SVG（線・塗り・矢印）と文字（HTML）で、重なりの順は書き込みの順（あとが前）。
 // ただし番号（①②…）はいつもいちばん前（frontOrder）
 
-import type {CSSProperties} from 'react';
-import {arrowHead, dashArray, frontOrder, isBoxKind, lineEnds, MARK_INSET, MARK_LINE_K, markFontCss, markPts, PT_PX, shapeBox} from '../photoMarks.ts';
+import {useId} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
+import {arrowHead, canFill, dashArray, frontOrder, isBoxKind, lineEnds, MARK_INSET, MARK_LINE_K, markFontCss, markPts, PT_PX, shapeBox} from '../photoMarks.ts';
 import {familyOf} from '../shinseiPreview.ts';
+import {isTexture, TEX_TILE, textureUrl} from '../textures.ts';
 import type {PhotoMark} from '../types.ts';
 
 /** 書き込みの文字の字体（Excel の図形の文字と同じく、申請書の原本のテーマの本文の字体。写真に書く内容と同じ） */
@@ -27,6 +29,18 @@ export function markTextCss(m: PhotoMark, k: number): CSSProperties {
 
 /** 図形1つの線・塗り（写真の見えている四角の左上からの紙の画素） */
 function ShapeSvg({m, w, h}: {m: PhotoMark; w: number; h: number}) {
+  // 塗りつぶしのテクスチャ（木目など。textures.ts）：紙の上で TEX_TILE 画素ずつ敷きつめる SVG の pattern（図形を回すと一緒に回る）。
+  // pattern の名前は描くたびに別（同じ図形を写真の欄・プレビューなど何か所にも描くため）
+  const pid = `tx${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const tex = m.tex && m.fill && canFill(m) && isTexture(m.tex) ? m.tex : null;
+  const fillOf = (on: boolean) => (!on || !m.fill ? 'none' : tex ? `url(#${pid})` : `#${m.fill}`);
+  const defs: ReactNode = tex ? (
+    <defs>
+      <pattern id={pid} patternUnits="userSpaceOnUse" width={TEX_TILE} height={TEX_TILE}>
+        <image href={textureUrl(tex)} width={TEX_TILE} height={TEX_TILE} preserveAspectRatio="none" />
+      </pattern>
+    </defs>
+  ) : null;
   const vb = {x: 0, y: 0, w, h};
   const sw = m.width * PT_PX;
   const {array, cap} = dashArray(m.dash, sw);
@@ -64,20 +78,27 @@ function ShapeSvg({m, w, h}: {m: PhotoMark; w: number; h: number}) {
       .join(' ');
     return (
       <g transform={turn}>
-        {m.kind === 'board' && <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={m.fill ? `#${m.fill}` : 'none'} stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={cap} />}
-        <polyline points={pts} fill="none" stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={m.kind === 'pen' && !array ? 'round' : cap} strokeLinejoin="round" />
+        {defs}
+        {m.kind === 'board' && <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={fillOf(true)} stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={cap} />}
+        {/* 四角（ななめの四角も）・閉じた折れ線は塗りつぶせる（photoMarks.ts の canFill。ベースプレートを茶色で塗る。2026-12-02） */}
+        <polyline points={pts} fill={fillOf(m.kind === 'pen' && canFill(m))} stroke={stroke} strokeWidth={m.line ? sw : 0} strokeDasharray={array} strokeLinecap={m.kind === 'pen' && !array ? 'round' : cap} strokeLinejoin="round" />
       </g>
     );
   }
   const common = {
-    fill: m.fill ? `#${m.fill}` : 'none',
+    fill: fillOf(true),
     stroke,
     strokeWidth: m.line ? sw : 0,
     strokeDasharray: array,
     strokeLinecap: cap,
     transform: turn,
   } as const;
-  return m.kind === 'ellipse' ? <ellipse cx={b.x + b.w / 2} cy={b.y + b.h / 2} rx={b.w / 2} ry={b.h / 2} {...common} /> : <rect x={b.x} y={b.y} width={b.w} height={b.h} {...common} />;
+  return (
+    <>
+      {defs}
+      {m.kind === 'ellipse' ? <ellipse cx={b.x + b.w / 2} cy={b.y + b.h / 2} rx={b.w / 2} ry={b.h / 2} {...common} /> : <rect x={b.x} y={b.y} width={b.w} height={b.h} {...common} />}
+    </>
+  );
 }
 
 /** 図形の中の文字（テキストボックスは左上から、四角形・楕円はまん中） */

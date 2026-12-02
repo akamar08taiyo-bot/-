@@ -327,7 +327,7 @@ function placed(it: MItem, inner: string, mirror = false): string {
   return `<g transform="translate(${r1(it.x)} ${r1(it.y)})${rot ? ` rotate(${rot} ${r1(it.w / 2)} ${r1(it.h / 2)})` : ''}${mirror ? ` translate(${r1(it.w)} 0) scale(-1 1)` : ''}">${inner}</g>`;
 }
 
-/** 階段（下から上へ上がる。矢印の先が上） */
+/** 階段（下から上へ上がる。矢印の先が上。back は上から下へ） */
 function stair(it: MItem, module: Module): string {
   const {w, h} = it;
   const t = it.type ?? '直階段';
@@ -344,7 +344,9 @@ function stair(it: MItem, module: Module): string {
     }
     return `<path d="${d.join('')}" stroke="${WALL}" stroke-width="10"/>`;
   };
-  const arrow = (pts: [number, number][]) => {
+  // back＝上る向きを反対に（矢印を逆にたどる。どの種類の階段も）
+  const arrow = (line: [number, number][]) => {
+    const pts = it.back ? [...line].reverse() : line;
     const [ax, ay] = pts[pts.length - 2];
     const [bx, by] = pts[pts.length - 1];
     const ang = Math.atan2(by - ay, bx - ax);
@@ -434,7 +436,8 @@ function step(it: MItem): string {
   const t = it.type ?? '踏み台';
   const blue = '#1d6fd1';
   // 横四角（塗りつぶし。ユーザーの指示「横四角塗り潰し（大きさや形は変動できる）」2026-11-10）：丸（縦手すり）と同じ青で塗る
-  if (it.fill) return placed(it, `<rect width="${w}" height="${h}" stroke="${VRAIL}" stroke-width="22" fill="${VRAIL}"/>`);
+  // 色は選べる（it.color。はじめは青。2026-12-02）
+  if (it.fill) return placed(it, `<rect width="${w}" height="${h}" stroke="${it.color ?? VRAIL}" stroke-width="22" fill="${it.color ?? VRAIL}"/>`);
   let inner = `<rect width="${w}" height="${h}" stroke="${blue}" stroke-width="22" fill="#e8f1fc"/>`;
   if (t === 'スロープ') {
     const s = Math.min(w, h) * 0.25;
@@ -557,7 +560,8 @@ export function floorSvg(items: MItem[], o: RenderOpts): string {
       // 大きさ・形（だ円）は w・h（0 なら 150mm の丸）
       const rx = (it.w || 150) / 2;
       const ry = (it.h || 150) / 2;
-      out.push(rx === ry ? `<circle cx="${r1(it.x)}" cy="${r1(it.y)}" r="${r1(rx)}" fill="${VRAIL}"/>` : `<ellipse cx="${r1(it.x)}" cy="${r1(it.y)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${VRAIL}"/>`);
+      const fc = it.color ?? VRAIL; // 丸の塗りつぶしの色（選べる。はじめは青。2026-12-02）
+      out.push(rx === ry ? `<circle cx="${r1(it.x)}" cy="${r1(it.y)}" r="${r1(rx)}" fill="${fc}"/>` : `<ellipse cx="${r1(it.x)}" cy="${r1(it.y)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${fc}"/>`);
     }
   }
   // 番号は「① 番号」の道具で置いたものだけ。手すり（棒）・丸・横四角には番号を付けない（ユーザーの指示「番号はセットにしなくても良い。棒は棒、丸は丸のみ」2026-11-12）

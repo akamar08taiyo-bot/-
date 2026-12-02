@@ -53,6 +53,9 @@ export type MItem = {
   label?: string; // 部屋の名前（空なら種類の名前）・文字
   flip?: boolean; // 建具の開く向き（壁の反対側へ）
   hinge?: boolean; // 建具の吊り元を反対の端に
+  // 階段の上る向きを反対に（矢印の向きを逆に。直階段は左右反転しても形が同じで向きが変わらなかった。ユーザーの指示「階段の向きを変えようと思っても
+  // 変わらないことがあったので、帰れるようにしてほしい」2026-12-02）
+  back?: boolean;
   n?: number; // 番号（手すり・縦手すり・段差・番号。0 か空なら自動の連番）
   place?: string; // 申請書の箇所（Place.id）。つなぐと番号と凡例の文がその箇所のもの（写真番号・改修の内容）
   len?: number; // 縦手すり・L型手すりの縦の長さ（mm。凡例に書く）
@@ -347,6 +350,7 @@ export function cleanMadori(raw: unknown): Madori | undefined {
       if (o.kind === 'room' && o.type && ROOM_ABBR[o.type]) o.type = ROOM_ABBR[o.type]; // リビング → L など（2026-11-12 に略称へ戻した）
       for (const k of ['n', 'len', 'size'] as const) if (num(it[k]) > 0) o[k] = num(it[k]);
       if (it.flip === true) o.flip = true;
+      if (it.back === true && o.kind === 'stair') o.back = true;
       if (it.turn === 1 || it.turn === -1) o.turn = it.turn;
       if (typeof it.color === 'string' && /^#[0-9a-f]{6}$/i.test(it.color)) o.color = it.color;
       if (it.fill === true) o.fill = true;

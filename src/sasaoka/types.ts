@@ -139,6 +139,8 @@ export type PhotoMark = {
   start?: boolean; // 始点に矢印（直線）
   end?: boolean; // 終点に矢印（直線）
   fill: string; // 塗りつぶしの色。空なら塗りつぶしなし
+  // 塗りつぶしのテクスチャ（木目など。textures.ts の TextureId。2026-12-02）。fill にはそのテクスチャの平均の色を入れておく（描けない所・前の版はその色）
+  tex?: string;
   text?: string; // 図形の中の文字（改行で段落）
   size: number; // 文字の大きさ（pt）
   color: string; // 文字の色

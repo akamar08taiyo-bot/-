@@ -13,9 +13,9 @@ import {JobHeader, JobTitle, RemoveJobButton} from '../estimate/JobHeader.tsx';
 import {preparePhoto, putPhoto, rememberPhotoUrl, usePhotoUrls} from '../photos.ts';
 import type {AppData, Job} from '../types.ts';
 import type {Update} from '../useStore.ts';
-import {DOOR_TYPES, FIX_TYPES, ROOM_ROWS, ROOM_SHORT, ROOM_TYPES, STAIR_TYPES, STEP_TYPES, WINDOW_TYPES} from './catalog.ts';
+import {DOOR_TYPES, FIX_TYPES, ROOM_ROWS, ROOM_SHORT, ROOM_TYPES, STAIR_TYPES, STEP_TYPES, STRAIGHT_STAIRS, WINDOW_TYPES} from './catalog.ts';
 import {isScribble} from '../photoMarks.ts';
-import {canSpin, canVertexEdit, copied, DRAG_TOOLS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, turnedItem} from './edit.ts';
+import {canSpin, canVertexEdit, copied, DRAG_TOOLS, FILL_COLORS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, turnedItem} from './edit.ts';
 import {bboxOf, closedShape, nearOrthoNext, pointRemoved, roomPts, shapeOf, snapPt} from './poly.ts';
 import {shapeDef, shapeIcon, SHAPES_SHOWN, shapeToPts} from './shapes.ts';
 import type {Handle, P, Tool} from './edit.ts';
@@ -207,8 +207,9 @@ function MmInput({value, onChange, label, min = 10, unit = 'mm'}: {value: number
   useEffect(() => setText(String(Math.round(value))), [value]);
   const commit = () => {
     const v = Number(text.normalize('NFKC').replace(/[^\d.]/g, ''));
+    // 直した値が今の値と同じになるとき（向きの 360° → 0° など）も、欄は今の値に戻す（打った字のまま残ると、変わったように見えて変わらなかった）
+    setText(String(Math.round(value)));
     if (Number.isFinite(v) && v >= min) onChange(Math.round(v));
-    else setText(String(Math.round(value)));
   };
   return (
     <label className="flex items-center gap-1 text-sm">
@@ -1379,9 +1380,21 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             }
           />
           {it.kind === 'stair' && (
-            <Btn color="white" small onClick={() => setItem(it.id, {flip: !it.flip})}>
-              ⇆ 左右反転
-            </Btn>
+            <div className="flex flex-wrap gap-1.5">
+              {/* 上る向き（矢印）を反対に：どの階段も。左右反転は、曲がる階段（L字・回り・コ字・折返し・らせん）だけ（まっすぐの階段は左右反転しても形が同じで、
+                  向きが変わらなかった。ユーザーの指示「階段の向きを変えようと思っても変わらないことがあったので、帰れるようにしてほしい」2026-12-02） */}
+              <Btn color="white" small onClick={() => setItem(it.id, (o) => {
+                const {back: _b, ...rest} = o;
+                return o.back ? rest : {...rest, back: true};
+              })}>
+                ⇅ 上る向きを反対に
+              </Btn>
+              {!STRAIGHT_STAIRS.has(it.type ?? '') && (
+                <Btn color="white" small onClick={() => setItem(it.id, {flip: !it.flip})}>
+                  ⇆ 左右反転
+                </Btn>
+              )}
+            </div>
           )}
         </>
       )}
@@ -1453,6 +1466,29 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
           <input type="checkbox" checked={!!it.fill} onChange={(e) => setItem(it.id, {fill: e.target.checked || undefined})} className="h-4 w-4" />
           塗りつぶし（横四角）
         </label>
+      )}
+      {/* 丸・横四角の塗りつぶしの色（ユーザーの指示「塗りつぶしの色も変更できるようにする」2026-12-02。はじめは青＝色を持たない） */}
+      {(it.kind === 'vrail' || (it.kind === 'step' && it.fill)) && (
+        <div className="flex flex-wrap items-center gap-1.5 text-sm" role="group" aria-label="塗りつぶしの色">
+          <span className="text-slate-600">塗りつぶしの色</span>
+          {FILL_COLORS.map((c) => {
+            const on = (it.color ?? FILL_COLORS[0].hex) === c.hex;
+            return (
+              <button
+                key={c.hex}
+                type="button"
+                aria-pressed={on}
+                aria-label={`塗りつぶしの色 ${c.name}`}
+                title={c.name}
+                onClick={() => setItem(it.id, {color: c.hex === FILL_COLORS[0].hex ? undefined : c.hex})}
+                className={`flex h-8 items-center gap-1 rounded-md border px-2 ${on ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-300'}`}
+              >
+                <span className="h-3.5 w-3.5 rounded-full border border-slate-300" style={{background: c.hex}} />
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
       )}
       {it.kind === 'text' && (
         <>
@@ -1716,8 +1752,10 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       </Btn>
     </div>
   );
+  // 右の端から少し左へ（広い画面だけ。ユーザーの指示「少しだけ左によせる」2026-12-02＝段の右の端の方眼・寸法・広さ・−・＋・全体を、左向きの矢印で少し左へ。
+  // 1700px より狭い画面は、寄せるとまん中の戻す・削除などが2行に折れるので、今のまま右の端）
   const viewGroup = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:justify-self-end">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:justify-self-end min-[1700px]:mr-36" data-view-group>
       {/* 方眼（尺）：編集の画面のマス目を出すか（初めは出す。外したら false を覚える。そろえる幅は同じ） */}
       <label className="flex items-center gap-1">
         <input type="checkbox" checked={m.showGrid !== false} onChange={(e) => change((mm) => ({...mm, showGrid: e.target.checked, updatedAt: Date.now()}))} className="h-4 w-4" />
