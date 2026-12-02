@@ -19,6 +19,20 @@ const memory = new Map<string, Marks>();
 export const rememberedMarks = (saleId: string): Marks => memory.get(saleId) ?? {};
 export const rememberMarks = (saleId: string, marks: Marks) => memory.set(saleId, marks);
 
+/**
+ * 枠はページの絵のふちから少し内側までにする（EDGE＝絵の幅・高さの 1.5%。A4 でおよそ 3〜4mm）。
+ * ふちにぴったりだと、線の半分が絵の外で切れ、さらにプリンターの印刷できない余白に入って、枠の1辺が出なかった
+ * （ユーザーの報告「印刷したら、印鑑（枠）がきれています」2026-12-02。p.37 の安寿 FS フィットの囲みはページの右のふちまであった）
+ */
+export const EDGE = 0.015;
+const inside = (v: number) => Math.min(1 - EDGE, Math.max(EDGE, v));
+/** 枠をふちの内側に収める（自動の枠・なぞった枠・前に作った枠のどれも） */
+export const keepInside = (m: Mark): Mark => {
+  const x = inside(m.x);
+  const y = inside(m.y);
+  return {x, y, w: Math.max(0, inside(m.x + m.w) - x), h: Math.max(0, inside(m.y + m.h) - y)};
+};
+
 const codeKey = (s: string) => s.normalize('NFKC').replace(/[\s\-‐－―ー]/g, '').toUpperCase();
 
 /** 見積もりの商品の、カタログのページの囲みに合わせた枠（品番が合う商品だけ）。囲みより少し（3pt）大きく */
@@ -34,11 +48,11 @@ export function saleMarks(items: Pick<SaleItem, 'code'>[], products: CatalogProd
     if (!size || !file) continue;
     const padX = 3;
     const padY = 3;
-    const x = Math.max(0, ((p.box.x - padX) * k) / size.w);
-    const y = Math.max(0, ((p.box.y - padY) * k) / size.h);
-    const r = Math.min(1, ((p.box.x + p.box.w + padX) * k) / size.w);
-    const b = Math.min(1, ((p.box.y + p.box.h + padY) * k) / size.h);
-    (out[file] ??= []).push({x, y, w: r - x, h: b - y});
+    const x = ((p.box.x - padX) * k) / size.w;
+    const y = ((p.box.y - padY) * k) / size.h;
+    const r = ((p.box.x + p.box.w + padX) * k) / size.w;
+    const b = ((p.box.y + p.box.h + padY) * k) / size.h;
+    (out[file] ??= []).push(keepInside({x, y, w: r - x, h: b - y}));
   }
   return out;
 }
@@ -69,7 +83,7 @@ export function MarkLayer({
   const start = useRef<{x: number; y: number} | null>(null);
   const at = (e: ReactPointerEvent) => {
     const r = box.current!.getBoundingClientRect();
-    return {x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))};
+    return {x: inside((e.clientX - r.left) / r.width), y: inside((e.clientY - r.top) / r.height)};
   };
   const rect = (a: {x: number; y: number}, b: {x: number; y: number}): Mark => ({x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y)});
   return (
@@ -104,8 +118,8 @@ export function MarkLayer({
       }}
     >
       {children}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {[...marks, ...(draft ? [draft] : [])].map((m, i) => {
+      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {[...marks, ...(draft ? [draft] : [])].map(keepInside).map((m, i) => {
           const isDraft = draft && i === marks.length;
           return (
             <g key={i}>

@@ -65,9 +65,10 @@ body {
   opacity: 0.35;
 }
 
-/* 介援隊のカタログのページ（PDF を絵にしたもの。catalog.ts）。カタログの紙に余白があるので、紙いっぱいに */
+/* 介援隊のカタログのページ（PDF を絵にしたもの。catalog.ts）。プリンターは紙のふち（3〜5mm）を印刷できないので、まわりに 6mm あける
+   （前は紙いっぱいで、ふちの近くの枠・字が切れた。ユーザーの報告「印刷したら、印鑑（枠）がきれています」2026-12-02） */
 .cat-sheet {
-  padding: 0;
+  padding: 6mm;
   display: flex;
   align-items: center;
   justify-content: center;
