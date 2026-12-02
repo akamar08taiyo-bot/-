@@ -1,0 +1,131 @@
+// 見積書のタブの「見積もりを取り込む」は、今の明細に足すのではなく上書きする（ユーザーの指示「見積もりを貼り付けた場合に、もともとある内容が
+// のこっている。上書きする形にする」2026-12-01。前は今の明細のうしろに足していたので、申請書から入った箇所（①玄関～道路）が取り込んだ箇所の上に残った）：
+//   サンプルの見積書を Excel に保存（A）→ ①の箇所を見積書から外して保存（B）→ A を取り込むと ① が見積書に戻る（同じ写真番号の箇所に入る）・
+//   取り込む前の窓に「置きかえます（上書き）」→ B を取り込むと ① は外れる（足さない）。申請書には ① が残る →
+//   一覧の「📥 見積書・申請書を取り込む」に見積書（作成日だけ変えた A2）をドロップ → 同じ様邸に入れる（上書き。足さない）
+//   （ユーザーの指示「見積もり・申請書を一気に取り込めるようにして下さい。見積もりなども」2026-12-02）
+// usage: node e2e-estimate-import.mjs <サイトのURL> <出力フォルダ>。お客様はサンプル（架空）
+const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import path from 'node:path';
+import {excelSave} from './e2eDocs.mjs';
+
+const [site, outDir = 'e2e-out'] = process.argv.slice(2);
+mkdirSync(outDir, {recursive: true});
+const log = (...a) => console.log('•', ...a);
+const browser = await chromium.launch({env: {...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8'}});
+const errors = [];
+const ctx = await browser.newContext({viewport: {width: 1366, height: 900}, locale: 'ja-JP', acceptDownloads: true});
+await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+await ctx.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('dialog', (d) => void d.accept());
+
+await page.goto(`${site}/jutaku-mitsumori/index.html`);
+await page.getByRole('button', {name: /サンプルで試す/}).click();
+await page.getByRole('cell', {name: /（サンプル）山田様邸/}).click();
+const estimateTab = page.getByRole('tab', {name: /工事見積書/});
+if ((await estimateTab.getAttribute('aria-selected')) !== 'true') await estimateTab.click();
+const sheet = page.getByRole('region', {name: '見積書', exact: true});
+await sheet.waitFor();
+const placeCells = sheet.locator('[data-edit^="place:"][data-edit$=":name"]');
+const names = () => placeCells.evaluateAll((els) => els.map((e) => e.innerText.trim()));
+const save = async (file) => {
+  const [dl] = await Promise.all([page.waitForEvent('download'), excelSave(page)]);
+  await dl.saveAs(file);
+};
+const importFile = async (file) => {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', {name: /見積もりを取り込む/}).first().click()]);
+  await chooser.setFiles(file);
+  const dlg = page.getByRole('dialog', {name: '見積もりを取り込む'});
+  await dlg.waitFor();
+  const text = await dlg.innerText();
+  await dlg.getByRole('button', {name: 'この見積書に取り込む'}).click();
+  await dlg.waitFor({state: 'detached'});
+  await page.waitForTimeout(500);
+  return text;
+};
+
+const first = await names();
+assert.deepEqual(first, ['①玄関', '②トイレ']);
+const fileA = path.join(outDir, 'import-A.xlsx');
+const fileA2 = path.join(outDir, 'import-A2.xlsx');
+const fileB = path.join(outDir, 'import-B.xlsx');
+await save(fileA);
+// 作成日だけ変えた同じ見積書（A2。あとで一覧から取り込む。同じファイルは「取り込み済み」になるので別のファイルにする）
+const estDate = page.getByLabel('見積もり作成日');
+const today = await estDate.inputValue();
+await estDate.fill('2026-11-02');
+await save(fileA2);
+await estDate.fill(today);
+// ① の箇所を見積書から外す（改修場所の欄で Delete。申請書には残る）
+await placeCells.first().click();
+await page.keyboard.press('Delete');
+await page.waitForFunction(() => document.querySelectorAll('[data-edit^="place:"][data-edit$=":name"]').length === 1);
+assert.deepEqual(await names(), ['②トイレ']);
+await save(fileB);
+log('見積書を Excel に保存（A）・①を外して保存（B）OK');
+
+// A を取り込む：今の明細（②トイレ）に足すのではなく置きかえる。① は同じ写真番号の箇所（申請書に残っていた①玄関）に戻る
+const text = await importFile(fileA);
+assert.match(text, /今の見積書の明細は、取り込む見積書の内容に置きかえます（上書き）/);
+assert.deepEqual(await names(), first);
+await sheet.screenshot({path: path.join(outDir, 'estimate-import-1.png')});
+log('A を取り込む：上書き（②トイレは1つだけ・①玄関が戻る）・窓に「置きかえます（上書き）」OK');
+
+// B を取り込む：① は見積書から外れる（前は B の箇所がうしろに足された）
+await importFile(fileB);
+assert.deepEqual(await names(), ['②トイレ']);
+// 申請書には ①玄関 が残る
+await page.getByRole('tab', {name: /住宅改修申請書/}).click();
+const form = page.getByRole('form', {name: '申請書'});
+await form.waitFor();
+assert.match(await form.innerText(), /玄関/);
+await page.screenshot({path: path.join(outDir, 'estimate-import-2-shinsei.png')});
+log('B を取り込む：①は見積書から外れる（足さない）・申請書には残る OK');
+
+// 一覧の「📥 見積書・申請書を取り込む」にドロップ：同じ方の様邸に入れる。見積書は上書き（②トイレの後ろに足さない）
+await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
+const listDrop = page.getByRole('button', {name: '見積書・申請書を取り込む', exact: true});
+await listDrop.waitFor();
+const bytes = (await import('node:fs')).readFileSync(fileA2).toString('base64');
+const dt = await page.evaluateHandle((b64) => {
+  const d = new DataTransfer();
+  d.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], 'import-A2.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  return d;
+}, bytes);
+await listDrop.dispatchEvent('dragover', {dataTransfer: dt});
+await listDrop.dispatchEvent('drop', {dataTransfer: dt});
+const plan = page.getByRole('dialog', {name: '📥 申請書・見積書・理由書の取り込み'});
+await plan.waitFor();
+assert.match(await plan.getByRole('combobox', {name: '入れる様邸'}).locator('option:checked').innerText(), /（サンプル）山田様邸に入れる/);
+assert.match(await plan.innerText(), /見積書の明細は、取り込む見積書に置きかえます（上書き/);
+await page.screenshot({path: path.join(outDir, 'estimate-import-3-list.png')});
+await plan.getByRole('button', {name: '取り込む（1件）'}).click();
+await plan.waitFor({state: 'detached'});
+await page.getByRole('cell', {name: /（サンプル）山田様邸/}).click();
+if ((await estimateTab.getAttribute('aria-selected')) !== 'true') await estimateTab.click();
+await sheet.waitFor();
+assert.deepEqual(await names(), first);
+assert.equal(await page.getByRole('cell', {name: /（サンプル）山田様邸/}).count(), 0); // 様邸は増えない
+log('一覧の「見積書・申請書を取り込む」にドロップ → 同じ様邸に入れる・見積書は上書き OK');
+
+// 申請書のタブで箇所の番号を選び直す：②トイレを①に → ①トイレ・②玄関（入れ替わり、順番も番号の順。見積書も同じ）
+// （ユーザーの指示「①が勝手に7番目に動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）
+await page.getByRole('tab', {name: /住宅改修申請書/}).click();
+await form.waitFor();
+const items = form.getByRole('list', {name: '改修の箇所'}).getByRole('listitem');
+assert.deepEqual(await items.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), ['①玄関', '②トイレ']);
+await form.getByRole('combobox', {name: 'トイレの番号'}).selectOption('1');
+await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="改修の箇所"] [role="listitem"]')].map((e) => e.getAttribute('aria-label')).join() === '①トイレ,②玄関');
+await page.screenshot({path: path.join(outDir, 'estimate-import-4-renumber.png')});
+await estimateTab.click();
+await sheet.waitFor();
+assert.deepEqual(await names(), ['①トイレ', '②玄関']);
+log('申請書のタブで番号を選び直す → 入れ替わり・順番も番号の順（見積書も）OK');
+
+console.log('\nERRORS:', errors.length ? errors : 'なし');
+await browser.close();
+if (errors.length) process.exit(1);

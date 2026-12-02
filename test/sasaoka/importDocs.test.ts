@@ -6,9 +6,10 @@ import test from 'node:test';
 import {zipSync, strToU8, strFromU8, unzipSync} from 'fflate';
 import {estimateTotals} from '../../src/sasaoka/calc.ts';
 import {DEFAULT_LABOR, defaultSettings} from '../../src/sasaoka/defaults.ts';
-import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
+import {NO_SHINSEI, offEstimate, photoNumbers} from '../../src/sasaoka/estimateForms.ts';
 import {estimateXlsx} from '../../src/sasaoka/estimateXlsx.ts';
-import {applyImport, cleanName, dateOf, placeFromShinsei, planImport, readDoc, readEstimateToImport, surnameOf} from '../../src/sasaoka/importDocs.ts';
+import {applyImport, cleanName, dateOf, importIntoJob, placeFromShinsei, planImport, readDoc, readEstimateToImport, replaceEstimate, surnameOf} from '../../src/sasaoka/importDocs.ts';
+import type {ReadDoc} from '../../src/sasaoka/importDocs.ts';
 import {NO_RIYU, RIYU_MAP, riyuValues} from '../../src/sasaoka/riyu.ts';
 import {laborRow, manualRow, newPlace} from '../../src/sasaoka/rows.ts';
 import {jutakuSales, jutakuSalesSummary, planRows} from '../../src/sasaoka/salesPlan.ts';
@@ -565,4 +566,82 @@ test('大分市以外の見積書の画面で取り込む工事費見積書兼�
   assert.equal(readEstimateToImport(book(3870, 38000), '見本.xlsx', S), null);
   assert.ok(readEstimateToImport(book(3000), '見本.xlsx', S)); // 諸経費を手で直した見積書は読む
   assert.equal(readEstimateToImport(new Uint8Array([1, 2, 3, 4, 5]), '見本.xlsx', S), null);
+});
+
+test('見積書の画面の「見積もりを取り込む」は今の明細を上書きする：同じ写真番号の箇所は取り込んだ名前・行（申請書の写真・寸法はそのまま）、取り込んだ見積書にない箇所は見積書から外す', () => {
+  // ユーザーの指摘「見積もりを貼り付けた場合に、もともとある内容がのこっている。上書きする形にする」（2026-12-01）：申請書から入った
+  // ①玄関～道路 ②玄関～道路 の空きの行が、取り込んだ ①屋外 ②屋外 の上に残った。部材の名前・金額は架空
+  const bar = (name: string, price: number) => manualRow('material', {name, unit: '本', price, listPrice: Math.round(price / 0.8), qty: 1});
+  const slot = (name: string, photo: number, l: string) => ({
+    ...newPlace(name, [manualRow('material', {slot: '手すり'}), manualRow('labor', {slot: '施工費'})]),
+    photo,
+    dims: {l},
+    photos: {before: '1'},
+  });
+  const job = sample({
+    insurer: 'kanda',
+    overhead: 1234,
+    places: [slot('玄関～道路', 1, '1800'), slot('玄関～道路', 2, '900'), {...newPlace('トイレ', [bar('見本の手すりＣ', 4000)]), photo: 3, shinseiText: '見本'}, newPlace('', [bar('見本の手すりＤ', 1000)])],
+  });
+  const doc = (hash: string, places: Place[], overhead: number): ReadDoc => ({
+    file: `${hash}.xlsx`, hash, kind: 'estimate', name: '見本　花子', address: '', insuredNo: '', insurer: '', date: '2026-12-01', places, rows: true,
+    overhead, overheadTarget: null, info: {}, riyu: null, total: null, tax: null, photos: [], tokutei: [],
+  });
+  const outside = [
+    {...newPlace('屋外', [bar('見本の手すりＡ', 8000), labor(DEFAULT_LABOR[0].name, 1)]), photo: 1},
+    {...newPlace('屋外', [bar('見本の手すりＢ', 6000)]), photo: 2},
+    {...newPlace('浴室', [bar('見本の手すりＥ', 3000)]), photo: 5},
+  ];
+  const out = replaceEstimate(job, doc('h1', outside, 2000), S, 5);
+  const ids = job.places.map((p) => p.id);
+  assert.deepEqual(
+    out.places.map((p) => [ids.indexOf(p.id), p.name, p.photo, offEstimate(p), p.rows.map((r) => r.name), p.dims?.l ?? '', p.photos?.before ?? '', p.shinseiText ?? '']),
+    [
+      [0, '屋外', 1, false, ['見本の手すりＡ', outside[0].rows[1].name], '1800', '1', ''], // 同じ箇所（写真・寸法はそのまま）に取り込んだ行
+      [1, '屋外', 2, false, ['見本の手すりＢ'], '900', '1', ''],
+      [2, 'トイレ', 3, true, [], '', '', '見本'], // 取り込んだ見積書にない箇所は見積書から外す（申請書には残す）
+      [-1, '浴室', 5, false, ['見本の手すりＥ'], '', '', ''], // 名前も申請書の内容もない箇所（④。どこにも出ない）は消え、新しい箇所は足す
+    ],
+  );
+  assert.deepEqual([...photoNumbers(out, S).values()], [1, 2, 3, 5]);
+  assert.equal('estimateOff' in out.places[0], false);
+  // 諸経費は取り込んだ見積書のもの（前の明細の諸経費は足さない）。取り込んだ目印は行ありの見積書
+  assert.equal(estimateTotals(out, S).all.overhead, 2000);
+  assert.deepEqual(out.imported?.map((d) => [d.kind, d.hash, d.rows]), [['estimate', 'h1', true]]);
+  assert.equal(out.customer, '見本 花子'); // 入っている項目は変えない
+  // 申請書だけに残した箇所（③トイレ）と同じ写真番号の見積書を取り込むと、その箇所が見積書に戻る
+  const again = replaceEstimate(out, doc('h2', [{...newPlace('トイレ', [bar('見本の手すりＦ', 5000)]), photo: 3}], 500), S, 6);
+  assert.deepEqual(again.places.map((p) => [p.name, p.photo, offEstimate(p), p.rows.length]), [['屋外', 1, true, 0], ['屋外', 2, true, 0], ['トイレ', 3, false, 1], ['浴室', 5, true, 0]]);
+  assert.equal(again.places[2].id, out.places[2].id);
+  assert.equal(again.places[2].shinseiText, '見本');
+  assert.equal(estimateTotals(again, S).all.overhead, 500);
+});
+
+test('一覧の「取り込む」で見積書と申請書を一度に：申請書の寸法は同じ写真番号の見積書の箇所に入る（名前がちがっても）。前からの様邸の見積書は上書き', () => {
+  // ユーザーの指示「見積もり・申請書を一気に取り込めるようにして下さい。見積もりなども」（2026-12-02）。部材の名前・金額は架空
+  const bar = (name: string, price: number) => manualRow('material', {name, unit: '本', price, listPrice: Math.round(price / 0.8), qty: 1});
+  const blankDoc = {address: '', insuredNo: '', insurer: '' as const, date: '2026-12-02', overhead: null, overheadTarget: null, info: {}, riyu: null, total: null, tax: null, photos: [], tokutei: []};
+  const est: ReadDoc = {
+    ...blankDoc, file: 'e.xlsx', hash: 'e1', kind: 'estimate', name: '見本　花子', rows: true, overhead: 1000,
+    places: [{...newPlace('屋外', [bar('見本の手すりＡ', 8000)]), photo: 1}, {...newPlace('屋外', [bar('見本の手すりＢ', 6000)]), photo: 2}],
+  };
+  const app: ReadDoc = {
+    ...blankDoc, file: 'a.xlsx', hash: 'a1', kind: 'shinsei', name: '見本　花子', rows: false,
+    places: [{...newPlace('玄関～道路'), photo: 1, dims: {l: '1800'}}, {...newPlace('玄関～道路'), photo: 2, dims: {l: '900'}}, {...newPlace('トイレ'), photo: 3, dims: {l: '600'}}],
+  };
+  // 新しい様邸：見積書の箇所（①屋外・②屋外）に申請書の寸法。見積書にない③トイレは足さない（今までどおり）
+  const fresh = applyImport(null, [app, est], '見本　花子', '2026-12', S);
+  assert.deepEqual(fresh.places.map((p) => [p.name, p.photo, p.rows.length, p.dims?.l ?? '']), [['屋外', 1, 1, '1800'], ['屋外', 2, 1, '900']]);
+  // 前からの様邸（申請書から入った ①玄関～道路 ②玄関～道路 の空きの行）：見積書は上書き（足さない）・申請書の寸法はそのまま
+  const slot = (name: string, photo: number, l: string) => ({...newPlace(name, [manualRow('material', {slot: '手すり'})]), photo, dims: {l}});
+  const old = sample({overhead: 777, places: [slot('玄関～道路', 1, '1800'), slot('玄関～道路', 2, '900')]});
+  const into = importIntoJob(old, [est, app], '見本　花子', '2026-12', S);
+  assert.deepEqual(into.places.map((p) => [p.id, p.name, p.photo, p.rows.map((r) => r.name), p.dims?.l ?? '']), [
+    [old.places[0].id, '屋外', 1, ['見本の手すりＡ'], '1800'],
+    [old.places[1].id, '屋外', 2, ['見本の手すりＢ'], '900'],
+  ]);
+  assert.equal(estimateTotals(into, S).all.overhead, 1000);
+  assert.deepEqual(into.imported?.map((d) => [d.hash, d.rows]), [['e1', true], ['a1', false]]);
+  // 見積書がなければ applyImport と同じ
+  assert.deepEqual(importIntoJob(old, [app], '見本　花子', '2026-12', S).places.map((p) => p.name), applyImport(old, [app], '見本　花子', '2026-12', S).places.map((p) => p.name));
 });

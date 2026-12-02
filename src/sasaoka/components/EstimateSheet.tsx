@@ -15,6 +15,9 @@
 // 内容（品名）は部材リストから選べる（★お気に入りが先）。備考（算出根拠）に定価を入れると、単価は 定価×0.8。
 // いちばん下の空いた行に打ち込むと行が増え、改修場所を打ち込むと箇所が増える。
 // 日本語入力（IME）がそのまま使えるように、選んだ欄の上にいつも見えない入力欄を置いておき、打ち始めたら見えるようにする。
+// 明細の下の介護保険の内訳（「介護保険（受領委任払い）」「介護保険の対象　○円」。careLines.ts）は押して選べ、Delete・Backspace・✕削除・Ctrl+－ で消せる
+// （上の「自己負担額を表示」を外すのと同じ。チェックを入れると戻る。Ctrl+Z でも戻る）。打ち込みはできない・矢印では入らない
+// （ユーザーの指示「こういった部分も後からでも削除できるようにする」2026-12-01。前は上のチェックでしか消せず、見積書の上では消せなかった）
 
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import type {ChangeEvent, ClipboardEvent as ReactClipboardEvent, CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
@@ -31,6 +34,8 @@ import {BOOKS, type BookId} from '../makerCatalogs.ts';
 
 /** 広域連合用の「材／手」の欄（いちばん下の行 new:mark・明細の行 line:…:mark・空いた行 gap:…:mark） */
 const isMarkKey = (k: string) => k.endsWith(':mark');
+/** 明細の下の介護保険の内訳の欄（print/EstimateForms.tsx の data-edit="care"。押して選び、Delete などで消す） */
+const CARE_KEY = 'care';
 
 /** 入力の画面の用紙の幅を px に（A4横 297mm に、行の左の「挿入」「✕」「コピー」の分 3mm を足す。sasaoka.css の .est-sheet .form-page と同じ） */
 const PAGE_W = (300 / 25.4) * 96;
@@ -316,7 +321,7 @@ export function EstimateSheet({
   const move = (dir: Dir) => {
     const cur = findCell(sel);
     if (!cur) return;
-    const all = cells();
+    const all = cells().filter((c) => c === cur || c.dataset.edit !== CARE_KEY); // 介護保険の内訳には矢印・Enter・Tab では入らない（押したときだけ）
     const rows: HTMLElement[][] = [];
     let last: Element | null = null;
     for (const c of all) {
@@ -461,7 +466,14 @@ export function EstimateSheet({
     else if (sel.key === 'new:mark') setMark((m) => (m === '材' ? '手' : '材'));
     else if (isMarkKey(sel.key)) setMarkAt(sel.key, sheetValue(jobRef.current, sel.key, ctx) === '手' ? '材' : '手'); // 空白の行は初め「手」
   };
-  const isToggle = (k: string | undefined) => !!k && (k.startsWith('excl:') || isMarkKey(k));
+  // 介護保険の内訳（care）も打たない欄（打った字・F2・ダブルクリック・Enter・スペースでは何もしない。Delete などで消すだけ）
+  const isToggle = (k: string | undefined) => !!k && (k.startsWith('excl:') || isMarkKey(k) || k === CARE_KEY);
+  /** 介護保険の内訳を消す（「自己負担額を表示」を外す。Ctrl+Z で戻る） */
+  const hideCare = () => {
+    change({...jobRef.current, showSelfPay: false});
+    setSel(null);
+    toast('介護保険の内訳を消しました（上の「自己負担額を表示」にチェックを入れると戻ります）');
+  };
 
   const startEdit = (mode: Edit['mode']) => {
     if (!sel) return;
@@ -608,6 +620,10 @@ export function EstimateSheet({
       }
       if (ctrl && (e.key === '-' || e.code === 'NumpadSubtract')) {
         e.preventDefault();
+        if (sel?.key === CARE_KEY) {
+          hideCare();
+          return;
+        }
         const id = lineIdOf(sel);
         if (id) deleteRow(id);
         return;
@@ -649,7 +665,8 @@ export function EstimateSheet({
         backspaceOne();
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        if (sel && isMarkKey(sel.key)) setMarkAt(sel.key, null); // 材／手は自動の字に戻す（空白の行は空）
+        if (sel?.key === CARE_KEY) hideCare(); // 介護保険の内訳
+        else if (sel && isMarkKey(sel.key)) setMarkAt(sel.key, null); // 材／手は自動の字に戻す（空白の行は空）
         else if (sel && isPlaceHeadKey(sel.key) && placeOfKey(jobRef.current, sel.key)) deletePlaceAll(); // 改修内容・改修場所：箇所をまるごと
         else if (sel && !isToggle(sel.key)) commit('', null, null);
       } else if (e.key === ' ' && isToggle(sel?.key)) {
@@ -985,6 +1002,10 @@ export function EstimateSheet({
       pasteAt(pasteTarget());
       return;
     }
+    if (op === 'delete' && sel?.key === CARE_KEY) {
+      hideCare();
+      return;
+    }
     const id = lineIdOf(sel);
     if (!id) {
       toast('行を選んでください', 'error');
@@ -1087,7 +1108,7 @@ export function EstimateSheet({
   useLayoutEffect(() => {
     const inner = innerRef.current;
     if (!inner) return;
-    const cur = onLine ? findCell(sel) : null;
+    const cur = onLine || sel?.key === CARE_KEY ? findCell(sel) : null; // 介護保険の内訳を選んだときも、その行の左に出す（✕削除で消せる）
     const tr = cur?.closest<HTMLElement>('tr') ?? null;
     for (const x of inner.querySelectorAll('tr[data-current]')) if (x !== tr) x.removeAttribute('data-current');
     if (tr && !tr.hasAttribute('data-current')) tr.setAttribute('data-current', '');
@@ -1171,7 +1192,7 @@ export function EstimateSheet({
   // コピーした行の印・行の左の「貼付」（コピーした行があるあいだ）
   const sheetOpts = {mark, copied: clip && clip.jobId === job.id ? clip.sourceIds : [], pasting: clip !== null};
 
-  const selName = sel ? FIELD_NAMES[field] ?? (sel.key.startsWith('excl:') ? '介護保険の対象／対象外' : sel.key.startsWith('overhead:') ? '諸経費' : sel.key === 'date' ? '作成日' : '') : '';
+  const selName = sel ? FIELD_NAMES[field] ?? (sel.key === CARE_KEY ? '介護保険の内訳' : sel.key.startsWith('excl:') ? '介護保険の対象／対象外' : sel.key.startsWith('overhead:') ? '諸経費' : sel.key === 'date' ? '作成日' : '') : '';
   const bar = editing ? edit.value : sel ? (sel.key === 'new:mark' ? mark : sheetValue(job, sel.key, ctx, estDate)) : '';
   // どこの欄か（「①階段 ／ 同上施工費（木） ／ 金額」）。上の段の左と、欄にマウスを乗せたときに出す（ユーザーの指示「どこのセルの修正をしているか…マウスを乗せたら分かるように」2026-11-02）
   const selDesc = sel ? describeKey(job, sel.key, s) || selName : '';
@@ -1300,7 +1321,7 @@ export function EstimateSheet({
                 >
                   ＋挿入
                 </button>
-                <button type="button" onMouseDown={keepSel} onClick={() => rowOp('delete')} disabled={!onLine} aria-label="✕ 削除" title="選んでいる行を消す（部材は同上施工費ごと。Ctrl+－）">
+                <button type="button" onMouseDown={keepSel} onClick={() => rowOp('delete')} disabled={!onLine && sel?.key !== CARE_KEY} aria-label="✕ 削除" title="選んでいる行を消す（部材は同上施工費ごと。介護保険の内訳も。Ctrl+－）">
                   ✕削除
                 </button>
                 <button type="button" onMouseDown={keepSel} onClick={() => rowOp('copy')} disabled={!onLine} aria-label="⧉ コピー" title="選んでいる行をコピー（部材は同上施工費ごと。Ctrl+C）">

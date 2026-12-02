@@ -347,6 +347,26 @@ test('箇所の欄：改修場所に「浴室③」→ 名前と写真番号。�
   assert.equal(sheetValue(job, `place:${p2}:work`, yk), '便器の取替');
 });
 
+test('改修場所に番号を打って変える：ほかの箇所の番号なら入れ替わり、順番も番号の順に動く（申請書の箇所の番号を選び直すのと同じ）', () => {
+  // ユーザーの指示「数字を変えることが出来たり、変えたら順番も動くようにする」（2026-12-01）
+  let {job} = type(emptyJob(), [
+    ['new:name', '玄関'],
+    ['new:text', 'インテリアバー', bar],
+    ['new:name', 'トイレ'],
+    ['new:text', 'インテリアバー', bar],
+    ['new:name', '浴室'],
+    ['new:text', 'インテリアバー', bar],
+  ]);
+  const ids = job.places.map((p) => p.id);
+  ({job} = type(job, [[`place:${ids[2]}:name`, '①浴室']]));
+  assert.deepEqual(job.places.map((p) => [p.name, photoNumbers(job, S).get(p.id)]), [['浴室', 1], ['トイレ', 2], ['玄関', 3]]);
+  // 名前だけ直す（番号はそのまま）・空いた番号にする（入れ替えない。番号の順）
+  ({job} = type(job, [[`place:${ids[1]}:name`, '②お手洗い']]));
+  assert.deepEqual(job.places.map((p) => p.name), ['浴室', 'お手洗い', '玄関']);
+  ({job} = type(job, [[`place:${ids[2]}:name`, '⑤浴室']]));
+  assert.deepEqual(job.places.map((p) => [p.name, photoNumbers(job, S).get(p.id)]), [['お手洗い', 2], ['玄関', 3], ['浴室', 5]]);
+});
+
 test('介護保険の対象外を切り替える・お客様名などの欄・諸経費', () => {
   let {job} = type(emptyJob(), [['new:text', 'インテリアバー', bar], ['new:text', '同上施工費'], ['line:@:price', '2000']]);
   const id = job.places[0].rows[0].id;

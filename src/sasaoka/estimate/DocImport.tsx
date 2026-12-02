@@ -7,7 +7,7 @@ import {useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {jobName} from '../calc.ts';
 import {Btn, DropArea, Modal, TextInput, useToast} from '../components/ui.tsx';
-import {applyImport, DOC_LABEL, planImport, readDoc} from '../importDocs.ts';
+import {applyImport, DOC_LABEL, importIntoJob, planImport, readDoc} from '../importDocs.ts';
 import type {ImportGroup, ReadDoc} from '../importDocs.ts';
 import {frameLayout, missingFrames, withImportedPhotos} from '../photoImport.ts';
 import type {FramePhotos, StoredFrame} from '../photoImport.ts';
@@ -125,7 +125,8 @@ export function useDocImport(data: AppData, update: Update, onImported: (month: 
         continue;
       }
       const target = g.target ? (changed.get(g.target) ?? live.get(g.target) ?? null) : null;
-      const job = applyImport(target, g.docs, name, g.month, s, now);
+      // 前からの様邸：明細のある見積書は今の見積書を置きかえる（上書き。importIntoJob）。新しい様邸は今までどおり
+      const job = target ? importIntoJob(target, g.docs, name, g.month, s, now) : applyImport(null, g.docs, name, g.month, s, now);
       if (target) changed.set(target.id, job);
       else made.push(job);
       for (const d of g.docs) if (d.photos.length) photoJobs.push({jobId: job.id, frames: d.photos});
@@ -319,7 +320,7 @@ export function useDocImport(data: AppData, update: Update, onImported: (month: 
                           const j = live.get(id);
                           return j ? (
                             <option key={id} value={id}>
-                              {jobName(j)}に足す（合算）
+                              {jobName(j)}に入れる
                             </option>
                           ) : null;
                         })}
@@ -358,7 +359,14 @@ export function useDocImport(data: AppData, update: Update, onImported: (month: 
                       </li>
                     ))}
                   </ul>
-                  {target && !g.separate && g.docs.length > 0 && <p className="mt-1 text-xs text-slate-500">{monthLabel(target.month)}の{jobName(target)}に足します</p>}
+                  {target && !g.separate && g.docs.length > 0 && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      {monthLabel(target.month)}の{jobName(target)}に入れます
+                      {g.docs.some((d) => d.kind === 'estimate' && d.rows && d.places.length > 0) && (
+                        <span className="font-bold text-amber-800">。見積書の明細は、取り込む見積書に置きかえます（上書き。申請書の箇所・写真・寸法はそのまま）</span>
+                      )}
+                    </p>
+                  )}
                 </section>
               );
             })}

@@ -11,7 +11,7 @@ import {Fragment, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef,
 import type {KeyboardEvent, ReactNode, RefObject} from 'react';
 import {isBlankRow, jobName} from '../calc.ts';
 import {Btn, KanaInput, TextInput, useToast} from '../components/ui.tsx';
-import {canImportOitaEstimate, circled, eraOf, INSURER_IDS, INSURER_INFO, insurerForAddress, jobInsurer, KINDS, MARK_INFO, NO_SHINSEI, offEstimate, photoNumbers} from '../estimateForms.ts';
+import {canImportOitaEstimate, circled, eraOf, INSURER_IDS, INSURER_INFO, insurerForAddress, jobInsurer, KINDS, MARK_INFO, NO_SHINSEI, offEstimate, photoNumbers, renumberPlace} from '../estimateForms.ts';
 import {placeFromDims, plateFromText, withBrackets} from '../cutLink.ts';
 import {newPlace} from '../rows.ts';
 import {withSlots} from '../railSlots.ts';
@@ -1469,6 +1469,10 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
     if (has.length && !confirm(`「${p.name.trim() || '箇所'}」と、その${has.join('・')}を消します。元に戻せません。よろしいですか？`)) return;
     setJob((j) => ({...j, places: j.places.filter((x) => x.id !== p.id)}));
   };
+  // 箇所の番号（①②…）は選び直せる。ほかの箇所の番号なら入れ替え、順番も番号の順に動く（renumberPlace。ユーザーの指示「①が勝手に7番目に
+  // 動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）
+  const maxNo = Math.max(photos.size, ...photos.values());
+  const renumber = (id: string, k: number) => setJob((j) => ({...j, places: renumberPlace(j.places, id, k, s)}));
   return (
     <div className="w-full space-y-2">
       {job.places.length > 0 && (
@@ -1485,7 +1489,23 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
             return (
               <div key={p.id} data-place={p.id} role="listitem" aria-label={`${n ? circled(n) : ''}${p.name || '改修場所'}`} className="border-t border-slate-100 py-2 first:border-t-0 first:pt-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-7 text-center text-base">{n ? circled(n) : '—'}</span>
+                  {n ? (
+                    <select
+                      value={n}
+                      onChange={(e) => renumber(p.id, Number(e.target.value))}
+                      className="h-9 w-7 shrink-0 cursor-pointer appearance-none rounded-md border border-dashed border-slate-300 bg-white text-center text-base hover:border-emerald-500 hover:bg-emerald-50"
+                      aria-label={`${p.name.trim() || '改修場所'}の番号`}
+                      title="番号を変える（ほかの箇所の番号なら入れ替わり、順番も番号の順に動きます）"
+                    >
+                      {Array.from({length: maxNo}, (_, i) => (
+                        <option key={i} value={i + 1}>
+                          {circled(i + 1)}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="w-7 shrink-0 text-center text-base">—</span>
+                  )}
                   {/* 改修場所は行の残りいっぱい（前は w-28 で「玄関から廊下に…」「洗面所兼脱衣所」が切れていた。2026-10-26 のデバッグ）。
                       右の ▼ で「＋ 箇所を足す」と同じ一覧から選び直せる（ユーザーの指摘「一度 例 寝室など入力したら、再度選択し直すことができない」2026-11-05）。打って直すこともできる */}
                   <span className="flex min-w-[7rem] flex-1 items-center">

@@ -15,6 +15,7 @@ import {
   noteText,
   paginate,
   photoNumbers,
+  renumberPlace,
   swapPhotoNumbers,
   placeWork,
   reiwa,
@@ -157,6 +158,45 @@ test('写真番号の入れ替え：①勝手口・②浴室 → ①浴室・②
   assert.deepEqual(names([c, b]), ['1居室:', '9トイレ:']);
   assert.deepEqual(names(swapPhotoNumbers([c, b], c.id, b.id)), ['1トイレ:', '9居室:']);
   assert.equal(swapPhotoNumbers(before, kat.id, 'none'), before);
+});
+
+test('箇所の番号を選び直す：ほかの箇所の番号なら入れ替え、順番も番号の順に動く。順番の番号は手で入れた番号をとばす', () => {
+  // ユーザーの指摘「①が勝手に7番目に動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」（2026-12-01）
+  const off = (name: string) => ({...place(name, []), estimateOff: true}); // 見積書から外した申請書だけの箇所
+  const ps = [
+    place('浴室', [mat('手すり', 1000)], {photo: 5}),
+    place('玄関', [mat('手すり', 1000)], {photo: 2}),
+    place('玄関', [mat('手すり', 1000)], {photo: 3}),
+    place('トイレ', [mat('手すり', 1000)], {photo: 4}),
+    place('浴室', [mat('手すり', 1000)], {photo: 6}),
+    place('浴室', [mat('手すり', 1000)], {photo: 7}),
+    off('玄関～道路'),
+  ];
+  const shown = (xs: Place[]) => {
+    const nos = photoNumbers({places: xs}, S);
+    return xs.filter((p) => nos.has(p.id)).map((p) => `${nos.get(p.id)}${p.name}`);
+  };
+  // 順番の番号（7番目）は手で入れた⑦をとばして⑧（前は⑦が2つ）
+  assert.deepEqual(shown(ps), ['5浴室', '2玄関', '3玄関', '4トイレ', '6浴室', '7浴室', '8玄関～道路']);
+  // 玄関～道路を①にすると先頭へ。ほかの番号はそのまま・番号の順に並ぶ
+  const one = renumberPlace(ps, ps[6].id, 1, S);
+  assert.deepEqual(shown(one), ['1玄関～道路', '2玄関', '3玄関', '4トイレ', '5浴室', '6浴室', '7浴室']);
+  assert.equal(one[0].estimateOff, true); // 見積書から外したままの箇所
+  // ほかの箇所の番号にすると入れ替わる（⑤浴室を②に → ②浴室・⑤玄関）
+  const two = renumberPlace(one, ps[0].id, 2, S);
+  assert.deepEqual(shown(two), ['1玄関～道路', '2浴室', '3玄関', '4トイレ', '5玄関', '6浴室', '7浴室']);
+  // 同じ番号・番号のない箇所・ない箇所は何もしない
+  assert.equal(renumberPlace(two, ps[0].id, 2, S), two);
+  const empty = place('廊下', []);
+  assert.equal(renumberPlace([...two, empty], empty.id, 1, S).length, 8);
+  assert.deepEqual(shown(renumberPlace([...two, empty], empty.id, 1, S)), shown(two));
+  // 手で入れていない番号の箇所も、選び直したあとは番号が変わらない（前の箇所を消しても）
+  const auto = [place('玄関', [mat('手すり', 1000)]), place('廊下', [mat('手すり', 1000)]), place('トイレ', [mat('手すり', 1000)])];
+  const moved = renumberPlace(auto, auto[2].id, 1, S);
+  assert.deepEqual(shown(moved), ['1トイレ', '2廊下', '3玄関']);
+  assert.deepEqual(shown(moved.filter((p) => p.name !== '廊下')), ['1トイレ', '3玄関']);
+  // 消して空いた番号のあとに箇所を足しても、番号は重ならない
+  assert.deepEqual(shown([...moved.filter((p) => p.name !== '廊下'), place('浴室', [mat('手すり', 1000)])]), ['1トイレ', '3玄関', '4浴室']);
 });
 
 test('ページ分け：箇所の行はなるべく同じページに。最後のページの下4行は合計の欄', () => {

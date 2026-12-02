@@ -12,11 +12,11 @@ import {estimateAmount, estimateTotals, hasEstimateRows, isBlankRow, overheadAut
 import {CARE_LINE} from './careLines.ts';
 import {plateFromText} from './cutLink.ts';
 import type {EstimateSettings} from './calc.ts';
-import {canImportOitaEstimate, jobInsurer, KINDS, NO_SHINSEI} from './estimateForms.ts';
+import {canImportOitaEstimate, jobInsurer, KINDS, NO_SHINSEI, offEstimate, photoNumbers, pinPhotoNumbers, sortByPhotoNumber} from './estimateForms.ts';
 import {readRiyuBook, NO_RIYU} from './riyu.ts';
 import {manualRow, newPlace} from './rows.ts';
 import {withSlots} from './railSlots.ts';
-import {isLaborText, parseKind, parseListNote, parsePlace} from './sheetEdit.ts';
+import {isLaborText, parseKind, parseListNote, parsePlace, removePlaceFromEstimate} from './sheetEdit.ts';
 import {readShinseiPhotos} from './photoImport.ts';
 import type {FramePhotos} from './photoImport.ts';
 import {padInsuredNo, readShinseiBook} from './shinsei.ts';
@@ -888,8 +888,12 @@ export function applyImport(baseJob: Job | null, docs: ReadDoc[], name: string, 
       // 今の申請書の箇所は寸法から見積書の行（手すり・ブラケット・施工費）を作って入るので、job の行で見ると、
       // 申請書だけを2つ取り込んだとき2つ目の申請書の箇所まで足さなくなる
       const estimated = hadRows || addedRows;
+      // 見積書のある様邸では、名前がちがっても同じ写真番号の箇所は同じ箇所（見積書は「①屋外」・申請書は「①玄関～道路」。ユーザーの指示
+      // 「見積もり・申請書を一気に取り込めるようにして下さい」2026-12-02。前は名前が同じ箇所にしか寸法が入らなかった）
+      const nums = estimated ? photoNumbers(job, s) : new Map<string, number>();
       for (const p of d.places) {
-        const i = job.places.findIndex((q) => samePlace(q, p));
+        const byName = job.places.findIndex((q) => samePlace(q, p));
+        const i = byName >= 0 || !(p.photo > 0) ? byName : job.places.findIndex((q) => nums.get(q.id) === p.photo);
         if (i >= 0) job.places[i] = fill(job.places[i], {dims: p.dims, plateLength: p.plateLength, shinseiText: p.shinseiText, photo: job.places[i].photo ? undefined : p.photo});
         else if (!estimated) job.places.push(p);
       }
@@ -921,4 +925,60 @@ export function applyImport(baseJob: Job | null, docs: ReadDoc[], name: string, 
   job.imported = [...(job.imported ?? []), ...sorted.map((d): ImportedDoc => ({kind: d.kind, file: d.file, hash: d.hash, total: d.kind === 'estimate' || d.kind === 'shinsei' || d.kind === 'tokutei' ? d.total : null, tax: d.kind === 'estimate' ? d.tax : null, rows: d.rows, at: now}))];
   job.updatedAt = now;
   return job;
+}
+
+/**
+ * 見積書のタブの「見積もりを取り込む」：様邸の見積書を、取り込んだ見積書の明細に置きかえる（ユーザーの指示「見積もりを貼り付けた場合に、
+ * もともとある内容がのこっている。上書きする形にする」2026-12-01。前は applyImport で今の明細に足していたので、申請書から入った空きの行の
+ * 箇所（①玄関～道路）が、取り込んだ箇所（①屋外）の上に残った）。
+ * 取り込んだ箇所と同じ写真番号（番号がなければ同じ名前）の箇所は、その箇所の名前・改修の種類・行を取り込んだものにする
+ * （箇所は同じなので、申請書の写真・寸法などはそのまま。申請書だけに残していた箇所なら見積書に戻す）。
+ * 取り込んだ見積書にない箇所は見積書から外す（申請書には残す。見積書の「✕全て削除」と同じ removePlaceFromEstimate）。
+ * 箇所は写真番号の順に並べる（ほかの箇所の番号は変えない）。
+ * 諸経費は取り込んだ見積書のもの（前の明細の諸経費は足さない）。お客様名・住所などは applyImport と同じく空いた項目だけ埋める
+ */
+export function replaceEstimate(baseJob: Job, d: ReadDoc, s: EstimateSettings, now = Date.now()): Job {
+  const nums = photoNumbers(baseJob, s);
+  const used = new Set<string>();
+  const places = [...baseJob.places];
+  const added: Place[] = [];
+  for (const p of d.places) {
+    const i = places.findIndex((q) => !used.has(q.id) && (p.photo > 0 ? nums.get(q.id) === p.photo : compactName(q.name) === compactName(p.name)));
+    if (i < 0) {
+      added.push(p);
+      continue;
+    }
+    const {estimateOff: _off, ...q} = places[i];
+    used.add(q.id);
+    places[i] = {...q, name: p.name, kind: p.kind, rows: p.rows, photo: p.photo > 0 ? p.photo : q.photo};
+  }
+  // ほかの箇所の番号は今のまま（手で入れた番号にしてから外す・並べる）。箇所は番号の順に並べる（前は名前で合わせた箇所に取り込んだ番号が入り、
+  // ⑤浴室が先頭・①が⑦になった。ユーザーの指摘 2026-12-01）
+  let job: Job = {...baseJob, places: pinPhotoNumbers([...places, ...added], s)};
+  for (const q of baseJob.places) if (!used.has(q.id) && !offEstimate(q)) job = removePlaceFromEstimate(job, q.id);
+  job = {...job, places: sortByPhotoNumber(job.places, s)};
+  // お客様名・住所・作成日・申請書の項目（空いた所だけ）と、取り込んだ書類の目印。明細はもう入れたので、行のない書類として渡す
+  job = applyImport(job, [{...d, rows: false, places: []}], d.name, baseJob.month, s, now);
+  job.imported = (job.imported ?? []).map((x, i, a) => (i === a.length - 1 ? {...x, rows: d.rows} : x));
+  // 諸経費：取り込んだ見積書の諸経費（自動の諸経費＝端数調整と同じなら手で入れたことにしない。applyImport と同じ）
+  const t = estimateTotals({...job, overhead: null, overheadTarget: null}, s);
+  const overhead = d.overhead ?? 0;
+  const overheadTarget = d.overheadTarget ?? d.overhead ?? 0;
+  job.overhead = overhead === overheadAuto(t.all.subtotal, s) ? null : overhead;
+  job.overheadTarget = t.excluded === 0 || overheadTarget === overheadAuto(t.target.subtotal, s) ? null : overheadTarget;
+  return job;
+}
+
+/**
+ * 一覧の「取り込む」で、前からの様邸に書類を入れる。明細のある見積書は、様邸の見積書を置きかえる（上書き。見積書の画面の「見積もりを取り込む」と
+ * 同じ replaceEstimate。ユーザーの指示「見積もりを貼り付けた場合に、もともとある内容がのこっている。上書きする形にする」2026-12-01・
+ * 「見積もり・申請書を一気に取り込めるようにして下さい」2026-12-02）。ほかの書類（申請書・理由書・2つ目からの見積書）は applyImport で入れる
+ * （申請書は同じ箇所に寸法・写真番号、見積書は合算）
+ */
+export function importIntoJob(target: Job, docs: ReadDoc[], name: string, month: string, s: EstimateSettings, now = Date.now()): Job {
+  const est = docs.find((d) => d.kind === 'estimate' && d.rows && d.places.length > 0);
+  if (!est) return applyImport(target, docs, name, month, s, now);
+  const base = replaceEstimate(target, est, s, now);
+  const rest = docs.filter((d) => d !== est);
+  return rest.length ? applyImport(base, rest, name, month, s, now) : base;
 }

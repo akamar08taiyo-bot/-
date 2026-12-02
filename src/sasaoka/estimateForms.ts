@@ -206,13 +206,63 @@ export function lastEstimateIndex(job: Pick<Job, 'places'>): number {
  */
 export function photoNumbers(job: Pick<Job, 'places'>, rates: EstimateRates): Map<string, number> {
   const out = new Map<string, number>();
+  const shown = job.places.filter((p) => offEstimate(p) || shownLines(p, rates).length > 0);
+  // 手で入れた番号（取り込んだ見積書の⑤など）は、順番の番号にはとばす（前は箇所を足すと、順番の⑦と手で入れた⑦が2つになった。
+  // ユーザーの指摘「①が勝手に7番目に動いていたり」2026-12-01。同じ番号がなければ今までと同じ）
+  const fixed = new Set(shown.flatMap((p) => (p.photo > 0 ? [p.photo] : [])));
   let n = 0;
-  for (const p of job.places) {
-    if (!offEstimate(p) && shownLines(p, rates).length === 0) continue;
+  for (const p of shown) {
     n++;
-    out.set(p.id, p.photo > 0 ? p.photo : n);
+    if (p.photo > 0) {
+      out.set(p.id, p.photo);
+      continue;
+    }
+    while (fixed.has(n)) n++;
+    out.set(p.id, n);
   }
   return out;
+}
+
+/**
+ * 番号の出ている箇所の番号を、手で入れた番号（photo）にする（並べ直したり箇所を消したりしても、ほかの箇所の番号が動かないように）
+ */
+export function pinPhotoNumbers(places: Place[], rates: EstimateRates): Place[] {
+  const nums = photoNumbers({places}, rates);
+  return places.map((p) => {
+    const n = nums.get(p.id);
+    return n === undefined || p.photo === n ? p : {...p, photo: n};
+  });
+}
+
+/**
+ * 番号の出ている箇所を番号の順に並べる（見積書・申請書の箇所の順番も番号の順。番号の出ていない箇所はその場所のまま。同じ番号どうしは今の順）。
+ * 番号は先に pinPhotoNumbers で手で入れた番号にしておく（並べると、手で入れていない箇所の番号＝箇所の順番が変わるので）
+ */
+export function sortByPhotoNumber(places: Place[], rates: EstimateRates): Place[] {
+  const nums = photoNumbers({places}, rates);
+  const slots = places.flatMap((p, i) => (nums.has(p.id) ? [i] : []));
+  const sorted = slots.map((i) => places[i]).sort((a, b) => nums.get(a.id)! - nums.get(b.id)!);
+  if (sorted.every((p, i) => p === places[slots[i]])) return places;
+  const out = places.slice();
+  slots.forEach((slot, i) => {
+    out[slot] = sorted[i];
+  });
+  return out;
+}
+
+/**
+ * 箇所の写真番号を k にして、順番も番号の順に動かす（申請書の箇所の番号を選び直す・見積書の改修場所に番号を打つ。ユーザーの指示
+ * 「①が勝手に7番目に動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）。
+ * ほかの箇所が k なら、その箇所は元の番号と入れ替える（①⇔⑤）。ほかの箇所の番号は変えない（pinPhotoNumbers）。
+ * 写真・撮影日・書き込みは箇所が持っているので一緒に動き、見積書・申請書の改修の内容・平面図の番号もそろう
+ */
+export function renumberPlace(places: Place[], id: string, k: number, rates: EstimateRates): Place[] {
+  const nums = photoNumbers({places}, rates);
+  const old = nums.get(id);
+  if (old === undefined || !(k >= 1) || old === k) return places;
+  const other = places.find((p) => p.id !== id && nums.get(p.id) === k);
+  const pinned = pinPhotoNumbers(places, rates).map((p) => (p.id === id ? {...p, photo: k} : p.id === other?.id ? {...p, photo: old} : p));
+  return sortByPhotoNumber(pinned, rates);
 }
 
 /**

@@ -71,6 +71,30 @@ await toggle.check();
 await care.first().waitFor();
 log('「自己負担額を表示」を外すと書かない（読み直しても）・付け直すと書く OK');
 
+// 見積書の上で内訳の行を押して選び、Delete で消せる（「自己負担額を表示」が外れる）・Ctrl+Z で戻る・✕削除でも消せる
+// （ユーザーの指示「こういった部分も後からでも削除できるようにする」2026-12-01）。内訳の行には打てない
+const careRow = care.filter({hasText: '介護保険（受領委任払い）'}).locator('td').first();
+await careRow.click();
+await page.keyboard.type('x');
+await page.waitForTimeout(200);
+assert.equal((await care.filter({hasText: '介護保険（受領委任払い）'}).count()), 1);
+assert.equal(await sheet.locator('textarea').evaluate((t) => t.value), '');
+await page.keyboard.press('Delete');
+await care.first().waitFor({state: 'detached'});
+assert.equal(await toggle.isChecked(), false);
+await page.getByText(/介護保険の内訳を消しました/).first().waitFor();
+await page.keyboard.press('Control+z');
+await care.first().waitFor();
+assert.equal(await toggle.isChecked(), true);
+await care.filter({hasText: '利用者負担（1割）'}).locator('td').first().click();
+const ops = page.getByRole('toolbar', {name: '行の操作'});
+await ops.getByRole('button', {name: '✕ 削除'}).click();
+await care.first().waitFor({state: 'detached'});
+assert.equal(await toggle.isChecked(), false);
+await toggle.check();
+await care.first().waitFor();
+log('見積書の上で内訳の行を選んで Delete・✕削除で消せる・Ctrl+Z で戻る・打てない OK');
+
 // Excel にも内訳（利用者負担は赤字）
 const [dl] = await Promise.all([page.waitForEvent('download'), excelSave(page)]);
 await dl.saveAs(path.join(outDir, 'care-estimate.xlsx'));

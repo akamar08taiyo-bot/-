@@ -9,7 +9,7 @@
 
 import {cutToLength, estimateAmount, estimatePlaceLines, estimateQty, estimateUnitPrice, isBlankRow, listPriceOf, overheadAuto, estimateTotals, rounddown} from './calc.ts';
 import type {EstimateRates} from './calc.ts';
-import {KINDS, autoNote, circled, formLines, jobForm, jobInsurer, lastEstimateIndex, lineNote, materialText, NO_SHINSEI, noteText, offEstimate, photoNumbers, rowUnit} from './estimateForms.ts';
+import {KINDS, autoNote, circled, formLines, jobForm, jobInsurer, lastEstimateIndex, lineNote, materialText, NO_SHINSEI, noteText, offEstimate, photoNumbers, renumberPlace, rowUnit} from './estimateForms.ts';
 import {fillAdded, placeAfterQty, withBrackets} from './cutLink.ts';
 import {guessPieceLengthM} from './priceImport.ts';
 import {withSlots} from './railSlots.ts';
@@ -466,7 +466,13 @@ export function applySheet(job: Job, key: string, input: string, ctx: SheetCtx):
   if (kind === 'place') {
     const pi = job.places.findIndex((p) => p.id === id);
     if (pi < 0) return {job, key};
-    return {job: patchPlace(job, pi, placePatch(field, text)), key};
+    const {photo, ...patch} = placePatch(field, text);
+    const next = patchPlace(job, pi, photo === 0 ? {...patch, photo} : patch);
+    // 写真番号を変えたら、ほかの箇所がその番号なら入れ替えて、番号の順に並べ直す（申請書の箇所の番号を選び直すのと同じ renumberPlace。
+    // ユーザーの指示「数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01。前は番号だけ変わり、同じ番号が2つになることもあった）
+    if (!photo) return {job: next, key};
+    const moved = renumberPlace(next.places, id, photo, rates);
+    return {job: moved !== next.places ? {...next, places: moved} : patchPlace(next, pi, {photo}), key}; // 番号の出ていない箇所・同じ番号は番号を入れるだけ
   }
   if (kind === 'split') return splitPlaceAt(job, id, field, text, rates);
   if (kind === 'new') return applyNew(job, id, text, ctx);
@@ -650,8 +656,10 @@ export function splitPlaceAt(job: Job, rowId: string, field: string, text: strin
   const places = [...job.places.slice(0, found.pi), {...orig, rows: rows.slice(0, a)}, made, ...job.places.slice(found.pi + 1)];
   let out: Job = {...job, places};
   if (made.photo > 0 && rates) {
-    const nums = photoNumbers(out, rates);
-    if ([...nums].some(([id, n]) => id !== made.id && n === made.photo)) out = {...out, places: places.map((x) => (x === made ? {...x, photo: 0} : x))};
+    // 打った番号を入れる前の番号で比べる（順番の番号は手で入れた番号をとばすので、入れたあとでは重ならなくなる。photoNumbers）
+    const unset = places.map((x) => (x === made ? {...x, photo: 0} : x));
+    const nums = photoNumbers({places: unset}, rates);
+    if ([...nums].some(([id, n]) => id !== made.id && n === made.photo)) out = {...out, places: unset};
   }
   return {job: out, key: `place:${made.id}:${field}`};
 }

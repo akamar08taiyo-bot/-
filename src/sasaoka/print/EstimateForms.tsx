@@ -11,7 +11,8 @@
 //   ユーザーの指示「枠内に薄っすら、部材、施工費どちらか選べるよう、押せるようにする」2026-11-03。EstimateSheet.tsx が受ける）。
 //   コピーした行には data-copied を付ける。
 // 何も入っていない部材の行（line.blank）は、印刷でも空白の行（数量・単価・金額も出さない）
-// 明細の下の介護保険の内訳（line.memo。careLines.ts）は左の欄をまとめた1行の文字（data-care）。利用者負担は赤字
+// 明細の下の介護保険の内訳（line.memo。careLines.ts）は左の欄をまとめた1行の文字（data-care）。利用者負担は赤字。
+//   sheet のときは data-edit="care"：押して選び、Delete・✕削除で内訳を消せる（EstimateSheet.tsx。ユーザーの指示「こういった部分も後からでも削除できるようにする」2026-12-01）
 
 import {useEffect, useLayoutEffect, useRef} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
@@ -344,7 +345,7 @@ function YkLine({line: l, gap, bottom, editable, sheet}: {line: FormLine | undef
     const f = fitted(l.memo.text, YK.A + YK.B + YK.C, YK_ROW, 10);
     return (
       <tr className="g" style={{height: `${YK_ROW}mm`}} data-care="">
-        <td colSpan={3} className={`ml${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {})}}>
+        <td colSpan={3} className={`ml${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {})}} {...ed(editable && sheet !== null, 'care')}>
           {f.body}
         </td>
         {['nr', 'nl', '', 'mr', 'nr', 'nl', '', 'mr', 'mr', 'mr'].map((c, i) => (
@@ -606,7 +607,7 @@ function KkLine({
     const f = fitted(l.memo.text, KK.A + KK.B + KK.C + KK.D, height, 11);
     return (
       <tr className="g" style={{height: `${height}mm`}} data-care="">
-        <td colSpan={4} className={`ml mr${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {})}}>
+        <td colSpan={4} className={`ml mr${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {})}} {...ed(editable && sheet !== null, 'care')}>
           {f.body}
         </td>
         {['gap', 'ml', '', '', 'mr', 'gap', 'ml', '', 'ml', '', '', 'mr', 'ml', 'mr'].map((c, i) => (

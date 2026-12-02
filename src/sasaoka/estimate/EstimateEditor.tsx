@@ -26,7 +26,7 @@ import {rememberStaff} from '../lastStaff.ts';
 import {staffFull, thisMonth, todayIso, yen} from '../util.ts';
 import {duplicateEstimate} from './EstimateList.tsx';
 import {UriageDialog} from './UriageDialog.tsx';
-import {applyImport, compactName, readDoc, readEstimateToImport} from '../importDocs.ts';
+import {compactName, readDoc, readEstimateToImport, replaceEstimate} from '../importDocs.ts';
 import type {ReadDoc} from '../importDocs.ts';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 
@@ -115,7 +115,9 @@ export function EstimateEditor({
     const d = estimateImport;
     update('jobs', (jobs) => {
       if (alreadyImported(jobs, d)) return jobs;
-      return jobs.map((j) => j.id === job.id && !j.trashedAt ? applyImport(j, [d], d.name, j.month, s) : j);
+      // 今の明細に足すのではなく、取り込んだ見積書に置きかえる（上書き。ユーザーの指示「見積もりを貼り付けた場合に、もともとある内容がのこっている。
+      // 上書きする形にする」2026-12-01。replaceEstimate）。申請書の箇所・写真・寸法は残る
+      return jobs.map((j) => j.id === job.id && !j.trashedAt ? replaceEstimate(j, d, s) : j);
     });
     setEstimateImport(null);
   };
@@ -438,7 +440,7 @@ export function EstimateEditor({
             <p className="break-all font-bold">{estimateImport.file}</p>
             <p>{estimateImport.name}様の見積書　工事 {estimateImport.places.length}か所　税込 {yen(estimateImport.total ?? 0)}円</p>
             <p>対象シート {estimateImport.sourceSheet}</p>
-            {estimated && <p>現在の明細に追加します。</p>}
+            {estimated && <p className="font-bold text-amber-800">今の見積書の明細は、取り込む見積書の内容に置きかえます（上書き）。申請書の箇所・写真・寸法はそのまま残ります。</p>}
             {job.customer.trim() && compactName(job.customer) !== compactName(estimateImport.name) && (
               <p className="font-bold text-amber-800">ファイルのお客様名は、現在の「{job.customer}」と異なります。取り込み先を確認してください。</p>
             )}

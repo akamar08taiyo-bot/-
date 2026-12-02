@@ -431,9 +431,17 @@ export function EstimateList({
           </button>
         </div>
         <NewMenu onNew={onNew} />
-        <Btn color="purple" className="!text-base" onClick={docs.pick} title={DEMO ? '申請書の Excel（.xlsx）を取り込む' : '申請書・見積書・理由書の Excel（.xlsx）を取り込む'}>
-          📥 取り込む
-        </Btn>
+        {/* 見積書・申請書（理由書も）の Excel を、まとめて選ぶ・まとめてドロップして一度に取り込む（ユーザーの指示「見積もり・申請書を一気に取り込める
+            ようにして下さい。見積もりなども」2026-12-02。前は「📥 取り込む」のボタンだけで、ドロップできず、まとめて選べることも分からなかった）。
+            同じ方の見積書と申請書は1つの様邸に入る（名字でまとめる。DocImport.tsx） */}
+        <DropArea
+          name={DEMO ? '申請書を取り込む' : '見積書・申請書を取り込む'}
+          label={DEMO ? '📥 申請書を取り込む' : '📥 見積書・申請書を取り込む'}
+          hint="まとめて選ぶ・ドロップ（.xlsx）"
+          onFiles={docs.start}
+          onPick={docs.pick}
+          title={DEMO ? '申請書の Excel（.xlsx）を取り込む' : '見積書・申請書・理由書の Excel（.xlsx）を、まとめて選ぶかドロップして一度に取り込む（同じ方のものは1つの様邸に入ります）'}
+        />
         {docs.element}
         <TextInput value={query} onChange={setQuery} placeholder="お客様名・住所で探す" title="すべての月から探します" className="ml-auto w-44 min-w-[10.5rem] max-w-[20rem] flex-1 text-base" aria-label={DEMO ? '申請書を探す' : '見積書を探す'} />
       </div>
