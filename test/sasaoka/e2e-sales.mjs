@@ -202,7 +202,9 @@ const midOf = () =>
     return {kids: (Math.min(...kids.map((k) => k.left)) + Math.max(...kids.map((k) => k.right))) / 2, row: (b.left + b.right) / 2, gap: Math.min(...kids.map((k) => k.left)) - left, top: Math.max(...kids.map((k) => k.top)) - b.top};
   });
 let mid = await midOf();
-assert.ok(Math.abs(mid.kids - mid.row) < 100 && mid.gap > 0 && mid.top < 10, JSON.stringify(mid));
+//   「◀ 前月に戻す」を足して（ef78d1c）左の段が広くなった分、1366px ではまん中から 110px ほど右（左の段にはかぶらない＝gap > 0）
+await page.screenshot({path: path.join(outDir, 'sales-02a-plan-1366-top.png')});
+assert.ok(Math.abs(mid.kids - mid.row) < 130 && mid.gap > 0 && mid.top < 10, JSON.stringify(mid));
 await page.setViewportSize({width: 1600, height: 900});
 await page.waitForTimeout(200);
 mid = await midOf();
