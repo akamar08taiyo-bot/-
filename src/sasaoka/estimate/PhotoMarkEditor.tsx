@@ -245,12 +245,13 @@ function loadStyles(plan = false): Styles {
       const old = JSON.parse(localStorage.getItem(OLD_STYLE_KEY) ?? 'null') as Partial<Record<StyleKey, Record<string, unknown>>> | null;
       raw = old && typeof old === 'object' ? Object.fromEntries(Object.entries(old).map(([key, st]) => [key, st && typeof st === 'object' && (key === 'shape' || key === 'rect' || key === 'pen') ? (({width: _w, ...rest}) => rest)(st) : st])) : null;
     }
-    // 線の色・塗りつぶしは、開くたびに初めの色（写真は黄色・平面図は赤、塗りつぶしなし）。太さ・線の種類・字は覚えたまま
+    // 線の色・塗りつぶしは、開くたびに初めの色（写真は黄色・平面図は赤、塗りつぶしなし）。線の種類・字は覚えたまま
     // （ユーザーの指示「デフォルトの色は黄色にする」2026-12-02。前は前回の色を覚えていて、茶色のベースプレートのあとは開き直しても線が茶色だった）
-    const firstColor = (st: MarkStyle, b: MarkStyle): MarkStyle => ({...st, line: b.line, fill: b.fill});
+    // 線の太さも開くたびに初めの 2pt（ユーザーの指示「デフォルトの太さを２にする」2026-12-03。前は前回の太さを覚えていて、細い線のまま開いた）
+    const firstColor = (st: MarkStyle, b: MarkStyle): MarkStyle => ({...st, line: b.line, fill: b.fill, width: b.width});
     return {
       shape: firstColor(pick(raw?.shape, shapeBase, 'rect'), shapeBase),
-      rect: pick(raw?.rect, BOARD_STYLE, 'rect'),
+      rect: {...pick(raw?.rect, BOARD_STYLE, 'rect'), width: BOARD_STYLE.width},
       pen: firstColor(pick(raw?.pen, penBase, 'rect'), penBase),
       text: pick(raw?.text, TEXT_STYLE, 'text'),
       num: pick(raw?.num, NUM_STYLE, 'text'),
