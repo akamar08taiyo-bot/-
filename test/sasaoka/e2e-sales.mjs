@@ -186,8 +186,8 @@ const exc = cards.map((t) => yenOf(/税抜 ([\d,]+)円/.exec(t)[1]));
 assert.equal(inc[2], inc[0] + inc[1]);
 assert.equal(exc[2], exc[0] + exc[1]);
 assert.equal(inc[1], 8800);
-assert.match(cards[0], /住宅改修（2件）/);
-assert.match(cards[2], /合計（3件）/);
+assert.match(cards[0], /住宅改修\s*2件/);
+assert.match(cards[2], /合計\s*3件/);
 // 住宅改修の行の金額を足すと住宅改修の合計
 const rowInc = (await jutaku.locator('li').allInnerTexts()).map((t) => yenOf(/税込 ([\d,]+)円/.exec(t)[1]));
 assert.equal(rowInc.reduce((a, b) => a + b, 0), inc[0]);
