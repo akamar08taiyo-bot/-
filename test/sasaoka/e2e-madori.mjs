@@ -41,7 +41,7 @@ await toTools();
 }
 const art = () => canvas.evaluate((s) => s.querySelector('g:not([opacity])')?.innerHTML ?? '');
 /** 描いた手すり（棒）の線（path の d）。手すりには番号を付けないので、形はこれで見る */
-const railPaths = async () => [...(await art()).matchAll(/<path d="(M[^"]*)" stroke="#e01b24" stroke-width="45"/g)].map((x) => x[1]);
+const railPaths = async () => [...(await art()).matchAll(/<path d="(M[^"]*)" stroke="#e01b24" stroke-width="70"/g)].map((x) => x[1]);
 const M = 910;
 /** 図の mm → 画面の位置 */
 const toPx = (x, y) =>

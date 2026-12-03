@@ -17,7 +17,7 @@ import {DOOR_TYPES, FIX_TYPES, ROOM_ROWS, ROOM_SHORT, ROOM_TYPES, STAIR_TYPES, S
 import {isScribble} from '../photoMarks.ts';
 import {canSpin, canVertexEdit, copied, DRAG_TOOLS, FILL_COLORS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, turnedItem} from './edit.ts';
 import {bboxOf, closedShape, nearOrthoNext, pointRemoved, roomPts, shapeOf, snapPt} from './poly.ts';
-import {shapeDef, shapeIcon, SHAPES_SHOWN, shapeToPts} from './shapes.ts';
+import {isLineShapeType, shapeDef, shapeIcon, SHAPES_SHOWN, shapeToPts} from './shapes.ts';
 import type {Handle, P, Tool} from './edit.ts';
 import {MadoriPrint} from './MadoriPrint.tsx';
 import {bounds, circled, emptyMadori, NUM_SIZE, hasMadori, joLabel, lineLength, mid, normRot, numberItems, railPts, railSegs, roomAreaOf, snapStep, withFloor} from './model.ts';
@@ -487,6 +487,13 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     setPreview(null);
   };
   const [poly, setPoly] = useState<P[] | null>(null);
+  // 直線・矢印を押しただけ：始めの点を決めて、終わりはマウスについてくる。もう一度押すとそこまでの線（写真の線と同じ。ユーザーの指示
+  // 「棒線をおしたら、棒が置かれるので、写真の線と同じように、自分で線の長さをひっぱれるようにする」2026-12-03。前は決まった長さ 900mm の棒が置かれた）
+  const [lineStart, setLineStart] = useState<P | null>(null);
+  const lineTool = tool.t === 'shape' && isLineShapeType(tool.type);
+  useEffect(() => {
+    if (!lineTool) setLineStart(null);
+  }, [lineTool]);
   const [polyHover, setPolyHover] = useState<P | null>(null);
   const finishPoly = (pts: P[] | null = poly) => {
     setPoly(null);
@@ -659,6 +666,10 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       setPolyHover(nearOrthoNext(poly[poly.length - 1], snapPt(p, step)));
       return;
     }
+    if (!d && lineStart) {
+      setPreview(makeItem(tool, lineStart, p, false, ctx));
+      return;
+    }
     if (d?.mode === 'create' && tool.t === 'room' && poly) return;
     if (!d) {
       // 押す前：置く道具は、置く所（壁に吸い付いた所）を薄く見せる
@@ -668,7 +679,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     if (d.mode === 'create') {
       const click = Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6;
       d.path.push(p);
-      setPreview(makeItem(tool, d.a, p, tool.t === 'room' ? false : DRAG_TOOLS.includes(tool.t) ? click : true, {...ctx, path: d.path}));
+      setPreview(lineTool && lineStart ? makeItem(tool, lineStart, p, false, ctx) : makeItem(tool, d.a, p, tool.t === 'room' ? false : DRAG_TOOLS.includes(tool.t) ? click : true, {...ctx, path: d.path}));
       if (tool.t === 'rail' && !click) setTrail({pts: [...d.path], erase: false}); // なぞった道を薄く（曲げた所が分かるように）
     } else if (d.mode === 'move') {
       if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
@@ -739,7 +750,13 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         setPreview(null); // 枠込み：押しただけでは置かない（ドラッグで大きさを決める）
         return;
       }
-      const it = makeItem(tool, d.a, p, DRAG_TOOLS.includes(tool.t) ? click : true, {...ctx, path: [...d.path, p]});
+      if (lineTool && click && !lineStart) {
+        setLineStart(d.a); // 1回目：始めの点（終わりはマウスについてくる）
+        return;
+      }
+      const from = lineTool && lineStart ? lineStart : d.a;
+      if (lineTool) setLineStart(null);
+      const it = makeItem(tool, from, p, lineTool ? false : DRAG_TOOLS.includes(tool.t) ? click : true, {...ctx, path: [...d.path, p]});
       setPreview(null);
       if (!it) {
         if (tool.t === 'door' || tool.t === 'window') toast('部屋の壁の近くを押してください', 'error');
@@ -780,6 +797,11 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       if (document.querySelector('[role="dialog"]')) return;
       const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
+      if (lineStart && e.key === 'Escape') {
+        setLineStart(null);
+        setPreview(null);
+        return;
+      }
       if (poly) {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -1658,7 +1680,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       title: '横棒（横手すり）：なぞった長さのまっすぐな手すり（横か縦）',
       icon: (
         <svg viewBox="0 0 24 20" className="h-5 w-6">
-          <path d="M3 10H21" stroke="#e01b24" strokeWidth="2.6" />
+          <path d="M3 10H21" stroke="#e01b24" strokeWidth="3.4" />
           <circle cx="3" cy="10" r="2.2" fill="#e01b24" />
           <circle cx="21" cy="10" r="2.2" fill="#e01b24" />
         </svg>
@@ -1671,7 +1693,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       title: '自在棒（手すり）：なぞって描く。曲げたい所で曲げると、まっすぐの線のまま曲がる（L字・コ字なども）',
       icon: (
         <svg viewBox="0 0 24 20" className="h-5 w-6">
-          <path d="M3 5H15V16H21" fill="none" stroke="#e01b24" strokeWidth="2.6" strokeLinejoin="round" />
+          <path d="M3 5H15V16H21" fill="none" stroke="#e01b24" strokeWidth="3.4" strokeLinejoin="round" />
           <circle cx="3" cy="5" r="2.2" fill="#e01b24" />
           <circle cx="21" cy="16" r="2.2" fill="#e01b24" />
         </svg>
