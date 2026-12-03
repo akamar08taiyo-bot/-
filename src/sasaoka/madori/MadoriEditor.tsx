@@ -863,6 +863,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   const underUrls = usePhotoUrls(floor.underlay ? [floor.underlay.photo] : []);
   const underUrl = floor.underlay ? underUrls[floor.underlay.photo]?.url : undefined;
   const fileRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLInputElement>(null); // 上の段の「📥 平面図を取り込む」
   const putUnderlay = async (file: File) => {
     setBusy(true);
     try {
@@ -1994,6 +1995,23 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             {docs?.excel}
             <Btn color="softSky" onClick={() => setPrinting(true)} disabled={!hasMadori(m)}>
               🖨 平面図を印刷
+            </Btn>
+            {/* 平面図を取り込む：手元の平面図（写真・スキャン・PDF）を下絵にして、なぞって描く（ユーザーの指示「平面図を取り込むボタンをつける」2026-12-03。
+                前は左の一覧の「作図」の中の「🖼 下絵を入れる」だけで見つけにくかった） */}
+            <input
+              ref={importRef}
+              type="file"
+              accept="image/*,application/pdf"
+              className="hidden"
+              aria-label="取り込む平面図のファイル"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) void putUnderlay(f).then(() => toast('平面図を下絵に入れました。上からなぞって描けます（下絵の場所・濃さは左の「作図」で）'));
+              }}
+            />
+            <Btn color="white" onClick={() => importRef.current?.click()} disabled={busy} title="平面図の写真・スキャン・PDF を下絵に入れて、上からなぞって描けます">
+              📥 平面図を取り込む
             </Btn>
           </>
         }
