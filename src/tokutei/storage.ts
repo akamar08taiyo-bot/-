@@ -205,6 +205,26 @@ const numv = (v: unknown, d = 0) => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : d;
 };
+
+/** 営業所ごとに決まる発行元の欄（settingsForOffice で入れる所） */
+const OFFICE_INFO_KEYS = ['manager', 'postal', 'address', 'tel', 'fax'] as const;
+type OfficeInfoKey = (typeof OFFICE_INFO_KEYS)[number];
+
+/**
+ * ポータルで選んだ営業所の設定にする。所長・〒・住所・電話・FAX は、設定で直した値を残し、空の欄だけ登録してある営業所の値で埋める
+ * （ユーザーの答え「お願いします」2026-12-03。前は開くたびに登録の値で上書きして、設定で直した電話番号などが戻った）。
+ * 別の営業所に切り替えるときは前の営業所の値を officeInfos に覚え、戻ったときに戻す
+ */
+export function withPortalOfficeInfo(settings: Settings, officeName: string): Settings {
+  const registered = settingsForOffice(settings, officeName);
+  const fill = (from: Partial<Record<OfficeInfoKey, string>>): Pick<Settings, OfficeInfoKey> =>
+    Object.fromEntries(OFFICE_INFO_KEYS.map((k) => [k, (from[k] ?? '').trim() ? (from[k] as string) : registered[k]])) as Pick<Settings, OfficeInfoKey>;
+  if (settings.officeName === officeName) return {...registered, ...fill(settings)};
+  const infos = {...settings.officeInfos};
+  if (settings.officeName) infos[settings.officeName] = Object.fromEntries(OFFICE_INFO_KEYS.map((k) => [k, settings[k]]));
+  return {...registered, ...fill(infos[officeName] ?? {}), officeInfos: infos};
+}
+
 /** 数字なら数字、空・数字でなければ null */
 const optNum = (v: unknown): number | null => {
   const n = numv(v, NaN);
@@ -335,6 +355,15 @@ export function cleanSettings(raw: unknown): Settings {
     ...(isObj(raw.providerNos)
       ? {providerNos: Object.fromEntries(Object.entries(raw.providerNos).filter((e): e is [string, string] => typeof e[1] === 'string'))}
       : {}),
+    ...(isObj(raw.officeInfos)
+      ? {
+          officeInfos: Object.fromEntries(
+            Object.entries(raw.officeInfos).flatMap(([k, v]) =>
+              k.trim() && isObj(v) ? [[k, Object.fromEntries(OFFICE_INFO_KEYS.flatMap((f) => (typeof v[f] === 'string' ? [[f, v[f]]] : [])))]] : [],
+            ),
+          ),
+        }
+      : {}),
     staffList: list(raw.staffList, DEFAULT_STAFF),
     suppliers: list(raw.suppliers, DEFAULT_SUPPLIERS),
     discountRate: Math.min(100, Math.max(0, numv(raw.discountRate, d.discountRate))),
@@ -393,7 +422,7 @@ export async function loadAllStamped(timeoutMs = LOAD_TIMEOUT_MS): Promise<{data
   for (const k of DATA_KEYS) if (raw[k] === undefined) raw[k] = lsGet(k);
   const settings = cleanKey('settings', raw.settings);
   const office = OFFICES.find((entry) => entry.name === portalOffice());
-  const activeSettings = office ? settingsForOffice(settings, office.name) : settings;
+  const activeSettings = office ? withPortalOfficeInfo(settings, office.name) : settings;
   if (office) activeSettings.providerNo = settings.providerNos?.[office.name] ??
     (settings.officeName === office.name ? settings.providerNo || activeSettings.providerNo : activeSettings.providerNo);
   return {
