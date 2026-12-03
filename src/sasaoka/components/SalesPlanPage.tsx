@@ -4,7 +4,7 @@
 // まとめを新しくする（特定福祉用具のアプリは開くたびに書き直す。書いたら storage のできごとで読み直す）
 import {useEffect, useMemo, useState} from 'react';
 import type {PrintRequest} from '../print/PrintView.tsx';
-import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth} from '../salesPlan.ts';
+import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {PlanRow, PlanSums} from '../salesPlan.ts';
 import {TOKUTEI_URL} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
@@ -69,7 +69,10 @@ export function SalesPlanPage({
     const jobIds = new Set(picked.filter((r) => r.kind === 'jutaku').map((r) => r.id));
     const tokuIds = picked.filter((r) => r.kind === 'tokutei').map((r) => r.id);
     if (jobIds.size) update('jobs', (list) => list.map((j) => (jobIds.has(j.id) ? {...withSalesMonth(j, next), updatedAt: Date.now()} : j)));
-    if (tokuIds.length) update('settings', (s) => ({...s, tokuteiSalesMonths: {...s.tokuteiSalesMonths, ...Object.fromEntries(tokuIds.map((id) => [id, next]))}}));
+    // もとの月（特定福祉用具の納品日などから決まる月）に戻ったときは覚えた月を消す（withTokuteiSalesMonth）。前は戻しても月を覚えたままで、
+    // 次月に回す→前月に戻すのあと特定福祉用具で納品日を変えても、売上見込み・受注残の月がついて来なかった（2026-12-03 のデバッグ）
+    const tokuRows = tokutei.rows.filter((r) => tokuIds.includes(r.id));
+    if (tokuRows.length) update('settings', (s) => ({...s, tokuteiSalesMonths: withTokuteiSalesMonth(s.tokuteiSalesMonths, tokuRows, next)}));
     setChecked(new Set());
     toast(step > 0 ? `${picked.length}件を${monthLabel(next)}に回しました` : `${picked.length}件を${monthLabel(next)}に戻しました`);
   };

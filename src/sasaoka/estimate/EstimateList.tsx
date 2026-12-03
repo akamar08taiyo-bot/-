@@ -10,7 +10,7 @@ import {estimateXlsx, XLSX_TYPE} from '../estimateXlsx.ts';
 import {estimateDateOf} from '../print/docMeta.ts';
 import {DocImportDrop, useDocImport} from './DocImport.tsx';
 import type {PrintRequest} from '../print/PrintView.tsx';
-import {jutakuSales, jutakuSalesMonth, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY} from '../salesPlan.ts';
+import {jutakuSales, jutakuSalesMonth, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, withBillMonth} from '../salesPlan.ts';
 import type {TokuteiSale} from '../salesPlan.ts';
 import {OTHER_FORMS} from '../otherForms.ts';
 import {addSamples, hasSamples} from '../samples.ts';
@@ -581,7 +581,9 @@ export function EstimateList({
                                 checked={job.shikiri}
                                 onChange={(e) => {
                                   const on = e.target.checked;
-                                  update('jobs', (list) => list.map((j) => (j.id === job.id ? {...j, shikiri: on, ...(on ? {month: jutakuSalesMonth(j)} : {}), updatedAt: Date.now()} : j)));
+                                  // 請求する月を売上月にするときは withBillMonth（売上月が請求する月と同じになったら売上月の覚えを消す。前は売上月を残したままで、
+                                  // あとで請求する月を変えても売上月がついて来なかった。2026-12-03 のデバッグ）
+                                  update('jobs', (list) => list.map((j) => (j.id === job.id ? {...(on ? withBillMonth(j, jutakuSalesMonth(j)) : j), shikiri: on, updatedAt: Date.now()} : j)));
                                 }}
                                 className="h-5 w-5 accent-blue-700 align-middle"
                                 aria-label="請求書に入れる"

@@ -597,6 +597,13 @@ export function cleanSettings(raw: unknown): Settings {
       return key.trim() && account ? [[key, account]] : [];
     }));
   }
+  if (isObj(raw.officeProfiles)) {
+    s.officeProfiles = Object.fromEntries(Object.entries(raw.officeProfiles).flatMap(([key, value]) => {
+      if (!key.trim() || !isObj(value)) return [];
+      const acc = cleanAccount(value.bankAccount);
+      return [[key, {person: typeof value.person === 'string' ? value.person : '', bank: typeof value.bank === 'string' ? value.bank : '', ...(acc ? {bankAccount: acc} : {})}]];
+    }));
+  }
   // 所長名を入れる前に保存した設定は、保存してある営業所の所長名にする
   if (typeof raw.manager !== 'string') s.manager = OFFICES.find((o) => o.name === s.officeName)?.manager ?? '';
   s.rate = numv(raw.rate, d.rate);
@@ -661,6 +668,36 @@ export function cleanKey<K extends DataKey>(key: K, raw: unknown): AppData[K] {
   return clean[key](raw);
 }
 
+
+/**
+ * ポータルで選んだ営業所の設定にする（ポータルの営業所選択を引き継ぐ）。保存してある営業所と違うときは、その営業所の所長などにし、
+ * 請求書の担当者・振込先は営業所ごとに覚えた分（officeProfiles）にする。前の営業所の担当者・振込先は officeProfiles に残す
+ * （前はその場で空にして、そのまま保存されて消えていた。もう一度前の営業所で開いても戻らなかった。2026-12-03 のデバッグ）。
+ * ほかのタブが保存した設定を読み直すとき（useStore の reload）も同じにする（前は読み直すと保存してある営業所に戻っていた）
+ */
+export function withPortalOffice(settings: Settings): Settings {
+  const office = OFFICES.find((entry) => entry.name === portalOffice());
+  if (!office) return settings;
+  const active = settingsForOffice(settings, office.name);
+  if (settings.officeName === office.name) return active;
+  const profiles = {...settings.officeProfiles};
+  if (settings.officeName) profiles[settings.officeName] = {person: settings.person, bank: settings.bank, ...(settings.bankAccount ? {bankAccount: settings.bankAccount} : {})};
+  active.officeProfiles = profiles;
+  if (settings.applicationOffice) active.applicationOffice = office.name;
+  const saved = profiles[office.name];
+  if (saved) {
+    active.person = saved.person;
+    active.bank = saved.bank;
+    active.bankAccount = saved.bankAccount;
+    return active;
+  }
+  const account = settings.applicationAccounts?.[office.name];
+  active.person = '';
+  active.bankAccount = account;
+  active.bank = account ? [account.institution, account.branch, account.type, account.number, account.holder].map((value) => value.trim()).join(' ') : '';
+  return active;
+}
+
 /** すべての項目と、その印を読む（1つのトランザクションで読むので、読んでいるあいだのほかの保存とまざらない） */
 export async function loadAllStamped(): Promise<{
   data: AppData;
@@ -690,21 +727,7 @@ export async function loadAllStamped(): Promise<{
     /* localStorage を見る */
   }
   for (const k of DATA_KEYS) if (raw[k] === undefined) raw[k] = lsGet(k);
-  const settings = cleanKey('settings', raw.settings);
-  const office = OFFICES.find((entry) => entry.name === portalOffice());
-  let activeSettings = settings;
-  if (office) {
-    activeSettings = settingsForOffice(settings, office.name);
-    if (settings.officeName !== office.name) {
-      const account = settings.applicationAccounts?.[office.name];
-      activeSettings.person = '';
-      if (settings.applicationOffice) activeSettings.applicationOffice = office.name;
-      activeSettings.bankAccount = account;
-      activeSettings.bank = account
-        ? [account.institution, account.branch, account.type, account.number, account.holder].map((value) => value.trim()).join(' ')
-        : '';
-    }
-  }
+  const activeSettings = withPortalOffice(cleanKey('settings', raw.settings));
   return {
     data: {
       materials: cleanKey('materials', raw.materials),
