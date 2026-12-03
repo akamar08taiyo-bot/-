@@ -1,10 +1,10 @@
 // 「📈 売上見込みを確認する」のタブ（salesPlan.ts）。月ごとに、住宅改修と特定福祉用具を別々に並べて、税抜・税込の合計を出す。
-// ☑ した行を「次月に回す」、印刷、受注残・進捗管理（別のアプリ）を開く。
+// ☑ した行を「次月に回す」「前月に戻す」、印刷、受注残・進捗管理（別のアプリ）を開く。
 // 特定福祉用具の金額は、特定福祉用具のアプリが書いたまとめ（taiyo-tokutei-sales-v1）。この画面を開いているあいだ、見えない枠で特定福祉用具のアプリを開いて
 // まとめを新しくする（特定福祉用具のアプリは開くたびに書き直す。書いたら storage のできごとで読み直す）
 import {useEffect, useMemo, useState} from 'react';
 import type {PrintRequest} from '../print/PrintView.tsx';
-import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth} from '../salesPlan.ts';
+import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {PlanRow, PlanSums} from '../salesPlan.ts';
 import {TOKUTEI_URL} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
@@ -61,16 +61,20 @@ export function SalesPlanPage({
     });
   const picked = [...plan.jutaku, ...plan.tokutei].filter((r) => checked.has(key(r)));
 
-  /** ☑ した行を次の月の売上見込みへ（住宅改修は様邸の売上見込みの月、特定福祉用具はこのアプリの設定に持つ。請求する月・特定福祉用具のデータは変えない） */
-  const moveNext = () => {
+  /** ☑ した行を次の月（step=1）・前の月（step=-1）の売上見込みへ（住宅改修は様邸の売上見込みの月、特定福祉用具はこのアプリの設定に持つ。請求する月・特定福祉用具のデータは変えない）。
+   *  前月に戻すはユーザーの指示「次月に回す、前月に戻すの2つを作成する」2026-12-03 */
+  const moveTo = (step: 1 | -1) => {
     if (picked.length === 0) return;
-    const next = addMonths(month, 1);
+    const next = addMonths(month, step);
     const jobIds = new Set(picked.filter((r) => r.kind === 'jutaku').map((r) => r.id));
     const tokuIds = picked.filter((r) => r.kind === 'tokutei').map((r) => r.id);
     if (jobIds.size) update('jobs', (list) => list.map((j) => (jobIds.has(j.id) ? {...withSalesMonth(j, next), updatedAt: Date.now()} : j)));
-    if (tokuIds.length) update('settings', (s) => ({...s, tokuteiSalesMonths: {...s.tokuteiSalesMonths, ...Object.fromEntries(tokuIds.map((id) => [id, next]))}}));
+    // もとの月（特定福祉用具の納品日などから決まる月）に戻ったときは覚えた月を消す（withTokuteiSalesMonth）。前は戻しても月を覚えたままで、
+    // 次月に回す→前月に戻すのあと特定福祉用具で納品日を変えても、売上見込み・受注残の月がついて来なかった（2026-12-03 のデバッグ）
+    const tokuRows = tokutei.rows.filter((r) => tokuIds.includes(r.id));
+    if (tokuRows.length) update('settings', (s) => ({...s, tokuteiSalesMonths: withTokuteiSalesMonth(s.tokuteiSalesMonths, tokuRows, next)}));
     setChecked(new Set());
-    toast(`${picked.length}件を${monthLabel(next)}に回しました`);
+    toast(step > 0 ? `${picked.length}件を${monthLabel(next)}に回しました` : `${picked.length}件を${monthLabel(next)}に戻しました`);
   };
 
   return (
@@ -92,8 +96,11 @@ export function SalesPlanPage({
               ▶
             </button>
           </div>
-          <Btn color="white" disabled={picked.length === 0} onClick={moveNext}>
-            ☑ したものを次月に回す{picked.length > 0 ? `（${picked.length}件）` : ''}
+          <Btn color="white" className="!px-2.5" disabled={picked.length === 0} onClick={() => moveTo(-1)} title="☑ したものを前の月の売上見込みに戻す">
+            ◀ 前月に戻す{picked.length > 0 ? `（${picked.length}件）` : ''}
+          </Btn>
+          <Btn color="white" className="!px-2.5" disabled={picked.length === 0} onClick={() => moveTo(1)} title="☑ したものを次の月の売上見込みに回す">
+            次月に回す ▶{picked.length > 0 ? `（${picked.length}件）` : ''}
           </Btn>
         </div>
         <div role="group" aria-label="売上見込みの印刷・受注残" className="ml-auto flex flex-wrap gap-2 lg:ml-0 lg:justify-center">
@@ -107,13 +114,14 @@ export function SalesPlanPage({
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="合計">
-        <SumCard title="住宅改修" sums={plan.jutakuSum} />
-        <SumCard title="特定福祉用具" sums={plan.tokuteiSum} />
-        <SumCard title="合計" sums={plan.all} strong />
+        <SumCard title="住宅改修" sums={plan.jutakuSum} tone="jutaku" />
+        <SumCard title="特定福祉用具" sums={plan.tokuteiSum} tone="tokutei" />
+        <SumCard title="合計" sums={plan.all} strong tone="all" />
       </section>
 
-      <PlanList title="住宅改修" rows={plan.jutaku} sums={plan.jutakuSum} checked={checked} rowKey={key} onToggle={toggle} onOpen={(r) => onOpenJob(r.jobId, 'estimate')} empty="この月の住宅改修の見積書はありません" />
+      <PlanList tone="jutaku" title="住宅改修" rows={plan.jutaku} sums={plan.jutakuSum} checked={checked} rowKey={key} onToggle={toggle} onOpen={(r) => onOpenJob(r.jobId, 'estimate')} empty="この月の住宅改修の見積書はありません" />
       <PlanList
+        tone="tokutei"
         title="特定福祉用具"
         rows={plan.tokutei}
         sums={plan.tokuteiSum}
@@ -127,13 +135,26 @@ export function SalesPlanPage({
   );
 }
 
-function SumCard({title, sums, strong = false}: {title: string; sums: PlanSums; strong?: boolean}) {
+/**
+ * 住宅改修・特定福祉用具・合計の色（ユーザーの指示「住宅改修、特定福祉用具が分かりづらいので、大きく色も変更してわかるようにする」2026-12-03。
+ * 前は3つとも小さな灰色の字で同じ見た目）：住宅改修＝だいだい、特定福祉用具＝青、合計＝緑。上のまとめの札と下の一覧の見出しを同じ色に
+ */
+type Tone = 'jutaku' | 'tokutei' | 'all';
+const TONES: Record<Tone, {card: string; badge: string; head: string; title: string}> = {
+  jutaku: {card: 'border-orange-300 border-l-8 border-l-orange-500 bg-orange-50/60', badge: 'bg-orange-500 text-white', head: 'bg-orange-50 border-orange-200', title: 'text-orange-800'},
+  tokutei: {card: 'border-sky-300 border-l-8 border-l-sky-600 bg-sky-50/60', badge: 'bg-sky-600 text-white', head: 'bg-sky-50 border-sky-200', title: 'text-sky-800'},
+  all: {card: 'border-teal-300 border-l-8 border-l-teal-600 bg-white', badge: 'bg-teal-700 text-white', head: 'bg-teal-50 border-slate-200', title: 'text-[#115e59]'},
+};
+
+function SumCard({title, sums, strong = false, tone}: {title: string; sums: PlanSums; strong?: boolean; tone: Tone}) {
+  const t = TONES[tone];
   return (
-    <div className={`rounded-xl border bg-white p-3 shadow-sm ${strong ? 'border-teal-300' : 'border-slate-200'}`}>
-      <div className="text-xs font-bold text-slate-500">
-        {title}（{sums.count}件）
+    <div className={`rounded-xl border p-3 shadow-sm ${t.card}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`rounded-md px-2.5 py-1 text-lg font-bold ${t.badge}`}>{title}</span>
+        <span className={`text-xl font-bold tabular-nums ${t.title}`}>{sums.count}件</span>
       </div>
-      <div className={`tabular-nums ${strong ? 'text-2xl font-bold text-[#115e59]' : 'text-xl font-bold text-slate-800'}`}>税込 {yen(sums.total)}円</div>
+      <div className={`mt-1 tabular-nums ${strong ? 'text-2xl font-bold text-[#115e59]' : 'text-2xl font-bold text-slate-800'}`}>税込 {yen(sums.total)}円</div>
       <div className="text-sm tabular-nums text-slate-600">税抜 {yen(sums.amount)}円（消費税 {yen(sums.tax)}円）</div>
     </div>
   );
@@ -148,7 +169,9 @@ function PlanList({
   onToggle,
   onOpen,
   empty,
+  tone,
 }: {
+  tone: Tone;
   title: string;
   rows: PlanRow[];
   sums: PlanSums;
@@ -160,10 +183,11 @@ function PlanList({
 }) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-label={title}>
-      <h3 className="flex flex-wrap items-baseline gap-x-3 border-b border-slate-200 bg-teal-50 px-4 py-2 text-base font-bold text-[#115e59]">
-        {title}
+      <h3 className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2 font-bold ${TONES[tone].head}`}>
+        <span className={`rounded-md px-2.5 py-1 text-lg ${TONES[tone].badge}`}>{title}</span>
+        <span className={`text-lg tabular-nums ${TONES[tone].title}`}>{sums.count}件</span>
         <span className="text-sm font-normal tabular-nums text-slate-600">
-          {sums.count}件　税抜 {yen(sums.amount)}円・税込 {yen(sums.total)}円
+          税抜 {yen(sums.amount)}円・税込 {yen(sums.total)}円
         </span>
       </h3>
       {rows.length === 0 ? (

@@ -687,6 +687,11 @@ export default function App({start}: {start: MainTab}) {
                   goMaterials={() => goMaster()}
                   onBack={() => setEstimateView('home')}
                   onImported={showImported}
+                  onInvoice={(m) => {
+                    setMonth(m);
+                    setInvoiceId(null);
+                    goTab('invoice');
+                  }}
                 />
               ))}
           {tab === 'invoice' &&

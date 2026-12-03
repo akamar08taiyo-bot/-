@@ -380,10 +380,13 @@ test('改修の内容が10箇所・12箇所でも欄からはみ出さない：�
       assert.ok(lines.every((l) => (em(l) * pt * 4) / 3 <= w - 6), `${name} ${places.length}箇所：${pt}pt で1行ずつ欄の幅に入る`);
     }
   }
-  // 短い行の1箇所は原本の大きさのまま
+  // 1箇所だけのときは字を大きく 11pt（ユーザーの指示「１箇所しかないときは、もう少し文字を大きくする」「これぐらいの大きさ」2026-12-03。前は原本の大きさのまま）
   {
     const short = sheets(fillShinsei(KANDA, SHINSEI.kanda!, shinseiValues(job({insurer: 'kanda', places: [place('廊下', [mat('I型手すり')], {dims: {l: '3600', h: '800'}})]}), RATES)));
-    assert.equal(sizeOf(short.files, short.byName.get('事前申請書')!, 'J14'), base0);
+    assert.equal(sizeOf(short.files, short.byName.get('事前申請書')!, 'J14'), 11);
+    const yuku = sheets(fillShinsei(YUKUHASHI, SHINSEI.yukuhashi!, shinseiValues(job({insurer: 'yukuhashi', places: [place('浴室', [mat('I型手すり')], {dims: {l: '700'}})]}), RATES)));
+    const ws = SHINSEI.yukuhashi!.sheets[0];
+    if (ws.works) assert.equal(sizeOf(yuku.files, yuku.byName.get(ws.sheet)!, ws.works), 11);
   }
   // 大きさの決め方：入るときは base、入らなければ 0.5pt ずつ小さく（長い行は折り返した行数で数える。oneRow なら1行ずつ折り返さずに入る大きさ）
   assert.equal(fitLinesSize(['あ'], 300, 100, 11), 11);
@@ -1393,7 +1396,7 @@ test('印刷：A4 から少しはみ出す原本のシート（広域連合の�
   const kanda = fillShinsei(KANDA, SHINSEI.kanda!, shinseiValues(job({insurer: 'kanda'}), RATES));
   assert.ok(fitted(kanda, '事後申請書'));
   const y = fillShinsei(YUKUHASHI, SHINSEI.yukuhashi!, shinseiValues(job({insurer: 'yukuhashi'}), RATES));
-  assert.ok(fitted(y, '平面図  (2)'));
+  assert.ok(fitted(y, '平面図  (2)')); // 平面図は印刷の範囲を表題〜工事内容にして「1ページに合わせる」（2026-12-03。下のテスト）
   assert.equal(fitted(y, '住改・受領委任払'), false); // 原本の倍率で入る
 });
 
@@ -2587,4 +2590,35 @@ test('苅田町・行橋市・みやこ町は共通情報（振込先・担当�
   }
   for (const insurer of shown) assert.equal(applicationSetupUsed(insurer), true, insurer);
   assert.equal(applicationSetupUsed(''), true); // 保険者をまだ選んでいない
+});
+
+test('平面図のシートは A4 いっぱいに印刷する：印刷の範囲＝A1〜表題・平面図・工事内容の欄、紙の大きさなら1ページに合わせる・小さければ大きな倍率・左右まん中', () => {
+  const temps: [string, Uint8Array][] = [['yukuhashi', YUKUHASHI], ['kanda', KANDA], ['miyako', MIYAKO], ['kouiki', KOUIKI]];
+  for (const [key, tpl] of temps) {
+    const form = SHINSEI[key as keyof typeof SHINSEI]!;
+    const sh = form.sheets.find((x) => x.plan)!;
+    const out = sheets(fillShinsei(tpl, form, shinseiValues(job({insurer: key as never, places: [place('浴室', [mat('I型手すり')], {dims: {l: '700'}})]}), RATES)));
+    const wb = strFromU8(out.files['xl/workbook.xml']);
+    const index = [...wb.matchAll(/<sheet\b[^>]*name="([^"]*)"/g)].findIndex((m) => m[1] === sh.sheet);
+    const area = new RegExp(`<definedName name="_xlnm\\.Print_Area" localSheetId="${index}">([^<]*)<`).exec(wb)?.[1] ?? '';
+    assert.match(area, /!\$A\$1:\$[A-Z]+\$\d+$/, `${key} 印刷の範囲 ${area}`);
+    const xml = out.byName.get(sh.sheet)!;
+    const fitted = /fitToPage="1"/.test(xml);
+    const scale = fitted ? 100 : Number(/<pageSetup\b[^>]*\sscale="(\d+)"/.exec(xml)?.[1]);
+    // 印刷の範囲の大きさ × 倍率が、余白の内側にちょうど入る（幅か高さのどちらかがほぼいっぱい）
+    const [, c2, r2] = /\$([A-Z]+)\$(\d+)$/.exec(area)!;
+    const lay = sheetLayout(xml);
+    let w = 0;
+    for (let c = 1; c <= [...c2].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0); c++) w += lay.colW(c);
+    let h = 0;
+    for (let r = 1; r <= Number(r2); r++) h += lay.rowH(r);
+    const mg = /<pageMargins\b[^>]*>/.exec(xml)![0];
+    const at = (k: string) => Number(new RegExp(`${k}="([\\d.]+)"`).exec(mg)![1]);
+    const availW = (210 / 25.4 - at('left') - at('right')) * 96;
+    const availH = (297 / 25.4 - at('top') - at('bottom')) * 96;
+    const fill = Math.max((w * scale) / 100 / availW, (h * scale) / 100 / availH);
+    // ほぼ紙の大きさ（1ページに合わせる）か、紙に入る大きな倍率（0.9〜1）
+    assert.ok(fitted ? fill > 0.9 && fill < 1.06 : fill <= 1 && fill > 0.9, `${key} 紙の ${Math.round(fill * 100)}%（倍率 ${scale}%・合わせる ${fitted}）`);
+    assert.match(xml, /<printOptions horizontalCentered="1"\/>|<printOptions\b/, key);
+  }
 });

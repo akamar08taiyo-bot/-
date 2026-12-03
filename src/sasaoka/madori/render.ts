@@ -548,12 +548,13 @@ export function floorSvg(items: MItem[], o: RenderOpts): string {
       // 曲がり角のある棒（何回でも曲げた手すり）
       const pts = railPts(it);
       const [a, z] = [pts[0], pts[pts.length - 1]];
-      out.push(`<path d="M${pts.map((q) => `${r1(q.x)} ${r1(q.y)}`).join('L')}" stroke="${RED}" stroke-width="45" fill="none" stroke-linejoin="round"/>`);
+      // 手すりの線は太め 70mm（ユーザーの指示「この辺の線も細い」2026-12-03。前は 45mm）
+      out.push(`<path d="M${pts.map((q) => `${r1(q.x)} ${r1(q.y)}`).join('L')}" stroke="${RED}" stroke-width="70" fill="none" stroke-linejoin="round"/>`);
       out.push(`<circle cx="${r1(a.x)}" cy="${r1(a.y)}" r="55" fill="${RED}"/><circle cx="${r1(z.x)}" cy="${r1(z.y)}" r="55" fill="${RED}"/>`);
     } else if (it.kind === 'rail') {
       const e = railBend(it); // L 字の2本目（一筆で描いた L 字）
       const end = e ?? {x: it.x + it.w, y: it.y + it.h};
-      out.push(`<path d="M${r1(it.x)} ${r1(it.y)}l${r1(it.w)} ${r1(it.h)}${e ? `L${r1(e.x)} ${r1(e.y)}` : ''}" stroke="${RED}" stroke-width="45" fill="none" stroke-linejoin="round"/>`);
+      out.push(`<path d="M${r1(it.x)} ${r1(it.y)}l${r1(it.w)} ${r1(it.h)}${e ? `L${r1(e.x)} ${r1(e.y)}` : ''}" stroke="${RED}" stroke-width="70" fill="none" stroke-linejoin="round"/>`);
       out.push(`<circle cx="${r1(it.x)}" cy="${r1(it.y)}" r="55" fill="${RED}"/><circle cx="${r1(end.x)}" cy="${r1(end.y)}" r="55" fill="${RED}"/>`);
     } else if (it.kind === 'vrail') {
       // 縦手すりは塗りつぶした丸（ユーザーの指示「○（塗り潰し）」2026-11-10。申請書の写真・平面図の書き込みの「丸（縦手すり）」と同じ青）。
@@ -586,7 +587,8 @@ function shapeSvg(it: MItem): string {
     const fill = it.fill ? `fill="${c}" fill-opacity="0.18"` : 'fill="none"';
     return `<path d="${it.curve ? smoothPath(it.pts) : polyPath(it.pts)}" ${fill} stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   }
-  if (!def || def.line) return shapeLine(it.type ?? '直線', it.x, it.y, it.w, it.h, c, sw);
+  // 直線・矢印などの線は太め（壁の線と同じ 60mm。ユーザーの指示「この棒の線がほそい」2026-12-03＝上の段の「／」。四角・丸の枠は 30mm のまま）
+  if (!def || def.line) return shapeLine(it.type ?? '直線', it.x, it.y, it.w, it.h, c, WALL_W);
   // 箱の図形：箱の中の道を、回した向き（rot）で。塗るときは薄く
   const d = def.path ? def.path(Math.abs(it.w), Math.abs(it.h)) : '';
   const fill = it.fill && !def.open ? `fill="${c}" fill-opacity="0.18"` : 'fill="none"';

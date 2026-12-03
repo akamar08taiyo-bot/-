@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {askPersist, cleanKey, DATA_KEYS, loadAllStamped, loadKeyStamped, loadStamps, saveKeySynced} from './storage.ts';
+import {askPersist, cleanKey, DATA_KEYS, loadAllStamped, loadKeyStamped, loadStamps, saveKeySynced, withPortalOffice} from './storage.ts';
 import type {DataKey} from './storage.ts';
 import {mergeKey} from './sync.ts';
 import type {AppData} from './types.ts';
@@ -131,7 +131,7 @@ export function useStore() {
       try {
         const {value, stamp} = await loadKeyStamped(key);
         if (stamp === stamps.current.get(key) || busy(key)) continue;
-        const clean = cleanKey(key, value);
+        const clean = key === 'settings' ? withPortalOffice(cleanKey('settings', value)) : cleanKey(key, value);
         stamps.current.set(key, stamp);
         base.current.set(key, clean);
         setData((prev) => (prev ? {...prev, [key]: clean} : prev));

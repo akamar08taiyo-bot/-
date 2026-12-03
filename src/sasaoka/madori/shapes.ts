@@ -197,7 +197,7 @@ export function shapeIcon(name: string): string {
   const def = shapeDef(name);
   const c = '#334155';
   let inner = '';
-  if (def?.line) inner = shapeLine(name, 2, 28, 36, -26, c, 2.2);
+  if (def?.line) inner = shapeLine(name, 2, 28, 36, -26, c, 3.2);
   else if (def?.path) inner = `<path d="${def.path(40, 30)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 46 36">${inner}</svg>`;
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DEFAULT_LABOR, DEFAULT_PLACES, DEFAULT_STAFF, LABOR_REV, OFFICES, OLD_DEFAULT_PLACES, settingsForOffice} from '../../src/sasaoka/defaults.ts';
 import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
-import {askPersist, cleanJobs, cleanKits, cleanLabor, cleanList, cleanMaterials, cleanSettings} from '../../src/sasaoka/storage.ts';
+import {askPersist, cleanJobs, cleanKits, cleanLabor, cleanList, cleanMaterials, cleanSettings, withPortalOffice} from '../../src/sasaoka/storage.ts';
 import {staffFull, staffShort, tesuri} from '../../src/sasaoka/util.ts';
 
 test('営業所を選ぶと所長名も入る', () => {
@@ -372,4 +372,32 @@ test('担当の初めの値：最後に選んだ担当を設定に覚え、新�
   assert.equal(defaultStaff(s), '見本 花子');
   assert.equal(defaultStaff({...s, staffList: ['見本 太郎']}), '');
   assert.equal(cleanSettings({lastStaff: 3}).lastStaff, undefined);
+});
+
+test('ポータルで別の営業所を選んで開いても、前の営業所の請求書の担当者・振込先は消えない（営業所ごとに覚える。2026-12-03 のデバッグ）', () => {
+  const store = new Map<string, string>();
+  const g = globalThis as {localStorage?: unknown};
+  const had = g.localStorage;
+  g.localStorage = {getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v)};
+  try {
+    const open = (office: string, s: ReturnType<typeof cleanSettings>) => {
+      store.set('taiyo_portal_session', JSON.stringify({office}));
+      // 保存して読み直す（cleanSettings で officeProfiles が残ること）
+      return cleanSettings(JSON.parse(JSON.stringify(withPortalOffice(s))));
+    };
+    const a = {...settingsForOffice(cleanSettings(undefined), '行橋営業所'), person: '見本 一郎', bank: '見本銀行 本店 普通 0000000 見本'};
+    const b = open('小倉営業所', a);
+    assert.equal(b.officeName, '小倉営業所');
+    assert.equal(b.person, ''); // 小倉営業所の担当者はまだない
+    assert.equal(b.bank, '');
+    const b2 = {...b, person: '見本 二郎'};
+    const back = open('行橋営業所', b2);
+    assert.equal(back.officeName, '行橋営業所');
+    assert.deepEqual([back.person, back.bank], ['見本 一郎', '見本銀行 本店 普通 0000000 見本']);
+    assert.equal(open('小倉営業所', back).person, '見本 二郎');
+    // 同じ営業所なら何も変えない
+    assert.equal(open('行橋営業所', back).person, '見本 一郎');
+  } finally {
+    g.localStorage = had;
+  }
 });
