@@ -2310,6 +2310,8 @@ export function fillFiles(files: Files, map: ShinseiMap, v: ShinseiValues): void
     if (memo && memoPath) fitCell(files, memoPath, memo, memoLines, true);
     // A4 から少しはみ出すシートは、印刷を「1ページに合わせる」に（Excel で印刷して2〜4枚に分かれないように）
     fitPrintPage(files, sheet.sheet);
+    // 平面図のシートは A4 いっぱいに印刷する（表題・平面図・工事内容の範囲を印刷の範囲にして、紙に入るいちばん大きな倍率）
+    if (sheet.plan) fillPlanPage(files, sheet);
     // 平面図の図（Excel に保存するときだけ。画面のプレビューは図を枠に重ねて描く）
     if (sheet.plan && v.planImage) drawPlan(files, sheet, v.planImage);
     // Excel に保存するとき（photoImages があるとき）：箇所のある写真番号の最初の用紙に、写真と、写真の横（上）に書く内容を入れる
@@ -2721,15 +2723,16 @@ function alignedStyle(files: Files, style: number, attrs: Record<string, string 
  * oneRow：1行ずつ欄の幅に入る大きさにもする（改修の内容は1つの箇所が2行にならないように。ユーザーの指示「改修の内容・箇所及び規模では、
  * 一つの項目、例 廊下 で2行にならないようにする」2026-10-26。前は長い行が折り返して「mm」だけ次の行に出ていた。そのほかは前の指示どおり次の行）
  */
-function fitCell(files: Files, path: string, ref: string, lines: string[], oneRow = false): void {
+function fitCell(files: Files, path: string, ref: string, lines: string[], oneRow = false, grow = 0): void {
   if (lines.length === 0 || !files[path]) return;
   const xml = strFromU8(files[path]);
   const found = cellRe(ref).exec(xml);
   if (!found) return;
   const box = rangeBox(sheetLayout(xml), ref);
   const st = cellStyle(files, xml, ref);
-  const pt = fitLinesSize(lines, box.w, box.h, st.size, 4.5, oneRow);
-  if (pt >= st.size) return;
+  // grow：原本の字より大きくしてよい大きさ（入るいちばん大きな字。改修の内容が1箇所のとき）
+  const pt = fitLinesSize(lines, box.w, box.h, Math.max(st.size, grow), 4.5, oneRow);
+  if (pt === st.size) return;
   files[path] = strToU8(setStyle(xml, ref, String(sizedStyle(files, numOf(attrOf(found[1], 's'), 0), pt))));
 }
 
@@ -2788,6 +2791,9 @@ function packKindCells(files: Files, sheet: ShinseiSheet, v: ShinseiValues): voi
   files[path] = strToU8(out);
 }
 
+/** 改修の内容が1箇所のときの字の大きさ（pt） */
+const ONE_WORK_PT = 11;
+
 /** 改修の内容の欄（申請書・内訳明細書の改修の種類の行・平面図の下の欄）と、それを式で出している欄の文字を、欄に入る大きさに */
 function fitLines(files: Files, sheet: ShinseiSheet, v: ShinseiValues): void {
   const paths = sheetPaths(files);
@@ -2811,9 +2817,12 @@ function fitLines(files: Files, sheet: ShinseiSheet, v: ShinseiValues): void {
       if (target && target.sheet === sheet.sheet.trim()) copies.push([other, m[1], target.ref]);
     }
   }
+  // 改修の内容が1箇所だけのときは、字を大きく（11pt。欄に入らなければ入る大きさ。ユーザーの指示「１箇所しかないときは、もう少し文字を大きくする」
+  // 「これぐらいの大きさ」2026-12-03＝行橋市の申請書の「①浴室　手すりの取り付け　L=700mm」を枠いっぱいの大きさに）
+  const grow = (ref: string, lines: string[]) => (ref === sheet.works && lines.length === 1 ? ONE_WORK_PT : 0);
   for (const [ref, lines, oneRow] of targets) {
-    fitCell(files, path, ref, lines, oneRow);
-    for (const [other, at, target] of copies) if (target === ref) fitCell(files, other, at, lines, oneRow);
+    fitCell(files, path, ref, lines, oneRow, grow(ref, lines));
+    for (const [other, at, target] of copies) if (target === ref) fitCell(files, other, at, lines, oneRow, grow(ref, lines));
   }
 }
 
@@ -3085,6 +3094,59 @@ export function printOverflow(files: Files, sheet: string): number | null {
   const availW = (paper.w - m('left', 0.7) - m('right', 0.7)) * 96;
   const availH = (paper.h - m('top', 0.75) - m('bottom', 0.75)) * 96;
   return Math.max((w * scale) / availW, (h * scale) / availH);
+}
+
+/**
+ * 平面図のシートを A4 の紙いっぱいに印刷する（ユーザーの指示「一度EXCELに落として、印刷しようとすると、小さく表示されてします。A４用紙いっぱいに印刷されるようにしたい」
+ * 2026-12-03。行橋市の原本の平面図のシートは印刷の範囲がなく、使っている範囲（A1:AU79）が紙より大きいので、「1ページに収める」で印刷すると図が左上に小さく出た）。
+ * 印刷の範囲＝A1 から表題・平面図・工事内容の欄まで（左右はまん中）。その範囲がほぼ紙の大きさなら「1ページに合わせる」、紙より小さければ紙に入る大きな倍率に
+ */
+export function fillPlanPage(files: Files, sheet: ShinseiSheet): void {
+  const path = sheetPaths(files).get(sheet.sheet);
+  if (!path || !files[path] || !sheet.plan) return;
+  const ends = [sheet.plan, sheet.name, sheet.legend?.box, sheet.legend?.cell].filter((x): x is string => !!x).flatMap((r) => r.split(':'));
+  const cs = ends.map((r) => colNum(/^[A-Z]+/.exec(r)?.[0] ?? 'A'));
+  const rs = ends.map((r) => Number(/\d+$/.exec(r)?.[0] ?? 1));
+  const [c2, r2] = [Math.max(...cs) + 1, Math.max(...rs) + 1];
+  let xml = strFromU8(files[path]);
+  const lay = sheetLayout(xml);
+  let w = 0;
+  for (let c = 1; c <= c2; c++) w += lay.colW(c);
+  let h = 0;
+  for (let r = 1; r <= r2; r++) h += lay.rowH(r);
+  const margins = /<pageMargins\b[^>]*>/.exec(xml)?.[0] ?? '';
+  const m = (k: string, d: number) => numOf(attrOf(margins, k), d);
+  const setup = /<pageSetup\b[^>]*>/.exec(xml)?.[0] ?? '';
+  const paper = attrOf(setup, 'orientation') === 'landscape' ? {w: A4_IN.h, h: A4_IN.w} : A4_IN;
+  const availW = (paper.w - m('left', 0.7) - m('right', 0.7)) * 96;
+  const availH = (paper.h - m('top', 0.75) - m('bottom', 0.75)) * 96;
+  const fit = Math.min(availW / w, availH / h);
+  if (fit < 1.05) {
+    // ほぼ紙の大きさ：印刷の範囲を「1ページに合わせる」（字体のちがう PC で少し広くなっても1枚に入る。小さくはしない＝今の大きさ）
+    if (/<pageSetUpPr\b/.test(xml)) xml = xml.replace(/<pageSetUpPr\b([^>]*?)\s*(\/?)>/, (_, attrs: string, close: string) => `<pageSetUpPr${attrs.replace(/\sfitToPage="[^"]*"/, '')} fitToPage="1"${close}>`);
+    else if (/<sheetPr\b[^>]*\/>/.test(xml)) xml = xml.replace(/<sheetPr\b([^>]*?)\s*\/>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/></sheetPr>');
+    else if (/<sheetPr\b/.test(xml)) xml = xml.replace('</sheetPr>', '<pageSetUpPr fitToPage="1"/></sheetPr>');
+    else xml = xml.replace(/(<worksheet\b[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+    xml = xml.replace(/<pageSetup\b[^>]*?\/?>/, (tag) => tag.replace(/\s(?:fitToWidth|fitToHeight|scale)="[^"]*"/g, '').replace(/<pageSetup\b/, '<pageSetup fitToWidth="1" fitToHeight="1"'));
+  } else {
+    // 紙より小さい範囲：紙に入るいちばん大きな倍率（字体のちがいで2枚にならないよう、少し小さめ）
+    const scale = Math.min(400, Math.floor(fit * 97));
+    xml = xml.replace(/(<pageSetUpPr\b[^>]*?)\sfitToPage="[^"]*"/, '$1');
+    xml = xml.replace(/<pageSetup\b[^>]*?\/?>/, (tag) => tag.replace(/\s(?:fitToWidth|fitToHeight|scale)="[^"]*"/g, '').replace(/<pageSetup\b/, `<pageSetup scale="${scale}"`));
+  }
+  if (!/<printOptions\b/.test(xml)) xml = xml.replace(/<pageMargins\b/, '<printOptions horizontalCentered="1"/><pageMargins');
+  files[path] = strToU8(xml);
+  // 印刷の範囲（あればそのシートのものを置きかえる）
+  let wb = strFromU8(files['xl/workbook.xml']);
+  const index = [...wb.matchAll(/<sheet\b[^>]*>/g)].findIndex((mm) => unesc(attrOf(mm[0], 'name') ?? '') === sheet.sheet);
+  if (index < 0) return;
+  const quoted = `'${sheet.sheet.replace(/'/g, "''")}'`;
+  const def = `<definedName name="_xlnm.Print_Area" localSheetId="${index}">${esc(quoted)}!$A$1:$${colName(c2)}$${r2}</definedName>`;
+  const re = new RegExp(`<definedName\\b[^>]*name="_xlnm\\.Print_Area"[^>]*localSheetId="${index}"[^>]*>[^<]*</definedName>`);
+  if (re.test(wb)) wb = wb.replace(re, def);
+  else if (/<definedNames>/.test(wb)) wb = wb.replace('<definedNames>', `<definedNames>${def}`);
+  else wb = wb.replace('</sheets>', `</sheets><definedNames>${def}</definedNames>`);
+  files['xl/workbook.xml'] = strToU8(wb);
 }
 
 /**
