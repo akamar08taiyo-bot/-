@@ -49,7 +49,7 @@ import {DocsButton} from './components/DocsDialog.tsx';
 import {CloudBadge} from './components/CloudSection.tsx';
 import {canEnter, cloudEnabled, loginGateEnabled, useCloud} from './cloud/useCloud.ts';
 import type {Cloud} from './cloud/useCloud.ts';
-import {LoginScreen, SyncNudge} from './components/LoginScreen.tsx';
+import {LoginScreen, SyncButton} from './components/LoginScreen.tsx';
 import {isTrashed, liveJobs} from './trash.ts';
 import {writeJutakuSalesSummary} from './salesPlan.ts';
 import type {Insurer, Job, Row} from './types.ts';
@@ -518,7 +518,6 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   };
   return (
     <ToastProvider>
-      {gateOn && <SyncNudge cloud={cloud} onOpen={() => goTab('settings')} />}
       {newVersion && (
         // 新しい版が出ている（スマホなどで前の版が出たままのとき）。打ち込んだ内容を保存してから読み込み直す
         <div role="status" className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-center gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-sm font-bold text-slate-900 shadow">
@@ -558,13 +557,18 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                 <div className={`text-[11px] ${theme.sub}`}>{data.settings.officeName || '営業所未設定'}</div>
               </div>
             </div>
+            {gateOn && (
+              <div className="flex flex-1 justify-center max-md:order-last max-md:basis-full">
+                <SyncButton cloud={cloud} onOpen={() => goTab('settings')} />
+              </div>
+            )}
             <div className={`ml-auto flex flex-wrap items-center gap-3 text-[11px] ${theme.sub}`}>
               {store.saveError ? (
                 <span className="rounded bg-rose-100 px-2 py-1 font-bold text-rose-800">{store.saveError}</span>
               ) : (
                 <span className="max-md:hidden">{store.savedAt ? 'この端末に自動保存しました' : 'この端末に自動保存します'}</span>
               )}
-              {cloudOn && <CloudBadge view={cloud.view} />}
+              {cloudOn && !gateOn && <CloudBadge view={cloud.view} />}
             </div>
           </div>
           {/* 上の帯のタブ：様邸を開いているときは 住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書・理由書（JobTabs）、ほかは「見積もり・申請書を作成する」と

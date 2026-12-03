@@ -57,12 +57,29 @@ log('ログインしていない → ログインの画面だけ・申請 → �
 cloud.handle({op: 'set', path: `members/${NEWBIE.email}`, data: {email: NEWBIE.email, branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-行橋-test'}});
 cloud.handle({op: 'delete', path: `accessRequests/${NEWBIE.email}`});
 await nav(p).waitFor({timeout: 40000});
-const nudge = p.getByRole('note', {name: '同期のお知らせ'});
-await nudge.waitFor();
+// 上の帯のまん中に「☁ タブレットと同期する」を大きく（ユーザーの指示「タブレットと同期と大きく表示する」）
+const syncBtn = p.getByRole('button', {name: '☁ タブレットと同期する'});
+await syncBtn.waitFor();
+{
+  const b = await syncBtn.boundingBox();
+  const fs = await syncBtn.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  assert.ok(fs >= 18, `字が大きい ${fs}`);
+  assert.ok(b.x > 300 && b.x + b.width < 1366 - 200, `帯のまん中あたり ${JSON.stringify(b)}`);
+  const head = await p.locator('header').first().boundingBox();
+  assert.ok(head && b.y >= head.y && b.y + b.height <= head.y + head.height, '上の帯の中');
+}
+assert.equal(await p.getByRole('note', {name: '同期のお知らせ'}).count(), 0, '前の細いお知らせは出さない');
 await p.screenshot({path: path.join(outDir, 'login-3-in.png')});
-await nudge.getByRole('button', {name: '設定で同期を始める'}).click();
-await p.getByRole('region', {name: 'スマホ・パソコンの同期'}).getByLabel('合言葉').waitFor();
-log('承認されると自動で中に入る・同期のお知らせ → 設定の合言葉 OK');
+await syncBtn.click();
+{
+  const sec = p.getByRole('region', {name: 'スマホ・パソコンの同期'});
+  await sec.getByLabel('合言葉').fill('みほんの合言葉2026');
+  await sec.getByRole('button', {name: '☁ 同期を始める'}).click();
+  await p.getByRole('dialog', {name: '同期を始める'}).getByRole('button', {name: '同期を始める'}).click();
+  await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).waitFor({timeout: 30000});
+  await p.screenshot({path: path.join(outDir, 'login-3b-synced.png')});
+}
+log('承認されると自動で中に入る・上の帯に大きな「タブレットと同期する」→ 設定の合言葉 OK');
 
 // 開き直すと、ログインの画面を出さずに入る
 await p.reload();
@@ -82,12 +99,9 @@ assert.ok(w[0] <= w[1] + 1, `iPad で横にはみ出さない ${w}`);
 await t.screenshot({path: path.join(outDir, 'login-4-ipad.png')});
 log('タブレットで同じアカウント → すぐ入る OK');
 
-// 「あとで」→ この端末では出さない
-await t.getByRole('note', {name: '同期のお知らせ'}).getByRole('button', {name: 'あとで'}).tap();
-await t.reload();
-await nav(t).waitFor();
-assert.equal(await t.getByRole('note', {name: '同期のお知らせ'}).count(), 0);
-log('同期のお知らせの「あとで」OK');
+// iPad でも上の帯に「☁ タブレットと同期する」
+await t.getByRole('button', {name: '☁ タブレットと同期する'}).waitFor();
+log('iPad でも「タブレットと同期する」OK');
 
 // ---------------- 承認を確かめた端末は、通信できなくても入れる（Firebase が読めない）
 {

@@ -1,10 +1,10 @@
 // 開いたらまず出すログインの画面（ユーザーの指示「このアプリでもログインして入るようにする。タブレットでも連動できるようにする」2026-12-03）。
 // Google でログイン → 承認されていなければ営業所とお名前で申請 → 管理者が受注残・進捗管理の「利用者の管理」で承認すると、この画面のまま自動で開く。
-// 中に入ったあと、まだ同期していなければ「パソコン・タブレットで同じにする」のお知らせ（SyncNudge）を出す。
+// 中に入ったら、上の帯のまん中に「☁ タブレットと同期する」（SyncButton）を大きく出す。
 
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import type {Cloud} from '../cloud/useCloud.ts';
-import {AccountGate} from './CloudSection.tsx';
+import {AccountGate, cloudLabel} from './CloudSection.tsx';
 import {Btn} from './ui.tsx';
 import {APP_TITLE, PORTAL_URL as PORTAL} from '../links.ts';
 
@@ -51,38 +51,26 @@ export function LoginScreen({cloud}: {cloud: Cloud}) {
   );
 }
 
-const NUDGE_OFF = 'taiyo-jutaku-sync-nudge-off';
-
-/** まだ同期していない端末に「パソコン・タブレットで同じにする」を出す（設定のタブの合言葉へ）。「あとで」でこの端末では出さない */
-export function SyncNudge({cloud, onOpen}: {cloud: Cloud; onOpen: () => void}) {
-  const [off, setOff] = useState(() => {
-    try {
-      return localStorage.getItem(NUDGE_OFF) === '1';
-    } catch {
-      return false;
-    }
-  });
-  if (off || cloud.account.status !== 'member' || cloud.view.state !== 'off') return null;
+/**
+ * 上の帯のまん中の「☁ タブレットと同期」（ユーザーの指示「タブレットと同期と大きく表示する」2026-12-03。前は帯の上の細いお知らせ）。
+ * まだ同期していなければ大きなボタン（押すと設定の合言葉）、同期していれば同期のようす（押すと設定）
+ */
+export function SyncButton({cloud, onOpen}: {cloud: Cloud; onOpen: () => void}) {
+  if (cloud.account.status !== 'member' && cloud.view.state === 'off') return null;
+  const v = cloud.view;
+  const off = v.state === 'off';
+  const bad = v.state === 'error' || v.state === 'offline';
+  const label = off ? '☁ タブレットと同期する' : bad ? '☁ タブレットと同期できていません' : cloudLabel(v).replace(/^☁ /, '☁ タブレットと');
   return (
-    <div role="note" aria-label="同期のお知らせ" className="no-print flex flex-wrap items-center justify-center gap-3 border-b border-sky-200 bg-sky-50 px-4 py-2 text-sm text-slate-800">
-      <span>☁ パソコン・タブレットで同じデータにするには、合言葉を決めて同期を始めます。</span>
-      <Btn color="softBlue" small onClick={onOpen}>
-        設定で同期を始める
-      </Btn>
-      <button
-        type="button"
-        className="text-xs underline"
-        onClick={() => {
-          setOff(true);
-          try {
-            localStorage.setItem(NUDGE_OFF, '1');
-          } catch {
-            /* 保存できなくても、この画面では消える */
-          }
-        }}
-      >
-        あとで
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onOpen}
+      data-sync-button={v.state}
+      className={`no-print whitespace-nowrap rounded-lg border-2 px-5 py-2 text-lg font-bold shadow max-md:px-3 max-md:py-1.5 max-md:text-sm ${
+        off ? 'border-white bg-white text-[#14532d] hover:bg-sky-50' : bad ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-white/60 bg-white/15 text-white hover:bg-white/25'
+      }`}
+    >
+      {label}
+    </button>
   );
 }
