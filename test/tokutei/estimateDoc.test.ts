@@ -173,3 +173,24 @@ test('税込の行があるときは、2ページ目からの明細の見出し�
   assert.equal(readCell(f, SH, 'I22'), '金額');
   assert.equal(readCell(f, SH, `I${contBlock(2).head}`), '金額');
 });
+
+test('金額・消費税を決めて渡された行（販売受注簿で打った合計など）は、Excel を開いても印刷と同じ金額（式でなく金額を書く。2026-12-03 のデバッグ）', () => {
+  const items: EstimateItem[] = [
+    {lines: ['見本A'], qty: 2, unit: '台', price: 4545, amount: 9091, tax: 909},
+    {lines: ['送料'], qty: 1, unit: '式', price: 500},
+  ];
+  const d = doc({items, tax: 'lineFloor'});
+  const f = fill(d);
+  const tot = docTotals(d);
+  assert.equal(tot.total, 10550); // 9,091＋909＋500＋50
+  // 金額の欄：決めた行は式なしの金額、ふつうの行は式
+  assert.equal(cellFormula(f, SH, 'I23') ?? '', '');
+  assert.equal(readCell(f, SH, 'I23'), '9091');
+  assert.match(cellFormula(f, SH, 'I24') ?? '', /F24\*H24/);
+  // 消費税の欄も答え（式だと開いたときに 9,090×10% で計算し直してずれた）
+  assert.equal(cellFormula(f, SH, 'E47') ?? '', '');
+  assert.equal(readCell(f, SH, 'E47'), String(tot.tax['0.1']));
+  // 決めていない見積書は今までどおり式
+  const g = fill(doc({tax: 'lineFloor'}));
+  assert.match(cellFormula(g, SH, 'E47') ?? '', /SUMPRODUCT/);
+});

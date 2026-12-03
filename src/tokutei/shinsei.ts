@@ -150,7 +150,8 @@ export function shinseiValues(sale: Sale, settings: Settings): ShinseiValues {
     return {
       // 数量（「（2台）」）は書かない（ユーザーの指示「2台　などの文言は不要」2026-10-26。金額は数量分）
       label: [docLabel(i.category, i.sub), i.name.trim()].filter(Boolean).join('\n'),
-      itemLabel: subShort(i.sub.trim(), i.category.trim()),
+      // 種目を選んでいない（手で入れた）商品は品目が空になるので商品名（2026-12-03 のデバッグ）
+      itemLabel: subShort(i.sub.trim(), i.category.trim()) || i.name.trim(),
       // メーカー名と会社名は1行ずつ。株式会社・（株）は㈱にして短く（ユーザーの指示「会社名や商品名は、1行から増えないようにする　太陽シルバーサービス㈱などでも良い」2026-10-26）
       makerSeller: [corpShort(i.maker), corpShort(s.company)].filter(Boolean).join('\n'),
       total: l.total,
