@@ -37,6 +37,29 @@ export const CLOUD_TRY = 'taiyo-jutaku-cloud-try';
 export const CLOUD_ACCOUNT = 'taiyo-jutaku-cloud-account';
 const seen = () => { try { return !!localStorage.getItem(CLOUD_ACCOUNT); } catch { return false; } };
 const markSeen = (email: string | null) => { try { email ? localStorage.setItem(CLOUD_ACCOUNT, email) : localStorage.removeItem(CLOUD_ACCOUNT); } catch { /* 保存できなくても動く */ } };
+/** この端末で承認を確かめた人のメール（ログインの画面を出さずに開く・通信できないときも入れる。ログアウト・承認の取り消しで消す） */
+export const CLOUD_MEMBER = 'taiyo-jutaku-cloud-member';
+const memberMark = () => { try { return localStorage.getItem(CLOUD_MEMBER) || ''; } catch { return ''; } };
+const setMemberMark = (email: string | null) => { try { email ? localStorage.setItem(CLOUD_MEMBER, email) : localStorage.removeItem(CLOUD_MEMBER); } catch { /* 保存できなくても動く */ } };
+
+/**
+ * 開いたらまずログインの画面を出すか（ユーザーの指示「このアプリでもログインして入るようにする」2026-12-03）。公開しているアプリでは出す。
+ * 手元のテスト（localhost）では出さない（ログインを確かめるテストは localStorage の __forceLoginGate を '1' にする）
+ */
+export function loginGateEnabled(): boolean {
+  try {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    return !local || localStorage.getItem('__forceLoginGate') === '1';
+  } catch {
+    return true;
+  }
+}
+/** 中の画面に入れるか：承認を確かめた。または、この端末で前に承認を確かめていて、いま確かめ中・通信できない（外出先で電波がないときも使える） */
+export function canEnter(a: CloudAccount): boolean {
+  if (a.status === 'member') return true;
+  return (a.status === 'idle' || a.status === 'checking' || a.status === 'error') && !!memberMark();
+}
+
 export function cloudEnabled(): boolean {
   if (CLOUD_ON) return true;
   try {
@@ -46,13 +69,15 @@ export function cloudEnabled(): boolean {
   }
 }
 
-export function useCloud(enabled = true) {
+export function useCloud(enabled = true, gate = false) {
   const [view, setView] = useState<CloudView>({state: 'off', at: null, message: ''});
   const [account, setAccount] = useState<CloudAccount>({status: 'idle', user: null});
   const engine = useRef<CloudEngine | null>(null);
   const release = useRef<(() => void) | null>(null);
   const abort = useRef<AbortController | null>(null);
   const alive = useRef(true);
+  const accRef = useRef(account);
+  accRef.current = account;
 
   const stop = useCallback(() => {
     abort.current?.abort();
@@ -74,6 +99,7 @@ export function useCloud(enabled = true) {
         const m: Membership = await membership(user.email);
         next = {status: m.state, user, branchName: m.branchName};
       }
+      setMemberMark(next.status === 'member' && next.user ? next.user.email : null);
     } catch {
       next = {status: 'error', user: null};
     }
@@ -84,7 +110,8 @@ export function useCloud(enabled = true) {
   /** 覚えている設定で同期を始める（ほかのタブが同期していれば、そのタブが閉じるまで待つ） */
   const run = useCallback(async () => {
     // この端末でまだ使っていない（ログインも合言葉もない）なら、Firebase を読まない（使わない人の通信を増やさない）
-    if (!seen() && !(await loadConfig())) {
+    // （開いたらログインの画面を出すとき＝gate は、いつも確かめる）
+    if (!gate && !seen() && !(await loadConfig())) {
       if (alive.current) setAccount({status: 'idle', user: null});
       return;
     }
@@ -143,7 +170,7 @@ export function useCloud(enabled = true) {
         await new Promise<void>((resolve) => (release.current = resolve));
       })
       .catch(() => undefined);
-  }, [stop, checkAccount]);
+  }, [stop, checkAccount, gate]);
 
   useEffect(() => {
     if (!enabled) return; // 保留のあいだは何もしない（クラウドにもつながない）
@@ -222,7 +249,8 @@ export function useCloud(enabled = true) {
   /** 「Google でログイン」→ 承認されていれば、覚えている合言葉で同期を始める */
   const login = useCallback(async () => {
     // ほかのアプリ（受注残・進捗管理）でログイン済みなら、小さな画面を出さずにそのまま使う
-    const acc = await checkAccount();
+    // ログインしていないと分かっていれば、すぐ小さな画面を出す（先に通信すると、タブレットの Safari などで小さな画面が止められる）
+    const acc = accRef.current.status === 'out' ? accRef.current : await checkAccount();
     if (acc.status === 'out') {
       const u = await googleLogin();
       markSeen(u ? u.email : null);

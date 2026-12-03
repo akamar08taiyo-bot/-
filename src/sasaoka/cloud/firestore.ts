@@ -62,8 +62,17 @@ export async function googleLogin(): Promise<CloudUser | null> {
   const {auth, Au} = await authOf();
   const provider = new Au.GoogleAuthProvider();
   provider.setCustomParameters?.({prompt: 'select_account'});
-  const r = await Au.signInWithPopup(auth, provider);
-  return googleOf(r?.user);
+  try {
+    const r = await Au.signInWithPopup(auth, provider);
+    return googleOf(r?.user);
+  } catch (e) {
+    // 小さな画面が止められた（タブレット・スマホのブラウザ）→ このページのままGoogle の画面へ移って戻る（戻ったらログインしている）
+    if (String((e as {code?: string})?.code || '').includes('popup-blocked') && typeof Au.signInWithRedirect === 'function') {
+      await Au.signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw e;
+  }
 }
 export async function googleLogout(): Promise<void> {
   const {auth, Au} = await authOf();

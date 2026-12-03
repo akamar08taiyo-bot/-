@@ -17,7 +17,7 @@ const portalOffice = () => {
 };
 
 /** ログイン・申請・承認待ち（合言葉の前。承認された人だけが同期できる。承認は受注残・進捗管理の「利用者の管理」） */
-function AccountGate({cloud}: {cloud: Cloud}) {
+export function AccountGate({cloud}: {cloud: Cloud}) {
   const toast = useToast();
   const a = cloud.account;
   const [office, setOffice] = useState(portalOffice);

@@ -47,7 +47,9 @@ import {EXAMPLE_KIT_ID, exampleKit} from './samples.ts';
 import {CATALOG_EVENT, flushTokutei, readFromTokutei, tokuteiNames, withTokuteiFields, writeTokutei} from './tokuteiLink.ts';
 import {DocsButton} from './components/DocsDialog.tsx';
 import {CloudBadge} from './components/CloudSection.tsx';
-import {cloudEnabled, useCloud} from './cloud/useCloud.ts';
+import {canEnter, cloudEnabled, loginGateEnabled, useCloud} from './cloud/useCloud.ts';
+import type {Cloud} from './cloud/useCloud.ts';
+import {LoginScreen, SyncNudge} from './components/LoginScreen.tsx';
 import {isTrashed, liveJobs} from './trash.ts';
 import {writeJutakuSalesSummary} from './salesPlan.ts';
 import type {Insurer, Job, Row} from './types.ts';
@@ -219,12 +221,28 @@ function NavMenu({tab, onTab, trashCount, top = false}: {tab: MainTab; onTab: (t
 const isEmpty = (j: Job) =>
   !j.customer.trim() && !j.staff && j.places.length === 0 && !j.address && !j.insuredNo && !j.date && !j.note && !hasShinseiInfo(j.shinsei) && !hasRiyuInfo(j.riyu) && !j.planPhoto && !hasMadori(j.madori);
 
+/**
+ * 開いたらまず Google でログイン（ユーザーの指示「このアプリでもログインして入るようにする。タブレットでも連動できるようにする」2026-12-03）。
+ * 管理者が承認した人（受注残・進捗管理の「利用者の管理」）だけが入れる。承認されたあとは、合言葉を決めて同期すると、パソコン・タブレットで同じデータになる。
+ * 同期（useCloud）はこの1か所だけで持ち、ログインの画面と中の画面の両方に渡す
+ */
 export default function App({start}: {start: MainTab}) {
-  const store = useStore();
-  // 常時同期（設定のタブの「☁ スマホ・パソコンの同期」。cloud/）。同期していない端末では何もしない。
-  // いまは保留（cloudEnabled() が false）なので、欄も印も出さず、同期も動かさない
+  // 常時同期（設定のタブの「☁ スマホ・パソコンの同期」。cloud/）
   const [cloudOn] = useState(cloudEnabled);
-  const cloud = useCloud(cloudOn);
+  const [gateOn] = useState(() => cloudOn && !DEMO && loginGateEnabled()); // デモ（年度の見本）は出さない
+  const cloud = useCloud(cloudOn, gateOn);
+  if (gateOn && !canEnter(cloud.account)) {
+    return (
+      <ToastProvider>
+        <LoginScreen cloud={cloud} />
+      </ToastProvider>
+    );
+  }
+  return <MainApp start={start} cloud={cloud} cloudOn={cloudOn} gateOn={gateOn} />;
+}
+
+function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud; cloudOn: boolean; gateOn: boolean}) {
+  const store = useStore();
   const newVersion = useNewVersion();
   // 携帯・タブレットか（様邸の画面の右下の「📷 写真へ」を出す。PhotoJump.tsx）
   const touch = useTouchUi();
@@ -500,6 +518,7 @@ export default function App({start}: {start: MainTab}) {
   };
   return (
     <ToastProvider>
+      {gateOn && <SyncNudge cloud={cloud} onOpen={() => goTab('settings')} />}
       {newVersion && (
         // 新しい版が出ている（スマホなどで前の版が出たままのとき）。打ち込んだ内容を保存してから読み込み直す
         <div role="status" className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-center gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-sm font-bold text-slate-900 shadow">
