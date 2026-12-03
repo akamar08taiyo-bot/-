@@ -227,7 +227,8 @@ export function rateText(discountRate: number): string {
 export function basisNote(line: Line): string {
   const list = toYen(line.item.listPrice);
   if (list <= 0 || line.basis === 'cost' || line.basis === 'none') return '';
-  const base = `定価${Math.round(list).toLocaleString('ja-JP')}円`;
+  // 定価は税抜（ユーザーの指示「定価35000円〈税抜〉といれる」2026-12-03＝見積書の備考の「定価35,000円の20%引き」を「定価35,000円（税抜）の20%引き」に）
+  const base = `定価${Math.round(list).toLocaleString('ja-JP')}円（税抜）`;
   if (line.basis === 'list') {
     const off = discountPct(line.item.discountRate);
     return off > 0 ? `${base}の${off}%引き` : base;

@@ -106,7 +106,7 @@ test('販売見積書：宛名・見積番号・見積日・営業所・件名�
   // 品名は1商品を メーカー名／商品名（色まで）／【品番】の行に。数量・単位・単価・金額・税率・備考は1行目（ユーザーの指示 2026-11-01）。
   // 1つ目：見本工業／シャワーチェア 見本A／【品番】SC-01（23〜25行）・1台・32,000×0.8＝25,600円・10%・備考に算出根拠
   assert.deepEqual(['A23', 'A24', 'A25'].map((r) => readCell(f, SH, r)), ['見本工業', 'シャワーチェア 見本A', '【品番】SC-01']);
-  assert.deepEqual(['F23', 'G23', 'H23', 'I23', 'J23', 'K23'].map((r) => readCell(f, SH, r)), ['1', '台', '25600', '25600', '0.1', '定価32,000円の20%引き']);
+  assert.deepEqual(['F23', 'G23', 'H23', 'I23', 'J23', 'K23'].map((r) => readCell(f, SH, r)), ['1', '台', '25600', '25600', '0.1', '定価32,000円（税抜）の20%引き']);
   assert.equal(cellFormula(f, SH, 'I23'), 'IF(F23*H23,F23*H23,"")');
   for (const r of [24, 25]) assert.deepEqual(['F', 'G', 'H', 'I', 'J', 'K'].map((c) => readCell(f, SH, `${c}${r}`)), ['', '', '', '', '', ''], `${r}`);
   // 1つ目の下に1行あける（26行。ユーザーの指示「１商品目と２商品目の間には１行開ける」2026-11-03）
@@ -195,7 +195,7 @@ test('販売見積書のプレビュー：原本の1枚。欄を押すと入れ�
   const pages = estimatePreview(template(), sale(), S);
   assert.equal(pages.length, 1);
   const text = pages[0].texts.map((x) => x.runs.map((r) => r.text).join('')).join('\n');
-  for (const s of ['御　見　積　書', '見本 花子　様', '見本工業', 'シャワーチェア 見本A', '【品番】SC-01', '55,968', '太陽シルバーサービス株式会社', '登録番号：T1290001044462', 'TEL：0930-26-9640', 'FAX：0930-26-9641', '担当：土居 翔太', '定価32,000円の20%引き', '備考']) assert.ok(text.includes(s), s);
+  for (const s of ['御　見　積　書', '見本 花子　様', '見本工業', 'シャワーチェア 見本A', '【品番】SC-01', '55,968', '太陽シルバーサービス株式会社', '登録番号：T1290001044462', 'TEL：0930-26-9640', 'FAX：0930-26-9641', '担当：土居 翔太', '定価32,000円（税抜）の20%引き', '備考']) assert.ok(text.includes(s), s);
   assert.deepEqual([...new Set(pages[0].fields.map((x) => x.field))].sort(), ['customer', 'estimateDate', 'items', 'note', 'quoteNo', 'selfPay', 'staff']);
   // 印の枠（グループの中の2つの四角）は描く。その上に小さな枠で「所長印」「担当印」（左・右。「□の印鑑欄の上に小さく横□で囲み…」2026-10-26）。
   // 赤い枠・説明の文字（印刷しない図形）は描かない
@@ -265,7 +265,7 @@ test('2ページ（25点）：つづきに題名・番号・日付・宛名と�
   // 21点目から2ページ目（1ページ目は20行。4商品からは商品の間をあけないので、品名が1行の商品は1行ずつ）。介護保険の内訳は最後の商品の下にあけた行のすぐ下
   assert.equal(readCell(f, SH, 'A41'), '見本の商品 19');
   assert.equal(readCell(f, SH, 'A42'), '見本の商品 20');
-  assert.deepEqual(['A', 'F', 'H', 'I', 'J', 'K'].map((c) => readCell(f, SH, `${c}${rows[0]}`)), ['見本の商品 21', '1', '8000', '8000', '0.1', '定価10,000円の20%引き']);
+  assert.deepEqual(['A', 'F', 'H', 'I', 'J', 'K'].map((c) => readCell(f, SH, `${c}${rows[0]}`)), ['見本の商品 21', '1', '8000', '8000', '0.1', '定価10,000円（税抜）の20%引き']);
   assert.equal(cellFormula(f, SH, `I${rows[0]}`), `IF(F${rows[0]}*H${rows[0]},F${rows[0]}*H${rows[0]},"")`);
   assert.equal(readCell(f, SH, `A${rows[1]}`), '見本の商品 22'); // 2ページ目も商品の間はあけない
   assert.equal(readCell(f, SH, `A${rows[4]}`), '見本の商品 25');
@@ -343,21 +343,21 @@ test('販売見積書の原本（2026-10-25・2026-11-03 の直し）：薄い�
 
 test('算出根拠（税率の右の備考）：定価×割引・手で入れた単価・定価のない商品・手で直した文', () => {
   const line = (over: Partial<SaleItem>) => saleTotals(sale({items: [item({id: 'k', name: '見本', listPrice: 28000, ...over})]}), S).lines[0];
-  assert.equal(basisNote(line({})), '定価28,000円の20%引き');
-  assert.equal(basisNote(line({discountRate: 10})), '定価28,000円の10%引き');
-  assert.equal(basisNote(line({discountRate: 0})), '定価28,000円');
-  assert.equal(basisNote(line({unitPrice: 21000})), '定価28,000円の25%引き'); // 手で入れた単価でも、ちょうど何%引きならそう書く
+  assert.equal(basisNote(line({})), '定価28,000円（税抜）の20%引き');
+  assert.equal(basisNote(line({discountRate: 10})), '定価28,000円（税抜）の10%引き');
+  assert.equal(basisNote(line({discountRate: 0})), '定価28,000円（税抜）');
+  assert.equal(basisNote(line({unitPrice: 21000})), '定価28,000円（税抜）の25%引き'); // 手で入れた単価でも、ちょうど何%引きならそう書く
   // 手で入れた単価（税込・利益率を打った単価も）は、割引率を書く（ユーザーの指示「当然備考の部分も連動して数字が変わる」2026-11-03。前は「定価28,000円」だけ）。
   // 小数2けたまでで単価がちょうど合えばその%、合わなければ「約」
-  assert.equal(basisNote(line({unitPrice: 21500})), '定価28,000円の約23.2%引き');
-  assert.equal(basisNote(line({unitPrice: 21560})), '定価28,000円の23%引き');
-  assert.equal(basisNote(line({listPrice: 11000, unitPrice: 8569})), '定価11,000円の22.1%引き');
-  assert.equal(basisNote(line({listPrice: 11000, unitPrice: 8572})), '定価11,000円の22.07%引き');
-  assert.equal(basisNote(line({unitPrice: 28000})), '定価28,000円'); // 定価のまま
+  assert.equal(basisNote(line({unitPrice: 21500})), '定価28,000円（税抜）の約23.2%引き');
+  assert.equal(basisNote(line({unitPrice: 21560})), '定価28,000円（税抜）の23%引き');
+  assert.equal(basisNote(line({listPrice: 11000, unitPrice: 8569})), '定価11,000円（税抜）の22.1%引き');
+  assert.equal(basisNote(line({listPrice: 11000, unitPrice: 8572})), '定価11,000円（税抜）の22.07%引き');
+  assert.equal(basisNote(line({unitPrice: 28000})), '定価28,000円（税抜）'); // 定価のまま
   assert.equal(basisNote(line({listPrice: 0, cost: 10000})), ''); // 仕切×125%（仕入れの値段は見せない）
   assert.equal(itemNote(line({basisNote: 'お試し価格'})), 'お試し価格');
   assert.equal(itemNote(line({basisNote: ''})), ''); // 手で消したら空のまま
-  assert.equal(itemNote(line({basisNote: null})), '定価28,000円の20%引き');
+  assert.equal(itemNote(line({basisNote: null})), '定価28,000円（税抜）の20%引き');
   const f = unzipSync(fillEstimate(template(), sale({items: [item({id: 'k', name: '見本', listPrice: 28000, basisNote: 'お試し価格'})]}), S));
   assert.equal(readCell(f, SH, 'K23'), 'お試し価格');
 });
@@ -411,7 +411,7 @@ test('見積書のバランスの直し（2026-10-26）：備考の列を広く�
   const page = estimatePreview(t, sale(), S)[0];
   assert.ok(page.texts.some((x) => x.runs.map((r) => r.text).join('') === '2026年10月22日'));
   // 備考（算出根拠）は 10pt
-  const k = page.texts.find((x) => x.runs.map((r) => r.text).join('') === '定価32,000円の20%引き')!;
+  const k = page.texts.find((x) => x.runs.map((r) => r.text).join('') === '定価32,000円（税抜）の20%引き')!;
   assert.equal(Math.round((k.runs[0].font.size * 72) / 96), 10);
   // 題名（ユーザーの指示「見積もりの部分、なんか見た目…きれいに直して」）：黒い太い枠をやめて、薄い水色の帯の下に紺の二重線。字は太字でない紺の 26pt
   const title = page.texts.find((x) => x.runs.map((r) => r.text).join('') === '御　見　積　書')!;

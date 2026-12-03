@@ -508,7 +508,7 @@ function ItemBlock({
         priceLabel="単価"
         priceAria="販売単価"
       />
-      {/* 備考（算出根拠）は横いっぱい・見出しと同じ行（表の右の列だとスマホの幅で「定価135,000円の20%引き」が切れた） */}
+      {/* 備考（算出根拠）は横いっぱい・見出しと同じ行（表の右の列だとスマホの幅で「定価135,000円（税抜）の20%引き」が切れた） */}
       <div className="flex min-w-0 items-center gap-x-2 sm:pl-8">
         <span className="w-[4.5rem] shrink-0 text-xs font-bold leading-tight text-slate-500">
           備考
@@ -523,7 +523,7 @@ function ItemBlock({
         <TextInput
           value={noteOn ? (typeof i.basisNote === 'string' ? (i.basisNote === ' ' ? '' : i.basisNote) : auto) : ''}
           onChange={(v) => change({basisNote: v === auto ? null : v === '' ? ' ' : v})}
-          placeholder={noteOn ? '定価28,000円の20%引き' : '書かない'}
+          placeholder={noteOn ? '定価28,000円（税抜）の20%引き' : '書かない'}
           disabled={!noteOn}
           className="min-w-0 flex-1 disabled:bg-slate-50"
           aria-label="算出根拠"

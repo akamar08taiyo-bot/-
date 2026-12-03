@@ -174,7 +174,7 @@ try {
   if (P === '販売単価') {
     const note = await block.getByLabel('算出根拠').inputValue();
     assert.notEqual(note, before);
-    assert.match(note, new RegExp(`^定価${list.toLocaleString('ja-JP')}円の(約)?[\\d.]+%引き$`), note);
+    assert.match(note, new RegExp(`^定価${list.toLocaleString('ja-JP')}円（税抜）の(約)?[\\d.]+%引き$`), note);
   }
   await page.screenshot({path: `${out}/items-margin.png`});
   log('仕切 → 利益率 → 販売金額・割引率・備考 OK');
@@ -273,7 +273,7 @@ try {
     const notInPreview = (t) => page.waitForFunction((x) => !document.querySelector('[aria-label="見積書のプレビュー"]')?.textContent?.includes(x), t);
     assert.equal(await write.isChecked(), true);
     const auto = await note.inputValue();
-    assert.match(auto, /^定価[\d,]+円の/);
+    assert.match(auto, /^定価[\d,]+円（税抜）の/);
     await inPreview(auto);
     await write.uncheck();
     assert.equal(await note.inputValue(), '');
