@@ -312,6 +312,19 @@ export function reasonExamples(category: string, sub: string, name = ''): Reason
 }
 
 /** 前に同じ種目（細目）で書いた理由（新しい順・同じ文は1つ。文例と同じものは除く） */
+/**
+ * 疾患名を理由に引用する頭の文（ユーザーの指示「任意で疾患名を入れる欄をつくる。疾患を引用する。例：左膝膝蓋骨折の影響により」2026-12-03）。
+ * 疾患名が空なら ''
+ */
+export const diseasePrefix = (disease: string | undefined) => (disease?.trim() ? `${disease.trim()}の影響により、` : '');
+/** 理由の頭の疾患の文を外す（その疾患の頭の文で始まっているときだけ） */
+export function withoutDisease(reason: string, disease: string | undefined): string {
+  const head = diseasePrefix(disease);
+  return head && reason.startsWith(head) ? reason.slice(head.length) : reason;
+}
+/** 理由の頭を、前の疾患（before）の文から次の疾患（after）の文に入れかえる。疾患名を消すと頭の文も消える */
+export const withDisease = (reason: string, before: string | undefined, after: string | undefined) => diseasePrefix(after) + withoutDisease(reason, before);
+
 export function pastReasons(sales: Sale[], category: string, sub: string, exceptSaleId = ''): string[] {
   if (!category) return [];
   const examples = new Set(reasonExamples(category, sub).flatMap((x) => x.texts));
@@ -320,7 +333,8 @@ export function pastReasons(sales: Sale[], category: string, sub: string, except
   for (const s of [...sales].sort((a, b) => b.updatedAt - a.updatedAt)) {
     if (s.id === exceptSaleId) continue;
     for (const i of s.items) {
-      const r = i.reason.trim();
+      // ほかの方の疾患名は出さない（頭の「〇〇の影響により、」を外した文だけ）
+      const r = withoutDisease(i.reason.trim(), i.disease).trim();
       if (!r || i.category !== category || i.sub !== sub || examples.has(r) || seen.has(r)) continue;
       seen.add(r);
       out.push(r);

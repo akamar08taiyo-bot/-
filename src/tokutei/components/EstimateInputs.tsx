@@ -142,10 +142,10 @@ export function EstimateInputs({
           catalogButtons ? (
             <div className="flex w-full flex-wrap gap-2 self-stretch sm:flex-col">
               商品
-              <Btn color="white" className="!px-2 !text-xs sm:w-full" onClick={catalogButtons.show}>
+              <Btn color="white" className="!px-2 !py-3 !text-sm sm:w-full sm:!py-4" onClick={catalogButtons.show}>
                 📖 カタログを表示
               </Btn>
-              <Btn color="softSky" className="!px-2 !text-xs sm:w-full" onClick={catalogButtons.print}>
+              <Btn color="softSky" className="!px-2 !py-3 !text-sm sm:w-full sm:!py-4" onClick={catalogButtons.print}>
                 🖨 カタログを印刷
               </Btn>
             </div>
@@ -400,8 +400,8 @@ export function EstimateInputs({
                 {t.lines.length === 0 && <span className="text-xs text-slate-500">商品を入れると、商品ごとに書けます。</span>}
                 {t.lines.map((l) => (
                   <div key={l.item.id} className="grid min-w-0 gap-1 text-xs font-bold text-slate-600">
-                    {l.item.name || '商品'}
-                    <ReasonField item={l.item} sales={data.sales} saleId={sale.id} onChange={(reason) => changeItem(l.item.id, {reason})} />
+                    {/* 商品名と疾患名（任意）の段は ReasonField の中 */}
+                    <ReasonField item={l.item} sales={data.sales} saleId={sale.id} onChange={(patch) => changeItem(l.item.id, patch)} />
                   </div>
                 ))}
               </div>,

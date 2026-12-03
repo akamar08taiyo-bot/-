@@ -260,6 +260,7 @@ const cleanItem = (rec: Record<string, unknown>): SaleItem => keepNewer(rec, (i)
     discountRate: Math.min(100, Math.max(0, numv(i.discountRate, 20))),
     unitPrice: optNum(i.unitPrice),
     reason: str(i.reason),
+    ...(str(i.disease) ? {disease: str(i.disease)} : {}),
     ...(typeof i.basisNote === 'string' ? {basisNote: i.basisNote} : {}),
   }));
 

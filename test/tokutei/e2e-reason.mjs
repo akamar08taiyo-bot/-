@@ -101,6 +101,24 @@ try {
       await b.getByLabel('定価').blur();
       await page.getByRole('tab', {name: /^📄 申請書/}).click();
       await page.locator('[aria-label="申請書のプレビュー"]').first().waitFor();
+      // 疾患名（任意）：入れると理由の頭に「〇〇の影響により、」。文例を選んでも頭に付く・直すと直る・消すと消える
+      // （ユーザーの指示「任意で疾患名を入れる欄をつくる。疾患を引用する。例：左膝膝蓋骨折の影響により」2026-12-03）。1つ目の保険者・字のまねなしだけで
+      if (!wide && ins === Object.keys(INSURERS)[0]) {
+        const disease = page.getByLabel('見本のシャワーチェアの疾患名');
+        const reason = page.getByLabel('見本のシャワーチェアが必要な理由', {exact: true});
+        await disease.fill('見本骨折');
+        assert.equal(await reason.inputValue(), '見本骨折の影響により、');
+        const ex = page.getByLabel('見本のシャワーチェアが必要な理由の文例');
+        await ex.selectOption({index: 1});
+        const picked = await reason.inputValue();
+        assert.ok(picked.startsWith('見本骨折の影響により、下肢筋力の低下により') || /^見本骨折の影響により、.{20,}/.test(picked), picked);
+        await disease.fill('見本の左膝膝蓋骨折');
+        assert.equal(await reason.inputValue(), picked.replace('見本骨折の影響により、', '見本の左膝膝蓋骨折の影響により、'));
+        await page.locator('[aria-label="申請書のプレビュー"]').getByText(/見本の左膝膝蓋骨折の影響により/).first().waitFor({timeout: 5000});
+        await disease.fill('');
+        assert.equal(await reason.inputValue(), picked.replace('見本骨折の影響により、', ''));
+        log('疾患名（任意）：理由の頭に「〇〇の影響により、」・文例にも付く・直すと直る・消すと消える OK');
+      }
       await page.locator('textarea[aria-label$="が必要な理由"], input[aria-label$="が必要な理由"]').first().fill(REASON);
       await page.waitForTimeout(1500);
       const boxes = await page.evaluate(reasonBoxes);
