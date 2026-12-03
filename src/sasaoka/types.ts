@@ -368,7 +368,7 @@ export type Insurer = 'kanda' | 'yukuhashi' | 'miyako' | 'kouiki' | 'fukuoka' | 
 
 export type BankAccount = {institution: string; branch: string; type: string; number: string; holder: string; kana?: string; bankCode?: string; branchCode?: string};
 /** 営業所ごとに覚える請求書の担当者・振込先 */
-export type OfficeProfile = {person: string; bank: string; bankAccount?: BankAccount};
+export type OfficeProfile = {person: string; bank: string; bankAccount?: BankAccount; manager?: string; postal?: string; address?: string; tel?: string; fax?: string};
 
 export type Settings = {
   clientName: string; // 請求先（笹岡工務店）

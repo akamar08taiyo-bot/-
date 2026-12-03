@@ -397,6 +397,14 @@ test('ポータルで別の営業所を選んで開いても、前の営業所�
     assert.equal(open('小倉営業所', back).person, '見本 二郎');
     // 同じ営業所なら何も変えない
     assert.equal(open('行橋営業所', back).person, '見本 一郎');
+    // 設定で直した電話番号・住所は、開き直しても戻らない（空の欄だけ登録の値で埋める。ユーザーの答え「お願いします」2026-12-03）
+    const edited = {...back, tel: '0930-00-0000', address: ''};
+    const again = open('行橋営業所', edited);
+    assert.equal(again.tel, '0930-00-0000');
+    assert.equal(again.address, settingsForOffice(back, '行橋営業所').address);
+    // 別の営業所に切り替えて戻っても、直した電話番号は残る
+    assert.equal(open('行橋営業所', open('小倉営業所', again)).tel, '0930-00-0000');
+    assert.equal(open('小倉営業所', again).tel, settingsForOffice(again, '小倉営業所').tel);
   } finally {
     g.localStorage = had;
   }

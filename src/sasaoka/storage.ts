@@ -601,7 +601,8 @@ export function cleanSettings(raw: unknown): Settings {
     s.officeProfiles = Object.fromEntries(Object.entries(raw.officeProfiles).flatMap(([key, value]) => {
       if (!key.trim() || !isObj(value)) return [];
       const acc = cleanAccount(value.bankAccount);
-      return [[key, {person: typeof value.person === 'string' ? value.person : '', bank: typeof value.bank === 'string' ? value.bank : '', ...(acc ? {bankAccount: acc} : {})}]];
+      const info = Object.fromEntries(OFFICE_INFO_KEYS.flatMap((k) => (typeof value[k] === 'string' ? [[k, value[k]]] : [])));
+      return [[key, {person: typeof value.person === 'string' ? value.person : '', bank: typeof value.bank === 'string' ? value.bank : '', ...(acc ? {bankAccount: acc} : {}), ...info}]];
     }));
   }
   // 所長名を入れる前に保存した設定は、保存してある営業所の所長名にする
@@ -675,16 +676,27 @@ export function cleanKey<K extends DataKey>(key: K, raw: unknown): AppData[K] {
  * （前はその場で空にして、そのまま保存されて消えていた。もう一度前の営業所で開いても戻らなかった。2026-12-03 のデバッグ）。
  * ほかのタブが保存した設定を読み直すとき（useStore の reload）も同じにする（前は読み直すと保存してある営業所に戻っていた）
  */
+/** 営業所ごとに決まる発行元の欄（settingsForOffice で入れる所） */
+const OFFICE_INFO_KEYS = ['manager', 'postal', 'address', 'tel', 'fax'] as const;
+type OfficeInfoKey = (typeof OFFICE_INFO_KEYS)[number];
+
 export function withPortalOffice(settings: Settings): Settings {
   const office = OFFICES.find((entry) => entry.name === portalOffice());
   if (!office) return settings;
-  const active = settingsForOffice(settings, office.name);
-  if (settings.officeName === office.name) return active;
+  const registered = settingsForOffice(settings, office.name);
+  // 所長・〒・住所・電話・FAX：設定で直した値を残し、空の欄だけ登録してある営業所の値で埋める
+  // （ユーザーの答え「お願いします」2026-12-03。前は開くたびに登録の値で上書きして、設定で直した電話番号などが戻った）
+  const fill = (from: Partial<Record<OfficeInfoKey, string>>): Pick<Settings, OfficeInfoKey> =>
+    Object.fromEntries(OFFICE_INFO_KEYS.map((k) => [k, (from[k] ?? '').trim() ? (from[k] as string) : registered[k]])) as Pick<Settings, OfficeInfoKey>;
+  if (settings.officeName === office.name) return {...settings, ...fill(settings)};
   const profiles = {...settings.officeProfiles};
-  if (settings.officeName) profiles[settings.officeName] = {person: settings.person, bank: settings.bank, ...(settings.bankAccount ? {bankAccount: settings.bankAccount} : {})};
-  active.officeProfiles = profiles;
-  if (settings.applicationOffice) active.applicationOffice = office.name;
+  if (settings.officeName) {
+    const info = Object.fromEntries(OFFICE_INFO_KEYS.map((k) => [k, settings[k]]));
+    profiles[settings.officeName] = {person: settings.person, bank: settings.bank, ...(settings.bankAccount ? {bankAccount: settings.bankAccount} : {}), ...info};
+  }
   const saved = profiles[office.name];
+  const active: Settings = {...registered, ...fill(saved ?? {}), officeProfiles: profiles};
+  if (settings.applicationOffice) active.applicationOffice = office.name;
   if (saved) {
     active.person = saved.person;
     active.bank = saved.bank;
