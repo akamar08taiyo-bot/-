@@ -1,5 +1,5 @@
 // 「📈 売上見込みを確認する」のタブ（salesPlan.ts）。月ごとに、住宅改修と特定福祉用具を別々に並べて、税抜・税込の合計を出す。
-// ☑ した行を「次月に回す」、印刷、受注残・進捗管理（別のアプリ）を開く。
+// ☑ した行を「次月に回す」「前月に戻す」、印刷、受注残・進捗管理（別のアプリ）を開く。
 // 特定福祉用具の金額は、特定福祉用具のアプリが書いたまとめ（taiyo-tokutei-sales-v1）。この画面を開いているあいだ、見えない枠で特定福祉用具のアプリを開いて
 // まとめを新しくする（特定福祉用具のアプリは開くたびに書き直す。書いたら storage のできごとで読み直す）
 import {useEffect, useMemo, useState} from 'react';
@@ -61,16 +61,17 @@ export function SalesPlanPage({
     });
   const picked = [...plan.jutaku, ...plan.tokutei].filter((r) => checked.has(key(r)));
 
-  /** ☑ した行を次の月の売上見込みへ（住宅改修は様邸の売上見込みの月、特定福祉用具はこのアプリの設定に持つ。請求する月・特定福祉用具のデータは変えない） */
-  const moveNext = () => {
+  /** ☑ した行を次の月（step=1）・前の月（step=-1）の売上見込みへ（住宅改修は様邸の売上見込みの月、特定福祉用具はこのアプリの設定に持つ。請求する月・特定福祉用具のデータは変えない）。
+   *  前月に戻すはユーザーの指示「次月に回す、前月に戻すの2つを作成する」2026-12-03 */
+  const moveTo = (step: 1 | -1) => {
     if (picked.length === 0) return;
-    const next = addMonths(month, 1);
+    const next = addMonths(month, step);
     const jobIds = new Set(picked.filter((r) => r.kind === 'jutaku').map((r) => r.id));
     const tokuIds = picked.filter((r) => r.kind === 'tokutei').map((r) => r.id);
     if (jobIds.size) update('jobs', (list) => list.map((j) => (jobIds.has(j.id) ? {...withSalesMonth(j, next), updatedAt: Date.now()} : j)));
     if (tokuIds.length) update('settings', (s) => ({...s, tokuteiSalesMonths: {...s.tokuteiSalesMonths, ...Object.fromEntries(tokuIds.map((id) => [id, next]))}}));
     setChecked(new Set());
-    toast(`${picked.length}件を${monthLabel(next)}に回しました`);
+    toast(step > 0 ? `${picked.length}件を${monthLabel(next)}に回しました` : `${picked.length}件を${monthLabel(next)}に戻しました`);
   };
 
   return (
@@ -92,8 +93,11 @@ export function SalesPlanPage({
               ▶
             </button>
           </div>
-          <Btn color="white" disabled={picked.length === 0} onClick={moveNext}>
-            ☑ したものを次月に回す{picked.length > 0 ? `（${picked.length}件）` : ''}
+          <Btn color="white" className="!px-2.5" disabled={picked.length === 0} onClick={() => moveTo(-1)} title="☑ したものを前の月の売上見込みに戻す">
+            ◀ 前月に戻す{picked.length > 0 ? `（${picked.length}件）` : ''}
+          </Btn>
+          <Btn color="white" className="!px-2.5" disabled={picked.length === 0} onClick={() => moveTo(1)} title="☑ したものを次の月の売上見込みに回す">
+            次月に回す ▶{picked.length > 0 ? `（${picked.length}件）` : ''}
           </Btn>
         </div>
         <div role="group" aria-label="売上見込みの印刷・受注残" className="ml-auto flex flex-wrap gap-2 lg:ml-0 lg:justify-center">

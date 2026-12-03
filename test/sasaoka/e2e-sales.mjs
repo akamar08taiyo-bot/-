@@ -223,7 +223,7 @@ await page.getByRole('button', {name: '✕ 閉じる'}).click();
 log('売上見込みの印刷OK');
 
 // ☑ して次月に回す（見本二・見本 花子）→ この月から消え、次の月に出る。請求する月は変えない
-const moveBtn = page.getByRole('button', {name: /☑ したものを次月に回す/});
+const moveBtn = page.getByRole('button', {name: /次月に回す ▶/});
 assert.equal(await moveBtn.isDisabled(), true);
 await page.getByRole('checkbox', {name: '見本二様邸を選ぶ'}).check();
 await page.getByRole('checkbox', {name: '見本 花子様を選ぶ'}).check();
@@ -236,6 +236,26 @@ await page.getByRole('button', {name: '次の月'}).click();
 await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor();
 assert.deepEqual(await names(jutaku), ['見本一様邸', '見本二様邸']);
 log('☑ して次月に回すOK');
+// ◀ 前月に戻す（2026-12-03）：次の月で ☑ して戻すと前の月に出る。たしかめたら、もう一度次月に回して、このあとの確かめを同じにする
+const backBtn = page.getByRole('button', {name: /◀ 前月に戻す/});
+assert.equal(await backBtn.isDisabled(), true);
+await page.getByRole('checkbox', {name: '見本二様邸を選ぶ'}).check();
+await page.getByRole('checkbox', {name: '見本 花子様を選ぶ'}).check();
+assert.match(await backBtn.innerText(), /（2件）/);
+await backBtn.click();
+await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor({state: 'detached'});
+assert.deepEqual(await names(jutaku), ['見本一様邸']);
+await page.getByRole('button', {name: '前の月'}).click();
+await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor();
+assert.ok((await names(jutaku)).includes('見本二様邸'));
+await page.getByRole('checkbox', {name: '見本二様邸を選ぶ'}).check();
+await page.getByRole('checkbox', {name: '見本 花子様を選ぶ'}).check();
+await moveBtn.click();
+await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor({state: 'detached'});
+await page.getByRole('button', {name: '次の月'}).click();
+await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor();
+assert.deepEqual(await names(jutaku), ['見本一様邸', '見本二様邸']);
+log('☑ して前月に戻すOK');
 
 // 読み直しても残る（住宅改修は様邸に、特定福祉用具はこのアプリの設定に覚える）
 await page.waitForTimeout(1200);
