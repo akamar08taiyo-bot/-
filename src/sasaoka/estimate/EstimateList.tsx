@@ -329,7 +329,10 @@ export function EstimateList({
   goMaterials,
   onBack,
   onImported,
+  onInvoice,
 }: {
+  // 「🧾 請求書（一覧）を作る」：工務店請求書の画面（その月の請求書に入れた様邸の一覧と御請求書）へ
+  onInvoice?: (month: string) => void;
   data: AppData;
   update: Update;
   month: string;
@@ -374,6 +377,8 @@ export function EstimateList({
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   useEffect(() => setChecked(new Set()), [month, query]);
   const allChecked = shown.length > 0 && shown.every(({job}) => checked.has(job.id));
+  // この月の請求書に入れた住宅改修の様邸の数（「🧾 請求書（一覧）を作る」）
+  const invoiceCount = data.jobs.filter((j) => j.shikiri && hasEstimateRows(j) && j.month === month && !j.trashedAt).length;
   const toggle = (id: string) =>
     setChecked((c) => {
       const next = new Set(c);
@@ -443,6 +448,17 @@ export function EstimateList({
           title={DEMO ? '申請書の Excel（.xlsx）を取り込む' : '見積書・申請書・理由書の Excel（.xlsx）を、まとめて選ぶかドロップして一度に取り込む（同じ方のものは1つの様邸に入ります）'}
         />
         {docs.element}
+        {!DEMO && onInvoice && (
+          <Btn
+            color="white"
+            disabled={invoiceCount === 0}
+            onClick={() => onInvoice(month)}
+            title={`請求書の欄にチェックした住宅改修の様邸（${monthLabel(month)}分）を一覧にした御請求書`}
+            className="border-blue-300 text-[#0c315e]"
+          >
+            🧾 請求書（一覧）を作る{invoiceCount > 0 ? `（${invoiceCount}件）` : ''}
+          </Btn>
+        )}
         <TextInput value={query} onChange={setQuery} placeholder="お客様名・住所で探す" title="すべての月から探します" className="ml-auto w-44 min-w-[10.5rem] max-w-[20rem] flex-1 text-base" aria-label={DEMO ? '申請書を探す' : '見積書を探す'} />
       </div>
       {checked.size > 0 && (
@@ -472,6 +488,11 @@ export function EstimateList({
             <thead className="bg-emerald-50 text-sm text-emerald-900">
               <tr>
                 <th className="w-px whitespace-nowrap px-2 py-2 text-left">種類</th>
+                {!DEMO && (
+                  <th className="w-px whitespace-nowrap px-2 py-2 text-center" title={`${s.clientName || '工務店'}の請求書に入れる（住宅改修の見積書だけ）`}>
+                    請求書
+                  </th>
+                )}
                 <th className="w-8 px-2 py-2">
                   <input
                     type="checkbox"
@@ -520,6 +541,25 @@ export function EstimateList({
                         )}
                       </span>
                     </td>
+                    {/* 請求書に入れるか（住宅改修の見積書のある様邸だけ。ユーザーの指示「請求書にのせるか、載せないかのチェック欄を作成する。チェックしたら一覧形式で
+                        請求書を作れるようにする（住宅改修のみ）」2026-12-03）。見積書の上の「〇〇の請求書に入れる」と同じ（job.shikiri）。入れると請求する月は売上月 */}
+                    {!DEMO && (
+                      <td className="px-2 py-2 text-center" onClick={(e) => e.stopPropagation()}>
+                        {estimated && (
+                          <input
+                            type="checkbox"
+                            checked={job.shikiri}
+                            onChange={(e) => {
+                              const on = e.target.checked;
+                              update('jobs', (list) => list.map((j) => (j.id === job.id ? {...j, shikiri: on, ...(on ? {month: jutakuSalesMonth(j)} : {}), updatedAt: Date.now()} : j)));
+                            }}
+                            className="h-5 w-5 accent-blue-700 align-middle"
+                            aria-label="請求書に入れる"
+                            title={`${s.clientName || '工務店'}の請求書に入れる`}
+                          />
+                        )}
+                      </td>
+                    )}
                     <td className="px-2 py-2" onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" checked={checked.has(job.id)} onChange={() => toggle(job.id)} className="h-5 w-5 align-middle" aria-label="選ぶ" />
                     </td>
