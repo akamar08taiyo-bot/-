@@ -287,6 +287,9 @@ test('みやこ町：委任状（様式第6号。受領委任払い用）は設�
   // 前は1行下・小さい字で、下線は「所」の下だけだった）。ふつうの長さの住所は縮めない。氏名の下線も右の端まで
   const proxy = strFromU8(f[sheetPath(f, MIYAKO_PROXY.sheet)]);
   assert.match(proxy, /<mergeCell ref="V38:AN39"\/>/);
+  // 所在地の欄：住所（下ぞろえ）と電話番号のひとまとまりを欄の真ん中に、「所 在 地」も欄の真ん中に（ユーザーの指示「バランスの調整をおこなってください」2026-12-04。前は住所が欄の上に寄っていた）
+  assert.match(proxy, /<mergeCell ref="N8:V14"\/>/);
+  assert.equal(cellStyle(f, proxy, MIYAKO_PROXY.sellerAddress).vertical, 'bottom');
   assert.equal(cellStyle(f, proxy, MIYAKO_PROXY.address).size, 10.5);
   const sOf = (ref: string) => new RegExp(`<c r="${ref}"[^>]*\\ss="(\\d+)"`).exec(proxy)?.[1];
   for (const ref of ['U39', 'AN39', 'U43', 'AN43']) assert.equal(sOf(ref), sOf('P39'), ref);
