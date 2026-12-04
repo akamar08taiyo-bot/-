@@ -149,6 +149,8 @@ export type Settings = {
   entrustRegNo?: string;
   // 申請書だけほかの営業所にするとき（大分市は大分営業所など。shinseiOffice.ts）のその営業所の事業者番号（営業所の名前 → 10けた）。前の設定にはないので省略可
   providerNos?: Record<string, string>;
+  // 営業所ごとに設定で直した所長・〒・住所・電話・FAX（ポータルで別の営業所を選んで開いたときに覚えておき、戻ったら戻す。2026-12-03）。前の設定にはないので省略可
+  officeInfos?: Record<string, Partial<Pick<Settings, 'manager' | 'postal' | 'address' | 'tel' | 'fax'>>>;
   staffList: string[]; // 担当者の候補（フルネーム）
   suppliers: string[]; // 仕入先の候補
   discountRate: number; // 割引率の初期値（20 ＝ 定価の2割引き）

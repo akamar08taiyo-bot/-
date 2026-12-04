@@ -207,6 +207,12 @@ export const itemAmount = (i: EstimateItem, round = false): number => {
   const a = (i.qty ?? 0) * (i.price ?? 0);
   return round ? Math.round(a) : a;
 };
+/** 金額を決めて渡された行で、数量×単価（の丸め）と合わないもの（Excel では式でなく金額を書く） */
+const amountFixed = (i: EstimateItem, round = false): boolean => {
+  if (i.heading || i.amount === undefined) return false;
+  const a = (i.qty ?? 0) * (i.price ?? 0);
+  return Math.abs(i.amount - (round ? Math.round(a) : a)) > 1e-6;
+};
 /** 浮動小数のずれ（1234.4999999 など）を除いてから丸める */
 const clean = (x: number) => Math.round(x * 1e6) / 1e6;
 const roundBy = (floor: boolean, x: number) => (floor ? Math.floor(clean(x)) : Math.round(clean(x)));
@@ -332,6 +338,9 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
     put(`K${r}`, i.note ?? '');
     const amount = itemAmount(i, doc.roundAmount);
     xml = setFormula(xml, `I${r}`, amountF(r), amount || '', amountStyle);
+    // 金額を決めて渡された行（販売受注簿で打った合計金額など）で、数量×単価と合わないときは式でなく金額を書く。
+    // 式のままだと Excel が開いたときに計算し直して、印刷・受注簿と金額がずれた（2026-12-03 のデバッグ）
+    if (amountFixed(i, doc.roundAmount)) put(`I${r}`, amount);
     // 単価・金額に小数があるときは小数2けたまで出す（原本の #,##0 だと 99.5 が 100 に見えた）
     for (const [c, n] of [['H', i.price ?? 0], ['I', amount]] as [string, number][]) {
       if (Number.isInteger(Math.round(n * 1e6) / 1e6)) continue;
@@ -408,7 +417,16 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
   const lineTax = (crit: string, rate: string) => blocks.map(([a, b]) => `SUMPRODUCT(($J$${a}:$J$${b}=${crit})*${fn}($F$${a}:$F$${b}*$H$${a}:$H$${b}*${rate},0))`).join('+');
   const tot = docTotals(doc);
   const has8 = lay.items.some((_, k) => !doc.items[k].heading && doc.items[k].rate === '8%');
-  if (mode === 'lineFloor' || mode === 'lineRound') {
+  // 行の金額・消費税を決めて渡された行があるときは、行ごとの消費税は式（数量×単価×税率）で出せないので答えを書く
+  const taxFixed = lay.items.some((_, k) => {
+    const i = doc.items[k];
+    return !i.heading && (amountFixed(i, doc.roundAmount) || (i.tax !== undefined && i.tax !== itemTax({...i, tax: undefined, amount: undefined}, mode, doc.roundAmount)));
+  });
+  if ((mode === 'lineFloor' || mode === 'lineRound') && taxFixed) {
+    put('E47', tot.tax['0.1']);
+    if (has8) put('E48', tot.tax['0.08']);
+    put('E49', tot.tax['軽減税率8%']);
+  } else if (mode === 'lineFloor' || mode === 'lineRound') {
     xml = setFormula(xml, 'E47', lineTax('$A$53', '0.1'), tot.tax['0.1'], undefined);
     if (has8) xml = setFormula(xml, 'E48', lineTax('$A$54', '0.08'), tot.tax['0.08'], undefined);
     xml = setFormula(xml, 'E49', lineTax('$A$55', '0.08'), tot.tax['軽減税率8%'], undefined);

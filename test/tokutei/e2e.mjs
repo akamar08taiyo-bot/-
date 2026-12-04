@@ -474,7 +474,7 @@ try {
     const at = (ref) => readCell(f, '支給申請書', ref);
     assert.equal(at('AK3'), '\u3000□償還\u3000\u3000■受領委任');
     assert.equal(at('I5'), '山田 花子');
-    assert.match(at('A12'), /シャワーベンチ FSフィット/);
+    assert.equal(at('A12'), 'シャワーチェア'); // 大分市は品目名だけ（d83e91c）
     assert.equal(at('I20'), '太陽シルバーサービス㈱　大分営業所');
     assert.equal(['AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ', 'AR', 'AS', 'AT'].map((c) => at(`${c}20`)).join(''), '4000000004');
     assert.equal(readCell(f, '委任状', 'C6'), '大分県大分市見本町1-2-3');

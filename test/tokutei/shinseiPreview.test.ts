@@ -108,7 +108,8 @@ test('プレビュー：書き込むシートごとに1枚（行橋市・苅田�
     for (const p of pages) assert.ok(p.width > 400 && (p.height > 600 || p.sheet === '支給申請書（裏）') && p.texts.length > 5 && p.lines.length > (p.sheet === '請求書' ? 3 : 5), `${key} ${p.sheet} ${p.width}×${p.height}`);
     const first = textOf(pages[0]);
     assert.ok(first.includes('見本 花子') && first.includes('ミホン ハナコ'), key);
-    assert.ok((key === 'kitakyushu' ? textOf(pages[2]) : first).includes('シャワーチェア 見本A'), key);
+    // 大分市は品目名だけ（d83e91c「大分市の特定福祉用具申請書は品目名だけを転記する」）
+    assert.ok((key === 'kitakyushu' ? textOf(pages[2]) : first).includes(key === 'oita' ? 'シャワーチェア' : 'シャワーチェア 見本A'), key);
   }
   // 丸で囲む欄（性別・元号）は、丸と同じ位置に1文字ずつ。丸の図形もある
   const yk = shinseiPreview(template('yukuhashi'), SHINSEI.yukuhashi, shinseiValues(sale(), S))[0];
