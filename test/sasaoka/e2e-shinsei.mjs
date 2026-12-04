@@ -712,6 +712,25 @@ const noteGroup = (no, name) => photoBoard.getByRole('group', {name: `${no}${nam
 assert.match(await noteGroup('①', '玄関').innerText(), /自動\s*手すり　L=600mm H=800mm\n/);
 assert.doesNotMatch(await noteGroup('①', '玄関').innerText(), /手すりの取り付け/);
 assert.doesNotMatch(await noteGroup('②', 'トイレ').innerText(), /自動/); // 長さを入れていない手すりは自動の文なし
+// 写真に書く内容は写真の左の欄（見出し・◀ ▶ の下）。そこで長さ・ベースプレート・高さ・そのほかも直せる（申請書の改修の内容と同じ値。
+// ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04）
+{
+  const g = noteGroup('①', '玄関');
+  const photoBtn = photoBoard.getByRole('button', {name: '①玄関 改修前', exact: true});
+  const [gb, pb] = [await g.boundingBox(), await photoBtn.boundingBox()];
+  assert.ok(gb && pb && gb.x + gb.width <= pb.x + 1, `写真の左 ${JSON.stringify([gb, pb])}`);
+  const len = g.getByLabel('写真の欄 玄関 長さ（mm）');
+  assert.equal(await len.inputValue(), '600');
+  await len.fill('900');
+  await page.waitForFunction(() => [...document.querySelectorAll('[role="group"]')].some((e) => e.getAttribute('aria-label')?.endsWith('玄関 改修前の写真に書く内容') && /L=900mm H=800mm/.test(e.textContent ?? '')));
+  // 申請書の改修の内容の欄（長さ）も同じ値
+  assert.equal(await page.locator('[data-place] input[aria-label="長さ（mm）"]').first().inputValue(), '900');
+  await len.fill('600');
+  await page.waitForFunction(() => [...document.querySelectorAll('[role="group"]')].some((e) => e.getAttribute('aria-label')?.endsWith('玄関 改修前の写真に書く内容') && /L=600mm H=800mm/.test(e.textContent ?? '')));
+  assert.equal(await g.getByLabel('写真の欄 玄関 高さ（mm）').inputValue(), '800');
+  await page.screenshot({path: path.join(outDir, 'shinsei-photo-dims.png')});
+}
+log('写真に書く内容は写真の左・そこで長さなども直せる（申請書と同じ値）OK');
 await photoBoard.getByLabel('②トイレ 改修前の写真に書く内容の追加').fill('ベースプレート　L=800mm');
 const p2 = pageOf('住改・写真②');
 const p1n = pageOf('住改・写真 ①');
@@ -802,7 +821,10 @@ const dragCard = async (from, toName, shot = '') => {
   const b = await to.boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, {steps: 12});
+  // 写真の左に「写真に書く内容」を置いて箇所が縦に長くなったので、重ねる先は画面に見えている所の真ん中
+  const vh = page.viewportSize().height;
+  const top = Math.max(b.y, 0), bottom = Math.min(b.y + b.height, vh);
+  await page.mouse.move(b.x + b.width * 0.75, (top + bottom) / 2, {steps: 12});
   if (toName) assert.ok(await to.evaluate((el) => el.className.includes('ring-emerald-500')), '重ねている箇所が分からない');
   if (shot) await photoBoard.screenshot({path: path.join(outDir, shot)});
   await page.mouse.up();
@@ -1027,10 +1049,17 @@ const cdp = await tab.newCDPSession(ipad);
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y], id) => ({x, y, id, radiusX: 4, radiusY: 4, force: 1}))});
 /** 指1本でドラッグする（hold：押してから動かすまで待つミリ秒。重ねた所で少し止めてから離す。勢いよく離すと、次に押したのが「止める」扱いになって押せない） */
 const fingerDrag = async (from, to, hold = 0) => {
-  await to.evaluate((el) => el.scrollIntoView({block: 'center'})); // 画面の端（近づけるとスクロールする）から離しておく
+  // つかむ所と重ねる先の間を画面の真ん中に（画面の端に近づけるとスクロールするので、どちらも端から離しておく）
   await from.scrollIntoViewIfNeeded();
+  const [a0, b0] = [await from.boundingBox(), await to.boundingBox()];
+  const mid = (a0.y + a0.height / 2 + b0.y + b0.height / 2) / 2;
+  await ipad.evaluate((dy) => window.scrollBy(0, dy), mid - ipad.viewportSize().height / 2);
+  await ipad.waitForTimeout(50);
   const [a, b] = [await from.boundingBox(), await to.boundingBox()];
-  const [sx, sy, ex, ey] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
+  // 重ねる先は画面に見えている所の真ん中（箇所は「写真に書く内容」の分だけ縦に長い）
+  const vh = ipad.viewportSize().height, top = Math.max(b.y, 0), bottom = Math.min(b.y + b.height, vh);
+  // つかむ所は下の方（写真の真ん中には ✏️・↻ のボタンがある）
+  const [sx, sy, ex, ey] = [a.x + a.width / 2, a.y + a.height * 0.85, b.x + b.width * 0.75, (top + bottom) / 2];
   await touch('touchStart', [[sx, sy]]);
   if (hold) await ipad.waitForTimeout(hold);
   for (let i = 1; i <= 12; i++) await touch('touchMove', [[sx + ((ex - sx) * i) / 12, sy + ((ey - sy) * i) / 12]]);

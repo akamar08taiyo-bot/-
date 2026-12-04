@@ -247,6 +247,8 @@ export function ShinseiEditor({
   // 写真：写真番号の箇所の改修前・改修後（写真の欄・プレビューの写真貼付用紙で、ドロップ・選ぶ・入れ替える）
   const sheetNos = useMemo(() => (template && map ? new Set(photoSheets(template, map).keys()) : null), [template, map]);
   const photoActions = usePhotoActions(job, setJob, s);
+  // 写真の欄の左の寸法（申請書の改修の内容と同じ直し方。PhotoDims）
+  const placeEdit = placeEditing(setJob, canImportOitaEstimate(s.officeName, insurer || ''), data.materials);
   const photoList = photoPlaces(job, s);
   const photoUrls = usePhotoUrls(photoList.flatMap(({place}) => [place.photos?.before ?? '', place.photos?.after ?? '']));
   const photoInput = useRef<HTMLInputElement>(null);
@@ -735,7 +737,19 @@ export function ShinseiEditor({
                 if (files.length) void planActions.put(files);
               }}
             />
-            <PhotoBoard job={job} rates={s} sheetNos={sheetNos} dates={!!map?.sheets.some((x) => x.photoPlace?.dates)} actions={photoActions} onPick={pickPhoto} onAdd={addPhotos} onDropFiles={dropPhotos} onMark={setMarking} paperSize={paperSize} />
+            <PhotoBoard
+              job={job}
+              rates={s}
+              sheetNos={sheetNos}
+              dates={!!map?.sheets.some((x) => x.photoPlace?.dates)}
+              actions={photoActions}
+              onPick={pickPhoto}
+              onAdd={addPhotos}
+              onDropFiles={dropPhotos}
+              onMark={setMarking}
+              paperSize={paperSize}
+              dimsFor={(place) => <PhotoDims p={place} edit={placeEdit} />}
+            />
             <PhotoOrderDialog ordering={photoActions.ordering} />
             {marking && markPlace && markPhoto && (
               <PhotoMarkEditor
@@ -875,7 +889,10 @@ function Dim({
   auto,
   onClear,
   onChange,
+  compact = false,
 }: {
+  /** 写真の欄の左のせまい所（見出しを上に、欄をせまく。PhotoDims） */
+  compact?: boolean | string; // 文字なら、欄の名前の頭に付ける（箇所の名前。申請書の欄と名前が重ならないように）
   label: string;
   value: string;
   placeholder: string;
@@ -914,9 +931,11 @@ function Dim({
   // 長さの欄（wide）は 2本の「600×1800」まで入る 8rem（前の 7rem は最後の字が欄に隠れた。2026-11-03 の全体のデバッグ）。
   // mm を付けて見せる長い長さ（「600mm×1800mm×900mm」）は字の数に合わせて広げる
   return (
-    <label className="inline-flex items-center gap-1 whitespace-nowrap">
-      {label}
-      {optional && <span className="-ml-0.5 text-[11px] text-slate-400">（任意）</span>}
+    <label className={compact ? 'grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-center gap-x-1 text-[11px] leading-tight text-slate-600' : 'inline-flex items-center gap-1 whitespace-nowrap'}>
+      <span className={compact ? 'whitespace-nowrap' : 'contents'}>
+        {label}
+        {optional && <span className={compact ? 'block text-[10px] text-slate-400' : '-ml-0.5 text-[11px] text-slate-400'}>（任意）</span>}
+      </span>
       <TextInput
         value={shown}
         onFocus={() => {
@@ -940,10 +959,10 @@ function Dim({
         }}
         inputMode={wide ? undefined : 'numeric'}
         placeholder={placeholder}
-        className={`${wide ? 'w-32' : 'w-16'} text-right ${missing ? 'bg-amber-50' : ''}`}
+        className={`${compact ? '!h-8 w-full min-w-0 !text-sm' : wide ? 'w-32' : 'w-16'} text-right ${missing ? 'bg-amber-50' : ''}`}
         ref={box}
-        style={fitW > 128 ? {width: fitW} : undefined}
-        aria-label={`${label}（mm）`}
+        style={!compact && fitW > 128 ? {width: fitW} : undefined}
+        aria-label={`${compact ? `写真の欄 ${compact === true ? '' : compact}` : ''}${label}（mm）`}
         autoFocus={autoFocus}
         data-nav
         data-dim
@@ -954,6 +973,50 @@ function Dim({
 }
 
 let dimCanvas: HTMLCanvasElement | undefined; // 長さの欄の字の幅を測る
+
+/**
+ * 写真の欄の左の「写真に書く内容」の寸法（ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04）。
+ * 申請書の改修の内容の欄と同じ値・同じ直し方（placeEditing。見積書への連動も同じ）。手すりは長さ・ベースプレート・高さ（任意）、段差の解消は幅・奥行・高さ、どれも「そのほか」
+ */
+function PhotoDims({p, edit}: {p: Place; edit: ReturnType<typeof placeEditing>}) {
+  const {setPlace, setDim, clearLength, setPlate} = edit;
+  const who = `${p.name || '改修場所'} `;
+  const dim = (key: keyof PlaceDims, label: string, optional = false) => (
+    <Dim compact={who} label={label} value={p.dims?.[key] ?? ''} placeholder="" wide={false} optional={optional} onChange={(v) => setDim(p.id, key, v)} />
+  );
+  return (
+    <div className="grid gap-1" role="group" aria-label="寸法">
+      {p.kind === 1 && (
+        <>
+          <Dim
+            compact={who}
+            label="長さ"
+            value={p.dims?.l ?? ''}
+            auto={autoLength(p)}
+            placeholder=""
+            wide
+            missing={!p.dims?.l?.trim() && !autoLength(p)}
+            onClear={(start, manual) => (manual ? setDim(p.id, 'l', start) : clearLength(p.id, start))}
+            onChange={(v) => setDim(p.id, 'l', v)}
+          />
+          <Dim compact={who} label="ベースプレート" value={p.plateLength ?? ''} placeholder="" wide onChange={(v) => setPlate(p.id, v)} />
+          {dim('h', '高さ', true)}
+        </>
+      )}
+      {p.kind === 2 && (
+        <>
+          {dim('w', '幅')}
+          {dim('d', '奥行')}
+          {dim('h', '高さ')}
+        </>
+      )}
+      <label className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-x-1 text-[11px] text-slate-600">
+        そのほか
+        <TextInput value={p.shinseiText ?? ''} onChange={(t) => setPlace(p.id, (x) => ({...x, shinseiText: t}))} className="!h-8 w-full min-w-0 !text-sm" aria-label={`写真の欄 ${who}そのほか`} />
+      </label>
+    </div>
+  );
+}
 
 /**
  * 改修の内容：箇所ごとに 写真番号・改修場所・改修の種類と寸法。見積書の箇所と同じもの（ここで足した箇所は見積書にも出る。「見積書へ連動」を外すと出ない。
@@ -1344,12 +1407,11 @@ function PrimePick({info, setInfo, s, update}: {info: ShinseiInfo; setInfo: (pat
   );
 }
 
-function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: (j: Job) => Job) => void; s: Settings; insurer: Insurer; materials: Material[]}) {
-  const photos = photoNumbers(job, s);
-  // 申請書から見積書への連動（下の「見積書へ連動」。空なら連動する）。連動しないときは、申請書で入れたことを見積書の行に入れない（ユーザーの指示
-  // 「申請書を入力したら、見積もりへ連動する機能もオン、オフ切り替えできるようにする」2026-11-11）。見積書から外した箇所（`offEstimate`）も入れない
-  const externalEstimate = canImportOitaEstimate(s.officeName, insurer);
-  const linked = !externalEstimate && job.shinseiLink !== false;
+/**
+ * 箇所の寸法（長さ・高さ・ベースプレートなど）を直す部品。申請書の「改修の内容」の欄（WorksEditor）と、写真の欄の左の「写真に書く内容」（PhotoBoard の dimsFor）が
+ * 同じものを使う（ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04。どちらで直しても見積書への連動は同じ）
+ */
+function placeEditing(setJob: (fn: (j: Job) => Job) => void, externalEstimate: boolean, materials: Material[]) {
   // 見積書にまだ何も入れていない箇所は、改修の種類・手すりの種類・高さ・ベースプレートに合わせて見積書の空きの行（手すり・ブラケット・施工費など）を作り直す（`withSlots`）。
   // flow＝見積書に入れる箇所か（連動していて、見積書から外していない）
   const setPlace = (id: string, fn: (p: Place, flow: boolean) => Place) =>
@@ -1391,6 +1453,16 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
       const next: Place = v.trim() ? {...rest, plateLength: v} : rest;
       return flow ? withBrackets(x, placeFromDims(next), materials) : next;
     });
+  return {setPlace, setDim, clearLength, setPlate};
+}
+
+function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: (j: Job) => Job) => void; s: Settings; insurer: Insurer; materials: Material[]}) {
+  const photos = photoNumbers(job, s);
+  // 申請書から見積書への連動（下の「見積書へ連動」。空なら連動する）。連動しないときは、申請書で入れたことを見積書の行に入れない（ユーザーの指示
+  // 「申請書を入力したら、見積もりへ連動する機能もオン、オフ切り替えできるようにする」2026-11-11）。見積書から外した箇所（`offEstimate`）も入れない
+  const externalEstimate = canImportOitaEstimate(s.officeName, insurer);
+  const linked = !externalEstimate && job.shinseiLink !== false;
+  const {setPlace, setDim, clearLength, setPlate} = placeEditing(setJob, externalEstimate, materials);
   /**
    * 「＋ ベースプレート」：ベースプレートの長さの欄を開く（ユーザーの指示「ベースプレートをいれる場合は、追加ボタンを押して、長さの欄にベースプレートの正確な長さをいれる、
    * 入れたら、自動的に見積もりの方でも長さを汲み取り、見積金額に反映する」2026-11-02）。そのほかに「ベースプレート　1300mm」と打ってあれば、その長さを移す

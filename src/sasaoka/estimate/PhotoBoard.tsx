@@ -25,7 +25,7 @@
 // 箇所の中のボタンにいるときはその箇所の空いた枠）に貼る。枠を選んでいないときの Ctrl+V は、介護保険証の読み取り（CardReader.tsx）のまま
 
 import {useEffect, useRef, useState} from 'react';
-import type {DragEvent, PointerEvent as ReactPointerEvent} from 'react';
+import type {DragEvent, PointerEvent as ReactPointerEvent, ReactNode} from 'react';
 import type {EstimateRates} from '../calc.ts';
 import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToast} from '../components/ui.tsx';
 import {circled, photoNumbers, swapPhotoNumbers} from '../estimateForms.ts';
@@ -547,7 +547,10 @@ export function PhotoBoard({
   onDropFiles,
   onMark,
   paperSize,
+  dimsFor,
 }: {
+  // 写真の欄の左の「写真に書く内容」に出す寸法の欄（長さ・ベースプレート・高さなど。申請書の改修の内容と同じ値。ShinseiEditor.tsx の PhotoDims）
+  dimsFor?: (place: Place) => ReactNode;
   job: Job;
   rates: EstimateRates;
   sheetNos: Set<number> | null; // 原本に写真の用紙のある写真番号（読むまでは null）
@@ -844,7 +847,7 @@ export function PhotoBoard({
                 style={dragging && cardDrag ? {transform: `translate(${cardDrag.dx}px, ${cardDrag.dy}px)`, pointerEvents: 'none', WebkitTouchCallout: 'none'} : {WebkitTouchCallout: 'none'}}
               >
                 <div className="flex flex-col gap-1 @md:flex-row @md:items-start @md:gap-2">
-                  <div className="flex items-center gap-1 @md:w-28 @md:shrink-0 @md:flex-col @md:items-start @md:gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1 @md:w-48 @md:shrink-0 @md:flex-col @md:flex-nowrap @md:items-start @md:gap-1.5">
                     {/* 見出し：指でもすぐにつかめる（指で動かしてもページが動かないように touch-none） */}
                     <div
                       data-drag-handle
@@ -883,6 +886,31 @@ export function PhotoBoard({
                       >
                         ▶
                       </button>
+                    </div>
+                    {/* 写真に書く内容（寸法・追加）は左の欄（見出し・◀ ▶ の下）。ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04。
+                        前は写真の下。せまい箇所（@md より下）は写真の下のまま＝見出しの段の下に横いっぱい */}
+                    {/* 写真貼付用紙の改修前の写真の横（上）に書く内容：自動の文（改修の種類・寸法）と、手で足す行（ユーザーの指示「自動入力 手すり L=800mm H=600mm、
+                        追加 手入力 ベースプレート L=800mm」。改修前だけ＝工務店さんに見積もり依頼・内容を伝えるためのもの） */}
+                    <div data-no-drag className="mt-1.5 w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs" role="group" aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容`}>
+                      <div className="text-[11px] font-bold text-slate-600">改修前の写真に書く内容</div>
+                      {dimsFor && <div className="mt-1">{dimsFor(place)}</div>}
+                      {photoNoteAuto(place).length > 0 && (
+                        <div className="mt-0.5 text-slate-700">
+                          <span className="mr-1.5 text-[11px] text-slate-500">自動</span>
+                          {photoNoteAuto(place).join('　')}
+                        </div>
+                      )}
+                      <label className="mt-1 block text-[11px] text-slate-600">
+                        追加
+                        <textarea
+                          rows={2}
+                          value={place.photoNote ?? ''}
+                          onChange={(e) => actions.setNote(place.id, e.target.value)}
+                          placeholder="ベースプレート　L=800mm"
+                          className="mt-0.5 block w-full min-w-0 resize-y rounded border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-800"
+                          aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容の追加`}
+                        />
+                      </label>
                     </div>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1014,28 +1042,6 @@ export function PhotoBoard({
                           </div>
                         );
                       })}
-                    </div>
-                    {/* 写真貼付用紙の改修前の写真の横（上）に書く内容：自動の文（改修の種類・寸法）と、手で足す行（ユーザーの指示「自動入力 手すり L=800mm H=600mm、
-                        追加 手入力 ベースプレート L=800mm」。改修前だけ＝工務店さんに見積もり依頼・内容を伝えるためのもの） */}
-                    <div data-no-drag className="mt-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs" role="group" aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容`}>
-                      <div className="text-[11px] font-bold text-slate-600">改修前の写真に書く内容</div>
-                      {photoNoteAuto(place).length > 0 && (
-                        <div className="mt-0.5 text-slate-700">
-                          <span className="mr-1.5 text-[11px] text-slate-500">自動</span>
-                          {photoNoteAuto(place).join('　')}
-                        </div>
-                      )}
-                      <label className="mt-1 block text-[11px] text-slate-600">
-                        追加
-                        <textarea
-                          rows={2}
-                          value={place.photoNote ?? ''}
-                          onChange={(e) => actions.setNote(place.id, e.target.value)}
-                          placeholder="ベースプレート　L=800mm"
-                          className="mt-0.5 block w-full min-w-0 resize-y rounded border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-800"
-                          aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容の追加`}
-                        />
-                      </label>
                     </div>
                   </div>
                 </div>
