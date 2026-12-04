@@ -39,7 +39,17 @@ function loadLibs() {
 
 const millis = (v: Any): number => (v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : 0);
 
-async function authOf() {
+/** Realtime Database の部品（利用者の管理で、見積・提案書作成の承認の写しを書くときだけ読む。cloud/admin.ts） */
+let dbLib: Promise<Any> | null = null;
+export function loadDatabase(): Promise<Any> {
+  dbLib ??= import(/* @vite-ignore */ `${CDN}/firebase-database.js`).catch((e) => {
+    dbLib = null;
+    throw e;
+  });
+  return dbLib;
+}
+
+export async function authOf() {
   const {app: A, auth: Au, fs: F} = await loadLibs();
   const app = A.getApps().find((x: Any) => x.name === APP_NAME) ?? A.initializeApp(FIREBASE_CONFIG);
   const auth = Au.getAuth(app);

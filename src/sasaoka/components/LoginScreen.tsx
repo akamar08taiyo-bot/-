@@ -60,7 +60,15 @@ export function SyncButton({cloud, onOpen, open = false}: {cloud: Cloud; onOpen:
   const v = cloud.view;
   const off = v.state === 'off';
   const bad = v.state === 'error' || v.state === 'offline';
-  const label = off ? '☁ タブレットと同期する' : bad ? '☁ タブレットと同期できていません' : v.state === 'idle' ? cloudLabel(v).replace(/^☁ /, '☁ タブレットと') : '☁ タブレットと同期中…';
+  // ほかのタブで同期しているとき・つないでいるときも「同期中…」だと、止まって見えた（ユーザーの「タブレットと同期中」2026-12-04）。
+  // ようすごとの言葉（cloudLabel）にし、同期中は何枚目の写真かも出す
+  const label = off
+    ? '☁ タブレットと同期する'
+    : bad
+      ? '☁ タブレットと同期できていません'
+      : v.state === 'idle' || v.state === 'syncing'
+        ? cloudLabel(v).replace(/^☁ /, '☁ タブレットと')
+        : cloudLabel(v);
   return (
     <button
       type="button"

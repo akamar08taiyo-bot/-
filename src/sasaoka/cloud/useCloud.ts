@@ -9,6 +9,7 @@ import {CloudEngine, errorText, isOffline} from './engine.ts';
 import type {CloudState} from './engine.ts';
 import {cloudUser, connectFirestore, ensureKey, googleLogin, googleLogout, membership, personalSpace, readCheck, readKey, requestAccess, writeCheck} from './firestore.ts';
 import type {CloudUser, Membership} from './firestore.ts';
+import {isAdmin} from './admin.ts';
 import {allSources, clearCloudState, CLOUD_FROM, idbState, JUTAKU_DB, listSource, loadConfig, photoStore, saveConfig, TOKUTEI_DB} from './local.ts';
 
 /** 画面に出す同期のようす。off＝この端末は同期していない、waiting＝ほかのタブで同期している */
@@ -18,7 +19,7 @@ export type CloudView = {state: 'off' | 'waiting' | CloudState; at: number | nul
  * ログインと承認のようす（設定の欄で、合言葉の前に出す）。idle＝この端末ではまだ使っていない（Firebase を読まない）、checking＝確かめ中、out＝ログインしていない、
  * none＝ログインしたが申請していない、requested＝承認待ち、member＝使える（合言葉を入れて同期できる）、error＝確かめられない
  */
-export type CloudAccount = {status: 'idle' | 'checking' | 'out' | 'none' | 'requested' | 'member' | 'error'; user: CloudUser | null; branchName?: string};
+export type CloudAccount = {status: 'idle' | 'checking' | 'out' | 'none' | 'requested' | 'member' | 'error'; user: CloudUser | null; branchName?: string; admin?: boolean};
 
 /** 同期を始める前に見せる件数（クラウドの様邸・この端末の様邸） */
 export type CloudPlan = {remoteJobs: number; localJobs: number; commit: () => Promise<void>};
@@ -105,6 +106,8 @@ export function useCloud(enabled = true, gate = false) {
       else {
         const m: Membership = await membership(user.email);
         next = {status: m.state, user, branchName: m.branchName};
+        // 管理者なら上の帯に「👥 利用者の管理」を出す（ユーザーの指示「利用者の管理はここにも出す」2026-12-04）
+        if (await isAdmin(user.email)) next.admin = true;
       }
       setMemberMark(next.status === 'member' && next.user ? next.user.email : null);
     } catch {

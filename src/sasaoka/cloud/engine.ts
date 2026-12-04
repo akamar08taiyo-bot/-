@@ -163,7 +163,7 @@ export class CloudEngine {
   private run<T>(fn: () => Promise<T>): Promise<T> {
     const p = this.chain.then(async () => {
       this.busy++;
-      this.setStatus({state: 'syncing'});
+      this.setStatus(this.busy === 1 ? {state: 'syncing', message: ''} : {state: 'syncing'});
       try {
         return await fn();
       } finally {
@@ -338,8 +338,14 @@ export class CloudEngine {
     const refs = [...(await photoRefs())].filter((id) => PHOTO_ID.test(id));
     if (refs.length === 0) return;
     const have = await photos.ids();
+    // 何枚目かを画面に出す（初めて同期する端末は写真を全部送るので時間がかかる。「同期中…」のまま止まって見えないように。2026-12-04）
+    const todo = refs.filter((id) => have.has(id) && !this.uploaded.has(id));
+    let done = 0;
+    const progress = (verb: string, n: number) => n > 1 && this.setStatus({message: `写真を${verb} ${done}/${n}`});
     for (const id of refs) {
       if (!have.has(id) || this.uploaded.has(id)) continue;
+      progress('送っています', todo.length);
+      done++;
       if (!(await this.o.remote.hasPhoto(id))) {
         const p = await photos.get(id);
         if (!p) continue;
@@ -351,8 +357,12 @@ export class CloudEngine {
     }
     const got: string[] = [];
     const now = Date.now();
+    const want = refs.filter((id) => !have.has(id) && now - (this.photoTried.get(id) ?? 0) >= PHOTO_RETRY_MS);
+    done = 0;
     for (const id of refs) {
       if (have.has(id) || now - (this.photoTried.get(id) ?? 0) < PHOTO_RETRY_MS) continue;
+      progress('受け取っています', want.length);
+      done++;
       this.photoTried.set(id, now);
       const r = await this.o.remote.getPhoto(id);
       if (!r) continue;

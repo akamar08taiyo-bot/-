@@ -71,6 +71,17 @@ function dec(v) {
 const snapOf = (path, data) => ({id: path.split('/').pop(), exists: () => data != null, data: () => (data == null ? undefined : dec(data))});
 export const getDoc = async (ref) => snapOf(ref.path, (await call({op: 'get', path: ref.path})).data);
 export const setDoc = async (ref, data) => { await call({op: 'set', path: ref.path, data: enc(data)}); };
+export const deleteDoc = async (ref) => { await call({op: 'delete', path: ref.path}); };
+// まとめて書く（利用者の管理の承認：members に書いて申請を消す。cloud/admin.ts）
+export const writeBatch = () => {
+  const writes = [];
+  const deletes = [];
+  return {
+    set: (ref, data) => { writes.push({path: ref.path, data: enc(data)}); },
+    delete: (ref) => { deletes.push(ref.path); },
+    commit: async () => { await call({op: 'commit', reads: [], writes, deletes}); },
+  };
+};
 export const getCountFromServer = async (q) => { const n = await call({op: 'count', path: q.path, conds: enc(q.conds || [])}); return {data: () => ({count: n})}; };
 export async function runTransaction(_db, fn) {
   for (let i = 0; i < 20; i++) {
@@ -88,14 +99,20 @@ export async function runTransaction(_db, fn) {
 export function onSnapshot(q, next, error) {
   let stopped = false;
   let after = -1;
+  let last = '';
   const tick = async () => {
     if (stopped) return;
     try {
       const r = await call({op: 'query', path: q.path, conds: enc(q.conds || []), after});
-      if (after < 0 || r.docs.length) {
+      // 今ある全部（snap.docs。利用者の管理の一覧。消えたものも分かるように、全部の並びが変わったら知らせる）
+      const all = await call({op: 'query', path: q.path, conds: enc(q.conds || []), after: 0});
+      const key = all.docs.map((d) => d.path + ':' + JSON.stringify(d.data)).join('|');
+      if (after < 0 || r.docs.length || key !== last) {
         const changes = r.docs.map((d) => ({type: d.created > after || after < 0 ? 'added' : 'modified', doc: snapOf(d.path, d.data)}));
-        if (!stopped) next({docChanges: () => changes, size: changes.length});
+        const docs = all.docs.map((d) => snapOf(d.path, d.data));
+        if (!stopped) next({docChanges: () => changes, docs, size: docs.length});
       }
+      last = key;
       after = Math.max(after, r.rev);
     } catch (e) {
       if (!stopped) error && error(e);
@@ -105,6 +122,16 @@ export function onSnapshot(q, next, error) {
   tick();
   return () => { stopped = true; };
 }
+`;
+
+// Realtime Database（にせ。利用者の管理が見積・提案書作成の承認の写しを書く。cloud/admin.ts の mirrorMember）。中身はテストの state.rtdb
+const DATABASE = `
+const RPC = 'https://fake-firestore.invalid/rpc';
+const call = (body) => fetch(RPC, {method: 'POST', body: JSON.stringify(body)}).then((r) => r.json());
+export const getDatabase = () => ({});
+export const ref = (_db, path) => ({path});
+export const set = async (r, data) => { await call({op: 'rtdb', path: r.path, data}); };
+export const remove = async (r) => { await call({op: 'rtdb', path: r.path, data: null}); };
 `;
 
 /** 見本の Google のアカウント（テストでは承認済みにしておく） */
@@ -133,7 +160,7 @@ export function fakeCloud() {
     rev++;
     docs.set(path, {rev, created: old ? old.created : rev, data: stamp(data)});
   };
-  const state = {docs, offline: false, writes: 0};
+  const state = {docs, offline: false, writes: 0, rtdb: new Map()};
   state.handle = (body) => {
     if (state.offline) return {error: 'network offline', code: 'unavailable'};
     switch (body.op) {
@@ -153,9 +180,14 @@ export function fakeCloud() {
       case 'commit': {
         for (const [p, r] of body.reads) if ((docs.get(p)?.rev ?? 0) !== r) return {result: false};
         for (const w of body.writes) put(w.path, w.data);
+        for (const p of body.deletes || []) if (docs.delete(p)) rev++;
         state.writes += body.writes.length;
         return {result: true};
       }
+      case 'rtdb':
+        if (body.data == null) state.rtdb.delete(body.path);
+        else state.rtdb.set(body.path, body.data);
+        return {result: true};
       case 'query': {
         const found = [...docs].filter(([p, d]) => inColl(p, body.path) && d.rev > body.after && match(d.data, body.conds)).map(([p, d]) => ({path: p, created: d.created, data: d.data}));
         return {result: {rev, docs: found}};
@@ -168,7 +200,7 @@ export function fakeCloud() {
 
 /** コンテキストの gstatic の Firebase と RPC を、テストの中のクラウドへ */
 export async function useFakeFirebase(ctx, cloud) {
-  const js = {'firebase-app.js': APP, 'firebase-auth.js': AUTH, 'firebase-firestore.js': FIRESTORE};
+  const js = {'firebase-app.js': APP, 'firebase-auth.js': AUTH, 'firebase-firestore.js': FIRESTORE, 'firebase-database.js': DATABASE};
   await ctx.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z]+\.js)$/, (route) => {
     const name = /(firebase-[a-z]+\.js)$/.exec(route.request().url())[1];
     return route.fulfill({status: 200, contentType: 'application/javascript', headers: {'access-control-allow-origin': '*'}, body: js[name] ?? ''});

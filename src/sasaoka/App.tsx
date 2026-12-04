@@ -50,6 +50,7 @@ import {CloudBadge} from './components/CloudSection.tsx';
 import {canEnter, cloudEnabled, loginGateEnabled, useCloud} from './cloud/useCloud.ts';
 import type {Cloud} from './cloud/useCloud.ts';
 import {LoginScreen, SyncButton} from './components/LoginScreen.tsx';
+import {AdminButton, AdminPanel} from './components/AdminPanel.tsx';
 import {isTrashed, liveJobs} from './trash.ts';
 import {writeJutakuSalesSummary} from './salesPlan.ts';
 import type {Insurer, Job, Row} from './types.ts';
@@ -252,6 +253,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   const [receive, setReceive] = useState(readReceive);
   const [tab, setTab] = useState<MainTab>(receive ? 'estimate' : (initial.tab ?? start));
   const syncBackRef = useRef<MainTab | null>(null); // 同期のボタンで設定を開く前の画面
+  const [adminOpen, setAdminOpen] = useState(false); // 利用者の管理（管理者だけ。AdminPanel.tsx）
   const [estimateId, setEstimateId] = useState<string | null>(!receive && (initial.tab ?? start) === 'estimate' ? initial.job : null);
   const [invoiceId, setInvoiceId] = useState<string | null>((initial.tab ?? start) === 'invoice' ? initial.job : null);
   // 見積もり・申請書を作成する：最初の画面（新規作成・一覧から作成）か、月ごとの一覧か
@@ -559,7 +561,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
               </div>
             </div>
             {gateOn && (
-              <div className="flex flex-1 justify-center max-md:order-last max-md:basis-full">
+              <div className="flex flex-1 flex-wrap items-center justify-center gap-2 max-md:order-last max-md:basis-full">
                 {/* 押すと設定（同期）を開く。設定を開いているときにもう一度押すと、前の画面に戻る（ユーザーの指示「もう一回押すともとに戻るようにする」2026-12-04） */}
                 <SyncButton
                   cloud={cloud}
@@ -572,8 +574,11 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                     }
                   }}
                 />
+                {/* 管理者だけ：利用者の管理（ユーザーの指示「利用者の管理はここにも出す」2026-12-04） */}
+                {cloud.account.admin && cloud.account.user && <AdminButton onOpen={() => setAdminOpen(true)} />}
               </div>
             )}
+            {adminOpen && cloud.account.admin && cloud.account.user && <AdminPanel adminEmail={cloud.account.user.email} onClose={() => setAdminOpen(false)} />}
             <div className={`ml-auto flex flex-wrap items-center gap-3 text-[11px] ${theme.sub}`}>
               {store.saveError ? (
                 <span className="rounded bg-rose-100 px-2 py-1 font-bold text-rose-800">{store.saveError}</span>

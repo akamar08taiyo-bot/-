@@ -95,7 +95,7 @@ export function cloudLabel(v: CloudView): string {
     case 'starting':
       return '☁ つないでいます…';
     case 'syncing':
-      return '☁ 同期中…';
+      return `☁ 同期中…${v.message ? `（${v.message}）` : ''}`;
     case 'idle':
       return `☁ 同期済み${v.at ? ` ${hm(v.at)}` : ''}`;
     case 'offline':
