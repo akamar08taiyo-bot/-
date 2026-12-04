@@ -241,3 +241,13 @@ test('プレビュー：種目及び商品名の長い商品名は区切りの�
     assert.ok(page.texts.some((t) => /^パナソニックエイジフリー㈱\n/.test(t.runs.map((r) => r.text).join(''))), key);
   }
 });
+
+// ユーザーの指示「円がないので、円をつける。（みやこ町）」2026-12-04：申請書・支給申請書のプレビューの購入金額も「…円」
+test('みやこ町：プレビューの購入金額に「円」が付く（申請書・支給申請書）', () => {
+  const pages = shinseiPreview(template('miyako'), SHINSEI.miyako, shinseiValues(sale({insurer: 'miyako'}), S));
+  for (const sheet of ['福祉用具購入受領委任払申請書', '福祉用具支給申請(受領委任）']) {
+    const p = pages.find((x) => x.sheet === sheet);
+    assert.ok(p, sheet);
+    assert.match(textOf(p), /\d{1,3}(,\d{3})*円/, sheet);
+  }
+});

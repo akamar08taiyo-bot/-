@@ -403,6 +403,8 @@ function dateRow(iso: string, cells: {era: string; y: string; m: string; d: stri
 }
 
 const MIYAKO_ROWS = [12, 14, 16, 18];
+/** みやこ町の購入金額の表示形式（3けたごとのカンマのあとに「円」） */
+const MIYAKO_YEN = '#,##0"円"';
 const MIYAKO_PHOTOS = ['納品確認写真用紙', '納品確認写真用紙 (2)', '納品確認写真用紙 (3)', '納品確認写真用紙 (4)'];
 /** みやこ町の委任状（様式第6号）の欄：住宅改修の原本の「委任状」と同じ番地（受任者の所在地・電話・名称と代表者、保険給付額、委任者の住所） */
 export const MIYAKO_PROXY = {sheet: '委任状', sellerAddress: 'Z8', sellerTel: 'AF10', seller: 'Z17', benefit: 'M29', address: 'V39'} as const;
@@ -1108,6 +1110,8 @@ export const SHINSEI: Record<ShinseiKey, ShinseiForm> = {
           marks: [GENDER('AA7', v), {cell: 'I20', needles: ['有', '無'], pick: v.carePlan ? pick(['有', '無'], v.carePlan) : -1, after: '居宅サービス計画の届出'}],
           // 受領委任事業者の名称・所在地・電話と申請者の電話（支給申請書・内訳明細の事業者はこの欄を参照する式）
           office: ['N22', 'N23', 'N24', 'Y36'],
+          // 購入金額の後ろに「円」（原本の欄に円がない。ユーザーの指示「円がないので、円をつける。（みやこ町）」2026-12-04）。数のまま表示形式で付ける
+          formats: rowsOf('R', MIYAKO_ROWS).map((ref): [string, {numFmt: string}] => [ref, {numFmt: MIYAKO_YEN}]),
         },
         {
           sheet: '福祉用具支給申請(受領委任）',
@@ -1117,6 +1121,7 @@ export const SHINSEI: Record<ShinseiKey, ShinseiForm> = {
           fit: ['I4', 'I5', 'I9', 'Z9', ...rowsOf('V', MIYAKO_ROWS)],
           oneLine: [...rowsOf('B', MIYAKO_ROWS), ...rowsOf('I', MIYAKO_ROWS)],
           marks: [GENDER('AA7', v)],
+          formats: rowsOf('P', MIYAKO_ROWS).map((ref): [string, {numFmt: string}] => [ref, {numFmt: MIYAKO_YEN}]),
         },
         // 委任状（様式第6号（第9条関係）。介護保険福祉用具購入費及び住宅改修費に係る受領委任払い用。町のホームページの inin9.docx。
         // ユーザーがくださった様式 2026-11-17。前は住宅改修の一式にだけ入っていた）：住宅改修の原本の「委任状」のシートを写した。

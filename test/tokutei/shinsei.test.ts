@@ -256,6 +256,15 @@ test('みやこ町：承認申請書・支給申請書・写真の用紙（1枚�
   assert.ok(['H25', 'J25', 'M25', 'P25'].slice(1).every((r) => !/\d/.test(readCell(f, b, r) ?? ''))); // 日付は書かない（Excel で手入力。2026-10-28）
   assert.equal(cellFormula(f, b, 'AA14'), 'IF(福祉用具購入受領委任払申請書!Y14="","",福祉用具購入受領委任払申請書!Y14)');
   assert.equal(ellipseCount(f, b), 1);
+  // 購入金額の後ろに「円」（原本の欄に円がない。ユーザーの指示「円がないので、円をつける。（みやこ町）」2026-12-04）。数のまま表示形式で
+  const st = strFromU8(f['xl/styles.xml']);
+  const yen = /<numFmt numFmtId="(\d+)" formatCode="#,##0&quot;円&quot;"\/>/.exec(st)?.[1];
+  assert.ok(yen, '円の表示形式がない');
+  const xfs = [...st.split('<cellXfs')[1].matchAll(/<xf\b[\s\S]*?(?:\/>|<\/xf>)/g)].map((m) => m[0]);
+  for (const [sheet, ref] of [[a, 'R12'], [a, 'R14'], [b, 'P12'], [b, 'P14']]) {
+    const xml = strFromU8(f[sheetPath(f, sheet)]);
+    assert.match(xfs[Number(new RegExp(`<c r="${ref}"[^>]*\\ss="(\\d+)"`).exec(xml)?.[1] ?? 0)], new RegExp(`numFmtId="${yen}"`), `${sheet} ${ref}`);
+  }
   // 写真の用紙：商品の数だけ
   assert.equal(readCell(f, '納品確認写真用紙', 'J7'), 'シャワーチェア 見本A / SC-01');
   assert.equal(readCell(f, '納品確認写真用紙 (2)', 'Y5'), '0001234567');

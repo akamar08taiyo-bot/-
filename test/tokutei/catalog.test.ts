@@ -75,7 +75,8 @@ test('カタログから検索：ページの名前・ページの文字・品�
   assert.deepEqual(catalogMatches('浴槽台 安寿', texts), [at(44)]);
   // ページの品目（kind）でも探せる：シャワーベンチ・シャワーキャリーのページも「シャワーチェア」（2026-11-01）
   assert.deepEqual(catalogMatches('シャワーチェア', texts), [37, 40, 41, 48, 49, 50, 51].map(at));
-  assert.deepEqual(catalogMatches('多点杖', texts), [151, 152, 153, 154].map(at));
+  assert.deepEqual(catalogMatches('多点杖', texts), [151, 152, 153, 154, 155].map(at)); // p.155（多点杖・クラッチ。2026-12-04）
+  assert.deepEqual(catalogMatches('クラッチ', texts), [at(155)]);
   assert.deepEqual(catalogMatches('ポータブルトイレ 安寿', texts), [at(172), at(173), at(178), at(179)]);
   assert.deepEqual(catalogMatches('見つからない語', texts), []);
 });
@@ -106,6 +107,7 @@ test('カタログの PDF：ファイルがあり、品番を読める（pdf.js�
     152: ['ELB-G4BK', '261-W3003'],
     153: ['605500', '261-W2876'],
     154: ['261-W1257'],
+    155: ['AM19-WE10', '261-W2464'], // 多点杖・ロフストランド・クラッチ（2026-12-04）
     172: ['533-685', '261-T1072'],
     173: ['261-T1287'],
     174: ['8215', '261-T1155'], // ポータブルトイレ（さわやかあさひ）

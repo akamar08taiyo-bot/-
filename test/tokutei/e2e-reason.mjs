@@ -111,13 +111,15 @@ try {
         const ex = page.getByLabel('見本のシャワーチェアが必要な理由の文例');
         await ex.selectOption({index: 1});
         const picked = await reason.inputValue();
-        assert.ok(picked.startsWith('見本骨折の影響により、下肢筋力の低下により') || /^見本骨折の影響により、.{20,}/.test(picked), picked);
+        // 文例の「下肢筋力の低下により、」に「〜の影響による」でつなぐ（「により、により」と重ねない。2026-12-04）
+        assert.ok(picked.startsWith('見本骨折の影響による下肢筋力の低下により、'), picked);
+        assert.equal((picked.split('。')[0].match(/により/g) || []).length, 1, picked);
         await disease.fill('見本の左膝膝蓋骨折');
-        assert.equal(await reason.inputValue(), picked.replace('見本骨折の影響により、', '見本の左膝膝蓋骨折の影響により、'));
-        await page.locator('[aria-label="申請書のプレビュー"]').getByText(/見本の左膝膝蓋骨折の影響により/).first().waitFor({timeout: 5000});
+        assert.equal(await reason.inputValue(), picked.replace('見本骨折の影響による', '見本の左膝膝蓋骨折の影響による'));
+        await page.locator('[aria-label="申請書のプレビュー"]').getByText(/見本の左膝膝蓋骨折の影響による/).first().waitFor({timeout: 5000});
         await disease.fill('');
-        assert.equal(await reason.inputValue(), picked.replace('見本骨折の影響により、', ''));
-        log('疾患名（任意）：理由の頭に「〇〇の影響により、」・文例にも付く・直すと直る・消すと消える OK');
+        assert.equal(await reason.inputValue(), picked.replace('見本骨折の影響による', ''));
+        log('疾患名（任意）：理由の頭に「〇〇の影響により、」・文例には「〇〇の影響による下肢筋力の低下により、」とつなぐ・直すと直る・消すと消える OK');
       }
       await page.locator('textarea[aria-label$="が必要な理由"], input[aria-label$="が必要な理由"]').first().fill(REASON);
       await page.waitForTimeout(1500);

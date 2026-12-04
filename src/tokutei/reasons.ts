@@ -314,16 +314,38 @@ export function reasonExamples(category: string, sub: string, name = ''): Reason
 /** 前に同じ種目（細目）で書いた理由（新しい順・同じ文は1つ。文例と同じものは除く） */
 /**
  * 疾患名を理由に引用する頭の文（ユーザーの指示「任意で疾患名を入れる欄をつくる。疾患を引用する。例：左膝膝蓋骨折の影響により」2026-12-03）。
- * 疾患名が空なら ''
+ * 疾患名が空なら ''。理由の文が空のとき・文例のはじめが「〜により」でないときの形
  */
 export const diseasePrefix = (disease: string | undefined) => (disease?.trim() ? `${disease.trim()}の影響により、` : '');
-/** 理由の頭の疾患の文を外す（その疾患の頭の文で始まっているときだけ） */
+
+/**
+ * 疾患名を理由の頭につなぐ。文例はたいてい「下肢筋力の低下により、…」で始まるので、そのまま「〇〇の影響により、」を前に置くと
+ * 「〜により、〜により、」と重なって日本語が変になる（ユーザーの指示「疾患名をいれると、により、によりと元々入力してある、文例との日本語が変になるので修正する」2026-12-04）。
+ *  - 「加齢に伴う〜により」で始まる → 「〇〇の影響と加齢に伴う〜により、」
+ *  - 「〜の低下により」など、はじめの「により」までに「低下・障害・麻痺・痛み…」がある → 「〇〇の影響による下肢筋力の低下により、」
+ *  - それ以外（空・「により」で始まらない文）→ 「〇〇の影響により、」＋文
+ */
+export function joinDisease(disease: string | undefined, body: string): string {
+  const d = disease?.trim();
+  if (!d) return body;
+  const first = body.split('。')[0];
+  const at = first.indexOf('により');
+  if (at > 0 && at <= 40) {
+    if (body.startsWith('加齢に伴う')) return `${d}の影響と${body}`;
+    if (/低下|障害|麻痺|まひ|痛み|疼痛|拘縮|変形|しびれ|筋力|衰え/.test(first.slice(0, at))) return `${d}の影響による${body}`;
+  }
+  return diseasePrefix(d) + body;
+}
+
+/** 理由の頭の疾患の文を外す（joinDisease のどの形で始まっているときも） */
 export function withoutDisease(reason: string, disease: string | undefined): string {
-  const head = diseasePrefix(disease);
-  return head && reason.startsWith(head) ? reason.slice(head.length) : reason;
+  const d = disease?.trim();
+  if (!d) return reason;
+  for (const head of [`${d}の影響により、`, `${d}の影響と`, `${d}の影響による`]) if (reason.startsWith(head)) return reason.slice(head.length);
+  return reason;
 }
 /** 理由の頭を、前の疾患（before）の文から次の疾患（after）の文に入れかえる。疾患名を消すと頭の文も消える */
-export const withDisease = (reason: string, before: string | undefined, after: string | undefined) => diseasePrefix(after) + withoutDisease(reason, before);
+export const withDisease = (reason: string, before: string | undefined, after: string | undefined) => joinDisease(after, withoutDisease(reason, before));
 
 export function pastReasons(sales: Sale[], category: string, sub: string, exceptSaleId = ''): string[] {
   if (!category) return [];

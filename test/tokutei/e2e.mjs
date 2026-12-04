@@ -539,7 +539,7 @@ try {
     {timeout: 60000},
   );
   assert.deepEqual(await listedPages(), ['☑p.37 シャワーベンチ（安寿）', '☑p.44 浴槽台・浴槽手すり（安寿）', '☑p.45 浴槽手すり・バスボード（パナソニック）']);
-  await catPages.getByRole('button', {name: '＋ ほかのページ（23）'}).click();
+  await catPages.getByRole('button', {name: '＋ ほかのページ（24）'}).click();
   // いただいた全部のページ（26。シャワーキャリー・多点杖・ポータブルトイレも。ユーザーの指示「全て盛り込む」2026-11-01）
   assert.deepEqual(await listedPages(), [
     '☑p.37 シャワーベンチ（安寿）',
@@ -560,6 +560,7 @@ try {
     '□p.152 多点杖（かるがも・エルビスクワド・やわらGEL）',
     '□p.153 多点杖（やわらGEL・バンブーステッキ）',
     '□p.154 多点杖（アルミ4点杖・クオッドケイン）',
+    '□p.155 多点杖・クラッチ（テトラ・ケインα・S字クオッドケイン・ロフストランド）',
     '□p.172 家具調トイレ（安寿）',
     '□p.173 家具調トイレ セレクトS（安寿）',
     '□p.174 ポータブルトイレ（さわやかチェア・ラップポン・きらく）',
@@ -661,7 +662,7 @@ try {
   // 窓の中でも検索し直せる（空にすると全部のページ）。ページを押すとそのページ
   assert.equal(await viewer.getByRole('button', {name: '✕ 全部のページ'}).count(), 0); // 何も選んでいない欄から開いた窓は絞っていない
   await viewer.getByRole('searchbox', {name: 'カタログから検索'}).fill('');
-  assert.equal(await viewer.getByRole('group', {name: 'カタログのページ'}).getByRole('button', {name: /p\.\d+/}).count(), 26); // 2026-11-01 に歩行器の p.136・137、いただいた全部のページ（p.41〜51・151〜154・174・175）を足した
+  assert.equal(await viewer.getByRole('group', {name: 'カタログのページ'}).getByRole('button', {name: /p\.\d+/}).count(), 27); // 2026-11-01 に歩行器の p.136・137、いただいた全部のページ（p.41〜51・151〜154・174・175）を足した。2026-12-04 に p.155
   await viewerChips.filter({hasText: 'p.172'}).click();
   await page.waitForFunction(() => document.querySelector('[aria-label="カタログのページの絵"] img')?.getAttribute('alt') === 'p.172 家具調トイレ（安寿）', null, {timeout: 60000});
   // 拡大（＋）すると絵が窓より広くなり、窓の中でスクロールする
@@ -1117,7 +1118,7 @@ try {
   await page.locator('.print-overlay').getByRole('button', {name: '閉じる', exact: true}).click();
   await page.screenshot({path: `${out}/05h-product-search.png`});
   await viewerPages.getByRole('button', {name: '✕ 全部のページ'}).click();
-  assert.equal(await viewerPages.getByRole('button', {name: /^.+p\.\d+/}).count(), 26);
+  assert.equal(await viewerPages.getByRole('button', {name: /^.+p\.\d+/}).count(), 27);
   await searchViewer.getByRole('button', {name: 'カタログを閉じる'}).click();
   // 色が2つ以上ある商品は、商品名を押すと色が開く（ユーザーの指示「商品名も色が複数ある場合は、アコーディオン形式にして、商品名をおすと、色を選べるようにする」2026-11-02）
   // 色が1つだけの商品（p.40 のプレミアム）は、商品名を押すとすぐ入る（色は品番の下の「モカブラウン」。2026-11-03 から品番の下の名前も読む）

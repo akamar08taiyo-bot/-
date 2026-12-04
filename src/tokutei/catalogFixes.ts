@@ -167,6 +167,63 @@ export const CATALOG_FIXES: CatalogFix[] = [
   {page: 154, order: '261-W2280', expect: ['261-W2280'], variants: [{from: 0, label: 'ブラウン'}, {from: 0, label: 'ローズ赤'}, {from: 0, label: 'ダークグレー'}, {from: 0, label: 'すずらん'}, {from: 0, label: 'ツツジ青'}, {from: 0, label: 'コスモス青花'}]},
   // p.154 マグネシウム四点杖Neo：色は写真の横の「バーガンディ」だけ
   {page: 154, order: '261-W2917', expect: ['WB5324'], variants: [{from: 0, label: 'バーガンディ'}]},
+  // p.155（2026-12-04 に足したページ）。テトラ・ケインα：品番はなく、S と M で TAIS が分かれている（各¥）。色は青墨（p.154 のミディと同じ書き方）
+  {page: 155, order: '261-W2464', expect: ['261-W2464'], variants: [{from: 0, label: 'S 青墨', tais: '01105-000033'}, {from: 0, label: 'M 青墨', tais: '01105-000034'}]},
+  // p.155 MgクラッチII型（クローズドカフ）：品番はなく、右手用・左手用・両手用（TAIS は1つ。各¥）
+  {page: 155, order: '261-W1364', expect: ['261-W1364'], variants: [{from: 0, label: '右手用'}, {from: 0, label: '左手用'}, {from: 0, label: '両手用'}]},
+  // p.155 エルゴグリフクラッチ：品番（14-11-1 など）は色見本の下にしかない（各¥）。前は注文番号を品番にしていた
+  {
+    page: 155,
+    order: '261-W0938',
+    expect: ['261-W0938'],
+    variants: [
+      {from: 0, code: '14-11-1', label: 'ブラック（マット）'},
+      {from: 0, code: '14-12-1', label: 'ブリリアントレッド（メタリック）'},
+      {from: 0, code: '14-13-1', label: 'ブリリアントブルー（メタリック）'},
+      {from: 0, code: '14-20-1', label: 'ブリリアントターコイズ（メタリック）'},
+      {from: 0, code: '14-15-1', label: 'ラベンダー（マット）'},
+    ],
+  },
+  {
+    page: 155,
+    order: '261-W2858',
+    expect: ['261-W2858'],
+    variants: [
+      {from: 0, code: '14-11-2', label: 'ブラック'},
+      {from: 0, code: '14-12-2', label: 'ブリリアントレッド'},
+      {from: 0, code: '14-13-2', label: 'ブリリアントブルー'},
+      {from: 0, code: '14-20-2', label: 'ブリリアントターコイズ'},
+      {from: 0, code: '14-15-2', label: 'ラベンダー'},
+    ],
+  },
+  {
+    page: 155,
+    order: '261-W2864',
+    expect: ['261-W2864'],
+    variants: [
+      {from: 0, code: '14-9-2', label: 'ブリリアントブルー'},
+      {from: 0, code: '14-2-3', label: 'ピンク'},
+      {from: 0, code: '14-6-3', label: 'ターコイズ'},
+      {from: 0, code: '14-7-3', label: 'ブラック'},
+      {from: 0, code: '14-8-2', label: 'ブリリアントレッド'},
+      {from: 0, code: '14-22-2', label: 'ブリリアントターコイズ'},
+    ],
+  },
+  {
+    page: 155,
+    order: '261-W2915',
+    expect: ['261-W2915'],
+    variants: [
+      {from: 0, code: '14-8-1', label: 'ブリリアントレッド'},
+      {from: 0, code: '14-2-1', label: 'ピンク'},
+      {from: 0, code: '14-6-1', label: 'ターコイズ'},
+      {from: 0, code: '14-7-1', label: 'ブラック'},
+      {from: 0, code: '14-9-1', label: 'ブリリアントブルー'},
+      {from: 0, code: '14-22-1', label: 'ブリリアントターコイズ'},
+    ],
+  },
+  // p.155 ロフストランドクラッチ（マキテック）：品番 LC-S・LC-M と TAIS が S・M で分かれている（「TAIS/」と番号が2行に割れて読めなかった）。色はブラック
+  {page: 155, order: '261-W2916', expect: ['261-W2916'], variants: [{from: 0, code: 'LC-S', label: 'S ブラック', tais: '00690-000015'}, {from: 0, code: 'LC-M', label: 'M ブラック', tais: '00690-000016'}]},
   // p.174 さわやかチェア 泉II：「ブラウン」は 8253（肘掛け はね上げタイプ）の写真の横だけ（写真の横に色の名前のある品番だけに付ける。p.51・p.179 と同じ決まり）
   {page: 174, order: '261-T0666', expect: ['8252', '8253'], variants: [{from: 0, label: '標準 肘掛け 自在タイプ'}, {from: 1, label: '標準 肘掛け はね上げタイプ ブラウン'}]},
   // p.175 安寿 ポータブルトイレ ジャスピタ：色は写真の横の「ブラウン」だけ

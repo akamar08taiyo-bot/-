@@ -36,3 +36,20 @@ test('保存：疾患名は残る（空なら持たない）', () => {
   assert.equal(s.items[0].disease, '見本骨折');
   assert.equal('disease' in s.items[1], false);
 });
+
+// ユーザーの指示「疾患名をいれると、により、によりと元々入力してある、文例との日本語が変になるので修正する」2026-12-04
+test('文例が「〜により、」で始まるときは「により」を重ねない（〇〇の影響による〜により、／〇〇の影響と加齢に伴う〜により、）', () => {
+  const walk = '下肢筋力の低下により、屋内外の移動でふらつきがみられる。';
+  const age = '加齢に伴う筋力やバランス能力の低下により、歩行が不安定になっている。';
+  const a = withDisease(walk, undefined, '見本の病気');
+  assert.equal(a, `見本の病気の影響による${walk}`);
+  assert.equal((a.match(/により/g) || []).length, 1);
+  assert.equal(withDisease(age, undefined, '見本骨折'), `見本骨折の影響と${age}`);
+  // 直す・消すと、どの形でも入れかわる
+  assert.equal(withDisease(a, '見本の病気', '見本骨折'), `見本骨折の影響による${walk}`);
+  assert.equal(withDisease(a, '見本の病気', ''), walk);
+  assert.equal(withDisease(withDisease(age, undefined, '見本骨折'), '見本骨折', ''), age);
+  // 「により」で始まらない文例は前のとおり「〇〇の影響により、」
+  assert.equal(withDisease('自動排泄処理装置の使用により、介助の負担が減っている。', undefined, '見本骨折'), '見本骨折の影響により、自動排泄処理装置の使用により、介助の負担が減っている。');
+  assert.equal(withoutDisease(`見本骨折の影響による${walk}`, '見本骨折'), walk);
+});

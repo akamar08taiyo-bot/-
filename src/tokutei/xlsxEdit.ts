@@ -206,7 +206,7 @@ export function cellStyle(files: Files, xml: string, ref: string): CellStyle {
  * 書式（cellXfs の番号）の文字の大きさ（pt）・配置（alignment の XML）だけを替えた書式を足して、その番号を返す（同じものがあればそれ）。
  * 罫線・塗り・表示形式はもとの書式のまま
  */
-function variantStyle(files: Files, style: number, change: {pt?: number; alignment?: string; color?: string; numFmt?: number; fill?: string; edges?: {top?: string; bottom?: string}}): number {
+function variantStyle(files: Files, style: number, change: {pt?: number; alignment?: string; color?: string; numFmt?: number | string; fill?: string; edges?: {top?: string; bottom?: string}}): number {
   const {fonts, xfs} = styleParts(files);
   const xf = xfs[style];
   if (xf === undefined) return style;
@@ -279,8 +279,23 @@ function variantStyle(files: Files, style: number, change: {pt?: number; alignme
     next = /\sapplyFill=/.test(next) ? next.replace(/\sapplyFill="[^"]*"/, ' applyFill="1"') : next.replace(/^<xf\b/, '<xf applyFill="1"');
   }
   if (change.numFmt !== undefined) {
-    // 表示形式（組み込みの番号。3＝#,##0）
-    next = /\snumFmtId=/.test(next) ? next.replace(/\snumFmtId="\d+"/, ` numFmtId="${change.numFmt}"`) : next.replace(/^<xf\b/, `<xf numFmtId="${change.numFmt}"`);
+    // 表示形式（組み込みの番号。3＝#,##0）。字（'#,##0"円"' など）なら numFmts に足して、その番号（164 から）
+    let fmtId = change.numFmt;
+    if (typeof fmtId === 'string') {
+      const code = fmtId.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const fmts = [...xml.matchAll(/<numFmt\b[^>]*\/>/g)].map((m) => m[0]);
+      const same = fmts.find((f) => attrOf(f, 'formatCode') === code);
+      if (same) fmtId = numOf(attrOf(same, 'numFmtId'), 0);
+      else {
+        fmtId = Math.max(163, ...fmts.map((f) => numOf(attrOf(f, 'numFmtId'), 0))) + 1;
+        const tag = `<numFmt numFmtId="${fmtId}" formatCode="${code}"/>`;
+        if (/<numFmts\b/.test(xml)) {
+          xml = xml.replace('</numFmts>', `${tag}</numFmts>`);
+          count('numFmts', fmts.length + 1);
+        } else xml = xml.replace(/(<styleSheet\b[^>]*>)/, `$1<numFmts count="1">${tag}</numFmts>`);
+      }
+    }
+    next = /\snumFmtId=/.test(next) ? next.replace(/\snumFmtId="\d+"/, ` numFmtId="${fmtId}"`) : next.replace(/^<xf\b/, `<xf numFmtId="${fmtId}"`);
     next = /\sapplyNumberFormat=/.test(next) ? next.replace(/\sapplyNumberFormat="[^"]*"/, ' applyNumberFormat="1"') : next.replace(/^<xf\b/, '<xf applyNumberFormat="1"');
   }
   if (change.alignment !== undefined) {
@@ -316,7 +331,7 @@ export const sizeStyle = (files: Files, style: number, pt: number): number => va
  * numFmt＝表示形式（組み込みの番号。福岡市の購入金額は原本が「標準」なので 3＝#,##0 にする。記載例と同じ）、
  * color＝字の色（rgb。福岡市の原本は書く欄の字が様式と同じ色の所があるので、記載例と同じ黒に）
  */
-export function formatCell(files: Files, sheet: string, ref: string, change: {wrap?: boolean; numFmt?: number; color?: string; center?: boolean}): void {
+export function formatCell(files: Files, sheet: string, ref: string, change: {wrap?: boolean; numFmt?: number | string; color?: string; center?: boolean}): void {
   const path = sheetPath(files, sheet);
   const xml = strFromU8(files[path]);
   const found = cellRe(ref).exec(xml);

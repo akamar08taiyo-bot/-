@@ -239,7 +239,9 @@ test('商品検索：種目・項目名・メーカーで絞る（のばす音�
   assert.ok(yu.items.length > 0 && yu.items.every((p) => looseKey(p.name).includes(looseKey('ユクリア'))));
   assert.deepEqual(catalogPagesOf(catalogFilter(all, item('入浴補助用具', 'シャワーキャリー', '')).items), [48, 49, 50, 51]);
   // 四点杖（多点杖）・ラップポン（ポータブルトイレ）
-  assert.deepEqual(catalogPagesOf(catalogFilter(all, item('', '多点杖', '')).items), [151, 152, 153, 154]);
+  assert.deepEqual(catalogPagesOf(catalogFilter(all, item('', '多点杖', '')).items), [151, 152, 153, 154, 155]);
+  // ロフストランド・クラッチは p.155 だけ（松葉杖・白杖は入れない。2026-12-04）
+  assert.deepEqual(catalogPagesOf(catalogFilter(all, item('', 'ロフストランド・クラッチ', '')).items), [155]);
   assert.deepEqual(catalogPagesOf(catalogFilter(all, item('', 'ラップポン', '')).items), [174, 175]);
   // 種目が空でも、項目名から種目を推し量る（ポータブルトイレ → 腰掛便座）。介護保険の対象（種目のある商品）だけ
   const toilets = catalogFilter(all, item('', 'ポータブルトイレ', ''));
