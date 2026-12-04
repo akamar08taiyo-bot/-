@@ -234,15 +234,23 @@ const natural = (img) =>
   }, null, {timeout: 15000});
   // 3枚は、1枚目を左に大きく・2枚目と3枚目を右に縦（ユーザーの指示「3枚目以降貼り付けた場合は、1枚は左、2枚目3枚目は、右に縦2列」2026-12-04）
   {
-    const rects = await page.evaluate(async () => {
-      const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
-      const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
-      const jobs = await new Promise((res) => {
-        const g = db.transaction('kv').objectStore('kv').get('jobs');
-        g.onsuccess = () => res(g.result);
+    // 並べ終わって保存されるまで待つ（上の waitForFunction は中が async なので、待たずに進むことがある）
+    const read = () =>
+      page.evaluate(async () => {
+        const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
+        const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
+        const jobs = await new Promise((res) => {
+          const g = db.transaction('kv').objectStore('kv').get('jobs');
+          g.onsuccess = () => res(g.result);
+        });
+        return jobs.find((x) => x.customer.includes('山田')).places.find((q) => q.name === 'トイレ').photoTiles?.after?.rects ?? [];
       });
-      return jobs.find((x) => x.customer.includes('山田')).places.find((q) => q.name === 'トイレ').photoTiles.after.rects;
-    });
+    let rects = [];
+    for (let i = 0; i < 60 && rects.length !== 3; i++) {
+      rects = await read();
+      if (rects.length !== 3) await page.waitForTimeout(250);
+    }
+    assert.equal(rects.length, 3, `3枚並べた ${JSON.stringify(rects)}`);
     const [m, a, b] = rects.map(([x, y, w, h]) => ({x, y, w, h})); // [x, y, w, h]（並べた絵の中の割合）
     assert.ok(m.x < 0.01, `1枚目は左 ${JSON.stringify(rects)}`);
     assert.ok(a.x >= m.x + m.w - 0.001 && b.x >= m.x + m.w - 0.001, `2枚目・3枚目は右 ${JSON.stringify(rects)}`);
