@@ -407,7 +407,7 @@ const MIYAKO_ROWS = [12, 14, 16, 18];
 const MIYAKO_YEN = '#,##0"円"';
 const MIYAKO_PHOTOS = ['納品確認写真用紙', '納品確認写真用紙 (2)', '納品確認写真用紙 (3)', '納品確認写真用紙 (4)'];
 /** みやこ町の委任状（様式第6号）の欄：住宅改修の原本の「委任状」と同じ番地（受任者の所在地・電話・名称と代表者、保険給付額、委任者の住所） */
-export const MIYAKO_PROXY = {sheet: '委任状', sellerAddress: 'Z8', sellerTel: 'AF10', seller: 'Z17', benefit: 'M29', address: 'V39'} as const;
+export const MIYAKO_PROXY = {sheet: '委任状', sellerAddress: 'Z8', sellerTel: 'AF10', seller: 'Z17', benefit: 'M29', address: 'V38'} as const;
 /** 行橋市の請求書（市の Excel の「請求書  (委任)」＝事業所が請求するもの）の欄：住宅改修の原本の「請求書」と同じ番地 */
 export const YUKU_CLAIM = {sheet: '請求書', seller: 'T8', sellerAddress: 'T9', sellerRep: 'T10', staff: 'T11', content: 'I21', benefit: 'I23', self: 'I25', total: 'I27'} as const;
 /**
@@ -1137,8 +1137,8 @@ export const SHINSEI: Record<ShinseiKey, ShinseiForm> = {
             ...when(v.address, [[MIYAKO_PROXY.address, v.address]]),
           ],
           formats: v.benefit > 0 ? [[MIYAKO_PROXY.benefit, {numFmt: 3}]] : [],
-          fit: [MIYAKO_PROXY.sellerAddress, MIYAKO_PROXY.seller, MIYAKO_PROXY.address],
-          fitWidth: [MIYAKO_PROXY.sellerTel],
+          fit: [MIYAKO_PROXY.sellerAddress, MIYAKO_PROXY.seller],
+          fitWidth: [MIYAKO_PROXY.sellerTel, MIYAKO_PROXY.address],
         },
         // 納品確認写真用紙：1枚に1つの商品（使わない用紙は空のまま）
         ...v.items.slice(0, MIYAKO_PHOTOS.length).map(

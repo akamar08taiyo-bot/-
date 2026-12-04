@@ -283,6 +283,13 @@ test('みやこ町：委任状（様式第6号。受領委任払い用）は設�
   // 委任者の氏名・日付は自署（お客様名は書かない）
   assert.doesNotMatch(strFromU8(f[sheetPath(f, MIYAKO_PROXY.sheet)]), /見本 花子/);
   assert.equal(printOverflow(f, MIYAKO_PROXY.sheet), null);
+  // 委任者の住所は「住 所」と同じ行・同じ大きさで、下線（P:AN）の上に書く（ユーザーの指示「みやこ町の委任状が変になっている…修正する」2026-12-04。
+  // 前は1行下・小さい字で、下線は「所」の下だけだった）。ふつうの長さの住所は縮めない。氏名の下線も右の端まで
+  const proxy = strFromU8(f[sheetPath(f, MIYAKO_PROXY.sheet)]);
+  assert.match(proxy, /<mergeCell ref="V38:AN39"\/>/);
+  assert.equal(cellStyle(f, proxy, MIYAKO_PROXY.address).size, 10.5);
+  const sOf = (ref: string) => new RegExp(`<c r="${ref}"[^>]*\\ss="(\\d+)"`).exec(proxy)?.[1];
+  for (const ref of ['U39', 'AN39', 'U43', 'AN43']) assert.equal(sOf(ref), sOf('P39'), ref);
   // シートの並び：支給申請書のうしろ（住宅改修の一式と同じ様式）
   assert.match(strFromU8(f['xl/workbook.xml']), /name="福祉用具支給申請\(受領委任）"[^>]*\/><sheet name="委任状"/);
 });
