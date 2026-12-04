@@ -362,7 +362,8 @@ assert.deepEqual(after.map((a) => /name="([^"\d]+) \d+"/.exec(a)[1]), ['正方�
 const [xRect, xArrow, xText, xEllipse, xLine] = after;
 assert.match(xArrow, /<a:ln w="57150"><a:solidFill><a:srgbClr val="0070C0"\/><\/a:solidFill><a:prstDash val="dash"\/><a:tailEnd type="triangle" w="med" len="med"\/><\/a:ln>/);
 assert.match(xRect, /<a:xfrm rot="5400000">/);
-assert.match(xRect, /<a:solidFill><a:srgbClr val="FFFF00"\/><\/a:solidFill><a:ln w="25400"><a:solidFill><a:srgbClr val="734A2B"\/>/); // 初めの太さ 2pt（25400 EMU）
+// 黄で塗った四角は、枠線も黄（「塗りつぶしの場合、枠の色は不要。塗りつぶしに合わせる」2026-12-04。前は茶色の枠線が残った）
+assert.match(xRect, /<a:solidFill><a:srgbClr val="FFFF00"\/><\/a:solidFill><a:ln w="25400"><a:solidFill><a:srgbClr val="FFFF00"\/>/); // 初めの太さ 2pt（25400 EMU）
 assert.match(xText, /<xdr:cNvSpPr txBox="1"\/>/);
 assert.match(xText, /sz="1400"><a:solidFill><a:srgbClr val="00B050"\/><\/a:solidFill><a:latin typeface="HG丸ｺﾞｼｯｸM-PRO"\/><a:ea typeface="HG丸ｺﾞｼｯｸM-PRO"\/><a:cs typeface="HG丸ｺﾞｼｯｸM-PRO"\/><\/a:rPr><a:t>Tesuri 手すり　L=800mm<\/a:t>/);
 assert.match(xText, /<a:t>H=750mm<\/a:t>/);
