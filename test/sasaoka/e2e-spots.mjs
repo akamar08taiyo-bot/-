@@ -45,7 +45,7 @@ await page.getByRole('region', {name: '新規作成'}).getByRole('button', {name
 const form = page.getByRole('form', {name: '申請書'});
 await form.waitFor();
 const works = form.page().locator('[data-field=\"works\"]');
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '階段'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: '階段'});
 const stair = works.getByRole('listitem', {name: '①階段'});
 await page.keyboard.type('2100');
 assert.equal(await stair.getByLabel('長さ（mm）').inputValue(), '2100');
@@ -146,7 +146,7 @@ log('見積書のベースプレート：申請書の長さ 1300mm→0.65本、1
 // 前は「申請書からも削除してよいですか？」と聞いた）。玄関 L=600 の手すりを見積書で ✕ → 聞かずに見積書から外れる → 申請書の玄関は残り、「見積書に入れる」で戻る
 await page.getByRole('tab', {name: '📝 住宅改修申請書'}).click();
 await form.waitFor();
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: '玄関'});
 await page.keyboard.type('600');
 const entrance = works.getByRole('listitem', {name: /^②玄関/});
 assert.equal(await entrance.getByLabel('長さ（mm）').inputValue(), '600');
@@ -188,7 +188,7 @@ await form.waitFor();
 const link = works.getByRole('checkbox', {name: '見積書へ連動'});
 assert.equal(await link.isChecked(), true); // 初めはオン
 await link.uncheck();
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '廊下'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: '廊下'});
 await page.keyboard.type('900');
 const hall = works.getByRole('listitem', {name: /^③廊下/});
 assert.equal(await hall.getByLabel('長さ（mm）').inputValue(), '900');

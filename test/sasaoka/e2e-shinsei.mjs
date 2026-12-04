@@ -1207,6 +1207,11 @@ const isoToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart
 assert.deepEqual([await dateOf('①', '玄関', '改修前').inputValue(), await dateOf('①', '玄関', '改修後').inputValue(), await dateOf('②', 'トイレ', '改修後').inputValue()], [isoToday, '', '']);
 assert.deepEqual([await listDate('改修前').inputValue(), await listDate('改修後').inputValue()], [isoToday, '']);
 assert.ok(/改修前撮影日[\s\S]*改修後撮影日/.test(await photoBoard.innerText()));
+// 撮影日の欄は写真の上（ユーザーの指示「位置を変更。写真の下に、写真を編集ボタンを設置。分かりやすくする」2026-12-04。前は写真の下で、「✏️ 写真を編集」が写真から離れていた）
+for (const which of ['改修前', '改修後']) {
+  const [d, ph] = [await dateOf('①', '玄関', which).boundingBox(), await photoBoard.getByRole('button', {name: `①玄関 ${which}`, exact: true}).boundingBox()];
+  assert.ok(d.y + d.height <= ph.y + 1 && ph.y - (d.y + d.height) < 12, `${which}撮影日は写真のすぐ上 ${JSON.stringify([d, ph])}`);
+}
 await dateOf('②', 'トイレ', '改修後').fill('2026-12-01');
 await pvHas('令和8年12月1日');
 assert.equal(await dateOf('①', '玄関', '改修後').inputValue(), '2026-12-01'); // 写真のまだない枠にも入る
@@ -1422,17 +1427,17 @@ assert.deepEqual([await listDate('改修前').inputValue(), await listDate('改�
 // 改修の内容：箇所を足して、手すりは長さ・高さ、段差の解消は幅・奥行・高さ（ユーザーの指示の書き方）。
 // 箇所を足すと、その箇所の長さの欄にすぐ打ち込める（ユーザーの指示「廊下、玄関など選択すると、長さの部分をすぐに入力できるようにする」）
 const where = () => page.evaluate(() => [document.activeElement?.closest('[role="listitem"]')?.getAttribute('aria-label'), document.activeElement?.getAttribute('aria-label')]);
-// 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 箇所を足す」、候補は写真の用紙の改修箇所の順＋勝手口（2026-12-02）＋そのほか
-const placeSelect = works.getByRole('combobox', {name: '箇所を足す'});
+// 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 写真を追加する」（ユーザーの指示「箇所をたすではなく、写真を追加するに変更。」2026-12-04）、候補は写真の用紙の改修箇所の順＋勝手口（2026-12-02）＋そのほか
+const placeSelect = works.getByRole('combobox', {name: '写真を追加する'});
 assert.equal(await works.getByRole('button', {name: /^＋ (?!2枚目以降を追加)/}).count(), 0); // 上の「＋ 2枚目以降を追加」は写真のボタン
-assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 箇所を足す', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', '勝手口', 'そのほか（名前を打つ）']);
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
+assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 写真を追加する', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', '勝手口', 'そのほか（名前を打つ）']);
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: '玄関'});
 assert.deepEqual(await where(), ['①玄関', '長さ（mm）']);
 await page.keyboard.type('800');
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: 'トイレ'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: 'トイレ'});
 assert.deepEqual(await where(), ['②トイレ', '長さ（mm）']);
 // 「そのほか」は改修場所の名前から（試したら消す）。箇所はプルダウンで足す（ユーザーの指示「プルダウン形式にしてください」2026-10-26）
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: 'そのほか（名前を打つ）'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: 'そのほか（名前を打つ）'});
 assert.deepEqual(await where(), ['③改修場所', '改修場所']);
 // 何も入れていない箇所は聞かずに消す。寸法・写真などを入れた箇所は聞いてから消す（一度押しただけで写真ごと消えて、元に戻せなかった）
 const asked = [];
@@ -1440,7 +1445,7 @@ const ask = (d) => asked.push(d.message());
 page.on('dialog', ask);
 await works.getByRole('button', {name: '箇所を消す', exact: true}).click();
 assert.deepEqual(asked, []);
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: 'そのほか（名前を打つ）'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: 'そのほか（名前を打つ）'});
 await page.keyboard.type('物置');
 await works.getByRole('listitem', {name: '③物置'}).getByLabel('長さ（mm）').fill('600');
 await works.getByRole('button', {name: '物置を消す', exact: true}).click();
@@ -1535,7 +1540,7 @@ await form.waitFor();
 await form.getByLabel('被保険者氏名').fill('見本 次郎');
 await form.getByLabel('理由書作成者の事業所名').fill('見本居宅介護支援事業所');
 await form.getByLabel('理由書作成者の氏名').fill('見本 三郎');
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '浴室'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: '浴室'});
 await works.getByRole('listitem', {name: '①浴室'}).getByLabel('長さ（mm）').fill('600');
 await form.getByLabel('改修費用（介護保険対象分）').fill('80000');
 await pvHas('①浴室　手すりの取り付け　L=600mm');

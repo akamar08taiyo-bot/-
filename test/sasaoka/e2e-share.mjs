@@ -44,7 +44,7 @@ await p.keyboard.press('Enter');
 await p.keyboard.type('見本 七郎');
 await p.keyboard.press('Enter');
 const works = form.page().locator('[data-field=\"works\"]');
-await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
+await works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: '玄関'});
 await p.keyboard.type('600');
 await p.keyboard.press('Tab');
 // 写真を1枚（①玄関の改修前）

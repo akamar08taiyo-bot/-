@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {DEMO} from '../demo/flag.ts';
 import {estimateTotals, hasEstimateRows, jobName} from '../calc.ts';
+import {isBlankJob} from '../blankJob.ts';
 import {copyJob} from '../components/JobTools.tsx';
 import {askTrash, trashLabel, useTrashUndo} from '../components/TrashPage.tsx';
 import {TOKUTEI_URL, tokuteiItemJobs, tokuteiNames} from '../tokuteiLink.ts';
@@ -85,13 +86,16 @@ const dateText = (iso: string) => {
 
 function useEstimates(data: AppData, s: Settings) {
   // 作成日の新しい順
-  return useMemo(
-    () =>
-      data.jobs
-        .map((job) => ({job, date: estimateDateOf(job), form: jobForm(job, s), insurer: insurerLabel(job, s), t: estimateTotals(job, s)}))
-        .sort((a, b) => b.date.localeCompare(a.date) || b.job.createdAt - a.job.createdAt),
-    [data.jobs, s],
-  );
+  // 何も入れていない様邸は出さない（ユーザーの指示「何も入力していない場合は、保存しない」2026-12-04。blankJob.ts。作ってすぐ戻れば消すが、
+  // 画面を閉じた・特定福祉用具申請書のタブを開いただけ、で残った空の様邸も一覧に並べない）。特定福祉用具の案件にお客様名・商品のある様邸は出す
+  return useMemo(() => {
+    const names = tokuteiNames();
+    const items = tokuteiItemJobs();
+    return data.jobs
+      .filter((job) => !isBlankJob(job) || names.has(job.id) || items.has(job.id))
+      .map((job) => ({job, date: estimateDateOf(job), form: jobForm(job, s), insurer: insurerLabel(job, s), t: estimateTotals(job, s)}))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.job.createdAt - a.job.createdAt);
+  }, [data.jobs, s]);
 }
 
 /**

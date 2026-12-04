@@ -47,7 +47,7 @@ await page.getByRole('region', {name: '新規作成'}).getByRole('button', {name
 const form = page.getByRole('form', {name: '申請書'});
 await form.waitFor();
 const works = form.page().locator('[data-field=\"works\"]');
-const addPlace = async (name) => works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: name});
+const addPlace = async (name) => works.getByRole('combobox', {name: '写真を追加する'}).selectOption({label: name});
 await addPlace('廊下');
 const hall = works.getByRole('listitem', {name: /^①廊下/});
 assert.equal(await hall.getByRole('combobox', {name: '手すりの種類'}).count(), 0);

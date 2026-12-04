@@ -309,19 +309,35 @@ const natural = (img) =>
   assert.equal(await page.getByRole('status', {name: '選んでいる写真'}).count(), 0, '足す枠を押しても写真は選ばない');
   log('上の「＋ 2枚目以降を追加」：写真のある枠が1つならすぐ・2つ以上なら押した枠に足す OK');
 
-  // 写真の下の「✏️ 写真を編集」：写真の上の鉛筆のマークはない。押すと書き込みの画面
+  // 写真のすぐ下の「✏️ 写真を編集」（ユーザーの指示「位置を変更。写真の下に、写真を編集ボタンを設置。分かりやすくする」2026-12-04：
+  // 前は写真とボタンの間に撮影日の欄があった）。押すと書き込みの画面
   const edit = board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true});
   assert.match(await edit.innerText(), /写真を編集/);
   const [sb, eb] = [await slotOf('①玄関 改修後').boundingBox(), await edit.boundingBox()];
-  assert.ok(eb.y >= sb.y + sb.height - 1 && eb.x >= sb.x - 1 && eb.x + eb.width <= sb.x + sb.width + 1, `写真の下 ${JSON.stringify([sb, eb])}`);
-  assert.equal(await board.getByRole('button', {name: /に書き込む$/}).count(), 0);
+  assert.ok(eb.y >= sb.y + sb.height - 1 && eb.y - (sb.y + sb.height) < 10 && eb.x >= sb.x - 1 && eb.x + eb.width <= sb.x + sb.width + 1, `写真のすぐ下 ${JSON.stringify([sb, eb])}`);
+  assert.ok(eb.height >= 34, `押しやすい高さ ${eb.height}`);
   assert.equal(await board.getByRole('button', {name: '②トイレ 改修前の写真を編集', exact: true}).count(), 0, '写真のない枠には出さない');
   await edit.click();
   const dlg = page.getByRole('dialog', {name: '①玄関の改修後の写真に書き込む'});
   await dlg.waitFor();
   await dlg.getByRole('button', {name: '閉じる', exact: true}).click();
   await dlg.waitFor({state: 'detached'});
-  log('写真の下の「✏️ 写真を編集」OK');
+  // 写真の上の鉛筆のマークからも同じ画面（ユーザーの指示「写真の上の鉛筆マークでもどちらでも編集できるようにする」2026-12-04）。写真のない枠には出さない
+  const pencil = board.getByRole('button', {name: '①玄関 改修後に書き込む', exact: true});
+  const pb2 = await pencil.boundingBox();
+  assert.ok(pb2.x >= sb.x && pb2.x + pb2.width <= sb.x + sb.width && pb2.y >= sb.y && pb2.y + pb2.height <= sb.y + sb.height, `写真の上 ${JSON.stringify([sb, pb2])}`);
+  {
+    const turn = await board.getByRole('button', {name: '①玄関 改修後を右に回す', exact: true}).boundingBox();
+    assert.ok(pb2.x + pb2.width <= turn.x + 1, '↻ の左（重ならない）');
+  }
+  assert.equal(await board.getByRole('button', {name: /に書き込む$/}).count(), 2, '写真のある枠だけ');
+  await pencil.click();
+  await dlg.waitFor();
+  await board.page().screenshot({path: path.join(outDir, 'photoadd-6-pencil.png')}).catch(() => undefined);
+  await dlg.getByRole('button', {name: '閉じる', exact: true}).click();
+  await dlg.waitFor({state: 'detached'});
+  await board.screenshot({path: path.join(outDir, 'photoadd-6-edit.png')});
+  log('写真のすぐ下の「✏️ 写真を編集」・写真の上の鉛筆のマーク OK');
   await ctx.close();
 }
 

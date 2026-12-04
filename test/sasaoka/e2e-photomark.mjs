@@ -290,6 +290,8 @@ assert.match((await svgOf(1, 'rect')).transform ?? '', /^rotate\(90 /);
 await ribbon.getByRole('button', {name: '図形の塗りつぶしの一覧'}).click();
 await page.getByRole('menu', {name: '図形の塗りつぶし'}).getByRole('menuitemradio', {name: '黄', exact: true}).click();
 assert.equal((await svgOf(1, 'rect')).fill, '#FFFF00');
+// 塗りつぶしたら、枠線も塗りつぶしと同じ色（ユーザーの指示「塗りつぶしの場合、枠の色は不要。塗りつぶしに合わせる」2026-12-04）
+assert.equal((await svgOf(1, 'rect')).stroke, '#FFFF00');
 // 右クリックのメニューで最背面へ（四角形がいちばん下＝最初に）
 const rb2 = await shapeBox(1, 'rect');
 await page.mouse.click(rb2.x + rb2.width / 2, rb2.y + rb2.height / 2, {button: 'right'});
@@ -560,17 +562,30 @@ await page.screenshot({path: path.join(outDir, 'mark-04c-quad.png')});
 {
   const brown = dlg.getByRole('button', {name: '塗りつぶし 茶', exact: true});
   assert.equal(await brown.isDisabled(), false);
+  const lineBefore = (await svgOf(4, 'polyline')).stroke;
   await brown.click();
   assert.equal((await svgOf(4, 'polyline')).fill, '#734A2B');
+  assert.equal((await svgOf(4, 'polyline')).stroke, '#734A2B', '枠線も塗りつぶしの色');
   await page.screenshot({path: path.join(outDir, 'mark-04c2-quad-brown.png')});
   // 戻るで塗る前に（あとの「戻る」で四角を消す確かめのため、戻る・進むの並びを増やさない）
   await dlg.getByRole('button', {name: '戻る', exact: true}).click();
   assert.equal((await svgOf(4, 'polyline')).fill, 'none');
+  assert.equal((await svgOf(4, 'polyline')).stroke, lineBefore, '戻るで枠線ももとの色');
   // テクスチャ（木目など。ユーザーの指示「こんな感じの塗りつぶしの選択肢をあたえる」2026-12-02＝Excel の「図形の塗りつぶし → テクスチャ」）：
   // 左の「テクスチャ」の木目 → 四角が木目の絵で敷きつめて塗られる（SVG の pattern）。上の「図形の塗りつぶし ▼」にも同じテクスチャ → 戻るで戻す
   await dlg.getByRole('button', {name: 'テクスチャ 木目', exact: true}).first().click();
   const wood = await svgOf(4, 'polyline');
   assert.match(wood.fill, /^url\(#tx/);
+  // テクスチャで塗ったら枠線なし（前は茶色などの枠が残った）。そのまま「塗りつぶし なし」にすると、見えなくならないように線が戻る。線の色を選べば枠線を付けられる
+  assert.equal(wood.stroke, 'none', 'テクスチャは枠線なし');
+  await dlg.getByRole('button', {name: '塗りつぶし なし', exact: true}).click();
+  {
+    const off = await svgOf(4, 'polyline');
+    assert.equal(off.fill, 'none');
+    assert.match(off.stroke, /^#[0-9A-F]{6}$/i, '塗りつぶしをやめたら線が戻る');
+  }
+  await dlg.getByRole('button', {name: '戻る', exact: true}).click();
+  assert.equal((await svgOf(4, 'polyline')).stroke, 'none');
   assert.equal(await marks().nth(4).locator('pattern image').count(), 1);
   assert.match(await marks().nth(4).locator('pattern image').getAttribute('href'), /^data:image\/png;base64,/);
   await page.screenshot({path: path.join(outDir, 'mark-04c3-quad-wood.png')});

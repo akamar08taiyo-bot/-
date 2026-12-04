@@ -11,7 +11,7 @@
 // 撮影日（申請書の一覧の「改修前日付・改修後日付」。苅田町・みやこ町の写真の用紙の「撮影日」）：写真を入れると、写真の撮影日時（Exif）、
 // なければ写真に写っている日付（日付入り写真。stampDate.ts）にする（ユーザーの指示「日付入り写真を添付した場合は、その日付に合わせて自動入力」2026-10-22）。
 // その日付は、同じ改修前・改修後で写真のまだない枠にも入る。日付のない写真の枠・写真のない枠は、写真番号の順で最初の日付、それもなければ
-// 改修前は当日・改修後は空（shinsei.ts の photoDay）。枠の下の「改修前撮影日」「改修後撮影日」・一覧の欄で直すと、すべての写真の同じ撮影日が同じ日になる
+// 改修前は当日・改修後は空（shinsei.ts の photoDay）。枠の上の「改修前撮影日」「改修後撮影日」・一覧の欄で直すと、すべての写真の同じ撮影日が同じ日になる
 // （ユーザーの指示「撮影前、一つ入力したら全ての写真で全部入力。撮影後も同様」）。入れ替えると写真と一緒に動く
 // PDF（スキャンした写真など）を入れると、ページごとに写真にする（ユーザーの指示「PDFファイルをドラッグ＆ドロップでそのまま添付できるようにする」）
 // 写真番号の入れ替え（ユーザーの指示「①勝手口・②浴室を、押したりドラッグで横にずらしたりして、①浴室・②勝手口に簡単に入れ替える」）：
@@ -560,14 +560,14 @@ export function PhotoBoard({
   headFor?: (place: Place) => ReactNode; // 箇所の見出しの左：番号・改修場所
   tailFor?: (place: Place) => ReactNode; // 箇所の見出しの右：見積書に入れる・削除
   dimsFor?: (place: Place) => ReactNode; // 写真の下：改修の種類・寸法（横に並べる）
-  footer?: ReactNode; // 箇所の下：「＋ 箇所を足す」「見積書へ連動」
+  footer?: ReactNode; // 箇所の下：「＋ 写真を追加する」（箇所を足すプルダウン）「見積書へ連動」
   field?: string; // 申請書の項目の名前（プレビューの「改修の内容」を押すとここへ。data-field）
   active?: boolean; // その項目を入れている（囲む）
   onEditFocus?: () => void; // 改修の内容の欄に入ったとき
   job: Job;
   rates: EstimateRates;
   sheetNos: Set<number> | null; // 原本に写真の用紙のある写真番号（読むまでは null）
-  dates: boolean; // 写真の用紙に撮影日の欄がある（苅田町）：枠の下に撮影日の欄を出す
+  dates: boolean; // 写真の用紙に撮影日の欄がある（苅田町）：枠の上に撮影日の欄を出す
   actions: PhotoActions;
   onPick: (key?: PhotoKey) => void; // 写真のファイルを選ぶ（枠を決めるときは key）
   onAdd?: (key: PhotoKey) => void; // その枠の写真に、写真を足して並べる（「＋ 追加」。usePhotoActions の add）
@@ -970,6 +970,20 @@ export function PhotoBoard({
                           const k = `${place.id}:${slot}`;
                           return (
                             <div key={slot} className="min-w-0">
+                              {/* 撮影日は写真の上（ユーザーの指示「位置を変更。写真の下に、写真を編集ボタンを設置。分かりやすくする」2026-12-04。前は写真の下にあり、「✏️ 写真を編集」が写真から離れていた） */}
+                              {dates && (
+                                // 日付が切れないように、「改修前撮影日」「改修後撮影日」は欄の上・日付の欄は枠の幅いっぱい。直すと全部の写真の同じ撮影日が同じ日に
+                                <label data-no-drag className="mb-1 block text-[11px] text-slate-600">
+                                  {SLOT_LABEL[slot]}撮影日
+                                  <input
+                                    type="date"
+                                    value={place.photoDates?.[slot] || photoDay(job, rates, slot)}
+                                    onChange={(e) => actions.setDate(slot, e.target.value)}
+                                    className="mt-0.5 block h-7 w-full min-w-0 rounded border border-slate-300 px-1 text-xs text-slate-800 touch:h-9 touch:text-sm"
+                                    aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}撮影日`}
+                                  />
+                                </label>
+                              )}
                               <div className="relative">
                                 <button
                                   type="button"
@@ -1033,6 +1047,20 @@ export function PhotoBoard({
                                     ↻
                                   </button>
                                 )}
+                                {/* 写真の上の鉛筆のマークからも編集できる（ユーザーの指示「写真の上の鉛筆マークでもどちらでも編集できるようにする」2026-12-04。
+                                    下の「✏️ 写真を編集」と同じ画面を開く。↻ の左） */}
+                                {id && photo && onMark && (
+                                  <button
+                                    type="button"
+                                    data-no-drag
+                                    onClick={() => onMark(key)}
+                                    className="absolute right-10 top-7 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full bg-white/90 text-base leading-none text-slate-700 shadow ring-1 ring-slate-300 hover:bg-white hover:text-emerald-700 touch:right-12 touch:h-10 touch:w-10 touch:text-lg"
+                                    title="写真を編集（線・矢印・文字の書き込み、向き・明るさ）"
+                                    aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}に書き込む`}
+                                  >
+                                    ✏️
+                                  </button>
+                                )}
                                 {/* 写真を消す：右上の隅の小さな ×（枠の角に重ねる。押すと確かめてから削除。removeOne）。↻ は × と左上の「改修前」に重ならないよう少し下（top-7） */}
                                 {id && (
                                   <button
@@ -1047,21 +1075,7 @@ export function PhotoBoard({
                                   </button>
                                 )}
                               </div>
-                              {/* 撮影日は写真のすぐ下（改修前・改修後で高さがそろうように、ボタンより上） */}
-                              {dates && (
-                                // 日付が切れないように、「改修前撮影日」「改修後撮影日」は欄の上・日付の欄は枠の幅いっぱい。直すと全部の写真の同じ撮影日が同じ日に
-                                <label data-no-drag className="mt-1 block text-[11px] text-slate-600">
-                                  {SLOT_LABEL[slot]}撮影日
-                                  <input
-                                    type="date"
-                                    value={place.photoDates?.[slot] || photoDay(job, rates, slot)}
-                                    onChange={(e) => actions.setDate(slot, e.target.value)}
-                                    className="mt-0.5 block h-7 w-full min-w-0 rounded border border-slate-300 px-1 text-xs text-slate-800 touch:h-9 touch:text-sm"
-                                    aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}撮影日`}
-                                  />
-                                </label>
-                              )}
-                              {/* 写真の下：「✏️ 写真を編集」（線・矢印・文字の書き込み、向き・明るさ。前は写真の上の小さな鉛筆のマーク。ユーザーの指示
+                              {/* 写真の下：「✏️ 写真を編集」（線・矢印・文字の書き込み、向き・明るさ。写真の上の鉛筆のマークと同じ画面。ユーザーの指示
                                   「鉛筆マークではなく、写真を編集するボタンをつくり、視覚的にわかりやすくする」2026-12-04）と、
                                   「＋ 追加」（その枠に写真を足して並べる。ユーザーの指示「こっちからも写真を追加するのボタンも加えるようにしてください」2026-12-04） */}
                               {id && (
@@ -1069,8 +1083,9 @@ export function PhotoBoard({
                                   {photo && onMark && (
                                     <Btn
                                       small
-                                      color="softBlue"
-                                      className="min-w-0 flex-[2] whitespace-nowrap !px-1.5 touch:min-h-10 touch:text-sm"
+                                      color="blue"
+                                      // 写真のすぐ下で目に入るように、青い地・大きめの字・高め（「分かりやすくする」2026-12-04）
+                                      className="min-h-9 min-w-0 flex-[3] whitespace-nowrap !px-1.5 !text-sm touch:min-h-10"
                                       title="写真に線・矢印・文字を書き込む、向き・明るさを直す"
                                       aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}の写真を編集`}
                                       onClick={() => onMark(key)}
@@ -1082,7 +1097,7 @@ export function PhotoBoard({
                                     <Btn
                                       small
                                       color="white"
-                                      className="min-w-0 flex-1 whitespace-nowrap !px-1.5 touch:min-h-10 touch:text-sm"
+                                      className="min-h-9 min-w-0 flex-1 whitespace-nowrap !px-1.5 touch:min-h-10 touch:text-sm"
                                       title={`${SLOT_LABEL[slot]}の写真を足して並べる（2枚目・3枚目）`}
                                       aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}に写真を追加`}
                                       onClick={() => {

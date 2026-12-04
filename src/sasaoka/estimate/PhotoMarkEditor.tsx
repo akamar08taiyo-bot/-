@@ -691,6 +691,17 @@ export function PhotoMarkEditor({
     latest.current.marks = next;
     onChange(next);
   };
+  /**
+   * 塗りつぶしたら、枠線は塗りつぶしに合わせる（ユーザーの指示「塗りつぶしの場合、枠の色は不要。塗りつぶしに合わせる」2026-12-04。
+   * 前は、茶色の枠線の四角を石目のテクスチャで塗ると、茶色の枠が残った）：色で塗ったら枠線も同じ色、テクスチャで塗ったら枠線なし。
+   * 塗りつぶしをやめたとき、枠線がなければ（テクスチャで消したまま）図形が見えなくなるので、線を戻す。
+   * 文字の箱（テキストボックス）の枠線はそのまま。塗ったあとで線の色を選べば、その色の枠線になる（patch に line があるときは何もしない）
+   */
+  const fillLine = (m: PhotoMark, patch: Partial<MarkStyle>): Partial<MarkStyle> => {
+    if (patch.fill === undefined || patch.line !== undefined || m.kind === 'text') return patch;
+    if (patch.fill) return {...patch, line: patch.tex ? '' : patch.fill};
+    return m.line ? patch : {...patch, line: recent.line || SHAPE_STYLE.line};
+  };
   /** 書式を直す（選んだ図形と、これから描く図形に） */
   const restyle = (patch: Partial<MarkStyle>, target: StyleKey | 'auto' = 'auto') => {
     const ids = new Set(sel);
@@ -698,7 +709,7 @@ export function PhotoMarkEditor({
       const next = marks.map((m) => {
         if (!ids.has(m.id)) return m;
         const {fill: _fill, tex: _tex, ...forLine} = patch; // 直線・手書きの線（開いた線）に塗りつぶし・テクスチャはない。四角・閉じた折れ線は塗れる（canFill。2026-12-02）
-        const n = {...m, ...(canFill(m) ? patch : forLine)} as PhotoMark;
+        const n = {...m, ...(canFill(m) ? fillLine(m, patch) : forLine)} as PhotoMark;
         return n.kind === 'text' && (patch.size !== undefined || patch.bold !== undefined || patch.font !== undefined) ? fitText(n) : n;
       });
       commit(next);
@@ -1137,6 +1148,7 @@ export function PhotoMarkEditor({
     const kind: PhotoMark['kind'] =
       t === 'line' || t === 'arrow' || t === 'arrow2' || t === 'hbar' ? 'line' : t === 'num' ? 'text' : t === 'poly' || t === 'quad' ? 'pen' : t === 'circle' ? 'ellipse' : t === 'square' || t === 'wide' ? 'rect' : t;
     const st = styles[toolStyleKey(t)];
+    const filled = kind !== 'line' && kind !== 'pen' && kind !== 'text' && !!st.fill;
     const base: PhotoMark = {
       id: markId(),
       kind,
@@ -1144,7 +1156,8 @@ export function PhotoMarkEditor({
       y1: 0,
       x2: 0,
       y2: 0,
-      line: st.line,
+      // 塗りつぶして描く図形（何も選ばずに塗りつぶしを選んだあと）は、枠線も塗りつぶしに合わせる（fillLine と同じ決まり。文字の箱は除く）
+      line: filled ? (st.tex ? '' : st.fill) : st.line,
       width: st.width,
       dash: st.dash,
       fill: kind === 'line' || kind === 'pen' ? '' : st.fill,

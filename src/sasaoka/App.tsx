@@ -27,13 +27,13 @@ import {ToastProvider, useTouchUi} from './components/ui.tsx';
 import {LABOR_REV} from './defaults.ts';
 import {EstimateEditor} from './estimate/EstimateEditor.tsx';
 import {EstimateHome, EstimateList, newEstimate} from './estimate/EstimateList.tsx';
+import {isBlankJob} from './blankJob.ts';
 import {defaultStaff} from './lastStaff.ts';
 import {OrderPage} from './estimate/OrderPage.tsx';
 import {RiyuEditor} from './estimate/RiyuEditor.tsx';
 import {MadoriEditor} from './madori/MadoriEditor.tsx';
 import {ShinseiEditor} from './estimate/ShinseiEditor.tsx';
 import {TokuteiEditor} from './estimate/TokuteiEditor.tsx';
-import {hasShinseiInfo} from './estimateForms.ts';
 import {APP_TITLE, PORTAL_URL, readHash, readReceive, writeHash} from './links.ts';
 import {DEMO, DEMO_JOB_VIEWS, DEMO_NAME} from './demo/flag.ts';
 import type {JobView, MainTab} from './links.ts';
@@ -41,8 +41,6 @@ import type {ShinseiField} from './shinseiPreview.ts';
 import {photoIdsInUse, prunePhotos} from './photos.ts';
 import {PrintView} from './print/PrintView.tsx';
 import type {PrintRequest} from './print/PrintView.tsx';
-import {hasRiyuInfo} from './riyu.ts';
-import {hasMadori} from './madori/model.ts';
 import {EXAMPLE_KIT_ID, exampleKit} from './samples.ts';
 import {CATALOG_EVENT, flushTokutei, readFromTokutei, tokuteiNames, withTokuteiFields, writeTokutei} from './tokuteiLink.ts';
 import {DocsButton} from './components/DocsDialog.tsx';
@@ -218,9 +216,8 @@ function NavMenu({tab, onTab, trashCount, top = false}: {tab: MainTab; onTab: (t
   );
 }
 
-/** 何も入れていない見積書・様邸・申請書（作ってすぐ戻ったもの。残さない）。平面図の図だけ入れた様邸は残す */
-const isEmpty = (j: Job) =>
-  !j.customer.trim() && !j.staff && j.places.length === 0 && !j.address && !j.insuredNo && !j.date && !j.note && !hasShinseiInfo(j.shinsei) && !hasRiyuInfo(j.riyu) && !j.planPhoto && !hasMadori(j.madori);
+/** 何も入れていない見積書・様邸・申請書（作ってすぐ戻ったもの。残さない。blankJob.ts）。平面図の図だけ入れた様邸は残す */
+const isEmpty = isBlankJob;
 
 /**
  * 開いたらまず Google でログイン（ユーザーの指示「このアプリでもログインして入るようにする。タブレットでも連動できるようにする」2026-12-03）。

@@ -367,8 +367,8 @@ await cap('', '被保険者番号など、分からない所は空欄のまま�
 await ring(null);
 const works = form.locator('[data-field="works"]');
 await works.scrollIntoViewIfNeeded();
-await cap('', '「＋ 箇所を足す」で玄関を選び、手すりの長さ 600mm を入れます', '', 4000);
-const add = works.getByRole('combobox', {name: '箇所を足す'});
+await cap('', '「＋ 写真を追加する」で玄関を選び、手すりの長さ 600mm を入れます', '', 4000);
+const add = works.getByRole('combobox', {name: '写真を追加する'});
 await point(add);
 await wait(500);
 await add.selectOption({label: '玄関'});

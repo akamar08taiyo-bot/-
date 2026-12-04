@@ -569,8 +569,8 @@ export function ShinseiEditor({
     // この一覧にない項目（大分市の理由書（表）の理由書だけの欄）は、理由書のタブで入れる（前は押しても何も起きなかった）
     if (insurer && !FIELDS[insurer].includes(f) && onRiyu) return onRiyu(f);
     setActive(f);
-    // 改修の内容は写真の欄の箇所の中：はじめの箇所の改修場所へ。箇所がなければ「＋ 箇所を足す」へ
-    const sel = f === 'works' ? '[data-field="works"] [data-place] input, [data-field="works"] select[aria-label="箇所を足す"]' : `[data-field="${f}"] input, [data-field="${f}"] select, [data-field="${f}"] button`;
+    // 改修の内容は写真の欄の箇所の中：はじめの箇所の改修場所へ。箇所がなければ「＋ 写真を追加する」（箇所を足すプルダウン）へ
+    const sel = f === 'works' ? '[data-field="works"] [data-place] input, [data-field="works"] select[aria-label="写真を追加する"]' : `[data-field="${f}"] input, [data-field="${f}"] select, [data-field="${f}"] button`;
     document.querySelector<HTMLElement>(sel)?.focus();
   };
 
@@ -1543,7 +1543,7 @@ function useWorks({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: 
           <span className="w-7 shrink-0 text-center text-base">—</span>
         )}
         {/* 改修場所は行の残りいっぱい（前は w-28 で「玄関から廊下に…」「洗面所兼脱衣所」が切れていた。2026-10-26 のデバッグ）。
-            右の ▼ で「＋ 箇所を足す」と同じ一覧から選び直せる（ユーザーの指摘「一度 例 寝室など入力したら、再度選択し直すことができない」2026-11-05）。打って直すこともできる */}
+            右の ▼ で「＋ 写真を追加する」（箇所を足すプルダウン）と同じ一覧から選び直せる（ユーザーの指摘「一度 例 寝室など入力したら、再度選択し直すことができない」2026-11-05）。打って直すこともできる */}
         <span className="flex min-w-[7rem] flex-1 items-center">
           <TextInput value={p.name} onChange={(name) => setPlace(p.id, (x) => ({...x, name}))} placeholder="改修場所" className="min-w-0 flex-1 rounded-r-none" aria-label="改修場所" data-nav />
           <select
@@ -1708,7 +1708,8 @@ function useWorks({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: 
       {/* 箇所を足す：プルダウンで選ぶ（前はボタンを全部並べていた。ユーザーの指示「一覧形式で全て出す形にしてますが、少し全体すっきりさせたいので、
           プルダウン形式にしてください」2026-10-26）。選ぶと足して、その箇所の長さの欄へ（「そのほか」は改修場所の名前の欄へ）。
           箇所がないと見積書・申請書ができないので目立たせる（ユーザーの指示「箇所を足すっていう部分…少し目立たせるようにしてください」2026-11-05）：
-          薄い緑の地・緑の太い枠・大きめの字。まだ箇所がないときは、まわりに薄い緑の輪も付ける */}
+          薄い緑の地・緑の太い枠・大きめの字。まだ箇所がないときは、まわりに薄い緑の輪も付ける。
+          名前は「＋ 写真を追加する」（ユーザーの指示「箇所をたすではなく、写真を追加するに変更。」2026-12-04。前は「＋ 箇所を足す」。することは同じ＝箇所のカードを1つ足す） */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <select
           value=""
@@ -1716,11 +1717,11 @@ function useWorks({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: 
             const v = e.target.value;
             if (v) add(v === OTHER_PLACE ? '' : v);
           }}
-          aria-label="箇所を足す"
+          aria-label="写真を追加する"
           data-empty={job.places.length === 0 ? '' : undefined}
           className={`h-12 w-full max-w-sm rounded-lg border-2 border-emerald-600 bg-emerald-50 px-4 text-base font-bold text-emerald-800 shadow-sm hover:bg-emerald-100 focus:outline-none focus:ring-4 focus:ring-emerald-200 ${job.places.length === 0 ? 'ring-4 ring-emerald-200' : ''}`}
         >
-          <option value="">＋ 箇所を足す</option>
+          <option value="">＋ 写真を追加する</option>
           {s.placePresets.map((name) => (
             <option key={name} value={name}>
               {name}
