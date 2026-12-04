@@ -82,7 +82,8 @@ assert.deepEqual(await names(), ['②トイレ']);
 await page.getByRole('tab', {name: /住宅改修申請書/}).click();
 const form = page.getByRole('form', {name: '申請書'});
 await form.waitFor();
-assert.match(await form.innerText(), /玄関/);
+// 改修の箇所は写真の所にだけある（ユーザーの指示「二つを一本化する 下の赤枠の方を活かす。」2026-12-04）
+assert.ok((await page.locator('[data-field="works"] [data-place]').getByLabel('改修場所').evaluateAll((xs) => xs.map((x) => x.value))).includes('玄関'));
 await page.screenshot({path: path.join(outDir, 'estimate-import-2-shinsei.png')});
 log('B を取り込む：①は見積書から外れる（足さない）・申請書には残る OK');
 
@@ -116,9 +117,9 @@ log('一覧の「見積書・申請書を取り込む」にドロップ → 同�
 // （ユーザーの指示「①が勝手に7番目に動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）
 await page.getByRole('tab', {name: /住宅改修申請書/}).click();
 await form.waitFor();
-const items = form.getByRole('list', {name: '改修の箇所'}).getByRole('listitem');
+const items = form.page().getByRole('list', {name: '改修の箇所'}).getByRole('listitem');
 assert.deepEqual(await items.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), ['①玄関', '②トイレ']);
-await form.getByRole('combobox', {name: 'トイレの番号'}).selectOption('1');
+await form.page().getByRole('combobox', {name: 'トイレの番号'}).selectOption('1');
 await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="改修の箇所"] [role="listitem"]')].map((e) => e.getAttribute('aria-label')).join() === '①トイレ,②玄関');
 await page.screenshot({path: path.join(outDir, 'estimate-import-4-renumber.png')});
 await estimateTab.click();

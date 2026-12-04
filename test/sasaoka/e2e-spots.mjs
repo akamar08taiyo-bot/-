@@ -44,7 +44,7 @@ await (await navItem(page, '📝 見積もり・申請書を作成する')).clic
 await page.getByRole('region', {name: '新規作成'}).getByRole('button', {name: '＋ 行橋市', exact: true}).click();
 const form = page.getByRole('form', {name: '申請書'});
 await form.waitFor();
-const works = form.locator('[data-field="works"]');
+const works = form.page().locator('[data-field=\"works\"]');
 await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '階段'});
 const stair = works.getByRole('listitem', {name: '①階段'});
 await page.keyboard.type('2100');

@@ -554,7 +554,7 @@ export function EstimateList({
           ) : (
             <div className="overflow-x-auto rounded-xl border border-emerald-200 bg-white shadow-sm">
               {/* 文字はひとまわり大きく（ユーザーの指示「全体の文字を少しだけ大きくする」2026-10-27。前は 本文 14px・見出し 12px） */}
-              <table className="w-full min-w-[1200px] text-base">
+              <table className="w-full min-w-[1080px] text-base">
                 <thead className="bg-emerald-50 text-sm text-emerald-900">
                   <tr>
                     <th className="w-px whitespace-nowrap px-1.5 py-2 text-left">{sortHead('kind', '種類')}</th>
@@ -565,7 +565,7 @@ export function EstimateList({
                     <th className="whitespace-nowrap px-1.5 py-2 text-right" title="税込">{DEMO ? '改修費用（税込）' : '住宅改修'}</th>
                     {!DEMO && <th className="whitespace-nowrap px-1.5 py-2 text-right" title="税込">特定福祉用具</th>}
                     {!DEMO && <th className="whitespace-nowrap px-1.5 py-2 text-right" title="税込">{sortHead('total', '合計', 'right')}</th>}
-                    {!DEMO && <th className="whitespace-nowrap px-1.5 py-2 text-left">{s.clientName || '工務店'}の請求書</th>}
+                    {/* 「工務店の請求書」の列は出さない（ユーザーの指示「ここの部分はいらない」2026-12-04。入れるかは見積書の画面の「工務店の請求書に入れる」） */}
                     <th className="px-1.5 py-2" />
                   </tr>
                 </thead>
@@ -648,17 +648,6 @@ export function EstimateList({
                             {(sales?.total ?? 0) + tokuteiOf(job.id) ? yen((sales?.total ?? 0) + tokuteiOf(job.id)) : <span className="font-normal text-slate-400">—</span>}
                           </td>
                         )}
-                        {!DEMO && (
-                        <td className="whitespace-nowrap px-1.5 py-2 text-sm">
-                          {job.shikiri ? (
-                            <span className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-bold text-[#0c315e]" title={`${monthLabel(job.month)}分の請求書に入れる`}>{shortMonth(job.month, thisMonth())}分に入れる</span>
-                          ) : estimated ? (
-                            <span className="text-slate-400">入れない</span>
-                          ) : (
-                            <span className="text-slate-500">申請書だけ</span>
-                          )}
-                        </td>
-                        )}
                         {/* 行のボタン（申請書・印刷・Excel・複製・削除）：右の端から少し左へ（ユーザーの指示「赤枠の部分を少しだけ中央（左に寄せる）」2026-10-27）。字は 14px */}
                         <td className="whitespace-nowrap py-1.5 pl-1.5 pr-1.5 text-right [&_button]:!text-sm [&_button]:!px-1.5" onClick={(e) => e.stopPropagation()}>
                           <Btn small color="white" onClick={() => onOpenShinsei(job.id)}>
@@ -703,7 +692,7 @@ export function EstimateList({
                       <td className="px-1.5 py-2 text-right font-bold tabular-nums text-emerald-900">{yen(total)}</td>
                       {!DEMO && <td className="px-1.5 py-2 text-right font-bold tabular-nums text-violet-900">{yen(tokuteiTotal)}</td>}
                       {!DEMO && <td className="px-1.5 py-2 text-right font-bold tabular-nums text-slate-900">{yen(total + tokuteiTotal)}</td>}
-                      <td colSpan={DEMO ? 1 : 2} />
+                      <td />
                     </tr>
                   </tfoot>
                 )}

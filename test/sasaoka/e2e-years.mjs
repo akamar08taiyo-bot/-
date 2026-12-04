@@ -89,7 +89,7 @@ async function open(status, viewport = {width: 1366, height: 900}) {
   const insurers = await page.getByLabel('保険者', {exact: true}).first().locator('option').allInnerTexts();
   assert.ok(insurers.length >= 6 && !insurers.some((t) => /久留米|飯塚|大分/.test(t)), JSON.stringify(insurers));
   await form.getByLabel('被保険者氏名').fill('見本 花子');
-  const works = form.locator('[data-field="works"]');
+  const works = form.page().locator('[data-field=\"works\"]');
   await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
   await page.keyboard.type('600');
   await page.keyboard.press('Tab');

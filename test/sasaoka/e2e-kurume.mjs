@@ -71,7 +71,7 @@ const pageNames = await preview.getByRole('group').evaluateAll((els) => els.map(
 assert.deepEqual(pageNames.slice(0, 6), ['事前承認申請書', '支給申請書', '委任状（受領委任払用）', '請求書', '委任状（提出用）', '平面図']);
 assert.ok(pageNames.length > 6 && pageNames.slice(6).every((n) => /^完成後の状態を確認できる書類[①-⑧]$/.test(n)), pageNames.join(','));
 const rowLabels = async () => (await form.locator(':scope > div[data-field] > div:first-child').allInnerTexts()).map((t) => t.replace(/\s*（ひらがなで入力してもカタカナになります）$/, ''));
-assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '生年月日', '郵便番号', '住所', '電話番号', '住宅の所有者', '住宅改修が必要な理由書作成者', '改修前日付・改修後日付', '改修の内容・箇所及び規模', '着工日・完成日', '改修予定費用', '負担割合', '施工業者']);
+assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '生年月日', '郵便番号', '住所', '電話番号', '住宅の所有者', '住宅改修が必要な理由書作成者', '改修前日付・改修後日付', '着工日・完成日', '改修予定費用', '負担割合', '施工業者']);
 const pv = await preview.innerText();
 for (const t of ['住宅改修事前承認申請書', '住宅改修費支給申請書', '見本町1-2-3', '太陽シルバーサービス', '（玄関１箇所', '介護保険住宅改修費受領委任払用', '介護保険 居宅介護(介護予防)住宅改修費', '久留米市提出用', '工事箇所　：　玄関']) assert.ok(pv.includes(t), `プレビューに「${t}」がない：${pv.slice(0, 1500)}`);
 await page.waitForTimeout(400);

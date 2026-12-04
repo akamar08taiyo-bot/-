@@ -33,11 +33,12 @@ await page.getByRole('button', {name: /サンプルで試す/}).click();
 // トイレ：L型 11,000×0.8＝8,800・同上施工費（タイル2。見積は1箇所2,000）4,000・キャップ 450×0.8＝360×2
 // 部材 15,280・施工費 7,000・小計 22,280・諸経費 2,220（10%の 2,228 から、合計の末尾が0になるよう端数調整）・消費税 2,450（(22,280＋2,220)×0.1 切り捨て）・合計 26,950
 const now = new Date();
-const thisMonthLabel = `${now.getMonth() + 1}月分に入れる`; // 今年は年を書かない（一覧の幅を詰めた。2026-12-04）
+const thisMonthLabel = `${now.getMonth() + 1}月`; // 売上月（今年は年を書かない）。「工務店の請求書」の列（○月分に入れる）は出さない（ユーザーの指示「ここの部分はいらない」2026-12-04）
 const sampleRow = page.getByRole('row', {name: /（サンプル）山田様邸/});
 const rowText = await sampleRow.innerText();
 for (const v of ['26,950', thisMonthLabel]) assert.ok(rowText.includes(v), `一覧に ${v} がない: ${rowText}`);
-for (const v of ['行橋市', '久保', '玄関・トイレ']) assert.ok(!rowText.includes(v), `一覧に ${v} が出ている: ${rowText}`);
+for (const v of ['行橋市', '久保', '玄関・トイレ', '分に入れる', '入れない', '申請書だけ']) assert.ok(!rowText.includes(v), `一覧に ${v} が出ている: ${rowText}`);
+assert.ok(!(await page.locator('thead th').allInnerTexts()).some((t) => t.includes('請求書')), '見出しに請求書がない');
 log('一覧OK');
 
 // ---------------- 見出しで並べかえ（ユーザーの指示「住宅改修、特定福祉用具の順。日付順など、並び替えもできるようにする」2026-12-04）・金額は住宅改修・特定福祉用具・合計
@@ -88,7 +89,7 @@ assert.equal(await sampleRow.count(), 0);
 const sentMonth = await page.evaluate(() => JSON.parse(localStorage.getItem('taiyo-jutaku-sales-v1') || '{}').rows?.find((r) => r.customer.includes('山田'))?.month);
 assert.equal(sentMonth, ym(next)); // 受注残に渡す月
 await page.getByRole('button', {name: '次の月'}).click();
-assert.ok((await sampleRow.innerText()).includes(`${next.getMonth() + 1}月分に入れる`));
+assert.ok((await sampleRow.innerText()).includes(`${next.getMonth() + 1}月`)); // 次の月の一覧に出る
 assert.equal(await sampleRow.locator('td').nth(1).innerText(), dateBefore); // 作成日は変えない
 await page.screenshot({path: path.join(outDir, '51a-list-sales-month.png')});
 await salesGroup.getByRole('button', {name: '売上月を前月に'}).click();
@@ -378,7 +379,7 @@ await page.getByRole('heading', {level: 1, name: '（サンプル）山田（コ
 assert.equal(await page.getByLabel(/工務店の請求書に入れる/).isChecked(), true);
 await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
 const copyRow = page.getByRole('row', {name: /（コピー）/});
-assert.ok((await copyRow.innerText()).includes(thisMonthLabel)); // 工務店の請求書（今月分）に入る
+assert.ok((await copyRow.innerText()).includes(thisMonthLabel)); // 今月の一覧に出る（工務店の請求書に入れるかは、上で見積書の画面で確かめた）
 assert.ok((await sampleRow.innerText()).includes(thisMonthLabel));
 assert.equal(await copyRow.getByRole('button', {name: '複製', exact: true}).count(), 1); // 一覧の行にも
 await page.getByRole('cell', {name: /（コピー）/}).click();

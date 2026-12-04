@@ -76,7 +76,7 @@ const selected = (page) => page.locator('[role=tab][aria-selected=true]').getAtt
     dt.items.add(new File([blob], 'p.png', {type: 'image/png'}));
     for (const ev of ['dragenter', 'dragover', 'drop']) el.dispatchEvent(new DragEvent(ev, {dataTransfer: dt, bubbles: true, cancelable: true}));
   });
-  for (const name of ['①玄関 改修前を右に回す', '①玄関 改修前に書き込む']) {
+  for (const name of ['①玄関 改修前を右に回す', '①玄関 改修前の写真を編集']) {
     const b = await board.getByRole('button', {name}).boundingBox();
     assert.ok(b.width >= 39 && b.height >= 39, `${name} ${JSON.stringify(b)}`);
   }

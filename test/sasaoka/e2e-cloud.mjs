@@ -118,7 +118,7 @@ await p.keyboard.type('みほん　しちろう');
 await p.keyboard.press('Enter');
 await p.keyboard.type('見本 七郎');
 await p.keyboard.press('Enter');
-const works = form.locator('[data-field="works"]');
+const works = form.page().locator('[data-field=\"works\"]');
 await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
 await p.keyboard.type('600');
 await p.keyboard.press('Tab');
@@ -188,7 +188,7 @@ await sRow.getByRole('cell', {name: '見本 七郎様邸', exact: true}).click()
 await s.getByRole('tab', {name: '📝 住宅改修申請書'}).click();
 const sForm = s.getByRole('form', {name: '申請書'});
 await sForm.waitFor();
-assert.equal(await sForm.locator('[data-field="works"]').getByRole('listitem', {name: '①玄関'}).getByLabel('長さ（mm）').inputValue(), '600');
+assert.equal(await sForm.page().locator('[data-field=\"works\"]').getByRole('listitem', {name: '①玄関'}).getByLabel('長さ（mm）').inputValue(), '600');
 await s.getByRole('region', {name: '写真'}).getByRole('button', {name: '①玄関 改修前', exact: true}).locator('img').waitFor({timeout: 30000});
 await s.getByRole('tab', {name: '🛁 特定福祉用具申請書'}).click();
 const sTk = s.frameLocator(TK);

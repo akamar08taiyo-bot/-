@@ -19,8 +19,8 @@ const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({env: {...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8'}});
 const errors = [];
 
-/** サンプルの様邸を北九州市にして、申請書のタブを開く */
-async function open(opt) {
+/** サンプルの様邸を北九州市にして、申請書のタブを開く（plain なら行橋市のまま＝改修前と改修後を合わせない） */
+async function open(opt, plain = false) {
   const ctx = await browser.newContext({...opt, locale: 'ja-JP'});
   await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
   await ctx.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
@@ -34,6 +34,7 @@ async function open(opt) {
   await page.getByRole('tab', {name: '📝 住宅改修申請書'}).click();
   const form = page.getByRole('form', {name: '申請書'});
   await form.waitFor();
+  if (plain) return {ctx, page, preview: page.getByLabel('申請書のプレビュー'), board: page.getByRole('region', {name: '写真'})};
   await form.getByLabel('住所', {exact: true}).fill('福岡県北九州市小倉北区見本町1-2-3');
   await page.getByRole('button', {name: '保険者を北九州市にする'}).click();
   const preview = page.getByLabel('申請書のプレビュー');
@@ -257,6 +258,70 @@ const natural = (img) =>
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 391, '横にはみ出さない');
   await page.screenshot({path: path.join(outDir, 'photoadd-4-phone.png')});
   log('スマホ：道具の「＋ 追加」OK');
+  await ctx.close();
+}
+
+// ---------------- 5. 上の「＋ 2枚目以降を追加」（「📷 写真を選ぶ」の横。ユーザーの指示「2枚目以降の写真を追加するボタン」2026-12-04）と、
+// 写真の下の「✏️ 写真を編集」（前は写真の上の鉛筆のマーク。「鉛筆マークではなく、写真を編集するボタンをつくり、視覚的にわかりやすくする」2026-12-04）
+{
+  const {ctx, page, board} = await open({viewport: {width: 1366, height: 900}}, true);
+  const top = board.getByRole('button', {name: '＋ 2枚目以降を追加', exact: true});
+  const slotOf = (name) => board.getByRole('button', {name, exact: true});
+  const srcOf = (name) => slotOf(name).locator('img').evaluate((el) => el.src);
+  // 「📷 写真を選ぶ」のすぐ右。写真がないうちは押せない
+  const [pb, tb] = [await board.getByRole('button', {name: '📷 写真を選ぶ', exact: true}).boundingBox(), await top.boundingBox()];
+  assert.ok(tb.x >= pb.x + pb.width && tb.x - (pb.x + pb.width) < 24 && Math.abs(tb.y - pb.y) < 6, `写真を選ぶの右 ${JSON.stringify([pb, tb])}`);
+  assert.equal(await top.isDisabled(), true);
+  {
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), slotOf('①玄関 改修後').click()]);
+    await ch.setFiles([await file(page, 'a1.png', 900, 1200, '#2563eb')]);
+  }
+  await slotOf('①玄関 改修後').locator('img').waitFor();
+  // 写真のある枠が1つだけ：押すとすぐ写真を選ぶ → その枠に足して並べる
+  const one = await srcOf('①玄関 改修後');
+  {
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), top.click()]);
+    await ch.setFiles([await file(page, 'a2.png', 900, 1200, '#16a34a')]);
+  }
+  await page.waitForFunction((src) => document.querySelector('[data-photo-board] [aria-label="①玄関 改修後"] img')?.src !== src, one, {timeout: 10000});
+  // 写真のある枠が2つ：押すと「写真を足す枠を押してください」→ 押した枠に足す。やめるでやめられる
+  {
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), slotOf('②トイレ 改修後').click()]);
+    await ch.setFiles([await file(page, 'b1.png', 900, 1200, '#dc2626')]);
+  }
+  await slotOf('②トイレ 改修後').locator('img').waitFor();
+  const [p1, t1] = [await srcOf('①玄関 改修後'), await srcOf('②トイレ 改修後')];
+  await top.click();
+  const ask = page.getByRole('status', {name: '写真を足す'});
+  await ask.waitFor();
+  assert.equal(await top.getAttribute('aria-pressed'), 'true');
+  await board.screenshot({path: path.join(outDir, 'photoadd-5-adding.png')});
+  await ask.getByRole('button', {name: 'やめる'}).click();
+  assert.equal(await ask.count(), 0);
+  await top.click();
+  {
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), slotOf('②トイレ 改修後').click()]);
+    await ch.setFiles([await file(page, 'b2.png', 900, 1200, '#9333ea')]);
+  }
+  await page.waitForFunction((src) => document.querySelector('[data-photo-board] [aria-label="②トイレ 改修後"] img')?.src !== src, t1, {timeout: 10000});
+  assert.equal(await srcOf('①玄関 改修後'), p1, '押していない枠はそのまま');
+  assert.equal(await ask.count(), 0);
+  assert.equal(await page.getByRole('status', {name: '選んでいる写真'}).count(), 0, '足す枠を押しても写真は選ばない');
+  log('上の「＋ 2枚目以降を追加」：写真のある枠が1つならすぐ・2つ以上なら押した枠に足す OK');
+
+  // 写真の下の「✏️ 写真を編集」：写真の上の鉛筆のマークはない。押すと書き込みの画面
+  const edit = board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true});
+  assert.match(await edit.innerText(), /写真を編集/);
+  const [sb, eb] = [await slotOf('①玄関 改修後').boundingBox(), await edit.boundingBox()];
+  assert.ok(eb.y >= sb.y + sb.height - 1 && eb.x >= sb.x - 1 && eb.x + eb.width <= sb.x + sb.width + 1, `写真の下 ${JSON.stringify([sb, eb])}`);
+  assert.equal(await board.getByRole('button', {name: /に書き込む$/}).count(), 0);
+  assert.equal(await board.getByRole('button', {name: '②トイレ 改修前の写真を編集', exact: true}).count(), 0, '写真のない枠には出さない');
+  await edit.click();
+  const dlg = page.getByRole('dialog', {name: '①玄関の改修後の写真に書き込む'});
+  await dlg.waitFor();
+  await dlg.getByRole('button', {name: '閉じる', exact: true}).click();
+  await dlg.waitFor({state: 'detached'});
+  log('写真の下の「✏️ 写真を編集」OK');
   await ctx.close();
 }
 

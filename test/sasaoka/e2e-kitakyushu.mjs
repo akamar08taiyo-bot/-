@@ -67,7 +67,7 @@ const names = await pageNames();
 // 支給申請書の裏（代理人の委任状・注意書き）は書く欄がないのでプレビューには出さない（Excel には入る）
 assert.deepEqual(names, ['事前届出書', '事前届出書（通知用）', '支給申請書', '内容報告書（写真）', '完了報告書（写真）', '内容報告書（写真） (2)']);
 const rowLabels = async () => (await form.locator(':scope > div[data-field] > div:first-child').allInnerTexts()).map((t) => t.replace(/\s*（ひらがなで入力してもカタカナになります）$/, ''));
-assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '郵便番号', '住所', '電話番号', '負担割合', '住宅の所有者', '改修前日付・改修後日付', '改修の内容・箇所及び規模', '施工業者', '工事費見積金額（介護保険対象分）', '着工日・完成日']);
+assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '郵便番号', '住所', '電話番号', '負担割合', '住宅の所有者', '改修前日付・改修後日付', '施工業者', '工事費見積金額（介護保険対象分）', '着工日・完成日']);
 const pv = await preview.innerText();
 for (const t of ['介護保険住宅改修事前届出書', '介護保険居宅介護（予防）住宅改修費支給申請書（受領委任払用）', '住宅改修内容報告書（写真）', '住宅改修完了報告書（写真）', '小倉北区見本町1-2-3', '太陽シルバーサービス']) assert.ok(pv.includes(t), `プレビューに「${t}」がない`);
 assert.equal(await pageOf('内容報告書（写真）').getByRole('button', {name: /改修前/}).count(), 1);
@@ -139,8 +139,8 @@ await pageOf('完了報告書（写真）').getByRole('button', {name: '写真�
 const srcs = await Promise.all([naiyoImg('改修前'), naiyoImg('改修後')].map((x) => x.getAttribute('src')));
 assert.equal(srcs[0], srcs[1], '改修前と改修後（イメージ図）が同じ写真でない');
 // 写真の欄の①玄関の改修後にも同じ写真。②トイレの改修後は空のまま
-assert.equal(await board.getByRole('button', {name: '①玄関 改修後に書き込む', exact: true}).count(), 1);
-assert.equal(await board.getByRole('button', {name: '②トイレ 改修後に書き込む', exact: true}).count(), 0);
+assert.equal(await board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true}).count(), 1);
+assert.equal(await board.getByRole('button', {name: '②トイレ 改修後の写真を編集', exact: true}).count(), 0);
 await page.waitForTimeout(400);
 await pageOf('内容報告書（写真）').screenshot({path: path.join(outDir, 'kitakyushu-4b-photo-pair.png')});
 log('改修前に入れた写真が改修後（内容報告書の改修後のイメージ図・完了報告書）にも入る OK');
@@ -212,7 +212,7 @@ log('Excel（事前届出書・支給申請書・写真の報告書）OK');
   assert.ok(xb.x + xb.width > fb.x + fb.width - 2 && xb.y < fb.y + 2, `× は右上の隅 ${JSON.stringify([fb, xb])}`);
   await del.click();
   assert.equal(dialogs.at(-1), 'この写真を削除しますか？（改修後の同じ写真も消えます）');
-  await board.getByRole('button', {name: '①玄関 改修後に書き込む', exact: true}).waitFor({state: 'detached'});
+  await board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true}).waitFor({state: 'detached'});
   assert.equal(await board.getByRole('button', {name: '①玄関 改修前の写真を削除', exact: true}).count(), 0);
   assert.equal(await board.getByRole('button', {name: '①玄関 改修後の写真を削除', exact: true}).count(), 0);
 }
@@ -232,18 +232,18 @@ log('写真の右上の × で削除（確かめてから・改修後の同じ�
   });
   const [ch] = await Promise.all([page.waitForEvent('filechooser'), board.getByRole('button', {name: '①玄関 改修前', exact: true}).click()]);
   await ch.setFiles([{name: 'before2.png', mimeType: 'image/png', buffer: Buffer.from(png)}]);
-  await board.getByRole('button', {name: '①玄関 改修後に書き込む', exact: true}).waitFor();
+  await board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true}).waitFor();
   const copy = board.getByRole('button', {name: '改修前を複製'});
   assert.equal(await copy.count(), 0); // 同じ写真が入っているので出さない
   await board.getByRole('button', {name: '①玄関 改修後の写真を削除', exact: true}).click();
   assert.equal(dialogs.at(-1), 'この写真を削除しますか？');
   await copy.waitFor();
-  assert.equal(await board.getByRole('button', {name: '①玄関 改修前に書き込む', exact: true}).count(), 1); // 改修前は残る
+  assert.equal(await board.getByRole('button', {name: '①玄関 改修前の写真を編集', exact: true}).count(), 1); // 改修前は残る
   await page.locator('[aria-label="①玄関の写真"]').screenshot({path: path.join(outDir, 'kitakyushu-4c-copy-button.png')});
   const before = dialogs.length;
   await copy.click();
   assert.equal(dialogs.length, before); // 改修後が空なら確かめない
-  await board.getByRole('button', {name: '①玄関 改修後に書き込む', exact: true}).waitFor();
+  await board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true}).waitFor();
   assert.equal(await copy.count(), 0);
   const srcs = await board.locator('[aria-label="①玄関の写真"] img').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
   assert.equal(srcs.length, 2);
@@ -251,7 +251,7 @@ log('写真の右上の × で削除（確かめてから・改修後の同じ�
   // 行橋市には出さない（北九州市だけ）
   await page.getByRole('combobox', {name: '保険者', exact: true}).selectOption('yukuhashi');
   await board.getByRole('button', {name: '①玄関 改修後の写真を削除', exact: true}).click();
-  await board.getByRole('button', {name: '①玄関 改修後に書き込む', exact: true}).waitFor({state: 'detached'});
+  await board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true}).waitFor({state: 'detached'});
   assert.equal(await copy.count(), 0);
   await page.getByRole('combobox', {name: '保険者', exact: true}).selectOption('kitakyushu');
   await copy.waitFor();

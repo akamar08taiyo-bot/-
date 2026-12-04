@@ -547,10 +547,23 @@ export function PhotoBoard({
   onDropFiles,
   onMark,
   paperSize,
+  headFor,
+  tailFor,
   dimsFor,
+  footer,
+  field,
+  active = false,
+  onEditFocus,
 }: {
-  // 写真の欄の左の「写真に書く内容」に出す寸法の欄（長さ・ベースプレート・高さなど。申請書の改修の内容と同じ値。ShinseiEditor.tsx の PhotoDims）
-  dimsFor?: (place: Place) => ReactNode;
+  // 改修の内容を入れる所（ShinseiEditor.tsx の useWorks）。前は申請書の一覧の「改修の内容・箇所及び規模」の段と、ここの「改修前の写真に書く内容」の2か所で
+  // 入れていた → ここだけにした（ユーザーの指示「二つを一本化する 下の赤枠の方を活かす。」2026-12-04）
+  headFor?: (place: Place) => ReactNode; // 箇所の見出しの左：番号・改修場所
+  tailFor?: (place: Place) => ReactNode; // 箇所の見出しの右：見積書に入れる・削除
+  dimsFor?: (place: Place) => ReactNode; // 写真の下：改修の種類・寸法（横に並べる）
+  footer?: ReactNode; // 箇所の下：「＋ 箇所を足す」「見積書へ連動」
+  field?: string; // 申請書の項目の名前（プレビューの「改修の内容」を押すとここへ。data-field）
+  active?: boolean; // その項目を入れている（囲む）
+  onEditFocus?: () => void; // 改修の内容の欄に入ったとき
   job: Job;
   rates: EstimateRates;
   sheetNos: Set<number> | null; // 原本に写真の用紙のある写真番号（読むまでは null）
@@ -564,6 +577,8 @@ export function PhotoBoard({
   paperSize?: (key: PhotoKey) => {w: number; h: number} | null; // 写真貼付用紙の上の写真の大きさ（書き込みを同じ割合で描く）
 }) {
   const list = photoPlaces(job, rates);
+  // 写真番号のない箇所（見積書に行がまだない箇所）も、改修の内容は入れられるようにうしろに並べる（写真の枠は出さない）
+  const cards = headFor ? [...list, ...job.places.filter((p) => !list.some((x) => x.place.id === p.id)).map((place) => ({place, no: 0}))] : list;
   const urls = usePhotoUrls(list.flatMap(({place}) => [place.photos?.before ?? '', place.photos?.after ?? '']));
   const [selectedKey, setSelected] = useState<PhotoKey | null>(null);
   // 選んだ写真の箇所がなくなった（申請書の一覧で消した）ら、選んでいないことにする（そのまま別の写真を押すと、入れ替えで押した写真が消えていた）
@@ -581,7 +596,26 @@ export function PhotoBoard({
   const lastSheet = sheetNos && sheetNos.size ? Math.max(...sheetNos) : 0;
   const same = (a: PhotoKey | null, b: PhotoKey) => !!a && a.placeId === b.placeId && a.slot === b.slot;
   const pick = onPick;
+  // 「＋ 2枚目以降を追加」（上の「📷 写真を選ぶ」の横。ユーザーの指示「2枚目以降の写真を追加するボタン」2026-12-04）：写真のある枠に足して並べる。
+  // 写真を選んでいればその枠、写真のある枠が1つだけならその枠。ほかは、足す枠を押してもらう（adding）
+  const [adding, setAdding] = useState(false);
+  const filled = list.flatMap(({place}) => (['before', 'after'] as const).filter((slot) => place.photos?.[slot]).map((slot): PhotoKey => ({placeId: place.id, slot})));
+  const startAdd = () => {
+    if (!onAdd) return;
+    const to = selected ?? (filled.length === 1 ? filled[0] : null);
+    setSelected(null);
+    if (to) {
+      setAdding(false);
+      onAdd(to);
+    } else setAdding((a) => !a);
+  };
   const press = (key: PhotoKey, filled: boolean) => {
+    if (adding) {
+      setAdding(false);
+      if (filled && onAdd) onAdd(key);
+      else pick(key);
+      return;
+    }
     if (selected && !same(selected, key)) {
       actions.swap(selected, key);
       setSelected(null);
@@ -768,7 +802,8 @@ export function PhotoBoard({
       ref={sectionRef}
       aria-label="写真"
       data-photo-board
-      className="scroll-mt-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+      data-field={field}
+      className={`scroll-mt-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm ${active ? 'outline outline-2 -outline-offset-2 outline-sky-500' : ''}`}
       onClickCapture={(e) => {
         if (swallowClick.current) {
           e.stopPropagation();
@@ -787,15 +822,37 @@ export function PhotoBoard({
       }}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-bold text-slate-700">📷 写真</h2>
+        <h2 className="text-sm font-bold text-slate-700">{headFor ? '改修の内容・写真' : '📷 写真'}</h2>
         <DropArea name="📷 写真を選ぶ" label="📷 写真を選ぶ" data-photo-pick onPick={() => pick()} onFiles={(files) => void actions.put(files)} disabled={list.length === 0} className="disabled:opacity-50" />
+        {onAdd && (
+          <button
+            type="button"
+            disabled={filled.length === 0}
+            aria-pressed={adding}
+            onClick={startAdd}
+            title="写真のある枠に、2枚目・3枚目の写真を足して並べる"
+            className={`self-stretch rounded-lg border-2 px-3 py-1 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300 disabled:opacity-50 ${
+              adding ? 'border-emerald-600 bg-emerald-100 text-emerald-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            ＋ 2枚目以降を追加
+          </button>
+        )}
         {actions.busy > 0 && (
           <span role="status" className="text-xs text-slate-500">
             写真を入れています…
           </span>
         )}
-        {list.length === 0 && <span className="text-xs text-slate-500">改修の箇所を入れると、写真を貼れます</span>}
+        {list.length === 0 && !footer && <span className="text-xs text-slate-500">改修の箇所を入れると、写真を貼れます</span>}
       </div>
+      {adding && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-emerald-50 px-3 py-1.5 text-sm text-emerald-900" role="status" aria-label="写真を足す">
+          <span>写真を足す枠（写真）を押してください</span>
+          <Btn small color="white" className="touch:min-h-11 touch:px-4 touch:text-sm" onClick={() => setAdding(false)}>
+            やめる
+          </Btn>
+        </div>
+      )}
       {selected && selPlace && (
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-sky-50 px-3 py-1.5 text-sm text-sky-900" role="status" aria-label="選んでいる写真">
           <span>
@@ -827,245 +884,273 @@ export function PhotoBoard({
           </Btn>
         </div>
       )}
-      {list.length > 0 && (
-        // 枠はユーザーの指示「気持ちだけ大きく」で少し大きく：パソコンの一覧の幅では、前は1段に箇所を2つ（枠の幅 約7.4rem）、
-        // いまは1段に1つで見出しを左に（枠の幅 約11rem）。箇所の幅（@container）が 28rem より狭いときは見出しを上に
-        <div className="mt-2 grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(22rem,100%),1fr))]">
-          {list.map(({place, no}, i) => {
+      {cards.length > 0 && (
+        // 箇所ごと：見出し（番号・改修場所・◀ ▶・削除）→ 写真（改修前・改修後）→ 改修の内容（種類・寸法を横に）と写真に書く内容。
+        // 前は左に見出しと「写真に書く内容」を縦に積んでいた（ユーザーの指示「申請内容は横長にして、縦にスクロール幅を狭くする」2026-12-04）
+        <div role="list" aria-label="改修の箇所" className="mt-2 grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(22rem,100%),1fr))]">
+          {cards.map(({place, no}) => {
             const dragging = cardDrag?.id === place.id;
             const target = cardDrag?.over === place.id;
-            const prev = list[i - 1];
-            const next = list[i + 1];
+            const i = list.findIndex((x) => x.place.id === place.id);
+            const prev = i >= 0 ? list[i - 1] : undefined;
+            const next = i >= 0 ? list[i + 1] : undefined;
+            const auto = photoNoteAuto(place);
             return (
               <div
                 key={place.id}
-                role="group"
-                aria-label={`${circled(no)}${place.name}の写真`}
-                data-photo-card={place.id}
-                onPointerDown={(e) => startCardDrag(e, place.id)}
+                role="listitem"
+                aria-label={`${no ? circled(no) : ''}${place.name || '改修場所'}`}
+                data-place={place.id}
+                data-photo-card={no ? place.id : undefined}
+                onPointerDown={no ? (e) => startCardDrag(e, place.id) : undefined}
                 className={`@container relative select-none rounded-lg border p-2 ${target ? 'border-emerald-500 ring-4 ring-emerald-500/60' : 'border-slate-200'} ${dragging ? 'z-30 bg-white opacity-90 shadow-xl' : ''}`}
                 style={dragging && cardDrag ? {transform: `translate(${cardDrag.dx}px, ${cardDrag.dy}px)`, pointerEvents: 'none', WebkitTouchCallout: 'none'} : {WebkitTouchCallout: 'none'}}
               >
-                <div className="flex flex-col gap-1 @md:flex-row @md:items-start @md:gap-2">
-                  <div className="flex flex-wrap items-center gap-1 @md:w-48 @md:shrink-0 @md:flex-col @md:flex-nowrap @md:items-start @md:gap-1.5">
-                    {/* 見出し：指でもすぐにつかめる（指で動かしてもページが動かないように touch-none） */}
-                    <div
-                      data-drag-handle
-                      className="flex min-w-0 flex-1 cursor-grab touch-none flex-wrap items-baseline gap-x-1.5 text-sm active:cursor-grabbing @md:w-full @md:flex-none @md:py-1"
-                      title="ドラッグしてほかの写真番号と入れ替え"
-                    >
-                      <span aria-hidden className="text-slate-400">
-                        ⠿
+                <div role={no ? 'group' : undefined} aria-label={no ? `${circled(no)}${place.name}の写真` : undefined} className="flex flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {/* つかむ所：指でもすぐにつかめる（指で動かしてもページが動かないように touch-none） */}
+                    {no > 0 && (
+                      <span
+                        data-drag-handle
+                        className="flex h-9 w-5 shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 active:cursor-grabbing touch:w-7"
+                        title="ドラッグしてほかの写真番号と入れ替え"
+                      >
+                        <span aria-hidden>⠿</span>
                       </span>
-                      <b className="min-w-0 flex-1 truncate text-slate-800">
+                    )}
+                    {headFor ? (
+                      <span data-no-drag className="contents" onFocus={onEditFocus}>
+                        {headFor(place)}
+                      </span>
+                    ) : (
+                      <b className="min-w-0 flex-1 truncate text-sm text-slate-800">
                         {circled(no)} {place.name || '（改修場所）'}
                       </b>
-                      {sheetNos && !sheetNos.has(no) && (
-                        <span className="text-[11px] text-amber-700 @md:basis-full">{lastSheet ? `Excel の写真の用紙は${circled(lastSheet)}まで` : 'Excel に写真の用紙なし'}</span>
-                      )}
-                    </div>
-                    <div data-no-drag className="flex shrink-0 gap-1">
-                      {/* 隣の写真番号と入れ替える（押すだけ。iPad でも） */}
-                      <button
-                        type="button"
-                        disabled={!prev}
-                        onClick={() => prev && swapPlaces(place.id, prev.place.id)}
-                        className="h-8 w-8 shrink-0 touch-manipulation rounded-md border border-slate-300 bg-white text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-30 touch:h-10 touch:w-10 touch:text-base"
-                        title="前の写真番号と入れ替え"
-                        aria-label={prev ? `${circled(no)}${place.name}と${circled(prev.no)}${prev.place.name}を入れ替える` : '前の写真番号なし'}
-                      >
-                        ◀
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!next}
-                        onClick={() => next && swapPlaces(place.id, next.place.id)}
-                        className="h-8 w-8 shrink-0 touch-manipulation rounded-md border border-slate-300 bg-white text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-30 touch:h-10 touch:w-10 touch:text-base"
-                        title="次の写真番号と入れ替え"
-                        aria-label={next ? `${circled(no)}${place.name}と${circled(next.no)}${next.place.name}を入れ替える` : '次の写真番号なし'}
-                      >
-                        ▶
-                      </button>
-                    </div>
-                    {/* 写真に書く内容（寸法・追加）は左の欄（見出し・◀ ▶ の下）。ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04。
-                        前は写真の下。せまい箇所（@md より下）は写真の下のまま＝見出しの段の下に横いっぱい */}
-                    {/* 写真貼付用紙の改修前の写真の横（上）に書く内容：自動の文（改修の種類・寸法）と、手で足す行（ユーザーの指示「自動入力 手すり L=800mm H=600mm、
-                        追加 手入力 ベースプレート L=800mm」。改修前だけ＝工務店さんに見積もり依頼・内容を伝えるためのもの） */}
-                    <div data-no-drag className="mt-1.5 w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs" role="group" aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容`}>
-                      <div className="text-[11px] font-bold text-slate-600">改修前の写真に書く内容</div>
-                      {dimsFor && <div className="mt-1">{dimsFor(place)}</div>}
-                      {photoNoteAuto(place).length > 0 && (
-                        <div className="mt-0.5 text-slate-700">
-                          <span className="mr-1.5 text-[11px] text-slate-500">自動</span>
-                          {photoNoteAuto(place).join('　')}
-                        </div>
-                      )}
-                      <label className="mt-1 block text-[11px] text-slate-600">
-                        追加
-                        <textarea
-                          rows={2}
-                          value={place.photoNote ?? ''}
-                          onChange={(e) => actions.setNote(place.id, e.target.value)}
-                          placeholder="ベースプレート　L=800mm"
-                          className="mt-0.5 block w-full min-w-0 resize-y rounded border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-800"
-                          aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容の追加`}
-                        />
-                      </label>
-                    </div>
+                    )}
+                    {no > 0 && (
+                      <div data-no-drag className="flex shrink-0 gap-1">
+                        {/* 隣の写真番号と入れ替える（押すだけ。iPad でも） */}
+                        <button
+                          type="button"
+                          disabled={!prev}
+                          onClick={() => prev && swapPlaces(place.id, prev.place.id)}
+                          className="h-9 w-8 shrink-0 touch-manipulation rounded-md border border-slate-300 bg-white text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-30 touch:h-10 touch:w-10 touch:text-base"
+                          title="前の写真番号と入れ替え"
+                          aria-label={prev ? `${circled(no)}${place.name}と${circled(prev.no)}${prev.place.name}を入れ替える` : '前の写真番号なし'}
+                        >
+                          ◀
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!next}
+                          onClick={() => next && swapPlaces(place.id, next.place.id)}
+                          className="h-9 w-8 shrink-0 touch-manipulation rounded-md border border-slate-300 bg-white text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-30 touch:h-10 touch:w-10 touch:text-base"
+                          title="次の写真番号と入れ替え"
+                          aria-label={next ? `${circled(no)}${place.name}と${circled(next.no)}${next.place.name}を入れ替える` : '次の写真番号なし'}
+                        >
+                          ▶
+                        </button>
+                      </div>
+                    )}
+                    {tailFor && (
+                      <span data-no-drag className="contents" onFocus={onEditFocus}>
+                        {tailFor(place)}
+                      </span>
+                    )}
+                    {no > 0 && sheetNos && !sheetNos.has(no) && <span className="basis-full text-[11px] text-amber-700">{lastSheet ? `Excel の写真の用紙は${circled(lastSheet)}まで` : 'Excel に写真の用紙なし'}</span>}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="grid min-w-0 grid-cols-2 gap-1.5">
-                      {(['before', 'after'] as const).map((slot) => {
-                        const key = {placeId: place.id, slot};
-                        const id = place.photos?.[slot];
-                        const photo = id ? urls[id] : undefined;
-                        const edit = place.photoEdits?.[slot];
-                        const k = `${place.id}:${slot}`;
-                        return (
-                          <div key={slot} className="min-w-0">
-                            <div className="relative">
-                              <button
-                                type="button"
-                                aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}`}
-                                aria-pressed={same(selected, key)}
-                                data-photo-slot={k}
-                                data-drop={over === k ? 'over' : fileDrag ? 'ready' : undefined}
-                                onDragOver={(e) => {
-                                  if (!draggable(e)) return;
-                                  e.preventDefault();
-                                  setOver(k);
-                                }}
-                                onDragLeave={() => setOver((o) => (o === k ? '' : o))}
-                                onDrop={(e) => {
-                                  setOver('');
-                                  if (onDropFiles) {
+                  {no > 0 && (
+                    <div className="min-w-0">
+                      <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,12rem))] gap-1.5">
+                        {(['before', 'after'] as const).map((slot) => {
+                          const key = {placeId: place.id, slot};
+                          const id = place.photos?.[slot];
+                          const photo = id ? urls[id] : undefined;
+                          const edit = place.photoEdits?.[slot];
+                          const k = `${place.id}:${slot}`;
+                          return (
+                            <div key={slot} className="min-w-0">
+                              <div className="relative">
+                                <button
+                                  type="button"
+                                  aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}`}
+                                  aria-pressed={same(selected, key)}
+                                  data-photo-slot={k}
+                                  data-drop={over === k ? 'over' : fileDrag ? 'ready' : undefined}
+                                  onDragOver={(e) => {
+                                    if (!draggable(e)) return;
                                     e.preventDefault();
-                                    e.stopPropagation();
-                                    if (e.dataTransfer.files.length) onDropFiles([...e.dataTransfer.files], key);
-                                  } else actions.drop(e, key);
-                                  setSelected(null);
-                                }}
-                                onClick={() => press(key, !!id)}
-                                className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
-                                  same(selected, key)
-                                    ? 'ring-4 ring-sky-500'
-                                    : over === k
-                                      ? 'ring-4 ring-emerald-500'
-                                      : id
-                                        ? `bg-slate-100 hover:ring-2 hover:ring-emerald-500 ${fileDrag ? 'ring-2 ring-emerald-400' : 'ring-1 ring-slate-300'}`
-                                        : `border-2 border-dashed hover:border-emerald-500 hover:bg-emerald-50 ${fileDrag ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-400 text-slate-600'}`
-                                } ${selected && !same(selected, key) ? 'cursor-copy' : ''}`}
-                              >
-                                {photo ? (
-                                  <Thumb url={photo.url} w={photo.w} h={photo.h} edit={edit} marks={place.photoMarks?.[slot]} paper={paperSize?.(key)} />
-                                ) : photo === null ? (
-                                  <span className="px-2 text-amber-800">この端末にない写真</span>
-                                ) : id ? (
-                                  '…'
-                                ) : (
-                                  // 空いた枠：ドロップ・貼り付けができることが分かるように（狭い画面＝スマホは押して選ぶだけなので出さない）
-                                  <span className="flex flex-col items-center gap-0.5">
-                                    <span className="text-sm font-bold">＋ {SLOT_LABEL[slot]}</span>
-                                    <span className="text-[11px] max-sm:hidden">📷 ドロップ・Ctrl+V</span>
-                                  </span>
+                                    setOver(k);
+                                  }}
+                                  onDragLeave={() => setOver((o) => (o === k ? '' : o))}
+                                  onDrop={(e) => {
+                                    setOver('');
+                                    if (onDropFiles) {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      if (e.dataTransfer.files.length) onDropFiles([...e.dataTransfer.files], key);
+                                    } else actions.drop(e, key);
+                                    setSelected(null);
+                                  }}
+                                  onClick={() => press(key, !!id)}
+                                  className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+                                    same(selected, key)
+                                      ? 'ring-4 ring-sky-500'
+                                      : over === k
+                                        ? 'ring-4 ring-emerald-500'
+                                        : id
+                                          ? `bg-slate-100 hover:ring-2 hover:ring-emerald-500 ${fileDrag ? 'ring-2 ring-emerald-400' : 'ring-1 ring-slate-300'}`
+                                          : `border-2 border-dashed hover:border-emerald-500 hover:bg-emerald-50 ${fileDrag ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-400 text-slate-600'}`
+                                  } ${(selected && !same(selected, key)) || adding ? 'cursor-copy' : ''} ${adding && id ? '!ring-4 !ring-emerald-500' : ''}`}
+                                >
+                                  {photo ? (
+                                    <Thumb url={photo.url} w={photo.w} h={photo.h} edit={edit} marks={place.photoMarks?.[slot]} paper={paperSize?.(key)} />
+                                  ) : photo === null ? (
+                                    <span className="px-2 text-amber-800">この端末にない写真</span>
+                                  ) : id ? (
+                                    '…'
+                                  ) : (
+                                    // 空いた枠：ドロップ・貼り付けができることが分かるように（狭い画面＝スマホは押して選ぶだけなので出さない）
+                                    <span className="flex flex-col items-center gap-0.5">
+                                      <span className="text-sm font-bold">＋ {SLOT_LABEL[slot]}</span>
+                                      <span className="text-[11px] max-sm:hidden">📷 ドロップ・Ctrl+V</span>
+                                    </span>
+                                  )}
+                                  {id && <span className="absolute left-1 top-1 rounded bg-white/85 px-1 text-[10px] font-bold text-slate-700">{SLOT_LABEL[slot]}</span>}
+                                  {/* 写真のある枠は足して並べる（2枚目・3枚目。ユーザーの指示「2枚目いこうもドロップしたら添付できるようにする」2026-12-02） */}
+                                  {over === k && <DropOverlay text={id ? (onDropFiles ? 'ここに離す（足して並べる）' : 'ここに離す（差し替え）') : 'ここに離す'} />}
+                                </button>
+                                {/* 右に 90°回す（押すたびに。iPad でもすぐに。続けて押しても画面が拡大しないように touch-manipulation） */}
+                                {id && (
+                                  <button
+                                    type="button"
+                                    data-no-drag
+                                    onClick={() => actions.setEdit(key, turn(edit, 1), photo ?? undefined)}
+                                    className="absolute right-1 top-7 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full bg-white/90 text-lg touch:h-10 touch:w-10 touch:text-xl leading-none text-slate-700 shadow ring-1 ring-slate-300 hover:bg-white hover:text-emerald-700"
+                                    title="右に回す"
+                                    aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}を右に回す`}
+                                  >
+                                    ↻
+                                  </button>
                                 )}
-                                {id && <span className="absolute left-1 top-1 rounded bg-white/85 px-1 text-[10px] font-bold text-slate-700">{SLOT_LABEL[slot]}</span>}
-                                {/* 写真のある枠は足して並べる（2枚目・3枚目。ユーザーの指示「2枚目いこうもドロップしたら添付できるようにする」2026-12-02） */}
-                                {over === k && <DropOverlay text={id ? (onDropFiles ? 'ここに離す（足して並べる）' : 'ここに離す（差し替え）') : 'ここに離す'} />}
-                              </button>
-                              {/* 右に 90°回す（押すたびに。iPad でもすぐに。続けて押しても画面が拡大しないように touch-manipulation） */}
-                              {id && (
-                                <button
-                                  type="button"
-                                  data-no-drag
-                                  onClick={() => actions.setEdit(key, turn(edit, 1), photo ?? undefined)}
-                                  className="absolute right-1 top-7 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full bg-white/90 text-lg touch:h-10 touch:w-10 touch:text-xl leading-none text-slate-700 shadow ring-1 ring-slate-300 hover:bg-white hover:text-emerald-700"
-                                  title="右に回す"
-                                  aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}を右に回す`}
-                                >
-                                  ↻
-                                </button>
+                                {/* 写真を消す：右上の隅の小さな ×（枠の角に重ねる。押すと確かめてから削除。removeOne）。↻ は × と左上の「改修前」に重ならないよう少し下（top-7） */}
+                                {id && (
+                                  <button
+                                    type="button"
+                                    data-no-drag
+                                    onClick={() => removeOne(place, key)}
+                                    className="absolute -right-1.5 -top-1.5 z-[1] flex h-6 w-6 touch-manipulation items-center justify-center rounded-full bg-white text-sm leading-none text-slate-600 shadow ring-1 ring-slate-400 hover:bg-slate-100 hover:text-slate-900 touch:h-7 touch:w-7 touch:text-base"
+                                    title="写真を削除"
+                                    aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}の写真を削除`}
+                                  >
+                                    ×
+                                  </button>
+                                )}
+                              </div>
+                              {/* 撮影日は写真のすぐ下（改修前・改修後で高さがそろうように、ボタンより上） */}
+                              {dates && (
+                                // 日付が切れないように、「改修前撮影日」「改修後撮影日」は欄の上・日付の欄は枠の幅いっぱい。直すと全部の写真の同じ撮影日が同じ日に
+                                <label data-no-drag className="mt-1 block text-[11px] text-slate-600">
+                                  {SLOT_LABEL[slot]}撮影日
+                                  <input
+                                    type="date"
+                                    value={place.photoDates?.[slot] || photoDay(job, rates, slot)}
+                                    onChange={(e) => actions.setDate(slot, e.target.value)}
+                                    className="mt-0.5 block h-7 w-full min-w-0 rounded border border-slate-300 px-1 text-xs text-slate-800 touch:h-9 touch:text-sm"
+                                    aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}撮影日`}
+                                  />
+                                </label>
                               )}
-                              {/* 書き込み（直線・矢印・四角形・楕円・テキストボックス。Excel と同じ操作） */}
-                              {id && photo && onMark && (
-                                <button
-                                  type="button"
-                                  data-no-drag
-                                  onClick={() => onMark(key)}
-                                  className="absolute right-10 top-7 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full bg-white/90 text-base touch:right-12 touch:h-10 touch:w-10 touch:text-lg leading-none text-slate-700 shadow ring-1 ring-slate-300 hover:bg-white hover:text-emerald-700"
-                                  title="写真に書き込む"
-                                  aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}に書き込む`}
-                                >
-                                  ✏️
-                                </button>
-                              )}
-                              {/* 写真を消す：右上の隅の小さな ×（枠の角に重ねる。押すと確かめてから削除。removeOne）。↻・✏️ は × と左上の「改修前」に重ならないよう少し下（top-7） */}
+                              {/* 写真の下：「✏️ 写真を編集」（線・矢印・文字の書き込み、向き・明るさ。前は写真の上の小さな鉛筆のマーク。ユーザーの指示
+                                  「鉛筆マークではなく、写真を編集するボタンをつくり、視覚的にわかりやすくする」2026-12-04）と、
+                                  「＋ 追加」（その枠に写真を足して並べる。ユーザーの指示「こっちからも写真を追加するのボタンも加えるようにしてください」2026-12-04） */}
                               {id && (
-                                <button
-                                  type="button"
+                                <div data-no-drag className="mt-1 flex flex-wrap gap-1">
+                                  {photo && onMark && (
+                                    <Btn
+                                      small
+                                      color="softBlue"
+                                      className="min-w-0 flex-[2] whitespace-nowrap !px-1.5 touch:min-h-10 touch:text-sm"
+                                      title="写真に線・矢印・文字を書き込む、向き・明るさを直す"
+                                      aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}の写真を編集`}
+                                      onClick={() => onMark(key)}
+                                    >
+                                      ✏️ 写真を編集
+                                    </Btn>
+                                  )}
+                                  {onAdd && (
+                                    <Btn
+                                      small
+                                      color="white"
+                                      className="min-w-0 flex-1 whitespace-nowrap !px-1.5 touch:min-h-10 touch:text-sm"
+                                      title={`${SLOT_LABEL[slot]}の写真を足して並べる（2枚目・3枚目）`}
+                                      aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}に写真を追加`}
+                                      onClick={() => {
+                                        setSelected(null);
+                                        setAdding(false);
+                                        onAdd(key);
+                                      }}
+                                    >
+                                      ＋ 追加
+                                    </Btn>
+                                  )}
+                                </div>
+                              )}
+                              {/* 北九州市：改修前の写真を改修後に複製（改修後の枠の下。改修後が改修前と同じ写真のままなら出さない。copyFromBefore） */}
+                              {slot === 'after' && pairs && place.photos?.before && !afterMirrors(place) && (
+                                <Btn
+                                  small
+                                  color="white"
                                   data-no-drag
-                                  onClick={() => removeOne(place, key)}
-                                  className="absolute -right-1.5 -top-1.5 z-[1] flex h-6 w-6 touch-manipulation items-center justify-center rounded-full bg-white text-sm leading-none text-slate-600 shadow ring-1 ring-slate-400 hover:bg-slate-100 hover:text-slate-900 touch:h-7 touch:w-7 touch:text-base"
-                                  title="写真を削除"
-                                  aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}の写真を削除`}
+                                  className="mt-1 w-full touch:min-h-10 touch:text-sm"
+                                  title="改修前の写真を改修後に複製する（線を書き込んでイメージ図に）"
+                                  onClick={() => copyFromBefore(place)}
                                 >
-                                  ×
-                                </button>
+                                  改修前を複製
+                                </Btn>
                               )}
                             </div>
-                            {/* 写真のある枠の下の「＋ 写真を追加」：その枠に写真を足して並べる（2枚目・3枚目）。前は写真を選んでから上の「＋ 追加」だけ。
-                                ユーザーの指示「こっちからも写真を追加するのボタンも加えるようにしてください」2026-12-04 */}
-                            {id && onAdd && (
-                              <Btn
-                                small
-                                color="white"
-                                data-no-drag
-                                className="mt-1 w-full touch:min-h-10 touch:text-sm"
-                                title={`${SLOT_LABEL[slot]}の写真を足して並べる`}
-                                aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}に写真を追加`}
-                                onClick={() => {
-                                  setSelected(null);
-                                  onAdd(key);
-                                }}
-                              >
-                                ＋ 写真を追加
-                              </Btn>
-                            )}
-                            {/* 北九州市：改修前の写真を改修後に複製（改修後の枠の下。改修後が改修前と同じ写真のままなら出さない。copyFromBefore） */}
-                            {slot === 'after' && pairs && place.photos?.before && !afterMirrors(place) && (
-                              <Btn
-                                small
-                                color="white"
-                                data-no-drag
-                                className="mt-1 w-full touch:min-h-10 touch:text-sm"
-                                title="改修前の写真を改修後に複製する（線を書き込んでイメージ図に）"
-                                onClick={() => copyFromBefore(place)}
-                              >
-                                改修前を複製
-                              </Btn>
-                            )}
-                            {dates && (
-                              // 日付が切れないように、「改修前撮影日」「改修後撮影日」は欄の上・日付の欄は枠の幅いっぱい。直すと全部の写真の同じ撮影日が同じ日に
-                              <label data-no-drag className="mt-1 block text-[11px] text-slate-600">
-                                {SLOT_LABEL[slot]}撮影日
-                                <input
-                                  type="date"
-                                  value={place.photoDates?.[slot] || photoDay(job, rates, slot)}
-                                  onChange={(e) => actions.setDate(slot, e.target.value)}
-                                  className="mt-0.5 block h-7 w-full min-w-0 rounded border border-slate-300 px-1 text-xs text-slate-800 touch:h-9 touch:text-sm"
-                                  aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}撮影日`}
-                                />
-                              </label>
-                            )}
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
+                  )}
+                  {/* 写真の下：改修の種類・寸法（申請書の「改修の内容」と見積書に入る）と、改修前の写真の横に書く内容（自動の文＝改修の種類・寸法と、手で足す行。
+                      ユーザーの指示「自動入力 手すり L=800mm H=600mm、追加 手入力 ベースプレート L=800mm」。改修前だけ＝工務店さんに内容を伝えるためのもの） */}
+                  <div data-no-drag className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs">
+                    {dimsFor && <div onFocus={onEditFocus}>{dimsFor(place)}</div>}
+                    {no > 0 && (
+                      <div className={`flex flex-wrap items-start gap-x-2 gap-y-1 ${dimsFor ? 'mt-1.5 border-t border-slate-200 pt-1.5' : ''}`} role="group" aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容`}>
+                        <span className="pt-1 text-[11px] font-bold text-slate-600">改修前の写真に書く内容</span>
+                        {auto.length > 0 && (
+                          <span className="pt-0.5 text-slate-700">
+                            <span className="mr-1.5 text-[11px] text-slate-500">自動</span>
+                            {auto.join('　')}
+                          </span>
+                        )}
+                        <label className="flex min-w-[12rem] flex-1 items-start gap-1 text-[11px] text-slate-600">
+                          <span className="whitespace-nowrap pt-1.5">追加</span>
+                          <textarea
+                            rows={Math.max(1, (place.photoNote ?? '').split('\n').length)}
+                            value={place.photoNote ?? ''}
+                            onChange={(e) => actions.setNote(place.id, e.target.value)}
+                            placeholder="ベースプレート　L=800mm"
+                            className="block w-full min-w-0 resize-y rounded border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-800"
+                            aria-label={`${circled(no)}${place.name} 改修前の写真に書く内容の追加`}
+                          />
+                        </label>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             );
           })}
+        </div>
+      )}
+      {footer && (
+        <div className="mt-2" onFocus={onEditFocus}>
+          {footer}
         </div>
       )}
     </section>

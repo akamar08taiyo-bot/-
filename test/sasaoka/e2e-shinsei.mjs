@@ -164,7 +164,7 @@ assert.ok(formBox && previewBox && formBox.x + formBox.width <= previewBox.x + 1
 assert.equal(await page.getByRole('group', {name: '入れ方'}).count(), 0);
 assert.equal(await page.getByRole('dialog').count(), 0);
 // 一覧は行橋市の申請書の順番（氏名が番号の前）。着工予定日はない（空白のまま。ユーザーの指示）
-assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '生年月日', '性別', '郵便番号', '住所', '電話番号', '要介護状態区分', '負担割合', '住宅の所有者', '改修前日付・改修後日付', '改修の内容・箇所及び規模', '完成予定日', '改修予定費用', '施工業者']);
+assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '生年月日', '性別', '郵便番号', '住所', '電話番号', '要介護状態区分', '負担割合', '住宅の所有者', '改修前日付・改修後日付', '完成予定日', '改修予定費用', '施工業者']);
 assert.equal(await form.getByLabel('着工予定日').count(), 0);
 assert.match(await form.locator('div[data-field="kana"] > div:first-child').innerText(), /^フリガナ\s*（ひらがなで入力してもカタカナになります）$/);
 let pv = await preview.innerText();
@@ -185,6 +185,10 @@ assert.equal(await focused(), '被保険者氏名');
 assert.equal(await form.getByLabel('被保険者氏名').inputValue(), '（サンプル）山田');
 await pvHas('サンプル　ヤマダ');
 // プレビューの欄を押すと、一覧のその欄へ。入れている項目はプレビューで囲む
+// 改修の内容は写真の欄の箇所の中で入れる（2026-12-04 に一本化）：プレビューの「改修の内容」を押すと、はじめの箇所の改修場所へ
+await spot('改修の内容・箇所及び規模');
+assert.equal(await focused(), '改修場所');
+assert.ok(await page.locator('[data-photo-board]').evaluate((el) => el.contains(document.activeElement) && el.className.includes('outline-sky-500')));
 await spot('電話番号');
 assert.equal(await focused(), '電話番号');
 // 電話番号はハイフンなしで打っても、打ち終わるとハイフンが入る（ユーザーの指示「ハイフンなしで入力してもよい。自動でハイフンをいれる」2026-11-05。tel.ts）
@@ -206,7 +210,7 @@ await form.getByRole('button', {name: '本人の家'}).click();
 await form.getByLabel('完成予定日').fill('2026-11-20');
 // 改修の内容：箇所ごとに改修場所・改修の種類と寸法。手すりは長さ（入れなければ見積書の使う長さを、薄い字ではなくそのまま入れて見せる。2026-11-03）と高さ（任意）。
 // 段差の解消でないので幅・奥行はない
-const works = form.locator('[data-field="works"]');
+const works = form.page().locator('[data-field=\"works\"]');
 const genkan = works.getByRole('listitem', {name: '①玄関'});
 assert.equal(await genkan.getByLabel('長さ（mm）').inputValue(), '600');
 assert.equal(await genkan.getByLabel('長さ（mm）').getAttribute('placeholder'), '');
@@ -712,25 +716,31 @@ const noteGroup = (no, name) => photoBoard.getByRole('group', {name: `${no}${nam
 assert.match(await noteGroup('①', '玄関').innerText(), /自動\s*手すり　L=600mm H=800mm\n/);
 assert.doesNotMatch(await noteGroup('①', '玄関').innerText(), /手すりの取り付け/);
 assert.doesNotMatch(await noteGroup('②', 'トイレ').innerText(), /自動/); // 長さを入れていない手すりは自動の文なし
-// 写真に書く内容は写真の左の欄（見出し・◀ ▶ の下）。そこで長さ・ベースプレート・高さ・そのほかも直せる（申請書の改修の内容と同じ値。
-// ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04）
+// 改修の内容（番号・改修場所・種類・長さなど）は、写真の欄の箇所の中だけで入れる（ユーザーの指示「二つを一本化する 下の赤枠の方を活かす。」2026-12-04。
+// 前は申請書の一覧の「改修の内容・箇所及び規模」の段と、写真の欄の左の「写真に書く内容」の2か所）。種類・寸法と写真に書く内容は写真の下に横に並べる
+// （「申請内容は横長にして、縦にスクロール幅を狭くする」2026-12-04）
 {
   const g = noteGroup('①', '玄関');
+  const item = photoBoard.getByRole('listitem', {name: '①玄関', exact: true});
   const photoBtn = photoBoard.getByRole('button', {name: '①玄関 改修前', exact: true});
   const [gb, pb] = [await g.boundingBox(), await photoBtn.boundingBox()];
-  assert.ok(gb && pb && gb.x + gb.width <= pb.x + 1, `写真の左 ${JSON.stringify([gb, pb])}`);
-  const len = g.getByLabel('写真の欄 玄関 長さ（mm）');
+  assert.ok(gb && pb && gb.y >= pb.y + pb.height - 1, `写真の下 ${JSON.stringify([gb, pb])}`);
+  const len = item.getByLabel('長さ（mm）');
+  assert.equal(await len.count(), 1, '長さの欄は1つだけ');
+  const lb = await len.boundingBox();
+  assert.ok(lb.y >= pb.y + pb.height - 1 && lb.y + lb.height <= gb.y + 1, '種類・寸法は写真の下・写真に書く内容の上');
+  // 一覧に「改修の内容」の段はない
+  assert.equal(await page.locator('[data-field=\"works\"]').count(), 1);
+  assert.equal(await page.locator('[data-field=\"works\"]').evaluate((e) => e.matches('[data-photo-board]')), true);
   assert.equal(await len.inputValue(), '600');
   await len.fill('900');
   await page.waitForFunction(() => [...document.querySelectorAll('[role="group"]')].some((e) => e.getAttribute('aria-label')?.endsWith('玄関 改修前の写真に書く内容') && /L=900mm H=800mm/.test(e.textContent ?? '')));
-  // 申請書の改修の内容の欄（長さ）も同じ値
-  assert.equal(await page.locator('[data-place] input[aria-label="長さ（mm）"]').first().inputValue(), '900');
   await len.fill('600');
   await page.waitForFunction(() => [...document.querySelectorAll('[role="group"]')].some((e) => e.getAttribute('aria-label')?.endsWith('玄関 改修前の写真に書く内容') && /L=600mm H=800mm/.test(e.textContent ?? '')));
-  assert.equal(await g.getByLabel('写真の欄 玄関 高さ（mm）').inputValue(), '800');
+  assert.equal(await item.getByLabel('高さ（mm）').inputValue(), '800');
   await page.screenshot({path: path.join(outDir, 'shinsei-photo-dims.png')});
 }
-log('写真に書く内容は写真の左・そこで長さなども直せる（申請書と同じ値）OK');
+log('改修の内容は写真の欄の箇所の中だけ・種類と寸法は写真の下に横並び OK');
 await photoBoard.getByLabel('②トイレ 改修前の写真に書く内容の追加').fill('ベースプレート　L=800mm');
 const p2 = pageOf('住改・写真②');
 const p1n = pageOf('住改・写真 ①');
@@ -815,9 +825,14 @@ await photoBoard.waitFor();
 const handleOf = (name) => photoBoard.getByRole('group', {name}).getByTitle('ドラッグしてほかの写真番号と入れ替え');
 /** つかむ所（見出し・写真）を押したまま、ほかの箇所に重ねて離す（マウス）。to が null なら箇所でない所（申請書の一覧）へ */
 const dragCard = async (from, toName, shot = '') => {
-  await from.scrollIntoViewIfNeeded();
-  const a = await from.boundingBox();
   const to = toName ? photoBoard.getByRole('group', {name: toName}) : form.getByLabel('フリガナ');
+  // つかむ所と重ねる先の真ん中を画面の真ん中に（重ねる先が画面の端にかかると、端のスクロールが動き続ける）
+  if (toName) {
+    const [a0, b0] = [await from.boundingBox(), await to.boundingBox()];
+    await page.evaluate((dy) => window.scrollBy(0, dy), (a0.y + a0.height / 2 + b0.y + b0.height / 2) / 2 - page.viewportSize().height / 2);
+    await page.waitForTimeout(50);
+  } else await from.scrollIntoViewIfNeeded();
+  const a = await from.boundingBox();
   const b = await to.boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
@@ -825,7 +840,7 @@ const dragCard = async (from, toName, shot = '') => {
   const vh = page.viewportSize().height;
   const top = Math.max(b.y, 0), bottom = Math.min(b.y + b.height, vh);
   await page.mouse.move(b.x + b.width * 0.75, (top + bottom) / 2, {steps: 12});
-  if (toName) assert.ok(await to.evaluate((el) => el.className.includes('ring-emerald-500')), '重ねている箇所が分からない');
+  if (toName) assert.ok(await to.evaluate((el) => el.closest('[data-photo-card]').className.includes('ring-emerald-500')), '重ねている箇所が分からない');
   if (shot) await photoBoard.screenshot({path: path.join(outDir, shot)});
   await page.mouse.up();
 };
@@ -1150,7 +1165,7 @@ assert.deepEqual(await pageNames(), ['事前申請書', '委任状', '平面図 
 assert.ok((await page.getByText('工事場所の住所は「行橋市」です。').count()) > 0);
 assert.equal(await page.getByRole('button', {name: '保険者を行橋市にする'}).count(), 1);
 // 一覧は苅田町の申請書の順番。ただし被保険者氏名はフリガナのすぐ下（ユーザーの指示）。完了予定日だけ（着工予定日は空白）
-assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '生年月日', '性別', '郵便番号', '住所', '電話番号', '要介護状態区分', '負担割合', '住宅の所有者', '改修前日付・改修後日付', '改修の内容・箇所及び規模', '完了予定日', '改修予定費用', '施工業者']);
+assert.deepEqual(await rowLabels(), ['フリガナ', '被保険者氏名', '被保険者番号', '生年月日', '性別', '郵便番号', '住所', '電話番号', '要介護状態区分', '負担割合', '住宅の所有者', '改修前日付・改修後日付', '完了予定日', '改修予定費用', '施工業者']);
 assert.equal(await form.getByLabel('完了予定日').inputValue(), '2026-11-20');
 assert.equal(await form.getByLabel('改修予定費用').inputValue(), '26,950');
 assert.ok((await form.innerText()).includes('見積書の合計（税込）'));
@@ -1399,16 +1414,17 @@ assert.equal(await form.getByLabel('被保険者番号', {exact: true}).inputVal
 await form.getByRole('group', {name: '性別'}).getByRole('button', {name: '男'}).click();
 await form.getByRole('group', {name: '要介護状態区分'}).getByRole('button', {name: '要支援2'}).click();
 await mark('昭和').click();
-// 改修前日付・改修後日付は、住宅の所有者の下・改修の内容のすぐ上。初めは改修前が当日・改修後は空
+// 改修前日付・改修後日付は、住宅の所有者の下。初めは改修前が当日・改修後は空。改修の内容は一覧の下の写真の欄（2026-12-04 に一本化）
 const order = await form.locator('[data-field]').evaluateAll((els) => els.map((e) => e.getAttribute('data-field')));
-assert.deepEqual(order.slice(order.indexOf('owner'), order.indexOf('owner') + 3), ['owner', 'photoDates', 'works']);
+assert.deepEqual(order.slice(order.indexOf('owner'), order.indexOf('owner') + 2), ['owner', 'photoDates']);
+assert.ok(!order.includes('works') && (await page.locator('[data-photo-board][data-field="works"]').count()) === 1);
 assert.deepEqual([await listDate('改修前').inputValue(), await listDate('改修後').inputValue()], [isoToday, '']);
 // 改修の内容：箇所を足して、手すりは長さ・高さ、段差の解消は幅・奥行・高さ（ユーザーの指示の書き方）。
 // 箇所を足すと、その箇所の長さの欄にすぐ打ち込める（ユーザーの指示「廊下、玄関など選択すると、長さの部分をすぐに入力できるようにする」）
 const where = () => page.evaluate(() => [document.activeElement?.closest('[role="listitem"]')?.getAttribute('aria-label'), document.activeElement?.getAttribute('aria-label')]);
 // 箇所を足すはプルダウン1つ（前の「＋ 廊下」などのボタンは並べない）。はじめは「＋ 箇所を足す」、候補は写真の用紙の改修箇所の順＋勝手口（2026-12-02）＋そのほか
 const placeSelect = works.getByRole('combobox', {name: '箇所を足す'});
-assert.equal(await works.getByRole('button', {name: /^＋ /}).count(), 0);
+assert.equal(await works.getByRole('button', {name: /^＋ (?!2枚目以降を追加)/}).count(), 0); // 上の「＋ 2枚目以降を追加」は写真のボタン
 assert.deepEqual(await placeSelect.locator('option').allInnerTexts(), ['＋ 箇所を足す', '廊下', '階段', '台所', '居間・食堂', '寝室', '洗面・脱衣室', '浴室', 'トイレ', '玄関', '玄関～道路', '勝手口', 'そのほか（名前を打つ）']);
 await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '玄関'});
 assert.deepEqual(await where(), ['①玄関', '長さ（mm）']);
@@ -1533,7 +1549,7 @@ await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
 await page.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
 const listRow = page.getByRole('row', {name: /見本 次郎/});
 await listRow.waitFor();
-assert.match(await listRow.innerText(), /申請書だけ/); // 見積書のない申請書は笹岡工務店の請求書に入れない
+assert.doesNotMatch(await listRow.innerText(), /分に入れる/); // 見積書のない申請書は笹岡工務店の請求書に入れない
 await page.getByRole('cell', {name: /見本 次郎/}).click();
 await preview.waitFor();
 assert.equal(await shinseiTab.getAttribute('aria-selected'), 'true'); // まだ申請書だけなので申請書のタブ

@@ -73,7 +73,7 @@ await photoBoard.getByRole('button', {name: '①玄関 改修前', exact: true})
 // ---------------- 書き込みの画面を開く（写真の右上の ✏️）
 // 前の版で線の太さ 3pt を覚えていた端末（v2）：色はそのまま、太さは初めの 2pt に（ユーザーの指示「デフォルトの太さは2にする」2026-10-29）
 await page.evaluate(() => localStorage.setItem('taiyo-sasaoka-mark-style-v2', JSON.stringify({shape: {line: 'FFFF00', width: 3}, pen: {line: 'FFFF00', width: 4.5}})));
-await photoBoard.getByRole('button', {name: '①玄関 改修前に書き込む'}).click();
+await photoBoard.getByRole('button', {name: '①玄関 改修前の写真を編集'}).click();
 const dlg = page.getByRole('dialog', {name: '①玄関の改修前の写真に書き込む'});
 await dlg.waitFor();
 const ribbon = dlg.getByRole('toolbar', {name: '図形の書式'});
@@ -912,7 +912,7 @@ await page.screenshot({path: path.join(outDir, 'mark-06-pen-board-num.png')});
 // 番号の道具のまま閉じて開き直しても、開いたときは折れ線（ユーザーの指示「デフォルトをこの設定にする」2026-11-30。前は直線・その前は最後に使った道具を覚えていた）
 await dlg.getByRole('button', {name: '閉じる', exact: true}).click();
 await dlg.waitFor({state: 'detached'});
-await photoBoard.getByRole('button', {name: '①玄関 改修前に書き込む'}).click();
+await photoBoard.getByRole('button', {name: '①玄関 改修前の写真を編集'}).click();
 await dlg.waitFor();
 assert.equal(await pressed(/^折れ線/), 'true');
 // テキストは続けて打てる：押して打つ → 別の所を押すと次のテキスト（道具はテキストのまま）
@@ -1190,7 +1190,7 @@ for (const [name, vp, touch] of [
   const board = p2.getByRole('region', {name: '写真'});
   const [ch] = await Promise.all([p2.waitForEvent('filechooser'), board.getByRole('button', {name: '📷 写真を選ぶ'}).click()]);
   await ch.setFiles([{name: 'genkan.png', mimeType: 'image/png', buffer: room}]);
-  await board.getByRole('button', {name: '①玄関 改修前に書き込む'}).click();
+  await board.getByRole('button', {name: '①玄関 改修前の写真を編集'}).click();
   const d2 = p2.getByRole('dialog', {name: '①玄関の改修前の写真に書き込む'});
   await d2.waitFor();
   const st = await d2.locator('[data-photo-stage]').boundingBox();

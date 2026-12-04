@@ -315,7 +315,7 @@ if (withTokutei) {
   await page.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
   const row2 = page.getByRole('row', {name: /見本 特定様邸/});
   await row2.waitFor();
-  assert.match(await row2.innerText(), /申請書だけ/); // 金額がないので請求書に入れない（ユーザーの指示「金額などを入れていない場合は、請求書や受注残にいれない」）
+  assert.doesNotMatch(await row2.innerText(), /分に入れる/); // 金額がないので請求書に入れない（ユーザーの指示「金額などを入れていない場合は、請求書や受注残にいれない」）
   assert.equal((await row2.locator('td').first().innerText()).trim(), '特福'); // 住宅改修には何も入れていない（住改の印なし）
   await page.getByPlaceholder(/お客様名・住所で探す/).fill('見本 特定');
   await row2.waitFor();

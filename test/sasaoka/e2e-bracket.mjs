@@ -36,7 +36,7 @@ await (await navItem(page, '📝 見積もり・申請書を作成する')).clic
 await page.getByRole('region', {name: '新規作成'}).getByRole('button', {name: '＋ 行橋市', exact: true}).click();
 const form = page.getByRole('form', {name: '申請書'});
 await form.waitFor();
-const works = form.locator('[data-field="works"]');
+const works = form.page().locator('[data-field=\"works\"]');
 await works.getByRole('combobox', {name: '箇所を足す'}).selectOption({label: '廊下'});
 const length = works.getByRole('listitem', {name: '①廊下'}).getByLabel('長さ（mm）');
 await page.keyboard.type('600×1800');
@@ -103,7 +103,7 @@ await length.click();
 assert.equal(await length.inputValue(), '600mm×1800mm'); // 押しても同じ字（打ち直すと打った字）
 await page.keyboard.press('Tab');
 assert.equal(await length.getAttribute('placeholder'), '');
-assert.ok((await form.locator('[data-field="works"]').innerText()).length > 0);
+assert.ok((await form.page().locator('[data-field=\"works\"]').innerText()).length > 0);
 await estimateTab.click();
 await sheet.waitFor();
 assert.ok((await tds('BD-134')).join('|').includes('|0.6|本|'), (await tds('BD-134')).join('|'));

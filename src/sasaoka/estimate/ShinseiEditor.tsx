@@ -247,8 +247,8 @@ export function ShinseiEditor({
   // 写真：写真番号の箇所の改修前・改修後（写真の欄・プレビューの写真貼付用紙で、ドロップ・選ぶ・入れ替える）
   const sheetNos = useMemo(() => (template && map ? new Set(photoSheets(template, map).keys()) : null), [template, map]);
   const photoActions = usePhotoActions(job, setJob, s);
-  // 写真の欄の左の寸法（申請書の改修の内容と同じ直し方。PhotoDims）
-  const placeEdit = placeEditing(setJob, canImportOitaEstimate(s.officeName, insurer || ''), data.materials);
+  // 改修の内容（箇所の名前・種類・寸法・箇所を足す）は写真の欄の箇所の中で入れる（useWorks）
+  const works = useWorks({job, setJob, s, insurer: insurer || '', materials: data.materials});
   const photoList = photoPlaces(job, s);
   const photoUrls = usePhotoUrls(photoList.flatMap(({place}) => [place.photos?.before ?? '', place.photos?.after ?? '']));
   const photoInput = useRef<HTMLInputElement>(null);
@@ -375,7 +375,8 @@ export function ShinseiEditor({
     const el = e.target as HTMLElement;
     if (!el.matches('input')) return;
     const all = [...e.currentTarget.querySelectorAll<HTMLElement>('input[data-nav], select[data-nav]')];
-    const next = all[all.indexOf(el) + 1];
+    const at = all.indexOf(el);
+    const next = at < 0 ? undefined : all[at + 1]; // 撮影日など、順に進む欄でない所では動かさない
     if (next) {
       e.preventDefault();
       next.focus();
@@ -490,7 +491,7 @@ export function ShinseiEditor({
           </>
         );
       case 'works':
-        return <WorksEditor job={job} setJob={setJob} s={s} insurer={i} materials={data.materials} />;
+        return null; // 写真の欄の箇所の中（下の PhotoBoard）
       case 'builder':
         if (fixedOffice) return <span data-field="builder">{fixedOffice}</span>;
         return DEMO ? <PrimePick info={info} setInfo={setInfo} s={s} update={update} /> : <BuilderPick job={job} info={info} setInfo={setInfo} s={s} update={update} />;
@@ -568,7 +569,9 @@ export function ShinseiEditor({
     // この一覧にない項目（大分市の理由書（表）の理由書だけの欄）は、理由書のタブで入れる（前は押しても何も起きなかった）
     if (insurer && !FIELDS[insurer].includes(f) && onRiyu) return onRiyu(f);
     setActive(f);
-    document.querySelector<HTMLElement>(`[data-field="${f}"] input, [data-field="${f}"] select, [data-field="${f}"] button`)?.focus();
+    // 改修の内容は写真の欄の箇所の中：はじめの箇所の改修場所へ。箇所がなければ「＋ 箇所を足す」へ
+    const sel = f === 'works' ? '[data-field="works"] [data-place] input, [data-field="works"] select[aria-label="箇所を足す"]' : `[data-field="${f}"] input, [data-field="${f}"] select, [data-field="${f}"] button`;
+    document.querySelector<HTMLElement>(sel)?.focus();
   };
 
   return (
@@ -690,7 +693,7 @@ export function ShinseiEditor({
                 {INSURER_INFO[insurer].name}　{FORM_TITLE[insurer]}
               </div>
               {/* 左に申請書の項目名、右に入れる欄（スマホは項目名を上に）。入れている項目は囲む */}
-              {fields.map((f) => (
+              {fields.filter((f) => f !== 'works').map((f) => (
                 <div
                   key={f}
                   data-field={f}
@@ -705,6 +708,28 @@ export function ShinseiEditor({
                   <div className={`flex min-w-0 flex-wrap items-center gap-2 px-3 py-2 ${missing[f] ? 'bg-amber-50' : ''}`}>{row(f, insurer)}</div>
                 </div>
               ))}
+            </div>
+            {/* 改修の内容（箇所・種類・寸法）と写真。Enter で次の欄へ進むのは一覧と同じ */}
+            <div onKeyDown={nextOnEnter}>
+            <PhotoBoard
+              job={job}
+              rates={s}
+              sheetNos={sheetNos}
+              dates={!!map?.sheets.some((x) => x.photoPlace?.dates)}
+              actions={photoActions}
+              onPick={pickPhoto}
+              onAdd={addPhotos}
+              onDropFiles={dropPhotos}
+              onMark={setMarking}
+              paperSize={paperSize}
+              headFor={works.head}
+              tailFor={works.tail}
+              dimsFor={works.dims}
+              footer={works.adder}
+              field="works"
+              active={active === 'works'}
+              onEditFocus={() => setActive('works')}
+            />
             </div>
             <input
               ref={photoInput}
@@ -736,19 +761,6 @@ export function ShinseiEditor({
                 e.target.value = '';
                 if (files.length) void planActions.put(files);
               }}
-            />
-            <PhotoBoard
-              job={job}
-              rates={s}
-              sheetNos={sheetNos}
-              dates={!!map?.sheets.some((x) => x.photoPlace?.dates)}
-              actions={photoActions}
-              onPick={pickPhoto}
-              onAdd={addPhotos}
-              onDropFiles={dropPhotos}
-              onMark={setMarking}
-              paperSize={paperSize}
-              dimsFor={(place) => <PhotoDims p={place} edit={placeEdit} />}
             />
             <PhotoOrderDialog ordering={photoActions.ordering} />
             {marking && markPlace && markPhoto && (
@@ -889,10 +901,7 @@ function Dim({
   auto,
   onClear,
   onChange,
-  compact = false,
 }: {
-  /** 写真の欄の左のせまい所（見出しを上に、欄をせまく。PhotoDims） */
-  compact?: boolean | string; // 文字なら、欄の名前の頭に付ける（箇所の名前。申請書の欄と名前が重ならないように）
   label: string;
   value: string;
   placeholder: string;
@@ -931,11 +940,9 @@ function Dim({
   // 長さの欄（wide）は 2本の「600×1800」まで入る 8rem（前の 7rem は最後の字が欄に隠れた。2026-11-03 の全体のデバッグ）。
   // mm を付けて見せる長い長さ（「600mm×1800mm×900mm」）は字の数に合わせて広げる
   return (
-    <label className={compact ? 'grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-center gap-x-1 text-[11px] leading-tight text-slate-600' : 'inline-flex items-center gap-1 whitespace-nowrap'}>
-      <span className={compact ? 'whitespace-nowrap' : 'contents'}>
-        {label}
-        {optional && <span className={compact ? 'block text-[10px] text-slate-400' : '-ml-0.5 text-[11px] text-slate-400'}>（任意）</span>}
-      </span>
+    <label className="inline-flex items-center gap-1 whitespace-nowrap">
+      {label}
+      {optional && <span className="-ml-0.5 text-[11px] text-slate-400">（任意）</span>}
       <TextInput
         value={shown}
         onFocus={() => {
@@ -959,10 +966,10 @@ function Dim({
         }}
         inputMode={wide ? undefined : 'numeric'}
         placeholder={placeholder}
-        className={`${compact ? '!h-8 w-full min-w-0 !text-sm' : wide ? 'w-32' : 'w-16'} text-right ${missing ? 'bg-amber-50' : ''}`}
+        className={`${wide ? 'w-32' : 'w-16'} text-right ${missing ? 'bg-amber-50' : ''}`}
         ref={box}
-        style={!compact && fitW > 128 ? {width: fitW} : undefined}
-        aria-label={`${compact ? `写真の欄 ${compact === true ? '' : compact}` : ''}${label}（mm）`}
+        style={fitW > 128 ? {width: fitW} : undefined}
+        aria-label={`${label}（mm）`}
         autoFocus={autoFocus}
         data-nav
         data-dim
@@ -973,50 +980,6 @@ function Dim({
 }
 
 let dimCanvas: HTMLCanvasElement | undefined; // 長さの欄の字の幅を測る
-
-/**
- * 写真の欄の左の「写真に書く内容」の寸法（ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04）。
- * 申請書の改修の内容の欄と同じ値・同じ直し方（placeEditing。見積書への連動も同じ）。手すりは長さ・ベースプレート・高さ（任意）、段差の解消は幅・奥行・高さ、どれも「そのほか」
- */
-function PhotoDims({p, edit}: {p: Place; edit: ReturnType<typeof placeEditing>}) {
-  const {setPlace, setDim, clearLength, setPlate} = edit;
-  const who = `${p.name || '改修場所'} `;
-  const dim = (key: keyof PlaceDims, label: string, optional = false) => (
-    <Dim compact={who} label={label} value={p.dims?.[key] ?? ''} placeholder="" wide={false} optional={optional} onChange={(v) => setDim(p.id, key, v)} />
-  );
-  return (
-    <div className="grid gap-1" role="group" aria-label="寸法">
-      {p.kind === 1 && (
-        <>
-          <Dim
-            compact={who}
-            label="長さ"
-            value={p.dims?.l ?? ''}
-            auto={autoLength(p)}
-            placeholder=""
-            wide
-            missing={!p.dims?.l?.trim() && !autoLength(p)}
-            onClear={(start, manual) => (manual ? setDim(p.id, 'l', start) : clearLength(p.id, start))}
-            onChange={(v) => setDim(p.id, 'l', v)}
-          />
-          <Dim compact={who} label="ベースプレート" value={p.plateLength ?? ''} placeholder="" wide onChange={(v) => setPlate(p.id, v)} />
-          {dim('h', '高さ', true)}
-        </>
-      )}
-      {p.kind === 2 && (
-        <>
-          {dim('w', '幅')}
-          {dim('d', '奥行')}
-          {dim('h', '高さ')}
-        </>
-      )}
-      <label className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-x-1 text-[11px] text-slate-600">
-        そのほか
-        <TextInput value={p.shinseiText ?? ''} onChange={(t) => setPlace(p.id, (x) => ({...x, shinseiText: t}))} className="!h-8 w-full min-w-0 !text-sm" aria-label={`写真の欄 ${who}そのほか`} />
-      </label>
-    </div>
-  );
-}
 
 /**
  * 改修の内容：箇所ごとに 写真番号・改修場所・改修の種類と寸法。見積書の箇所と同じもの（ここで足した箇所は見積書にも出る。「見積書へ連動」を外すと出ない。
@@ -1408,8 +1371,7 @@ function PrimePick({info, setInfo, s, update}: {info: ShinseiInfo; setInfo: (pat
 }
 
 /**
- * 箇所の寸法（長さ・高さ・ベースプレートなど）を直す部品。申請書の「改修の内容」の欄（WorksEditor）と、写真の欄の左の「写真に書く内容」（PhotoBoard の dimsFor）が
- * 同じものを使う（ユーザーの指示「長さなどの位置をずらして、ここでも長さ等を編集できるようにする」2026-12-04。どちらで直しても見積書への連動は同じ）
+ * 箇所の寸法（長さ・高さ・ベースプレートなど）を直す部品（useWorks が使う。見積書への連動もここ）
  */
 function placeEditing(setJob: (fn: (j: Job) => Job) => void, externalEstimate: boolean, materials: Material[]) {
   // 見積書にまだ何も入れていない箇所は、改修の種類・手すりの種類・高さ・ベースプレートに合わせて見積書の空きの行（手すり・ブラケット・施工費など）を作り直す（`withSlots`）。
@@ -1456,7 +1418,12 @@ function placeEditing(setJob: (fn: (j: Job) => Job) => void, externalEstimate: b
   return {setPlace, setDim, clearLength, setPlate};
 }
 
-function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: (j: Job) => Job) => void; s: Settings; insurer: Insurer; materials: Material[]}) {
+/**
+ * 改修の内容を入れる部品（番号・改修場所・改修の種類・寸法・箇所を足す）。前は申請書の一覧の「改修の内容・箇所及び規模」の段（WorksEditor）と、
+ * 写真の欄の「改修前の写真に書く内容」の2か所で同じことを入れていた → 写真の欄の箇所の中だけにした
+ * （ユーザーの指示「二つを一本化する 下の赤枠の方を活かす。」2026-12-04。PhotoBoard の headFor・tailFor・dimsFor・footer に渡す）
+ */
+function useWorks({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: (j: Job) => Job) => void; s: Settings; insurer: Insurer | ''; materials: Material[]}) {
   const photos = photoNumbers(job, s);
   // 申請書から見積書への連動（下の「見積書へ連動」。空なら連動する）。連動しないときは、申請書で入れたことを見積書の行に入れない（ユーザーの指示
   // 「申請書を入力したら、見積もりへ連動する機能もオン、オフ切り替えできるようにする」2026-11-11）。見積書から外した箇所（`offEstimate`）も入れない
@@ -1489,7 +1456,6 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
   // 見積書に箇所が出るように、空きの行を入れておく（木手すりなら 手すり・ブラケット・施工費。見積書でその行を選んで部材・施工費を入れていける。`withSlots`）。
   // 足した箇所の寸法（手すりは長さ）にすぐ打ち込めるように、そこへ移る（ユーザーの指示「廊下、玄関など選択すると、長さの部分をすぐに入力できるようにする。とべるようにする」）。
   // 「＋ そのほか」は改修場所の名前から
-  const list = useRef<HTMLDivElement>(null);
   const focusPlace = useRef<{id: string; field: 'dim' | 'name'} | null>(null);
   // ＋ で開く欄（手すりの高さ・そのほか）を開いた所（「箇所のid:h」「箇所のid:other」）と、開いてすぐ打てるようにする所
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
@@ -1520,7 +1486,7 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
   };
   useEffect(() => {
     const want = focusPlace.current;
-    const row = want && list.current?.querySelector<HTMLElement>(`[data-place="${want.id}"]`);
+    const row = want && document.querySelector<HTMLElement>(`[data-field="works"] [data-place="${want.id}"]`);
     if (!want || !row) return;
     focusPlace.current = null;
     row.querySelector<HTMLInputElement>(want.field === 'dim' ? 'input[data-dim]' : 'input[aria-label="改修場所"]')?.focus();
@@ -1554,186 +1520,191 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
   // 動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）
   const maxNo = Math.max(photos.size, ...photos.values());
   const renumber = (id: string, k: number) => setJob((j) => ({...j, places: renumberPlace(j.places, id, k, s)}));
-  return (
-    <div className="w-full space-y-2">
-      {job.places.length > 0 && (
-        <div ref={list} className="@container text-sm" role="list" aria-label="改修の箇所">
-          {job.places.map((p) => {
-            const n = photos.get(p.id);
-            const used = p.rows.some((r) => !isBlankRow(r)); // 見積書に行のある箇所は、見積書で消す
-            const dim = (key: keyof PlaceDims, text: string, o: {wide?: boolean; placeholder?: string; optional?: boolean; missing?: boolean; autoFocus?: boolean} = {}) => (
-              <Dim label={text} value={p.dims?.[key] ?? ''} placeholder={o.placeholder ?? ''} wide={o.wide ?? false} optional={o.optional} missing={o.missing} autoFocus={o.autoFocus} onChange={(v) => setDim(p.id, key, v)} />
-            );
-            const showOther = openKeys.has(`${p.id}:other`) || !!p.shinseiText?.trim();
-            const showHeight = openKeys.has(`${p.id}:h`) || !!p.dims?.h?.trim();
-            const showPlate = openKeys.has(`${p.id}:bp`) || !!p.plateLength?.trim();
-            return (
-              <div key={p.id} data-place={p.id} role="listitem" aria-label={`${n ? circled(n) : ''}${p.name || '改修場所'}`} className="border-t border-slate-100 py-2 first:border-t-0 first:pt-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  {n ? (
-                    <select
-                      value={n}
-                      onChange={(e) => renumber(p.id, Number(e.target.value))}
-                      className="h-9 w-7 shrink-0 cursor-pointer appearance-none rounded-md border border-dashed border-slate-300 bg-white text-center text-base hover:border-emerald-500 hover:bg-emerald-50"
-                      aria-label={`${p.name.trim() || '改修場所'}の番号`}
-                      title="番号を変える（ほかの箇所の番号なら入れ替わり、順番も番号の順に動きます）"
-                    >
-                      {Array.from({length: maxNo}, (_, i) => (
-                        <option key={i} value={i + 1}>
-                          {circled(i + 1)}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className="w-7 shrink-0 text-center text-base">—</span>
-                  )}
-                  {/* 改修場所は行の残りいっぱい（前は w-28 で「玄関から廊下に…」「洗面所兼脱衣所」が切れていた。2026-10-26 のデバッグ）。
-                      右の ▼ で「＋ 箇所を足す」と同じ一覧から選び直せる（ユーザーの指摘「一度 例 寝室など入力したら、再度選択し直すことができない」2026-11-05）。打って直すこともできる */}
-                  <span className="flex min-w-[7rem] flex-1 items-center">
-                    <TextInput value={p.name} onChange={(name) => setPlace(p.id, (x) => ({...x, name}))} placeholder="改修場所" className="min-w-0 flex-1 rounded-r-none" aria-label="改修場所" data-nav />
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        const name = e.target.value;
-                        if (name) setPlace(p.id, (x) => ({...x, name}));
-                      }}
-                      className="h-9 w-9 shrink-0 cursor-pointer appearance-none rounded-r-md border border-l-0 border-slate-300 bg-slate-50 text-center text-sm text-slate-600 hover:bg-emerald-50"
-                      aria-label={`${p.name.trim() || '改修場所'}を一覧から選び直す`}
-                      title="一覧から選び直す"
-                    >
-                      <option value="" disabled>
-                        ▼
-                      </option>
-                      {s.placePresets.map((name) => (
-                        <option key={name} value={name}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                  {/* 欄がせまいとき（スマホ・パソコンの申請書の左の欄。欄の幅で決める＝@container）は、改修の種類は2段目（改修場所と削除を1段目に。
-                      前は ✕ が次の行の左はしに落ちて見えなかった） */}
-                  <select value={p.kind} onChange={(e) => setPlace(p.id, (x) => ({...x, kind: Number(e.target.value)}))} className="h-9 w-40 rounded-md border border-slate-300 px-1 text-sm @max-md:order-last @max-md:ml-9 @max-md:w-auto @max-md:flex-1" aria-label="改修の種類" data-nav>
-                    {KINDS.map((k, i) => (
-                      <option key={k} value={i + 1}>
-                        {circled(i + 1)} {k}
-                      </option>
-                    ))}
-                  </select>
-                  {!DEMO && !externalEstimate && offEstimate(p) && (
-                    <button
-                      type="button"
-                      onClick={() => toEstimate(p.id)}
-                      className="h-9 shrink-0 rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-600 hover:bg-emerald-50 hover:text-emerald-800"
-                      aria-label={`${p.name || '箇所'}を見積書に入れる`}
-                    >
-                      見積書に入れる
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => remove(p)}
-                    className="h-9 shrink-0 rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-600 hover:bg-rose-50 hover:text-rose-700"
-                    aria-label={`${p.name || '箇所'}を消す`}
-                    title={used && !DEMO ? '箇所を消す（見積書のその箇所の行も消えます）' : '箇所を消す'}
-                  >
-                    削除
-                  </button>
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-9">
-                  {p.kind === 1 && (
-                    <>
-                      {/* 手すりの種類の選ぶ欄は外した（ユーザーの指示「ここの木手すりの選択は不要」2026-11-03）。見積書の空きの行は、屋外で高さを入れたら支柱・手すり・ブラケット・施工費、
-                          ほかは手すり・ブラケット・施工費（`railType`。既製品（TOTO など）は見積書で行を直す） */}
-                      {/* 手すりの長さは必須（入っていなければ薄い黄色）、高さは任意で ＋ を押すと開いて入れる
-                          （ユーザーの指示「手すりの取り付けの高さが任意、長さは必須。手すりの取り付けの高さも、プラスで開いてから入力できるようにする。（任意）」2026-10-26）。
-                          長さを空けてあるときは、見積書の手すり（なければベースプレート）の使う長さを、薄い字ではなくふつうの字で入れて見せる（`autoLength`。
-                          ユーザーの指示「何も入力していなくてもうっすら表示される。（入力したら手すりやベースプレートの長さから逆算して、申請書の長さを入力する）」2026-11-03）。
-                          見積書の長さが変われば、ここも変わる。手で別の長さを打てば、その長さ（見積書の手すりもその長さになる。`placeFromDims`） */}
-                      <Dim
-                        label="長さ"
-                        value={p.dims?.l ?? ''}
-                        auto={autoLength(p)}
-                        placeholder=""
-                        wide
-                        missing={!p.dims?.l?.trim() && !autoLength(p)}
-                        onClear={(start, manual) => (manual ? setDim(p.id, 'l', start) : clearLength(p.id, start))}
-                        onChange={(v) => setDim(p.id, 'l', v)}
-                      />
-                      {/* ベースプレートの長さ（入れると見積書のベースプレートの長さ・金額に。空なら手すりと同じ長さ）。薄い字は見積書のいまの長さ。
-                          長さのすぐ横（ユーザーの指示「長さの横はベースプレートを持ってくる」2026-11-03。前は高さのうしろ） */}
-                      {showPlate ? (
-                        <span className="inline-flex items-center gap-0.5">
-                          <Dim
-                            label="ベースプレート"
-                            value={p.plateLength ?? ''}
-                            placeholder=""
-                            wide
-                            autoFocus={opened === `${p.id}:bp`}
-                            onChange={(v) => setPlate(p.id, v)}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => closeField(`${p.id}:bp`, 'ベースプレート', p.plateLength ?? '', () => setPlate(p.id, ''))}
-                            className={closeBtn}
-                            aria-label="ベースプレートを閉じる"
-                            title="ベースプレートを閉じる（入れた長さは消えます）"
-                          >
-                            ✕
-                          </button>
-                        </span>
-                      ) : (
-                        <button type="button" onClick={() => openPlate(p)} className={plusBtn}>
-                          ＋ ベースプレート
-                        </button>
-                      )}
-                      {showHeight ? (
-                        <span className="inline-flex items-center gap-0.5">
-                          {dim('h', '高さ', {optional: true, autoFocus: opened === `${p.id}:h`})}
-                          <button type="button" onClick={() => closeField(`${p.id}:h`, '高さ', p.dims?.h ?? '', () => setDim(p.id, 'h', ''))} className={closeBtn} aria-label="高さを閉じる" title="高さを閉じる（入れた高さは消えます）">
-                            ✕
-                          </button>
-                        </span>
-                      ) : (
-                        <button type="button" onClick={() => openField(`${p.id}:h`)} className={plusBtn}>
-                          ＋ 高さ（任意）
-                        </button>
-                      )}
-                    </>
-                  )}
-                  {p.kind === 2 && (
-                    <>
-                      {dim('w', '幅')}
-                      {dim('d', '奥行')}
-                      {dim('h', '高さ')}
-                    </>
-                  )}
-                  {/* 「そのほか」は ＋ を押すと開いて入れる（ユーザーの指示「そのほかの部分は、プラスかで、開くと入力できるようにする」2026-10-26）。文字が入っていれば開いたまま */}
-                  {showOther ? (
-                    <label className="flex min-w-[9rem] flex-1 items-center gap-1 whitespace-nowrap">
-                      そのほか
-                      <TextInput value={p.shinseiText ?? ''} onChange={(t) => setPlace(p.id, (x) => ({...x, shinseiText: t}))} className="min-w-0 flex-1" aria-label="そのほか" autoFocus={opened === `${p.id}:other`} data-nav />
-                      <button
-                        type="button"
-                        onClick={() => closeField(`${p.id}:other`, 'そのほか', p.shinseiText ?? '', () => setPlace(p.id, ({shinseiText: _t, ...x}) => x))}
-                        className={closeBtn}
-                        aria-label="そのほかを閉じる"
-                        title="そのほかを閉じる（入れた文は消えます）"
-                      >
-                        ✕
-                      </button>
-                    </label>
-                  ) : (
-                    <button type="button" onClick={() => openField(`${p.id}:other`)} className={plusBtn}>
-                      ＋ そのほか
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+  // 箇所の見出しの左（番号・改修場所）。写真の欄の箇所の見出しに出す（PhotoBoard の headFor）
+  const head = (p: Place): ReactNode => {
+    const n = photos.get(p.id);
+    return (
+      <>
+        {n ? (
+          <select
+            value={n}
+            onChange={(e) => renumber(p.id, Number(e.target.value))}
+            className="h-9 w-7 shrink-0 cursor-pointer appearance-none rounded-md border border-dashed border-slate-300 bg-white text-center text-base hover:border-emerald-500 hover:bg-emerald-50"
+            aria-label={`${p.name.trim() || '改修場所'}の番号`}
+            title="番号を変える（ほかの箇所の番号なら入れ替わり、順番も番号の順に動きます）"
+          >
+            {Array.from({length: maxNo}, (_, i) => (
+              <option key={i} value={i + 1}>
+                {circled(i + 1)}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="w-7 shrink-0 text-center text-base">—</span>
+        )}
+        {/* 改修場所は行の残りいっぱい（前は w-28 で「玄関から廊下に…」「洗面所兼脱衣所」が切れていた。2026-10-26 のデバッグ）。
+            右の ▼ で「＋ 箇所を足す」と同じ一覧から選び直せる（ユーザーの指摘「一度 例 寝室など入力したら、再度選択し直すことができない」2026-11-05）。打って直すこともできる */}
+        <span className="flex min-w-[7rem] flex-1 items-center">
+          <TextInput value={p.name} onChange={(name) => setPlace(p.id, (x) => ({...x, name}))} placeholder="改修場所" className="min-w-0 flex-1 rounded-r-none" aria-label="改修場所" data-nav />
+          <select
+            value=""
+            onChange={(e) => {
+              const name = e.target.value;
+              if (name) setPlace(p.id, (x) => ({...x, name}));
+            }}
+            className="h-9 w-9 shrink-0 cursor-pointer appearance-none rounded-r-md border border-l-0 border-slate-300 bg-slate-50 text-center text-sm text-slate-600 hover:bg-emerald-50"
+            aria-label={`${p.name.trim() || '改修場所'}を一覧から選び直す`}
+            title="一覧から選び直す"
+          >
+            <option value="" disabled>
+              ▼
+            </option>
+            {s.placePresets.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </span>
+      </>
+    );
+  };
+  // 箇所の見出しの右（見積書に入れる・削除）
+  const tail = (p: Place): ReactNode => {
+    const used = p.rows.some((r) => !isBlankRow(r)); // 見積書に行のある箇所は、見積書のその箇所の行も消える
+    return (
+      <>
+        {!DEMO && !externalEstimate && offEstimate(p) && (
+          <button
+            type="button"
+            onClick={() => toEstimate(p.id)}
+            className="h-9 shrink-0 rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-600 hover:bg-emerald-50 hover:text-emerald-800"
+            aria-label={`${p.name || '箇所'}を見積書に入れる`}
+          >
+            見積書に入れる
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => remove(p)}
+          className="h-9 shrink-0 rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+          aria-label={`${p.name || '箇所'}を消す`}
+          title={used && !DEMO ? '箇所を消す（見積書のその箇所の行も消えます）' : '箇所を消す'}
+        >
+          削除
+        </button>
+      </>
+    );
+  };
+  // 改修の種類と寸法（横に並べる。ユーザーの指示「申請内容は横長にして、縦にスクロール幅を狭くする」2026-12-04）
+  const dims = (p: Place): ReactNode => {
+    const dim = (key: keyof PlaceDims, text: string, o: {wide?: boolean; placeholder?: string; optional?: boolean; missing?: boolean; autoFocus?: boolean} = {}) => (
+      <Dim label={text} value={p.dims?.[key] ?? ''} placeholder={o.placeholder ?? ''} wide={o.wide ?? false} optional={o.optional} missing={o.missing} autoFocus={o.autoFocus} onChange={(v) => setDim(p.id, key, v)} />
+    );
+    const showOther = openKeys.has(`${p.id}:other`) || !!p.shinseiText?.trim();
+    const showHeight = openKeys.has(`${p.id}:h`) || !!p.dims?.h?.trim();
+    const showPlate = openKeys.has(`${p.id}:bp`) || !!p.plateLength?.trim();
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-slate-700">
+        <select value={p.kind} onChange={(e) => setPlace(p.id, (x) => ({...x, kind: Number(e.target.value)}))} className="h-9 w-40 rounded-md border border-slate-300 px-1 text-sm" aria-label="改修の種類" data-nav>
+          {KINDS.map((k, i) => (
+            <option key={k} value={i + 1}>
+              {circled(i + 1)} {k}
+            </option>
+          ))}
+        </select>
+        {p.kind === 1 && (
+          <>
+            {/* 手すりの種類の選ぶ欄は外した（ユーザーの指示「ここの木手すりの選択は不要」2026-11-03）。見積書の空きの行は、屋外で高さを入れたら支柱・手すり・ブラケット・施工費、
+                ほかは手すり・ブラケット・施工費（`railType`。既製品（TOTO など）は見積書で行を直す） */}
+            {/* 手すりの長さは必須（入っていなければ薄い黄色）、高さは任意で ＋ を押すと開いて入れる
+                （ユーザーの指示「手すりの取り付けの高さが任意、長さは必須。手すりの取り付けの高さも、プラスで開いてから入力できるようにする。（任意）」2026-10-26）。
+                長さを空けてあるときは、見積書の手すり（なければベースプレート）の使う長さを、薄い字ではなくふつうの字で入れて見せる（`autoLength`。
+                ユーザーの指示「何も入力していなくてもうっすら表示される。（入力したら手すりやベースプレートの長さから逆算して、申請書の長さを入力する）」2026-11-03）。
+                見積書の長さが変われば、ここも変わる。手で別の長さを打てば、その長さ（見積書の手すりもその長さになる。`placeFromDims`） */}
+            <Dim
+              label="長さ"
+              value={p.dims?.l ?? ''}
+              auto={autoLength(p)}
+              placeholder=""
+              wide
+              missing={!p.dims?.l?.trim() && !autoLength(p)}
+              onClear={(start, manual) => (manual ? setDim(p.id, 'l', start) : clearLength(p.id, start))}
+              onChange={(v) => setDim(p.id, 'l', v)}
+            />
+            {/* ベースプレートの長さ（入れると見積書のベースプレートの長さ・金額に。空なら手すりと同じ長さ）。薄い字は見積書のいまの長さ。
+                長さのすぐ横（ユーザーの指示「長さの横はベースプレートを持ってくる」2026-11-03。前は高さのうしろ） */}
+            {showPlate ? (
+              <span className="inline-flex items-center gap-0.5">
+                <Dim
+                  label="ベースプレート"
+                  value={p.plateLength ?? ''}
+                  placeholder=""
+                  wide
+                  autoFocus={opened === `${p.id}:bp`}
+                  onChange={(v) => setPlate(p.id, v)}
+                />
+                <button
+                  type="button"
+                  onClick={() => closeField(`${p.id}:bp`, 'ベースプレート', p.plateLength ?? '', () => setPlate(p.id, ''))}
+                  className={closeBtn}
+                  aria-label="ベースプレートを閉じる"
+                  title="ベースプレートを閉じる（入れた長さは消えます）"
+                >
+                  ✕
+                </button>
+              </span>
+            ) : (
+              <button type="button" onClick={() => openPlate(p)} className={plusBtn}>
+                ＋ ベースプレート
+              </button>
+            )}
+            {showHeight ? (
+              <span className="inline-flex items-center gap-0.5">
+                {dim('h', '高さ', {optional: true, autoFocus: opened === `${p.id}:h`})}
+                <button type="button" onClick={() => closeField(`${p.id}:h`, '高さ', p.dims?.h ?? '', () => setDim(p.id, 'h', ''))} className={closeBtn} aria-label="高さを閉じる" title="高さを閉じる（入れた高さは消えます）">
+                  ✕
+                </button>
+              </span>
+            ) : (
+              <button type="button" onClick={() => openField(`${p.id}:h`)} className={plusBtn}>
+                ＋ 高さ（任意）
+              </button>
+            )}
+          </>
+        )}
+        {p.kind === 2 && (
+          <>
+            {dim('w', '幅')}
+            {dim('d', '奥行')}
+            {dim('h', '高さ')}
+          </>
+        )}
+        {/* 「そのほか」は ＋ を押すと開いて入れる（ユーザーの指示「そのほかの部分は、プラスかで、開くと入力できるようにする」2026-10-26）。文字が入っていれば開いたまま */}
+        {showOther ? (
+          <label className="flex min-w-[9rem] flex-1 items-center gap-1 whitespace-nowrap">
+            そのほか
+            <TextInput value={p.shinseiText ?? ''} onChange={(t) => setPlace(p.id, (x) => ({...x, shinseiText: t}))} className="min-w-0 flex-1" aria-label="そのほか" autoFocus={opened === `${p.id}:other`} data-nav />
+            <button
+              type="button"
+              onClick={() => closeField(`${p.id}:other`, 'そのほか', p.shinseiText ?? '', () => setPlace(p.id, ({shinseiText: _t, ...x}) => x))}
+              className={closeBtn}
+              aria-label="そのほかを閉じる"
+              title="そのほかを閉じる（入れた文は消えます）"
+            >
+              ✕
+            </button>
+          </label>
+        ) : (
+          <button type="button" onClick={() => openField(`${p.id}:other`)} className={plusBtn}>
+            ＋ そのほか
+          </button>
+        )}
+      </div>
+    );
+  };
+  const adder = (
+    <>
       {/* 箇所を足す：プルダウンで選ぶ（前はボタンを全部並べていた。ユーザーの指示「一覧形式で全て出す形にしてますが、少し全体すっきりさせたいので、
           プルダウン形式にしてください」2026-10-26）。選ぶと足して、その箇所の長さの欄へ（「そのほか」は改修場所の名前の欄へ）。
           箇所がないと見積書・申請書ができないので目立たせる（ユーザーの指示「箇所を足すっていう部分…少し目立たせるようにしてください」2026-11-05）：
@@ -1765,6 +1736,7 @@ function WorksEditor({job, setJob, s, insurer, materials}: {job: Job; setJob: (f
           </label>
         )}
       </div>
-    </div>
+    </>
   );
+  return {head, tail, dims, adder};
 }

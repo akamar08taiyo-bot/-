@@ -71,7 +71,7 @@ assert.equal((await mihonRow.locator('td').first().innerText()).trim(), '住改'
 assert.ok((await mihonRow.innerText()).includes(yen(fx.estimateTotal).replace('円', '')));
 const otherRow = rowOf('試作 一郎様邸');
 assert.ok((await otherRow.innerText()).includes('55,000'));
-assert.match(await otherRow.innerText(), /申請書だけ/); // 工務店の請求書には入れない
+assert.doesNotMatch(await otherRow.innerText(), /分に入れる/); // 工務店の請求書には入れない
 await page.screenshot({path: path.join(outDir, 'import-03-list.png')});
 // 受注残・進捗管理に渡すまとめ（taiyo-jutaku-sales-v1）にも入る
 await page.waitForTimeout(1200);
@@ -111,7 +111,7 @@ const form = page.getByRole('form', {name: '申請書'});
 await form.waitFor();
 // 申請書の箇所は見積書の箇所だけ。見本 太郎の申請書の浴室は見積書にないので足さない（前は足していて、見積書に空白の行で入った。
 // ユーザーの指摘「見積もりを転記した際に、余計な３行が入っていた」2026-11-02）
-const works = form.getByRole('list', {name: '改修の箇所'});
+const works = form.page().getByRole('list', {name: '改修の箇所'});
 const placeNames = await works.getByRole('listitem').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
 assert.ok(placeNames.length > 0 && !placeNames.some((n) => /浴室/.test(n ?? '')), JSON.stringify(placeNames));
 await page.screenshot({path: path.join(outDir, 'import-05-shinsei.png')});
