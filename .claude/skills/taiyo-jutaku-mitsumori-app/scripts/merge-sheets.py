@@ -22,7 +22,11 @@ import zipfile
 
 SNAP = 6.0  # 画素。これより近い列の境目は1つにする
 PX = 8.0  # 列の幅 1 あたりの画素（既定の字体 ＭＳ Ｐゴシック 11pt の数字の幅。shinsei.ts の MDW と同じ）
-SCALE_PX = 9.0  # 印刷の倍率を決めるときの、列の幅 1 あたりの画素（広めに）
+SCALE_PX = 8.0  # 印刷の倍率を決めるときの、列の幅 1 あたりの画素（Excel の印刷は ＭＳ Ｐゴシック 11pt で 1 あたり 5.5pt ほど＝画面より狭いので、これでも広め。
+# 前は 9.0（この作業環境の LibreOffice は ＭＳ Ｐゴシックがなく、代わりの字体で 1 あたり 9 画素ほどに広がる）で倍率が 80% になり、
+# ユーザーの指示「理由書を印刷したときに、小さくなる。A4用紙いっぱいに印刷できるようにする」（2026-12-04）で直した。LibreOffice で PDF にすると4ページに割れるが、Excel では2ページ）
+# A4 横いっぱいに印刷するための余白（左右 3mm・上下 8mm。もとの様式は上 20mm）
+MARGINS = '<pageMargins left="0.11811023622047245" right="0.11811023622047245" top="0.31496062992125984" bottom="0.31496062992125984" header="0.19685039370078741" footer="0.19685039370078741"/>'
 EMU_PX = 9525
 EMU_PT = 12700
 
@@ -168,7 +172,7 @@ def print_scale(heights_pt, width_px, margins):
     avail_w = page_w - (float(m['left']) + float(m['right'])) * 72
     avail_h = page_h - (float(m['top']) + float(m['bottom'])) * 72
     k = min(avail_w / (width_px * 0.75), *(avail_h / h for h in heights_pt), 1.0)
-    return int(k * 100 * 0.98)  # 少し余裕（字の幅の違い）
+    return int(k * 100 * 0.995)  # ほんの少しの余裕（幅は SCALE_PX でもう広めに見ている）
 
 
 def remap_drawing(dxml, b_old, new_b, row_off, removed_names):
@@ -275,7 +279,7 @@ def main(src, dst, riyu):
     heights = lambda s: sum(float(a.get('ht', s['default_ht'])) for a, _ in s['rows']) + s['default_ht'] * (s['last_row'] - len(s['rows']))
     # 倍率は字の幅を広めに（1あたり 9画素）数えて決める：LibreOffice（代わりの字体）では Excel より列が広くなり、88% では横にはみ出した
     width_px = new_b[-1] / PX * SCALE_PX
-    scale = print_scale([heights(s1), heights(s2)], width_px, margins := re.search(r'<pageMargins[^>]*/>', xmls[0]).group(0))
+    scale = print_scale([heights(s1), heights(s2)], width_px, margins := MARGINS)
     print(f'印刷の倍率 {scale}%（P1 {heights(s1):.0f}pt・P2 {heights(s2):.0f}pt・幅 {width_px:.0f}px）', file=sys.stderr)
     style = col_style(xmls[0])
     cols = ''.join(f'<col min="{i + 1}" max="{i + 1}" width="{w:.4f}"{f" style=\"{style}\"" if style else ""} customWidth="1"/>' for i, w in enumerate(new_w))
@@ -293,7 +297,7 @@ def main(src, dst, riyu):
         + f'<sheetData>{"".join(out_rows)}</sheetData>'
         + f'<mergeCells count="{mc.count("<mergeCell ")}">{mc}</mergeCells>'
         + (phon.group(0) if phon else '')
-        + f'<printOptions horizontalCentered="1"/>'
+        + f'<printOptions horizontalCentered="1" verticalCentered="1"/>'
         + margins
         + f'<pageSetup paperSize="9" scale="{scale}" orientation="landscape"/>'
         + '<headerFooter alignWithMargins="0"/>'

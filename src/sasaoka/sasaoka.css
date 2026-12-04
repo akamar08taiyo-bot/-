@@ -927,6 +927,15 @@ table.fm .yk-issuer {
   .shinsei-sheet.shinsei-last {
     break-after: auto;
   }
+  /* 紙いっぱいに印刷する（ユーザーの指示「理由書を印刷したときに、小さくなる。A4用紙いっぱいに印刷できるようにする」2026-12-04）。
+     ページは transform で縮めて紙に合わせているが、Chrome は印刷のとき、縮める前の箱（紙より広い）が右にはみ出しているのを見て、紙全体をさらに縮めていた
+     （理由書は紙の幅の 81%、画面の印刷プレビューでは 89%）。縮める前の箱を右の端にそろえ、右上を基点に縮める＝はみ出すのは左だけ（左へのはみ出しは数えられない）。
+     見た目の位置は同じ。縦のはみ出しは上の .shinsei-sheet の決まった高さで切っている */
+  .shinsei-sheet .shinsei-print-page {
+    left: auto !important;
+    right: 0 !important;
+    transform-origin: top right !important;
+  }
   .shinsei-sheet.shinsei-skip {
     display: none !important;
   }

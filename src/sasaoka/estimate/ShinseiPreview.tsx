@@ -946,7 +946,8 @@ export function ShinseiPages({
         return (
           <div key={page.sheet} className="relative mx-auto" style={{width: pp.width * scale, height: pp.height * scale}}>
             <div
-              className={`absolute left-0 top-0 origin-top-left bg-white ${print ? '' : 'shadow-[0_1px_4px_rgba(0,0,0,0.25)]'}`}
+              // 印刷の画面（print）は shinsei-print-page：印刷のときだけ右の端を基点に縮める（sasaoka.css。Chrome が紙全体をさらに縮めて小さく出るのを防ぐ）
+              className={`absolute left-0 top-0 origin-top-left bg-white ${print ? 'shinsei-print-page' : 'shadow-[0_1px_4px_rgba(0,0,0,0.25)]'}`}
               style={{width: pp.width, height: pp.height, transform: `scale(${scale})`}}
               role="group"
               aria-label={page.sheet}

@@ -166,6 +166,27 @@ const checks = await printPages.getByRole('checkbox').evaluateAll((xs) => xs.map
 assert.deepEqual(checks, [true, true]);
 assert.equal(await page.title(), '見本六郎様住宅改修理由書');
 await page.screenshot({path: path.join(outDir, 'toolbar-riyu-print.png')});
+// 紙いっぱいに印刷する（ユーザーの指示「理由書を印刷したときに、小さくなる。A4用紙いっぱいに印刷できるようにする」2026-12-04）：
+// 印刷のときは、縮める前のページの箱を右の端にそろえて右上を基点に縮める（左上が基点だと、Chrome が右へのはみ出しを見て紙全体をさらに縮め、紙の幅の 81% になった）
+await page.emulateMedia({media: 'print'});
+{
+  const boxes = await page.locator('.shinsei-sheet .shinsei-print-page').evaluateAll((els) =>
+    els.map((e) => {
+      const c = getComputedStyle(e);
+      const [ox] = c.transformOrigin.split(' ').map(parseFloat);
+      const sheet = e.closest('.shinsei-sheet').getBoundingClientRect();
+      const r = e.getBoundingClientRect();
+      return {right: c.right, originAtRight: Math.abs(ox - e.offsetWidth) < 1, inside: r.left >= sheet.left - 1 && r.right <= sheet.right + 1, mm: (r.width * 25.4) / 96};
+    }),
+  );
+  assert.equal(boxes.length, 2);
+  for (const b of boxes) {
+    assert.equal(b.right, '0px', JSON.stringify(b));
+    assert.ok(b.originAtRight && b.inside, JSON.stringify(b));
+    assert.ok(Math.abs(b.mm - 273) < 1, `A4 横の余白（左右 11mm）の内側 275mm のうち 273mm ${JSON.stringify(b)}`);
+  }
+}
+await page.emulateMedia({media: 'screen'});
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
 await page.locator('.print-overlay').waitFor({state: 'detached'});
 log('理由書を印刷（2ページとも）OK');

@@ -4,7 +4,7 @@ import test from 'node:test';
 import {strFromU8, unzipSync} from 'fflate';
 import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
 import {ageAt, birthIso, cleanRiyu, NO_RIYU, RIYU_MAP, riyuCells, riyuFileName, riyuValues, warekiText} from '../../src/sasaoka/riyu.ts';
-import {cellText, fillShinsei, sharedStrings} from '../../src/sasaoka/shinsei.ts';
+import {cellText, fillShinsei, sharedStrings, sheetLayout} from '../../src/sasaoka/shinsei.ts';
 import {shinseiPreview} from '../../src/sasaoka/shinseiPreview.ts';
 import type {Job, Place, Row, RiyuInfo} from '../../src/sasaoka/types.ts';
 
@@ -71,6 +71,32 @@ test('理由書の原本：1枚のシートに2ページ・名残りなし', () 
   assert.match(xml, /<rowBreaks count="1" manualBreakCount="1"><brk id="40" max="16383" man="1"\/><\/rowBreaks>/);
   assert.match(xml, /<pageSetup paperSize="9" scale="\d+" orientation="landscape"\/>/);
   assert.ok(!/fitToPage/.test(xml), '「1ページに合わせる」だと Excel は改ページを使わない');
+  // A4 横いっぱいに印刷する（ユーザーの指示「理由書を印刷したときに、小さくなる。A4用紙いっぱいに印刷できるようにする」2026-12-04。前は倍率 80%・上の余白 20mm）。
+  // 倍率は大きく（90%より上）、どちらのページも余白の内側に入る（列の幅は画面の画素の数え方＝印刷より少し広めの見積もり）。上下左右まん中
+  {
+    const scale = Number(/<pageSetup\b[^>]*\sscale="(\d+)"/.exec(xml)![1]);
+    assert.ok(scale > 90 && scale <= 100, `倍率 ${scale}%`);
+    const mg = /<pageMargins\b[^>]*>/.exec(xml)![0];
+    const at = (k: string) => Number(new RegExp(`${k}="([\\d.]+)"`).exec(mg)![1]);
+    for (const k of ['left', 'right', 'top', 'bottom']) assert.ok(at(k) <= 0.4, `${k} の余白 ${at(k)}`);
+    const lay = sheetLayout(xml);
+    let w = 0;
+    for (let c = 1; c <= 42; c++) w += lay.colW(c); // A〜AP
+    const high = (r1: number, r2: number) => {
+      let h = 0;
+      for (let r = r1; r <= r2; r++) h += lay.rowH(r);
+      return h;
+    };
+    const availW = (297 / 25.4 - at('left') - at('right')) * 96;
+    const availH = (210 / 25.4 - at('top') - at('bottom')) * 96;
+    const fillW = (w * scale) / 100 / availW;
+    assert.ok(fillW <= 1 && fillW > 0.9, `幅は紙の ${Math.round(fillW * 100)}%`);
+    for (const [r1, r2] of [[1, 40], [41, 84]]) {
+      const fillH = (high(r1, r2) * scale) / 100 / availH;
+      assert.ok(fillH <= 0.97 && fillH > 0.85, `${r1}〜${r2}行目の高さは紙の ${Math.round(fillH * 100)}%`);
+    }
+    assert.match(xml, /<printOptions horizontalCentered="1" verticalCentered="1"\/>/);
+  }
   assert.ok(!/hidden="1"/.test(xml), '隠れた行がない');
   const all = Object.values(files).map((f) => strFromU8(f)).join('');
   for (const leftover of ['■', '楕円', 'externalLink', '#REF!', 'トイレまでの移動)', '時間転倒']) assert.ok(!all.includes(leftover), leftover);
