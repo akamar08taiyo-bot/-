@@ -21,7 +21,7 @@
 // 書き込み（ユーザーの指示「申請書の写真に書き込んで、手すりの位置や踏み台の位置など…徹底的にExcelに似せて」2026-10-27）：写真の右上の ✏️ で、
 // Excel と同じ操作の書き込みの画面（PhotoMarkEditor.tsx）。書き込みは写真と一緒に動き（入れ替え・90°回す）、写真を差し替える・消すと消える
 // ドロップ・貼り付けが分かるように（ユーザーの指示「完了写真もドラッグ＆ドロップや貼付けしやすいようにする…認識しやすいように、見やすいように」2026-10-23）：
-// 空いた枠に「ドロップ・Ctrl+V」、ファイルを画面に持ってくると枠がみな薄い緑、重ねた枠は「ここに離す」。Ctrl+V は選んでいる枠（押した・Tab で移った枠、
+// 空いた枠に「🖼️ 写真をここに ドラッグ＆ドロップ」の札と「押して選ぶ・Ctrl+V でも」（2026-12-04 から。前は「📷 ドロップ・Ctrl+V」）、ファイルを画面に持ってくると枠がみな薄い緑、重ねた枠は「ここに離す」。Ctrl+V は選んでいる枠（押した・Tab で移った枠、
 // 箇所の中のボタンにいるときはその箇所の空いた枠）に貼る。枠を選んでいないときの Ctrl+V は、介護保険証の読み取り（CardReader.tsx）のまま
 
 import {useEffect, useRef, useState} from 'react';
@@ -823,7 +823,7 @@ export function PhotoBoard({
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-sm font-bold text-slate-700">{headFor ? '改修の内容・写真' : '📷 写真'}</h2>
-        <DropArea name="📷 写真を選ぶ" label="📷 写真を選ぶ" data-photo-pick onPick={() => pick()} onFiles={(files) => void actions.put(files)} disabled={list.length === 0} className="disabled:opacity-50" />
+        <DropArea name="📷 写真を選ぶ" label="📷 写真を選ぶ" hint="ここにドラッグ＆ドロップ" title="写真をここにドラッグ＆ドロップ（押して選ぶ・Ctrl+V でも）" data-photo-pick onPick={() => pick()} onFiles={(files) => void actions.put(files)} disabled={list.length === 0} className="disabled:opacity-50" />
         {onAdd && (
           <button
             type="button"
@@ -1024,10 +1024,16 @@ export function PhotoBoard({
                                   ) : id ? (
                                     '…'
                                   ) : (
-                                    // 空いた枠：ドロップ・貼り付けができることが分かるように（狭い画面＝スマホは押して選ぶだけなので出さない）
-                                    <span className="flex flex-col items-center gap-0.5">
+                                    // 空いた枠：ドラッグ＆ドロップ・貼り付けができることが分かるように（狭い画面＝スマホは押して選ぶだけなので出さない）。
+                                    // 「ドラッグ＆ドロップ」と言葉で書き、水色の札にして目に入るように（ユーザーの指示「写真をドラッグ&ドロップできることがわかるようにする」2026-12-04。
+                                    // 前は小さな字の「📷 ドロップ・Ctrl+V」だけで、気づきにくかった）
+                                    <span className="flex flex-col items-center gap-1 px-1">
                                       <span className="text-sm font-bold">＋ {SLOT_LABEL[slot]}</span>
-                                      <span className="text-[11px] max-sm:hidden">📷 ドロップ・Ctrl+V</span>
+                                      <span data-drop-hint className="flex flex-col items-center rounded-md bg-sky-50 px-2 py-1 leading-tight text-sky-900 ring-1 ring-sky-300 max-sm:hidden">
+                                        <span className="text-[11px]">🖼️ 写真をここに</span>
+                                        <span className="text-xs font-bold">ドラッグ＆ドロップ</span>
+                                      </span>
+                                      <span className="text-[10px] leading-tight text-slate-500 max-sm:hidden">押して選ぶ・Ctrl+V でも</span>
                                     </span>
                                   )}
                                   {id && <span className="absolute left-1 top-1 rounded bg-white/85 px-1 text-[10px] font-bold text-slate-700">{SLOT_LABEL[slot]}</span>}

@@ -88,8 +88,16 @@ const makeImage = async (color, w, h) =>
   );
 const red = await makeImage('#d33', 640, 480);
 const blue = await makeImage('#33d', 480, 640);
-// 空いた枠：「＋ 改修前」「ドロップ・Ctrl+V」。ファイルを持ってくると枠がみな薄い緑、重ねた枠は「ここに離す」
-assert.match(await slot('①玄関 改修後').innerText(), /^＋ 改修後\s*📷 ドロップ・Ctrl\+V/);
+// 空いた枠：「＋ 改修後」と、「🖼️ 写真をここに ドラッグ＆ドロップ」の札・「押して選ぶ・Ctrl+V でも」
+// （ユーザーの指示「写真をドラッグ&ドロップできることがわかるようにする」2026-12-04。前は小さな字の「📷 ドロップ・Ctrl+V」だけ）。
+// ファイルを持ってくると枠がみな薄い緑、重ねた枠は「ここに離す」
+assert.match(await slot('①玄関 改修後').innerText(), /^＋ 改修後\s*🖼️ 写真をここに\s*ドラッグ＆ドロップ\s*押して選ぶ・Ctrl\+V でも/);
+{
+  // 札は枠の中におさまり、字は切れない
+  const [sb, hb] = [await slot('①玄関 改修後').boundingBox(), await slot('①玄関 改修後').locator('[data-drop-hint]').boundingBox()];
+  assert.ok(hb.x >= sb.x && hb.x + hb.width <= sb.x + sb.width && hb.y >= sb.y && hb.y + hb.height <= sb.y + sb.height, `札は枠の中 ${JSON.stringify([sb, hb])}`);
+  assert.equal(await slot('①玄関 改修後').evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), true, '枠からはみ出さない');
+}
 const idle = await slot('①玄関 改修後').evaluate((el) => getComputedStyle(el).borderTopColor);
 await dragOver('h1');
 await page.waitForFunction(() => [...document.querySelectorAll('[data-photo-slot]')].every((el) => el.getAttribute('data-drop') === 'ready'));
@@ -119,7 +127,7 @@ await paste(blue, 'blue2.png');
 await page.waitForFunction((b) => document.querySelector('[aria-label="①玄関 改修後"] img')?.getAttribute('src') !== b, before);
 assert.equal(await page.getByRole('status', {name: '介護保険証を読んでいます'}).count(), 0);
 // 「📷 写真を選ぶ」も点線の枠（押すとファイルを選ぶ）
-assert.match(await photoBoard.getByRole('button', {name: '📷 写真を選ぶ'}).innerText(), /ここにドロップ・Ctrl\+V/);
+assert.match(await photoBoard.getByRole('button', {name: '📷 写真を選ぶ'}).innerText(), /ここにドラッグ＆ドロップ/);
 await photoBoard.screenshot({path: path.join(outDir, 'photo-board.png')});
 log('写真の枠：ドラッグ中の色・ここに離す・ドロップ・Ctrl+V（選んだ枠・差し替え）OK');
 
