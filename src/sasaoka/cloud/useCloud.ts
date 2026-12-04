@@ -25,6 +25,8 @@ export type CloudAccount = {status: 'idle' | 'checking' | 'out' | 'none' | 'requ
 export type CloudPlan = {remoteJobs: number; localJobs: number; commit: () => Promise<void>};
 
 const LOCK = 'taiyo-jutaku-cloud';
+/** ログイン・承認の確かめを待つ長さ（これを過ぎたら「確かめられませんでした」） */
+const CHECK_TIMEOUT_MS = 20_000;
 
 /**
  * 常時同期は一旦保留（ユーザーの指示「常時保存、連動は一旦保留にします」2026-11-01）。保留のあいだは設定の欄も上の段の印も出さず、
@@ -75,6 +77,23 @@ export function cloudEnabled(): boolean {
   }
 }
 
+/** ログインしている人と、承認されているか・管理者か（通信する） */
+async function readAccount(): Promise<CloudAccount> {
+  let next: CloudAccount;
+  {
+    const user = await cloudUser();
+    markSeen(user ? user.email : null);
+    if (!user) next = {status: 'out', user: null};
+    else {
+      const m: Membership = await membership(user.email);
+      next = {status: m.state, user, branchName: m.branchName};
+      // 管理者なら上の帯に「👥 利用者の管理」を出す（ユーザーの指示「利用者の管理はここにも出す」2026-12-04）
+      if (await isAdmin(user.email)) next.admin = true;
+    }
+  }
+  return next;
+}
+
 export function useCloud(enabled = true, gate = false) {
   const [view, setView] = useState<CloudView>({state: 'off', at: null, message: ''});
   const [account, setAccount] = useState<CloudAccount>({status: 'idle', user: null});
@@ -99,19 +118,17 @@ export function useCloud(enabled = true, gate = false) {
   /** ログイン・承認を確かめる。承認されていなければ同期は動かさない（ルールでも読めない） */
   const checkAccount = useCallback(async (): Promise<CloudAccount> => {
     let next: CloudAccount;
+    // 通信が返ってこない（タブレットで「ログイン中」の画面のまま動かなかった。2026-12-04）ときは、20秒で「確かめられませんでした・⟳ もう一度」に。
+    // 前に承認を確かめた端末なら、そのまま中に入れる（canEnter）
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error('timeout')), CHECK_TIMEOUT_MS)));
     try {
-      const user = await cloudUser();
-      markSeen(user ? user.email : null);
-      if (!user) next = {status: 'out', user: null};
-      else {
-        const m: Membership = await membership(user.email);
-        next = {status: m.state, user, branchName: m.branchName};
-        // 管理者なら上の帯に「👥 利用者の管理」を出す（ユーザーの指示「利用者の管理はここにも出す」2026-12-04）
-        if (await isAdmin(user.email)) next.admin = true;
-      }
+      next = await Promise.race([readAccount(), late]);
       setMemberMark(next.status === 'member' && next.user ? next.user.email : null);
     } catch {
       next = {status: 'error', user: null};
+    } finally {
+      clearTimeout(timer);
     }
     if (alive.current) setAccount(next);
     return next;
