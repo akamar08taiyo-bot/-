@@ -23,13 +23,17 @@ export function AccountGate({cloud}: {cloud: Cloud}) {
   const [office, setOffice] = useState(portalOffice);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState(false);
   const act = async (f: () => Promise<void>, fail: string) => {
     setBusy(true);
     try {
       await f();
     } catch (e) {
       const code = String((e as {code?: string})?.code || '');
-      if (!code.includes('popup-closed') && !code.includes('cancelled-popup')) toast(code.includes('popup-blocked') ? 'ログインの小さな画面が止められました。ポップアップを許可してください' : fail, 'error');
+      if (code.includes('popup-closed') || code.includes('cancelled-popup')) return;
+      // ログインの小さな画面を出せなかった（スマホの LINE・メールなどの中の画面、ポップアップを止める設定）→ 消えない字で、どうすればよいかを出す
+      if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(code)) setHint(true);
+      else toast(fail, 'error');
     } finally {
       setBusy(false);
     }
@@ -47,6 +51,14 @@ export function AccountGate({cloud}: {cloud: Cloud}) {
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-slate-700">同期には Google でログインします（受注残・進捗管理と同じアカウント）。</span>
         <Btn color="softBlue" disabled={busy} onClick={() => void act(cloud.login, 'ログインできませんでした')}>Google でログイン</Btn>
+        {hint && (
+          <p data-login-hint className="w-full rounded border border-rose-200 bg-rose-50 px-2 py-1.5 text-sm leading-relaxed text-rose-800">
+            ログインの小さな画面を開けませんでした。
+            <br />・スマホ：LINE やメールの中の画面ではログインできません。Safari か Chrome でこのページを開いてください。
+            <br />・Safari：設定 → アプリ → Safari →「ポップアップブロック」を切ってから、もう一度押してください。
+            <br />・パソコン：アドレスの欄の右の「ポップアップがブロックされました」から許可してください。
+          </p>
+        )}
       </div>
     );
   if (a.status === 'requested')

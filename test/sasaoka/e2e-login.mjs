@@ -41,6 +41,17 @@ await p.goto(URL);
 await screen(p).getByRole('button', {name: 'Google でログイン'}).waitFor();
 assert.equal(await nav(p).count(), 0, 'ログインするまで中の画面は出さない');
 await p.screenshot({path: path.join(outDir, 'login-1-out.png')});
+// 小さな画面が止められた端末（スマホの LINE の中の画面など）：別のページへ移らず、どうすればよいかを日本語で出す
+// （2026-12-04 ユーザーの報告「携帯でみたらこうなった。」＝英語の白い画面で止まった）
+await p.evaluate(() => localStorage.setItem('__fakePopupBlocked', '1'));
+await screen(p).getByRole('button', {name: 'Google でログイン'}).click();
+await screen(p).locator('[data-login-hint]').waitFor();
+assert.match(await screen(p).locator('[data-login-hint]').innerText(), /Safari か Chrome でこのページを開いてください/);
+assert.equal(await p.evaluate(() => window.__fakeRedirected === true), false, 'Google の画面へ移る方法（戻れない端末がある）は使わない');
+assert.ok(p.url().startsWith(URL), 'このページのまま');
+await p.screenshot({path: path.join(outDir, 'login-1b-blocked.png')});
+await p.evaluate(() => localStorage.removeItem('__fakePopupBlocked'));
+log('小さな画面が止められたときの知らせ OK');
 await screen(p).getByRole('button', {name: 'Google でログイン'}).click();
 await screen(p).getByText('このアカウントはまだ使えません').waitFor();
 assert.match(await screen(p).innerText(), /ログイン中：shinjin@example\.com/);

@@ -72,17 +72,12 @@ export async function googleLogin(): Promise<CloudUser | null> {
   const {auth, Au} = await authOf();
   const provider = new Au.GoogleAuthProvider();
   provider.setCustomParameters?.({prompt: 'select_account'});
-  try {
-    const r = await Au.signInWithPopup(auth, provider);
-    return googleOf(r?.user);
-  } catch (e) {
-    // 小さな画面が止められた（タブレット・スマホのブラウザ）→ このページのままGoogle の画面へ移って戻る（戻ったらログインしている）
-    if (String((e as {code?: string})?.code || '').includes('popup-blocked') && typeof Au.signInWithRedirect === 'function') {
-      await Au.signInWithRedirect(auth, provider);
-      return null;
-    }
-    throw e;
-  }
+  // 小さな画面が止められたとき、前は「Google の画面へ移って戻る」（signInWithRedirect）に切りかえていたが、
+  // このアプリは github.io・ログインの置き場は firebaseapp.com と別のサイトなので、スマホ（iPhone など）では
+  // 戻ってこられず、英語の「Unable to save initial state…」の白い画面で止まった（2026-12-04 ユーザーの報告
+  // 「携帯でみたらこうなった。」）。切りかえはやめ、止められたことを画面で日本語で知らせる（CloudSection）。
+  const r = await Au.signInWithPopup(auth, provider);
+  return googleOf(r?.user);
 }
 export async function googleLogout(): Promise<void> {
   const {auth, Au} = await authOf();

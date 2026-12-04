@@ -18,10 +18,13 @@ let user = read(KEY);
 export const getAuth = () => ({ get currentUser() { return user; }, authStateReady: async () => {} });
 export class GoogleAuthProvider { setCustomParameters() {} }
 export const signInWithPopup = async () => {
+  // 小さな画面が止められた端末のまね（スマホのアプリの中の画面など）
+  if (localStorage.getItem('__fakePopupBlocked')) throw Object.assign(new Error('popup blocked'), {code: 'auth/popup-blocked'});
   user = read('__fakeGoogleLogin') || {uid: 'g-mihon', email: 'mihon@example.com', displayName: '見本 太郎', providerData: [{providerId: 'google.com'}]};
   localStorage.setItem(KEY, JSON.stringify(user));
   return {user};
 };
+export const signInWithRedirect = async () => { window.__fakeRedirected = true; };
 export const signOut = async () => { user = null; localStorage.removeItem(KEY); };
 export const signInAnonymously = async () => { user = {uid: 'anon-' + Math.random().toString(36).slice(2), isAnonymous: true, providerData: []}; return {user}; };
 `;

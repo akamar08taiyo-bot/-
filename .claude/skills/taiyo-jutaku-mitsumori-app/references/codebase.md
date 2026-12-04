@@ -230,3 +230,12 @@ Excelで保存・メールで送付の `tokuteiFiles`（見えない枠の `__ta
 - `photoTile.ts` の `bestTiling`：3枚・4枚は、枠や写真の形で変えず `mainWith(a0, column(rest), 'right')`（メインを左、ほかを右に上から順に）。
   前は 2026-11-10 の「縦1枚と横に2枚並べる（臨機応変）」で、横の写真はメインの下に横に並べることがあった。2枚は今までどおり（縦を先に、横の方がずっと大きいときだけ横）。
 - 前に並べた写真はそのまま（並べた絵を1枚の写真として持つ）。もう1枚足す・並べ直すと新しい並べ方になる。テスト：`photoTile.test.ts`・`e2e-photoadd.mjs`。
+
+## スマホでログインすると英語の白い画面で止まった（2026-12-04 ユーザーの報告「携帯でみたらこうなった。」）
+
+- 画面：`jyutyu-fc9f9.firebaseapp.com` の白いページに「Unable to save initial state. This may happen if browser sessionStorage is inaccessible.」。
+- 原因：`cloud/firestore.ts` の `googleLogin` が、ログインの小さな画面（`signInWithPopup`）が止められたとき `signInWithRedirect` に切りかえていた。
+  アプリは github.io、ログインの置き場（authDomain）は firebaseapp.com と別のサイトなので、iPhone（Safari・LINE などアプリの中の画面）では戻ってこられない。
+- 直し：切りかえをやめた（`signInWithPopup` だけ）。止められたら `CloudSection.tsx` の `AccountGate` が、消えない赤い知らせ（`data-login-hint`）で
+  「Safari か Chrome で開く」「ポップアップブロックを切る」を出す。テスト：`e2e-login.mjs`（にせの Firebase の `__fakePopupBlocked`）。
+- 本物のスマホでの動きは作業環境から確かめられない。もう一度 `signInWithRedirect` を足さないこと。
