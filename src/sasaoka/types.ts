@@ -106,7 +106,8 @@ export type PlacePhotos = {before?: string; after?: string}; // 改修前・改�
  * x・y＝位置（ユーザーの指示「写真の位置の調整をおこなえるようにする」2026-10-22）。写真の所の空き（縮めた・縦横の比で余った所）の中で、
  * −1＝左（上）の端・0＝まん中・1＝右（下）の端。空きのない向きには動かない（写真は枠の中だけ）。まん中なら持たない
  */
-export type PhotoEdit = {rot: number; scale: number; x?: number; y?: number};
+// light＝明るさ（−50〜＋100。写真に焼き込んである）、orig＝明るさを変える前の写真の番号（photoEdit.ts の cleanEdit）
+export type PhotoEdit = {rot: number; scale: number; x?: number; y?: number; light?: number; orig?: string};
 export type PlacePhotoEdits = {before?: PhotoEdit; after?: PhotoEdit};
 
 /**

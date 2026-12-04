@@ -1010,6 +1010,58 @@ log('書式の欄（線の色・太さ・線の種類）OK');
   }, b0.width / b0.height);
 }
 log('写真を回す（書き込みも一緒に）OK');
+
+// ---------------- 写真の明るさ（ユーザーの指示「写真の明るさ調整をおこなう機能をつける」2026-12-04）：上の帯の「明るさ」→ 動かすと画面の写真だけ見本で変わる
+// → 決めると明るさを焼き込んだ写真に差し替わる（書き込みはそのまま）→ 元の明るさに戻すと、もとの写真に戻る。やめると何も変えない
+{
+  const img = dlg.locator('[data-photo-stage] img').first();
+  const src0 = await img.getAttribute('src');
+  const lightBtn = dlg.getByRole('button', {name: '写真の明るさ'});
+  await lightBtn.click();
+  const box = dlg.getByRole('dialog', {name: '写真の明るさ'});
+  await box.getByRole('button', {name: '明るくする'}).click();
+  await box.getByRole('button', {name: '明るくする'}).click();
+  await box.getByRole('button', {name: '明るくする'}).click();
+  assert.match(await box.innerText(), /＋30/);
+  assert.match(await img.evaluate((e) => e.style.filter), /brightness\(1\.3\)/);
+  await page.screenshot({path: path.join(outDir, 'mark-08-light.png')});
+  await box.getByRole('button', {name: 'やめる'}).click();
+  assert.equal(await img.evaluate((e) => e.style.filter), '');
+  assert.equal(await img.getAttribute('src'), src0);
+  await lightBtn.click();
+  for (let i = 0; i < 3; i++) await box.getByRole('button', {name: '明るくする'}).click();
+  await box.getByRole('button', {name: '決める'}).click();
+  await page.waitForFunction((s0) => {
+    const el = document.querySelector('[role="dialog"] [data-photo-stage] img');
+    return el && el.getAttribute('src') !== s0 && !el.style.filter;
+  }, src0);
+  assert.equal(await marks().count(), 8);
+  // 明るくした写真の方が明るい（まん中あたりの画素の平均）
+  const mean = (u) => page.evaluate(async (url) => {
+    const im = new Image();
+    im.src = url;
+    await im.decode();
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 40;
+    const x = c.getContext('2d');
+    x.drawImage(im, 0, 0, 40, 40);
+    const d = x.getImageData(0, 0, 40, 40).data;
+    let t = 0;
+    for (let i = 0; i < d.length; i += 4) t += d[i] + d[i + 1] + d[i + 2];
+    return t / (d.length / 4) / 3;
+  }, u);
+  const m0 = await mean(src0);
+  const m1 = await mean(await img.getAttribute('src'));
+  assert.ok(m1 > m0 * 1.15, `明るくなった ${m0} → ${m1}`);
+  // もう一度開くと今の明るさ（＋30）。元の明るさに戻すと、もとの写真
+  await lightBtn.click();
+  assert.match(await box.innerText(), /＋30/);
+  await box.getByRole('button', {name: '元の明るさ'}).click();
+  await box.getByRole('button', {name: '決める'}).click();
+  await page.waitForFunction((s0) => document.querySelector('[role="dialog"] [data-photo-stage] img')?.getAttribute('src') === s0, src0);
+  assert.equal(await marks().count(), 8);
+}
+log('写真の明るさ（見本・決める・元に戻す・やめる）OK');
 await dlg.getByRole('button', {name: '閉じる'}).click();
 assert.equal(await pvSlot.locator('[data-mark]').count(), 8);
 
@@ -1176,7 +1228,7 @@ for (const [name, vp, touch] of [
   if (name === 'phone') {
     const aside = d2.getByRole('complementary', {name: '書式'});
     assert.equal(await aside.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true, 'スマホの書式の欄が横にはみ出す');
-    for (const label of ['線の色を選ぶ', '線の太さを選ぶ', '写真を左へ回す', '写真を右へ回す', '閉じる']) {
+    for (const label of ['線の色を選ぶ', '線の太さを選ぶ', '写真の明るさ', '写真を左へ回す', '写真を右へ回す', '閉じる']) {
       const r = await d2.getByRole('button', {name: label, exact: true}).boundingBox();
       assert.ok(r && r.x >= 0 && r.x + r.width <= vp.width, `${label} ${JSON.stringify(r)}`);
     }

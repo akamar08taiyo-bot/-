@@ -29,10 +29,10 @@ import type {DragEvent, PointerEvent as ReactPointerEvent} from 'react';
 import type {EstimateRates} from '../calc.ts';
 import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToast} from '../components/ui.tsx';
 import {circled, photoNumbers, swapPhotoNumbers} from '../estimateForms.ts';
-import {cleanEdit, normRot, turn} from '../photoEdit.ts';
+import {cleanEdit, clampLight, lightFactor, normRot, turn} from '../photoEdit.ts';
 import {afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
 import {marksBetween, photoBounds, turnMarks} from '../photoMarks.ts';
-import {composeTiles, getPhotos, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, usePhotoUrls} from '../photos.ts';
+import {composeTiles, getPhotos, lightPhoto, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, usePhotoUrls} from '../photos.ts';
 import {bestTiling, MAX_TILES} from '../photoTile.ts';
 import type {TileRect} from '../photoTile.ts';
 import {photoDay, photoNoteAuto, photoPlacement} from '../shinsei.ts';
@@ -128,6 +128,40 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
         return marks?.length && size ? withSlot(out, 'photoMarks', key.slot, turnMarks(marks, size, p.photoEdits?.[key.slot]?.rot ?? 0, edit?.rot ?? 0)) : out;
       }),
     }));
+  /**
+   * 写真の明るさを変える（ユーザーの指示「写真の明るさ調整をおこなう機能をつける」2026-12-04。書き込みの画面の「☀ 明るさ」）。
+   * 明るさを焼き込んだ写真を作って差し替える（印刷・Excel・PDF・プレビューがみな同じ明るさになる）。いつも、明るさを変える前の写真（edit.orig）から作る
+   * （何度変えても写真があれない）。0 に戻したら、もとの写真に戻す。向き・大きさ・書き込み・撮影日はそのまま
+   */
+  const setLight = async (key: PhotoKey, level: number) => {
+    const place = job.places.find((p) => p.id === key.placeId);
+    const cur = place?.photos?.[key.slot];
+    if (!place || !cur) return;
+    const edit = place.photoEdits?.[key.slot];
+    const light = clampLight(level);
+    const base = edit?.orig || cur;
+    let id = base;
+    if (light) {
+      setBusy((n) => n + 1);
+      try {
+        id = await lightPhoto(base, lightFactor(light));
+      } catch {
+        toast(edit?.orig ? 'もとの写真がこの端末にないので、明るさを変えられません' : 'この端末にない写真なので、明るさを変えられません', 'error');
+        return;
+      } finally {
+        setBusy((n) => n - 1);
+      }
+    }
+    setJob((j) => ({
+      ...j,
+      places: j.places.map((p) => {
+        if (p.id !== key.placeId || p.photos?.[key.slot] !== cur) return p; // 待っているあいだに差し替えた・消したときは入れない
+        const e = p.photoEdits?.[key.slot];
+        const next = cleanEdit({...(e ?? {rot: 0, scale: 1}), light, orig: light ? base : undefined});
+        return withSlot(withSlot(p, 'photos', key.slot, id), 'photoEdits', key.slot, next);
+      }),
+    }));
+  };
   /** 写真への書き込みを入れる（なければ持たない） */
   const setMarks = (key: PhotoKey, marks: PhotoMark[]) =>
     setJob((j) => ({...j, places: j.places.map((p) => (p.id === key.placeId ? withSlot(p, 'photoMarks', key.slot, marks.length ? marks : undefined) : p))}));
@@ -337,7 +371,7 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   };
   /** 北九州市：改修前の写真を改修後に複製する（「改修前を複製」。photoPair.ts の copyBeforeToAfter） */
   const copyBefore = (placeId: string) => setJob((j) => ({...j, places: j.places.map((p) => (p.id === placeId ? copyBeforeToAfter(p) : p))}));
-  return {put, add, swap, remove, drop, setDate, setNote, setEdit, setMarks, swapPlaces, copyBefore, busy, ordering};
+  return {put, add, swap, remove, drop, setDate, setNote, setEdit, setLight, setMarks, swapPlaces, copyBefore, busy, ordering};
 }
 
 /** 貼る順番を選ぶ画面に出すもの：写真（画面の URL・ファイルの名前）・入る枠の名前（1枚目から）・選び終わったとき */

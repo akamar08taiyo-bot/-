@@ -54,6 +54,7 @@ import type {MarkBox, MarkStyle} from '../photoMarks.ts';
 import type {PhotoMark, PhotoMarkDash} from '../types.ts';
 import {MarkLayer, markTextCss} from './MarkLayer.tsx';
 import {TEXTURES, textureColor, textureUrl} from '../textures.ts';
+import {lightFactor} from '../photoEdit.ts';
 import type {TextureId} from '../textures.ts';
 
 type Pt = {x: number; y: number};
@@ -462,6 +463,17 @@ function Icon({name, color}: {name: string; color?: string}) {
           {arrow(17.2, 8, 0.6, 1)}
         </svg>
       );
+    case 'sun':
+      // 写真の明るさ（太陽）
+      return (
+        <svg {...s} strokeWidth={1.6} strokeLinecap="round">
+          <circle cx="10" cy="10" r="3.6" fill="#fde68a" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+            const r = (a * Math.PI) / 180;
+            return <line key={a} x1={10 + 5.6 * Math.cos(r)} y1={10 + 5.6 * Math.sin(r)} x2={10 + 7.8 * Math.cos(r)} y2={10 + 7.8 * Math.sin(r)} />;
+          })}
+        </svg>
+      );
     case 'delete':
       return <svg {...s}><path d="M4 6 H16 M8 6 V4 H12 V6 M6 6 L7 17 H13 L14 6" /></svg>;
     case 'eraser':
@@ -499,6 +511,10 @@ function Group({label, children}: {label: string; children: ReactNode}) {
 /** スマホの書式の欄の「色 ▼」「太さ ▼」「その他 ▼」 */
 const PHONE_PICK =
   'flex h-10 min-w-0 flex-1 touch-manipulation items-center justify-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-white px-1.5 text-[14px] text-slate-700 aria-expanded:border-emerald-600 aria-expanded:bg-emerald-50';
+/** 写真の明るさの幅と刻み（photoLight.ts の lightFactor：1＋明るさ÷100 倍） */
+const LIGHT_MIN = -50;
+const LIGHT_MAX = 100;
+const LIGHT_STEP = 10;
 /** 戻る・進む（上の帯）：枠のあるボタン。スマホは矢印の下に文字（幅が足りないので） */
 const UNDO_BTN =
   'flex shrink-0 touch-manipulation items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-35 max-sm:h-12 max-sm:w-14 max-sm:flex-col max-sm:text-[13px] max-sm:leading-tight sm:h-11 sm:gap-1.5 sm:px-3 sm:text-[15px]';
@@ -555,6 +571,8 @@ export function PhotoMarkEditor({
   onChange,
   onClose,
   onRotate,
+  light = 0,
+  onLight,
   what = '写真',
   startTool = START_TOOL,
   planTools = false,
@@ -569,6 +587,10 @@ export function PhotoMarkEditor({
   onChange: (marks: PhotoMark[]) => void;
   onClose: () => void;
   onRotate?: (dir: 1 | -1) => void; // 写真を 90°回す（書き込みも一緒に回して、marks・photo.rot・size を渡し直してもらう）
+  // 写真の明るさ（ユーザーの指示「写真の明るさ調整をおこなう機能をつける」2026-12-04）。light＝今の明るさ（−50〜＋100。0＝そのまま）、
+  // onLight＝決めた明るさ（写真に焼き込んで差し替えてもらう＝印刷・Excel・PDF も同じ明るさ。PhotoBoard.tsx の setLight）
+  light?: number;
+  onLight?: (level: number) => void;
   what?: string; // 何に書き込むか（画面の名前「…の写真に書き込む」。平面図は「図」）
   startTool?: 'num' | 'line' | 'poly'; // 開いたときの道具（平面図は番号＝開いてすぐ押すたびに①②③。写真は折れ線＝START_TOOL）
   planTools?: boolean; // 平面図の記号のボタン（番号・横棒・丸・四角・横長）を上の帯の下に出す
@@ -595,6 +617,7 @@ export function PhotoMarkEditor({
   const pointTipTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(pointTipTimer.current), []);
   const [menu, setMenu] = useState<Menu | null>(null);
+  const [lightDraft, setLightDraft] = useState<number | null>(null); // 明るさを選んでいる途中（null＝閉じている）。画面の写真だけ CSS で明るさを変えて見せる
   const [sub, setSub] = useState<'width' | 'dash' | 'arrow' | null>(null);
   const [styles, setStyles] = useState<Styles>(() => loadStyles(planTools));
   const [armKey, setArmKey] = useState(0); // 文字を打つ所を作り直す（元に戻したときなど、打つ所の文字を今の文字にそろえる）
@@ -2225,6 +2248,67 @@ export function PhotoMarkEditor({
   // ---------------------------------------------------------------- 書式の欄のボタン（広い画面は全部を並べ、スマホは押すと開く）
   // 写真を回す：上の帯の右（閉じるの右）に、戻る・進むと同じ形（絵と文字。スマホは絵の下に文字）。
   // ユーザーの指示「写真回転がわかりづらい」2026-10-29（前は書式の欄の ↺ ↻ の字だけ）
+  /** 明るさを決める（写真に焼き込む。同じなら何もしない） */
+  const applyLight = () => {
+    if (lightDraft !== null && lightDraft !== light) onLight?.(lightDraft);
+    setLightDraft(null);
+  };
+  const lightButton = onLight && (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => (lightDraft === null ? setLightDraft(light) : applyLight())}
+        title="写真の明るさを変える"
+        aria-label="写真の明るさ"
+        aria-expanded={lightDraft !== null}
+        className={`${UNDO_BTN} max-sm:w-[3.75rem] ${lightDraft !== null || light ? '!border-amber-400 !bg-amber-50' : ''}`}
+      >
+        <Icon name="sun" />
+        <span>明るさ</span>
+      </button>
+      {lightDraft !== null && (
+        <div role="dialog" aria-label="写真の明るさ" className="absolute right-0 top-full z-50 mt-1 w-[min(20rem,calc(100vw-1.5rem))] space-y-3 rounded-lg border border-slate-200 bg-white p-3 text-slate-800 shadow-xl">
+          <div className="flex items-center justify-between text-sm font-bold">
+            <span>写真の明るさ</span>
+            <span className="tabular-nums" aria-live="polite">{lightDraft > 0 ? `＋${lightDraft}` : lightDraft < 0 ? `−${-lightDraft}` : '0（そのまま）'}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="暗くする" className="h-10 w-10 shrink-0 rounded-md border border-slate-300 text-lg" onClick={() => setLightDraft((v) => Math.max(LIGHT_MIN, (v ?? 0) - LIGHT_STEP))}>
+              −
+            </button>
+            <input
+              type="range"
+              min={LIGHT_MIN}
+              max={LIGHT_MAX}
+              step={LIGHT_STEP}
+              value={lightDraft}
+              onChange={(e) => setLightDraft(Number(e.target.value))}
+              aria-label="明るさ"
+              className="h-10 min-w-0 flex-1 accent-amber-500"
+            />
+            <button type="button" aria-label="明るくする" className="h-10 w-10 shrink-0 rounded-md border border-slate-300 text-lg" onClick={() => setLightDraft((v) => Math.min(LIGHT_MAX, (v ?? 0) + LIGHT_STEP))}>
+              ＋
+            </button>
+          </div>
+          <div className="flex justify-between text-[11px] text-slate-500">
+            <span>暗く</span>
+            <span>明るく</span>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" className="h-10 flex-1 rounded-md border border-slate-300 bg-white text-sm" onClick={() => setLightDraft(0)} disabled={lightDraft === 0}>
+              元の明るさ
+            </button>
+            <button type="button" className="h-10 flex-1 rounded-md border border-slate-300 bg-white text-sm" onClick={() => setLightDraft(null)}>
+              やめる
+            </button>
+            <button type="button" className="h-10 flex-1 rounded-md bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700" onClick={applyLight}>
+              決める
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
   const rotateButtons = (
     <>
       <button type="button" onClick={() => rotatePhoto(-1)} title="写真を左へ90°回す" aria-label="写真を左へ回す" className={`${UNDO_BTN} max-sm:w-[3.75rem]`}>
@@ -2381,6 +2465,7 @@ export function PhotoMarkEditor({
           閉じる
         </button>
         <div className="flex min-w-0 items-center justify-end gap-1">
+          {lightButton}
           {onRotate && rotateButtons}
           {onRedraw && (
             <button type="button" onClick={onRedraw} title="平面図を描き直す" className="h-11 rounded-md border border-slate-300 bg-white px-3 text-base text-slate-700 hover:bg-slate-50 max-sm:px-2 max-sm:text-sm">
@@ -2642,7 +2727,7 @@ export function PhotoMarkEditor({
           {k > 0 && (
             <div ref={stageRef} data-photo-stage className="absolute" style={{left: ox, top: oy, width: W * k, height: H * k}}>
               <div className="absolute inset-0 overflow-hidden bg-white shadow-md">
-                <img src={photo.url} alt="" draggable={false} className="pointer-events-none absolute max-w-none select-none" style={{left: ((W - iw) / 2) * k, top: ((H - ih) / 2) * k, width: iw * k, height: ih * k, transform: photo.rot ? `rotate(${photo.rot}deg)` : undefined}} />
+                <img src={photo.url} alt="" draggable={false} className="pointer-events-none absolute max-w-none select-none" style={{left: ((W - iw) / 2) * k, top: ((H - ih) / 2) * k, width: iw * k, height: ih * k, transform: photo.rot ? `rotate(${photo.rot}deg)` : undefined, filter: lightDraft !== null && lightDraft !== light ? `brightness(${lightFactor(lightDraft) / lightFactor(light)})` : undefined}} />
               </div>
               <MarkLayer marks={shown} w={W} h={H} k={k} hide={editing} style={{left: 0, top: 0}} />
               {selectionSvg}

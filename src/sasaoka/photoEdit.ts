@@ -31,14 +31,27 @@ export const clampOff = (v: unknown): number => {
   return Number.isFinite(n) ? Math.round(Math.min(1, Math.max(-1, n)) * 1000) / 1000 : 0;
 };
 
-/** 向き・大きさ・位置をそろえる。そのまま（0°・枠いっぱい・まん中）なら undefined（持たない）。位置はまん中なら持たない */
+/** 写真の明るさ（ユーザーの指示「写真の明るさ調整をおこなう機能をつける」2026-12-04）：−50〜＋100（0＝そのまま）。10 きざみ */
+export const clampLight = (v: unknown): number => {
+  const n = Math.round(Number(v ?? 0) / 10) * 10;
+  return Number.isFinite(n) ? Math.min(100, Math.max(-50, n)) : 0;
+};
+/** 明るさの倍率（画素の値に掛ける。CSS の brightness() と同じ）。＋30 なら 1.3 倍 */
+export const lightFactor = (light: number): number => 1 + clampLight(light) / 100;
+
+/**
+ * 向き・大きさ・位置・明るさをそろえる。そのまま（0°・枠いっぱい・まん中・明るさ 0）なら undefined（持たない）。位置はまん中なら持たない。
+ * 明るさを変えた写真は、明るさを焼き込んだ写真に差し替え、もとの写真の番号を orig に持つ（元の明るさに戻す・明るさを変え直すときはもとから作る。PhotoBoard.tsx の setLight）
+ */
 export function cleanEdit(e: Partial<PhotoEdit> | null | undefined): PhotoEdit | undefined {
   if (!e) return undefined;
   const rot = normRot(Number(e.rot ?? 0));
   const scale = Math.round(clampScale(Number(e.scale ?? 1)) * 1000) / 1000;
   const [x, y] = [clampOff(e.x), clampOff(e.y)];
-  if (rot === 0 && scale === 1 && x === 0 && y === 0) return undefined;
-  return {rot, scale, ...(x ? {x} : {}), ...(y ? {y} : {})};
+  const light = clampLight(e.light);
+  const orig = light && typeof e.orig === 'string' && e.orig ? e.orig : '';
+  if (rot === 0 && scale === 1 && x === 0 && y === 0 && !light) return undefined;
+  return {rot, scale, ...(x ? {x} : {}), ...(y ? {y} : {}), ...(light ? {light} : {}), ...(orig ? {orig} : {})};
 }
 
 /** 90°ずつ回す（dir＝1 右へ・−1 左へ）。斜めにしていたら、近い 90°の倍数にそろえてから回す。位置はそのまま */

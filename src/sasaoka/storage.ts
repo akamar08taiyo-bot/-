@@ -366,7 +366,7 @@ function cleanPhotoEdits(raw: unknown): {photoEdits?: PlacePhotoEdits} {
   const edits: PlacePhotoEdits = {};
   for (const slot of ['before', 'after'] as const) {
     const e = raw[slot];
-    const clean = isObj(e) ? cleanEdit({rot: numv(e.rot), scale: numv(e.scale, 1), x: numv(e.x), y: numv(e.y)}) : undefined;
+    const clean = isObj(e) ? cleanEdit({rot: numv(e.rot), scale: numv(e.scale, 1), x: numv(e.x), y: numv(e.y), light: numv(e.light), orig: typeof e.orig === 'string' ? e.orig : undefined}) : undefined;
     if (clean) edits[slot] = clean;
   }
   return edits.before || edits.after ? {photoEdits: edits} : {};

@@ -344,6 +344,8 @@ export function brightLut(data: Uint8ClampedArray | number[], step = 4): number[
 const brightCache = new Map<string, Promise<Blob>>();
 
 export function brightPhoto(id: string, blob: Blob): Promise<Blob> {
+  // 明るさを手で決めた写真（lightPhoto で作った。番号が phl で始まる）は、決めた明るさのまま（自動ではもう明るくしない）
+  if (id.startsWith(LIGHT_ID)) return Promise.resolve(blob);
   let p = brightCache.get(id);
   if (!p) {
     p = brighten(blob).catch(() => blob);
@@ -375,6 +377,46 @@ async function brighten(blob: Blob): Promise<Blob> {
   } finally {
     src.done();
   }
+}
+
+/** 明るさを手で決めた写真の番号の頭（brightPhoto はこの写真を自動で明るくしない） */
+export const LIGHT_ID = 'phl';
+
+/**
+ * 写真の明るさを手で変えた写真を作って入れ、番号を返す（ユーザーの指示「写真の明るさ調整をおこなう機能をつける」2026-12-04）。
+ * もとの写真（id）の、画面に出している明るさ（暗い写真は自動で補正したもの＝brightPhoto）から、画素の値を factor 倍する（CSS の brightness() と同じ。
+ * 書き込みの画面の見本と同じ見え方）。画素の大きさは変えない（書き込みの位置はそのまま）
+ */
+export async function lightPhoto(id: string, factor: number): Promise<string> {
+  const stored = (await getPhotos([id])).get(id);
+  if (!stored) throw new Error('この端末にない写真です');
+  const base = await brightPhoto(id, stored.blob);
+  const src = await decode(base);
+  let out: Blob;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = src.width;
+    canvas.height = src.height;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    if (!ctx) throw new Error('写真を作れませんでした');
+    src.draw(ctx, src.width, src.height);
+    const img = ctx.getImageData(0, 0, src.width, src.height);
+    const d = img.data;
+    const lut = Array.from({length: 256}, (_, v) => Math.min(255, Math.round(v * factor)));
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = lut[d[i]];
+      d[i + 1] = lut[d[i + 1]];
+      d[i + 2] = lut[d[i + 2]];
+    }
+    ctx.putImageData(img, 0, 0);
+    out = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('写真を作れませんでした'))), 'image/jpeg', 0.92));
+  } finally {
+    src.done();
+  }
+  const newId = uid(LIGHT_ID);
+  await putPhotoAs({id: newId, blob: out, w: stored.w, h: stored.h});
+  rememberPhotoUrl(newId, out, stored.w, stored.h);
+  return newId;
 }
 
 /**

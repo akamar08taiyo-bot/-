@@ -747,6 +747,8 @@ export function ShinseiEditor({
                 onChange={(marks) => photoActions.setMarks(marking, marks)}
                 onClose={() => setMarking(null)}
                 onRotate={(dir) => photoActions.setEdit(marking, turn(markPhoto.edit, dir), {w: markPhoto.w, h: markPhoto.h})}
+                light={markPhoto.edit?.light ?? 0}
+                onLight={(level) => void photoActions.setLight(marking, level)}
               />
             )}
             {planDrawing && (
