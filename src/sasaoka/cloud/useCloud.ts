@@ -8,6 +8,7 @@ import {photoIdsInUse, photosArrived} from '../photos.ts';
 import {deriveKeys, keyFromRaw, newRawKey, open as openSealed, seal} from './crypto.ts';
 import {CloudEngine, errorText, isOffline} from './engine.ts';
 import type {CloudState} from './engine.ts';
+import type {CloudConfig} from './local.ts';
 import {cloudUser, connectFirestore, ensureKey, googleLogin, googleLogout, membership, personalSpace, readCheck, readKey, requestAccess, writeCheck} from './firestore.ts';
 import type {CloudUser, Membership} from './firestore.ts';
 import {isAdmin} from './admin.ts';
@@ -69,6 +70,14 @@ const STOPPED = 'taiyo-jutaku-cloud-stopped';
 const stopped = () => { try { return localStorage.getItem(STOPPED) === '1'; } catch { return false; } };
 const setStopped = (on: boolean) => { try { on ? localStorage.setItem(STOPPED, '1') : localStorage.removeItem(STOPPED); } catch { /* 保存できなくても動く */ } };
 
+/** 鍵をアカウントの鍵にのりかえる（そろえた覚えは消し、この端末の中身を新しい鍵で送り直す） */
+async function rekeyTo(old: CloudConfig, raw: Uint8Array): Promise<CloudConfig> {
+  await clearCloudState();
+  const c: CloudConfig = {space: old.space, key: await keyFromRaw(raw), since: {}, startedAt: Date.now(), acct: true, rekey: true};
+  await saveConfig(c);
+  return c;
+}
+
 export function cloudEnabled(): boolean {
   // （株）イヤーズ デモアプリ（社外に渡す見本）は、社内のクラウドとつながない（ログイン・同期の欄・同期のボタンを出さない）
   if (DEMO) return false;
@@ -108,6 +117,8 @@ export function useCloud(enabled = true, gate = false) {
   const alive = useRef(true);
   const accRef = useRef(account);
   accRef.current = account;
+  const needPassRef = useRef(needPass);
+  needPassRef.current = needPass;
 
   const stop = useCallback(() => {
     abort.current?.abort();
@@ -159,6 +170,20 @@ export function useCloud(enabled = true, gate = false) {
       await clearCloudState();
       config = null;
     }
+    // 前の版で合言葉を決めて始めた端末（鍵がアカウントの鍵ではない）：スマホなどほかの端末が合言葉なしでつながれるよう、アカウントの鍵にのりかえる
+    // （2026-12-04 ユーザーの報告「携帯で見たときに同期されていません」。パソコンは合言葉の鍵のまま、クラウドにアカウントの鍵がなく、スマホは合言葉を待って止まっていた）。
+    // ほかの端末がもうのりかえていれば、すぐその鍵に。まだなら、いまの鍵で一度そろえてから（ほかの端末の分も受け取ってから）新しい鍵を作ってのりかえる
+    let switchAfter = false;
+    if (config && user && !config.acct) {
+      try {
+        const raw = await readKey(config.space);
+        if (raw) config = await rekeyTo(config, raw);
+        else switchAfter = true;
+      } catch (err) {
+        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
+        return;
+      }
+    }
     // 合言葉なし（ユーザーの指示「合言葉なしで同期する」2026-12-03）：同じアカウントの鍵をクラウドから読んで（なければ作って）自動で始める
     if (!config && user && !stopped()) {
       const space = personalSpace(user.uid);
@@ -175,7 +200,7 @@ export function useCloud(enabled = true, gate = false) {
           }
           raw = await ensureKey(space, newRawKey());
         }
-        config = {space, key: await keyFromRaw(raw), since: {}, startedAt: Date.now()};
+        config = {space, key: await keyFromRaw(raw), since: {}, startedAt: Date.now(), acct: true};
         await saveConfig(config);
       } catch (err) {
         if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
@@ -203,9 +228,26 @@ export function useCloud(enabled = true, gate = false) {
           photoRefs: async () => photoIdsInUse([...(await jobs.read()).values()]),
           onStatus: (s) => alive.current && engine.current === e && setView({state: s.state, at: s.at, message: s.message}),
           onPhotos: photosArrived,
+          rekey: !!cfg.rekey,
         });
         engine.current = e;
         await e.start();
+        // 待つのは裏で（ここで待つと、同期をやめるときにつかんだ順番を離せない）
+        if (switchAfter)
+          void (async () => {
+            await e.synced();
+            const raw = await ensureKey(cfg.space, newRawKey());
+            if (engine.current !== e || !alive.current) return;
+            stop();
+            await rekeyTo(cfg, raw);
+            await run();
+          })().catch(() => undefined);
+        else if (cfg.rekey)
+          void (async () => {
+            await e.synced();
+            const now = await loadConfig();
+            if (now && now.space === cfg.space && engine.current === e) await saveConfig({...now, rekey: false});
+          })().catch(() => undefined);
       } catch (err) {
         if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
       }
@@ -244,7 +286,13 @@ export function useCloud(enabled = true, gate = false) {
       }
     });
     const online = () => void engine.current?.syncNow().catch(() => undefined);
-    const visible = () => document.visibilityState === 'visible' && online();
+    // 前の合言葉を待っている端末（スマホ）：パソコンがのりかえたら始められるので、画面に戻ったとき・1分ごとに確かめ直す
+    const visible = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (needPassRef.current) void run();
+      else online();
+    };
+    const again = setInterval(() => needPassRef.current && document.visibilityState === 'visible' && void run(), 60_000);
     window.addEventListener('online', online);
     document.addEventListener('visibilitychange', visible);
     return () => {
@@ -252,6 +300,7 @@ export function useCloud(enabled = true, gate = false) {
       for (const ch of chans) ch.close();
       window.removeEventListener('online', online);
       document.removeEventListener('visibilitychange', visible);
+      clearInterval(again);
       stop();
     };
   }, [enabled, run, stop]);
@@ -287,7 +336,7 @@ export function useCloud(enabled = true, gate = false) {
           setStopped(false);
           const old = await loadConfig();
           if (!old || old.space !== space) await clearCloudState(); // 前に別の合言葉で同期していた覚えは使わない
-          await saveConfig({space, key, since: {}, startedAt: Date.now()});
+          await saveConfig({space, key, since: {}, startedAt: Date.now(), acct: true});
           await run();
         },
       };

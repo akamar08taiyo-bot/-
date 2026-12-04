@@ -215,7 +215,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
             if (!short && !busy) void check();
           }}
         >
-          <p className="w-full text-sm text-slate-700">前に合言葉を決めて同期を始めています。その合言葉を<b>1回だけ</b>入れてください（次からは、ほかの端末も合言葉なしで同期します）。</p>
+          <p className="w-full text-sm text-slate-700">前に合言葉を決めて同期を始めた端末があります。その端末（パソコンなど）でこのアプリを一度開くと、この端末も自動で同期を始めます。合言葉を覚えていれば、ここに<b>1回だけ</b>入れても始められます。</p>
           <label className="grid min-w-0 flex-1 basis-64 gap-1 text-xs font-bold text-slate-600">
             前に決めた合言葉（{PASSPHRASE_MIN}文字以上）
             <TextInput type={show ? 'text' : 'password'} value={pass} onChange={setPass} autoComplete="off" className="w-full" aria-label="合言葉" />

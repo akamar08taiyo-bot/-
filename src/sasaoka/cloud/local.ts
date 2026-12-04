@@ -191,7 +191,11 @@ function tx<T>(store: (typeof STATE_STORES)[number], mode: IDBTransactionMode, f
 }
 
 /** 同期の設定（鍵は取り出せない CryptoKey のまま入れる。合言葉は入れない） */
-export type CloudConfig = {space: string; key: CryptoKey; since: Partial<Record<Coll, number>>; startedAt: number};
+/**
+ * acct＝鍵がアカウントの鍵（クラウドの keys にあり、同じアカウントのほかの端末も合言葉なしで使う）。ないのは前の版で合言葉を決めて始めた端末（2026-12-02〜03 の版）。
+ * rekey＝鍵をアカウントの鍵にのりかえた直後（前の鍵で書いたクラウドの様邸・写真を、この端末から送り直し終わるまで）
+ */
+export type CloudConfig = {space: string; key: CryptoKey; since: Partial<Record<Coll, number>>; startedAt: number; acct?: boolean; rekey?: boolean};
 
 export const loadConfig = async (): Promise<CloudConfig | null> => ((await tx<CloudConfig>('config', 'readonly', (s) => s.get('config'))) as CloudConfig | undefined) ?? null;
 export const saveConfig = (c: CloudConfig) => tx('config', 'readwrite', (s) => void s.put(c, 'config'));

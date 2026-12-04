@@ -134,6 +134,11 @@ export type EngineOptions = {
   onStatus?: (s: CloudStatus) => void;
   /** クラウドから写真が届いた（写真の欄・プレビューを出し直す） */
   onPhotos?: (ids: string[]) => void;
+  /**
+   * 鍵を新しくした直後（前の版の合言葉の鍵 → アカウントの鍵。2026-12-04）：この鍵で開けないクラウドの様邸は、この端末の中身で上書きし、
+   * 写真もクラウドにあっても送り直す（ほかの端末が新しい鍵で開けるように）
+   */
+  rekey?: boolean;
 };
 
 export class CloudEngine {
@@ -220,6 +225,16 @@ export class CloudEngine {
     } while (c !== this.chain);
   }
 
+  /** 初めの分がみな届き、この端末の変更も送り終わるまで待つ（止めたら reject） */
+  async synced(): Promise<void> {
+    while (this.firstSnap.size < COLLS.length) {
+      if (this.stopped) throw new Error('stopped');
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    if (this.stopped) throw new Error('stopped');
+    await this.syncNow();
+  }
+
   stop() {
     this.stopped = true;
     if (this.timer) clearTimeout(this.timer);
@@ -240,6 +255,8 @@ export class CloudEngine {
   /** 今すぐ：この端末の変更を送り、写真をそろえる */
   syncNow(): Promise<void> {
     return this.run(async () => {
+      // 鍵を新しくした直後は写真を先に送り直す（様邸が先に届くと、ほかの端末は前の鍵の写真を取りに行って開けず、5分待つ）
+      if (this.o.rekey) await this.syncPhotos();
       for (const src of this.o.sources) await this.pushChanged(src);
       await this.syncPhotos();
     });
@@ -315,8 +332,17 @@ export class CloudEngine {
     const coll = src.coll;
     let merged: unknown;
     let mine: unknown;
-    const doc = await this.o.remote.write(coll, id, async (cur) => {
+    const doc = await this.o.remote.write(coll, id, async (got) => {
+      let cur = got;
       const base = this.bases.get(this.keyOf(coll, id));
+      // 鍵を新しくした直後：前の鍵で書かれていて開けないものは、ないものとして（この端末の中身で）上書きする
+      if (this.o.rekey && cur && !cur.del && !(base && cur.ver === base.ver)) {
+        try {
+          await this.decode(coll, cur);
+        } catch {
+          cur = null;
+        }
+      }
       mine = (await src.read()).get(id);
       let theirs: Theirs = undefined;
       if (cur) theirs = base && cur.ver === base.ver ? (base.del ? DELETED : base.value) : await this.decode(coll, cur);
@@ -346,7 +372,7 @@ export class CloudEngine {
       if (!have.has(id) || this.uploaded.has(id)) continue;
       progress('送っています', todo.length);
       done++;
-      if (!(await this.o.remote.hasPhoto(id))) {
+      if (this.o.rekey || !(await this.o.remote.hasPhoto(id))) {
         const p = await photos.get(id);
         if (!p) continue;
         const data = await seal(this.o.key, `photos/${id}`, new Uint8Array(await p.blob.arrayBuffer()));
@@ -366,7 +392,12 @@ export class CloudEngine {
       this.photoTried.set(id, now);
       const r = await this.o.remote.getPhoto(id);
       if (!r) continue;
-      const bytes = await open(this.o.key, `photos/${id}`, r.data);
+      let bytes: Uint8Array;
+      try {
+        bytes = await open(this.o.key, `photos/${id}`, r.data);
+      } catch {
+        continue; // この鍵で開けない（前の鍵のまま。送った端末が送り直すと開ける）→ 少しあとで取り直す
+      }
       await photos.put(id, new Blob([bytes as BlobPart], {type: r.meta.type}), r.meta.w, r.meta.h);
       this.uploaded.add(id);
       await this.o.state.addUploaded(id);

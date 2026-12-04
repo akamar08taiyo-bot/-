@@ -70,12 +70,13 @@ test('3つくらべ：片方だけの変更・両方の変更（項目ごと）�
 
 type Device = {engine: CloudEngine; jobs: MemSource; sales: MemSource; keysSrc: MemSource; photos: MemPhotos; state: MemState; got: string[]; status: string[]};
 
-async function device(remote: MemRemote, init: {jobs?: Record<string, unknown>; sales?: Record<string, unknown>; keys?: Record<string, unknown>} = {}, pass = PASS): Promise<Device> {
-  const {key} = pass === PASS ? await keys : await deriveKeys(pass);
-  const jobs = new MemSource('jobs', init.jobs);
-  const sales = new MemSource('sales', init.sales);
-  const keysSrc = new MemSource('keys', init.keys);
-  const photos = new MemPhotos();
+async function device(remote: MemRemote, init: {jobs?: Record<string, unknown>; sales?: Record<string, unknown>; keys?: Record<string, unknown>} = {}, pass = PASS, opt: {key?: CryptoKey; rekey?: boolean; from?: Device} = {}): Promise<Device> {
+  const key = opt.key ?? (pass === PASS ? await keys : await deriveKeys(pass)).key;
+  // from：同じ端末で鍵だけかえて始め直す（この端末のデータ・写真はそのまま、そろえた覚えは消す）
+  const jobs = opt.from?.jobs ?? new MemSource('jobs', init.jobs);
+  const sales = opt.from?.sales ?? new MemSource('sales', init.sales);
+  const keysSrc = opt.from?.keysSrc ?? new MemSource('keys', init.keys);
+  const photos = opt.from?.photos ?? new MemPhotos();
   const state = new MemState();
   const got: string[] = [];
   const status: string[] = [];
@@ -89,6 +90,7 @@ async function device(remote: MemRemote, init: {jobs?: Record<string, unknown>; 
     photoRefs: refs,
     onPhotos: (ids) => got.push(...ids),
     onStatus: (st) => status.push(st.state),
+    rekey: opt.rekey,
   });
   return {engine, jobs, sales, keysSrc, photos, state, got, status};
 }
@@ -234,4 +236,42 @@ test('写真：様邸で使っている写真を暗号にして送り、ほか�
   assert.equal(remote.photos.get(pid), before);
   a.engine.stop();
   b.engine.stop();
+});
+
+test('鍵ののりかえ（前の版で合言葉を決めて同期していたパソコン → アカウントの鍵）：新しい鍵のスマホが様邸・写真を受け取れる。2026-12-04「携帯で見たときに同期されていません」', async () => {
+  const remote = new MemRemote();
+  const pid = 'ph0123456789abcdef';
+  // パソコン：合言葉の鍵で同期済み（クラウドには合言葉の鍵の様邸・写真）
+  const pc = await device(remote, {jobs: {j1: job('j1', '見本 花子', {places: [{id: 'p1', photos: {before: pid}}]}), j2: job('j2', '見本 太郎')}, keys: {'j.materials': [{id: 'm1', name: '見本の手すり'}]}});
+  await pc.photos.put(pid, new Blob([new Uint8Array([9, 8, 7, 6])], {type: 'image/jpeg'}), 1600, 1200);
+  await pc.engine.start();
+  await settle(pc);
+  await pc.engine.syncNow();
+  pc.engine.stop();
+  // アカウントの鍵（新しい鍵）。スマホは初めからこの鍵：前の鍵のものは開けない
+  const {key: acct} = await deriveKeys('アカウントの鍵の見本');
+  const phone = await device(remote, {}, PASS, {key: acct});
+  await phone.engine.start();
+  await settle(phone);
+  assert.equal(phone.jobs.map.size, 0, '前の鍵のままでは開けない');
+  // パソコンが新しい鍵にのりかえて送り直す（rekey）
+  const pc2 = await device(remote, {}, PASS, {key: acct, rekey: true, from: pc});
+  await pc2.engine.start();
+  await pc2.engine.synced();
+  await settle(pc2, phone);
+  await phone.engine.syncNow();
+  await settle(pc2, phone);
+  assert.deepEqual([...phone.jobs.map.keys()].sort(), ['j1', 'j2']);
+  assert.deepEqual(phone.keysSrc.map.get('j.materials'), [{id: 'm1', name: '見本の手すり'}]);
+  const p = await phone.photos.get(pid);
+  assert.ok(p, '写真も新しい鍵で送り直す');
+  assert.deepEqual([...new Uint8Array(await p.blob.arrayBuffer())], [9, 8, 7, 6]);
+  // そのあとはふつうに両方向
+  phone.jobs.map.set('j3', job('j3', '例題 一郎'));
+  await phone.engine.syncNow();
+  await settle(pc2, phone);
+  assert.deepEqual(pc2.jobs.map.get('j3'), job('j3', '例題 一郎'));
+  assert.ok(!pc2.status.includes('error') && !phone.status.includes('error'), JSON.stringify([pc2.status, phone.status]));
+  pc2.engine.stop();
+  phone.engine.stop();
 });

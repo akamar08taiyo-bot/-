@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fakeCloud, MEMBER, useFakeFirebase} from './fakeFirebase.mjs';
 import {navItem} from './more.mjs';
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -246,7 +247,7 @@ log('パソコンで新しい様邸 → スマホの一覧に入る OK');
   await ap.goto(`${site}/jutaku-mitsumori/index.html`);
   await goTab(ap, '⚙ 設定');
   const sec2 = ap.getByRole('region', {name: 'スマホ・パソコンの同期'});
-  await sec2.getByText(/合言葉を1回だけ入れてください/).waitFor({timeout: 30000});
+  await sec2.getByText(/合言葉を覚えていれば/).waitFor({timeout: 30000});
   await sec2.getByLabel('合言葉').fill('ちがう合言葉ですよ');
   await sec2.getByRole('button', {name: '☁ 同期を始める'}).click();
   await ap.getByText(/合言葉がちがいます/).first().waitFor({timeout: 30000});
@@ -262,6 +263,76 @@ log('パソコンで新しい様邸 → スマホの一覧に入る OK');
   await next.page.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
   await next.ctx.close();
   log('前の版の合言葉の人：1回だけ合言葉（ちがう合言葉では始めない）→ ほかの端末は合言葉なしで同期 OK');
+
+  // ---- 前の版で合言葉を決めて同期していたパソコン（アカウントの鍵がクラウドにない）→ スマホは合言葉を待って止まっていた
+  //      （2026-12-04 ユーザーの報告「携帯で見たときに同期されていません」）。パソコンで開くと自動でアカウントの鍵にのりかえ、スマホも合言葉なしで同期する
+  const KYU = {uid: 'g-kyu', email: 'kyu@example.com', displayName: '見本 九郎', providerData: [{providerId: 'google.com'}]};
+  cloud.handle({op: 'set', path: `members/${KYU.email}`, data: {email: KYU.email, branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-test'}});
+  const KSP = `artifacts/taiyo-jutaku-u-${KYU.uid}/public/data`;
+  cloud.handle({op: 'set', path: `${KSP}/meta/check`, data: {v: {__b: Buffer.from(sealed).toString('base64')}}});
+  const oldPc = await context({viewport: {width: 1280, height: 860}}, true, KYU);
+  const op2 = oldPc.page;
+  await op2.goto(`${site}/jutaku-mitsumori/index.html`);
+  await goTab(op2, '⚙ 設定');
+  const sec3 = op2.getByRole('region', {name: 'スマホ・パソコンの同期'});
+  await sec3.getByLabel('合言葉').fill(PASS);
+  await sec3.getByRole('button', {name: '☁ 同期を始める'}).click();
+  await op2.getByRole('dialog', {name: '同期を始める'}).getByRole('button', {name: '同期を始める'}).click();
+  await op2.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
+  await goTab(op2, '📝 見積もり・申請書を作成する');
+  await op2.getByRole('region', {name: '新規作成'}).getByRole('button', {name: '＋ 行橋市', exact: true}).click();
+  await op2.getByRole('form', {name: '申請書'}).waitFor();
+  await op2.keyboard.type('みほん　くろう');
+  await op2.keyboard.press('Enter');
+  await op2.keyboard.type('見本 九郎');
+  await op2.keyboard.press('Enter');
+  const jobDocs = () => [...cloud.docs.keys()].filter((k) => k.startsWith(`${KSP}/jobs/`));
+  for (let i = 0; i < 120 && jobDocs().length === 0; i++) await op2.waitForTimeout(250);
+  await op2.waitForTimeout(2500);
+  // 前の版のまま（この端末の鍵はアカウントの鍵の印がない・クラウドにアカウントの鍵がない）にする
+  await op2.evaluate(
+    () =>
+      new Promise((res, rej) => {
+        const r = indexedDB.open('taiyo-jutaku-cloud', 1);
+        r.onsuccess = () => {
+          const t = r.result.transaction('config', 'readwrite');
+          const st = t.objectStore('config');
+          const g = st.get('config');
+          g.onsuccess = () => {
+            const c = g.result;
+            delete c.acct;
+            st.put(c, 'config');
+          };
+          t.oncomplete = () => res(undefined);
+          t.onerror = () => rej(t.error);
+        };
+        r.onerror = () => rej(r.error);
+      }),
+  );
+  cloud.handle({op: 'delete', path: `${KSP}/meta/key`});
+  const oldVer = jobDocs().map((k) => cloud.docs.get(k)?.ver ?? JSON.stringify(cloud.docs.get(k)));
+  // スマホ：合言葉を待って止まる（前のまま）
+  const ph = await context({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}, true, KYU);
+  const pp = ph.page;
+  await pp.goto(`${site}/jutaku-mitsumori/index.html`);
+  await goTab(pp, '⚙ 設定');
+  await pp.getByRole('region', {name: 'スマホ・パソコンの同期'}).getByText(/その端末（パソコンなど）でこのアプリを一度開くと/).waitFor({timeout: 30000});
+  // パソコンで開く → 自動でのりかえ（新しい鍵を置き、様邸を送り直す）
+  const pc3 = oldPc;
+  await pc3.page.reload();
+  for (let i = 0; i < 160 && !cloud.docs.has(`${KSP}/meta/key`); i++) await pc3.page.waitForTimeout(250);
+  assert.ok(cloud.docs.has(`${KSP}/meta/key`), 'パソコンがアカウントの鍵を置く');
+  await pc3.page.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
+  for (let i = 0; i < 120 && same(oldVer, jobDocs().map((k) => cloud.docs.get(k)?.ver ?? JSON.stringify(cloud.docs.get(k)))); i++) await pc3.page.waitForTimeout(250);
+  // スマホ：画面に戻ると（1分ごとにも）確かめ直して、合言葉なしで同期を始める
+  await pp.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await pp.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
+  await openList(pp);
+  await pp.getByRole('row').filter({has: pp.getByRole('cell', {name: '見本 九郎様邸', exact: true})}).first().waitFor({timeout: 30000});
+  await pp.screenshot({path: path.join(outDir, 'cloud-5-phone-after-rekey.png')});
+  await pc3.ctx.close();
+  await ph.ctx.close();
+  log('前の版の合言葉のパソコン → 開くとアカウントの鍵にのりかえ → スマホも合言葉なしで同期 OK');
 }
 
 // ---------------- ほかの人（別のアカウント）の端末には入らない。同期をやめても、この端末のデータは消えない
