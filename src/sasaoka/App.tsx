@@ -561,7 +561,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
               </div>
             </div>
             {gateOn && (
-              <div className="flex flex-1 flex-wrap items-center justify-center gap-2 max-md:order-last max-md:basis-full">
+              <div className="flex flex-1 flex-col items-center justify-center gap-1.5 max-md:order-last max-md:basis-full max-md:flex-row max-md:flex-wrap">
                 {/* 押すと設定（同期）を開く。設定を開いているときにもう一度押すと、前の画面に戻る（ユーザーの指示「もう一回押すともとに戻るようにする」2026-12-04） */}
                 <SyncButton
                   cloud={cloud}
@@ -574,7 +574,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                     }
                   }}
                 />
-                {/* 管理者だけ：利用者の管理（ユーザーの指示「利用者の管理はここにも出す」2026-12-04） */}
+                {/* 管理者だけ：利用者の管理（ユーザーの指示「利用者の管理はここにも出す」2026-12-04）。同期のボタンの下。申請が来ていれば件数も出す */}
                 {cloud.account.admin && cloud.account.user && <AdminButton onOpen={() => setAdminOpen(true)} />}
               </div>
             )}

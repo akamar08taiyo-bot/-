@@ -47,7 +47,7 @@ const nav = (p) => p.getByRole('navigation', {name: '画面'});
   await p.goto(URL);
   await nav(p).waitFor({timeout: 30000});
   await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).waitFor({timeout: 30000});
-  assert.equal(await p.getByRole('button', {name: '👥 利用者の管理'}).count(), 0, 'ふつうの人には出さない');
+  assert.equal(await p.locator('[data-admin-button]').count(), 0, 'ふつうの人には出さない');
   await ctx.close();
   log('ふつうの利用者には「👥 利用者の管理」を出さない OK');
 }
@@ -58,13 +58,22 @@ const p = watch(await ctx.newPage());
 await p.goto(URL);
 await nav(p).waitFor({timeout: 30000});
 await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).waitFor({timeout: 30000});
-const open = p.getByRole('button', {name: '👥 利用者の管理'});
-await open.waitFor();
+// 申請が1件来ている：ボタンに「申請 1件」（ユーザーの指示「申請が来ている事を分かるようにする」2026-12-04）。同期のボタンの下
+const open = p.locator('[data-admin-button]');
+await p.locator('[data-admin-button="1"]').waitFor({timeout: 15000});
+assert.match(await open.innerText(), /利用者の管理[\s\S]*申請 1件/);
+assert.equal(await open.getAttribute('aria-label'), '利用者の管理（申請が1件来ています）');
 {
   const b = await open.boundingBox();
   const head = await p.locator('header').first().boundingBox();
   assert.ok(head && b.y >= head.y && b.y + b.height <= head.y + head.height, '上の帯の中');
+  const sync = await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).boundingBox();
+  assert.ok(b.y >= sync.y + sync.height - 1, `同期のボタンの下 ${JSON.stringify([sync, b])}`);
+  assert.ok(Math.abs(b.x + b.width / 2 - (sync.x + sync.width / 2)) < 4, '同期のボタンの真下（まん中をそろえる）');
+  const tabs = await p.getByRole('navigation', {name: '画面'}).boundingBox();
+  assert.ok(b.y + b.height <= tabs.y + 1, 'タブの段に重ならない');
 }
+await p.screenshot({path: path.join(outDir, 'admin-0-badge.png')});
 await open.click();
 const dlg = p.getByRole('dialog', {name: '利用者の管理'});
 await dlg.waitFor();
@@ -105,6 +114,9 @@ assert.equal(m?.approvedBy, MEMBER.email);
 assert.ok(!cloud.docs.has(`accessRequests/${NEWBIE}`), '申請は消える');
 assert.deepEqual(cloud.rtdb.get('members/shinjin@example,com'), {office: '大分', name: '見本 花子', email: NEWBIE}, '見積・提案書作成の Realtime Database にも写す');
 await dlg.getByText('申請はありません').waitFor();
+// 承認したら、ボタンの件数も消える
+await p.locator('[data-admin-button="0"]').waitFor({timeout: 10000});
+assert.equal(await open.getAttribute('aria-label'), '利用者の管理');
 log('申請の営業所が大分営業所になり、承認 → members・Realtime Database OK');
 
 // 利用者：取り消し

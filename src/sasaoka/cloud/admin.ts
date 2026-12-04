@@ -31,6 +31,16 @@ export async function isAdmin(email: string): Promise<boolean> {
   }
 }
 
+/** 承認を待っている申請の数を見る（上の帯の「👥 利用者の管理」に出す。ユーザーの指示「申請が来ている事を分かるようにする」2026-12-04）。やめるときは返した関数 */
+export async function watchRequestCount(on: (n: number) => void): Promise<() => void> {
+  const {app, F} = await authOf();
+  return F.onSnapshot(
+    F.collection(F.getFirestore(app), 'accessRequests'),
+    (s: Any) => on(Number(s.size) || 0),
+    () => undefined,
+  );
+}
+
 /** 4つの一覧を見る（変わったら on を呼ぶ）。やめるときは返した関数を呼ぶ */
 export async function watchAdmin(on: (lists: AdminLists) => void): Promise<() => void> {
   const {app, F} = await authOf();

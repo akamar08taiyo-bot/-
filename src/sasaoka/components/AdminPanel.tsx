@@ -2,21 +2,42 @@
 // 受注残・進捗管理の「利用者の管理」と同じ3つのタブ（申請・利用者・営業所）・同じ中身（cloud/admin.ts）。どちらで承認しても同じ。
 
 import {useEffect, useState} from 'react';
-import {addOffice, approve, OFFICE_NAMES, reject, revoke, watchAdmin} from '../cloud/admin.ts';
+import {addOffice, approve, OFFICE_NAMES, reject, revoke, watchAdmin, watchRequestCount} from '../cloud/admin.ts';
 import type {AccessRequest, AdminLists, Member} from '../cloud/admin.ts';
 import {Btn, Modal, useToast} from './ui.tsx';
 
 type Tab = 'requests' | 'members' | 'offices';
 
+/**
+ * 上の帯の同期のボタンの下。承認を待っている申請があれば、色を変えて「申請 N件」を出す
+ * （ユーザーの指示「申請が来ている事を分かるようにする」2026-12-04。同期のボタンの下の赤枠の所）
+ */
 export function AdminButton({onOpen}: {onOpen: () => void}) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let stop: (() => void) | null = null;
+    let alive = true;
+    watchRequestCount((n) => alive && setCount(n)).then(
+      (f) => (alive ? (stop = f) : f()),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, []);
   return (
     <button
       type="button"
       onClick={onOpen}
-      data-admin-button
-      className="no-print whitespace-nowrap rounded-lg border border-white/60 bg-white/15 px-3 py-1.5 text-sm font-bold text-white hover:bg-white/25 max-md:px-2 max-md:py-1 max-md:text-xs"
+      data-admin-button={count}
+      aria-label={count ? `利用者の管理（申請が${count}件来ています）` : '利用者の管理'}
+      className={`no-print flex items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1 text-sm font-bold max-md:px-2 max-md:text-xs ${
+        count ? 'border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200' : 'border-white/60 bg-white/15 text-white hover:bg-white/25'
+      }`}
     >
-      👥 利用者の管理
+      <span>👥 利用者の管理</span>
+      {count > 0 && <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">申請 {count}件</span>}
     </button>
   );
 }
