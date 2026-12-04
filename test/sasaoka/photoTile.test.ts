@@ -56,20 +56,22 @@ test('2枚：縦に並べる（四角に近い枠の横の写真2枚）。横に
   assert.ok(side.rects[1].x > side.rects[0].x + side.rects[0].w - 1e-9, '縦の写真2枚は横に');
 });
 
-test('3枚：縦の写真はメインを左に大きく・右に2枚を縦に。横の写真はメインを上に大きく・下に2枚を横に（ユーザーの指示「縦1枚と横に2枚並べる（臨機応変）」）', () => {
-  const tall = bestTiling([0.75, 0.75, 0.75], frame(500, 400));
-  const [m, a, b] = tall.rects;
-  assert.ok(a.x >= m.x + m.w - 1e-9 && b.x >= m.x + m.w - 1e-9, `右に ${JSON.stringify(tall.rects)}`);
-  assert.ok(b.y >= a.y + a.h - 1e-9, '右の2枚は上下');
-  assert.ok(near(m.h, 1), 'メインは高さいっぱい');
-  const wide = bestTiling([1.333, 1.333, 1.333], frame(500, 400));
-  const [m2, c, d] = wide.rects;
-  assert.ok(c.y >= m2.y + m2.h - 1e-9 && d.y >= m2.y + m2.h - 1e-9, `下に ${JSON.stringify(wide.rects)}`);
-  assert.ok(d.x >= c.x + c.w - 1e-9, '下の2枚は左右');
-  assert.ok(near(m2.w, 1), 'メインは幅いっぱい');
-  // 4枚：メインと、ほかの3枚を下か右に
+test('3枚からは、1枚目を左に大きく・ほかを右に縦に（ユーザーの指示「3枚目以降貼り付けた場合は、1枚は左、2枚目3枚目は、右に縦2列」2026-12-04。写真・枠の形で変えない）', () => {
+  for (const f of [frame(500, 400), frame(600, 330), frame(330, 600)]) {
+    for (const aspects of [[0.75, 0.75, 0.75], [1.333, 1.333, 1.333], [1.333, 0.75, 1.333], [0.75, 1.333, 1]]) {
+      const t = bestTiling(aspects, f);
+      const [m, a, b] = t.rects;
+      assert.ok(near(m.x, 0), `メインは左の端 ${JSON.stringify(t.rects)}`);
+      assert.ok(a.x >= m.x + m.w - 1e-9 && b.x >= m.x + m.w - 1e-9, `2枚目・3枚目は右に ${JSON.stringify(t.rects)}`);
+      assert.ok(b.y >= a.y + a.h - 1e-9, '右の2枚は上下（2枚目が上・3枚目が下）');
+      assert.ok(a.h <= m.h / 2 + 1e-9 && b.h <= m.h / 2 + 1e-9, '右の2枚はメインの高さの半分まで');
+    }
+  }
+  // 4枚も同じ形：メインを左、ほかの3枚を右に縦
   const four = bestTiling([1.333, 1.333, 1.333, 1.333], frame(500, 400));
-  assert.ok(four.rects.slice(1).every((r) => r.y >= four.rects[0].y + four.rects[0].h - 1e-9), JSON.stringify(four.rects));
+  const [m4, ...others] = four.rects;
+  assert.ok(others.every((r) => r.x >= m4.x + m4.w - 1e-9), JSON.stringify(four.rects));
+  assert.ok(others.every((r, i) => i === 0 || r.y >= others[i - 1].y + others[i - 1].h - 1e-9), '右の3枚は上から順に');
 });
 
 test('書き込みは並べた絵の中のもとの写真の所に移す（写真の同じ所）。文字は写真が小さくなった分だけ小さく、線の太さはそのまま', () => {

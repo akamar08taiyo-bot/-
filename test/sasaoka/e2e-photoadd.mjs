@@ -232,6 +232,23 @@ const natural = (img) =>
     });
     return jobs.find((x) => x.customer.includes('山田')).places.find((q) => q.name === 'トイレ').photoTiles?.after?.ids.length === 3;
   }, null, {timeout: 15000});
+  // 3枚は、1枚目を左に大きく・2枚目と3枚目を右に縦（ユーザーの指示「3枚目以降貼り付けた場合は、1枚は左、2枚目3枚目は、右に縦2列」2026-12-04）
+  {
+    const rects = await page.evaluate(async () => {
+      const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
+      const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
+      const jobs = await new Promise((res) => {
+        const g = db.transaction('kv').objectStore('kv').get('jobs');
+        g.onsuccess = () => res(g.result);
+      });
+      return jobs.find((x) => x.customer.includes('山田')).places.find((q) => q.name === 'トイレ').photoTiles.after.rects;
+    });
+    const [m, a, b] = rects.map(([x, y, w, h]) => ({x, y, w, h})); // [x, y, w, h]（並べた絵の中の割合）
+    assert.ok(m.x < 0.01, `1枚目は左 ${JSON.stringify(rects)}`);
+    assert.ok(a.x >= m.x + m.w - 0.001 && b.x >= m.x + m.w - 0.001, `2枚目・3枚目は右 ${JSON.stringify(rects)}`);
+    assert.ok(b.y >= a.y + a.h - 0.001, `右の2枚は上下 ${JSON.stringify(rects)}`);
+    assert.ok(m.w * m.h > a.w * a.h && m.w * m.h > b.w * b.h, '1枚目がいちばん大きい');
+  }
   // 次の写真番号の空いた枠には入らない（同じ枠に足した）
   assert.equal(await board.getByRole('button', {name: '①玄関 改修後', exact: true}).locator('img').count(), 1);
   await board.screenshot({path: path.join(outDir, 'photoadd-4-drop-add.png')});

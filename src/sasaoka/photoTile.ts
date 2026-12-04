@@ -96,9 +96,16 @@ export function tilings(aspects: number[]): Tiling[] {
 /**
  * いちばんよい並べ方：fit(w, h)＝その縦横の比の絵を枠に入れたときの倍率（絵の幅 w を何画素に見せるか÷w）。
  * メインの写真の見える面積を重く（ほかの写真は半分の重さ）。2枚のときは縦に並べる（下に置く）のを先にし、
- * 右に並べた方が 1.25倍より大きく見えるとき（横に長い枠に縦の写真など）だけ横に並べる＝臨機応変
+ * 右に並べた方が 1.25倍より大きく見えるとき（横に長い枠に縦の写真など）だけ横に並べる＝臨機応変。
+ * 3枚・4枚は枠の形で変えず、メインを左・ほかを右に縦（2026-12-04 から）
  */
 export function bestTiling(aspects: number[], fit: (w: number, h: number) => number): Tiling {
+  // 3枚からは、いつも 1枚目（メイン）を左に大きく、ほかを右に縦に並べる（ユーザーの指示「3枚目以降貼り付けた場合は、1枚は左、2枚目3枚目は、右に縦2列」2026-12-04。
+  // 前は枠と写真の形で、メインの下に横に並べることもあった＝2026-11-10 の「縦1枚と横に2枚並べる（臨機応変）」）。4枚のときも同じ形（右に3枚を縦に）
+  if (aspects.length >= 3) {
+    const [a0, ...rest] = aspects.map((x) => (Number.isFinite(x) && x > 0 ? x : 1));
+    return mainWith(a0, column(rest), 'right');
+  }
   const all = tilings(aspects);
   if (all.length === 1) return all[0];
   const score = (t: Tiling) => {
