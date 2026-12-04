@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DEFAULT_MAKERS, defaultSettings} from '../../src/tokutei/defaults.ts';
-import {addFavorites, blankItem, makerChoices, makerKey, newSale, saleWarnings, unregisteredItems} from '../../src/tokutei/sales.ts';
+import {addFavorites, blankItem, blankSale, makerChoices, makerKey, newSale, saleWarnings, unregisteredItems} from '../../src/tokutei/sales.ts';
 
 const S = defaultSettings();
 
@@ -71,4 +71,30 @@ test('一度入れた商品をお気に入りに：明細はつながず・同�
   assert.deepEqual(two.map((p) => p.code), ['KS12', 'KS11-PF/ST']);
   assert.equal(rememberFavorites(two, [item({id: 'k3', name: '見本の車いす イエロー', code: 'ks-12'})], true, 7000).length, 2); // 書き方ちがいの同じ品番
   assert.equal(rememberFavorites(two, [item({id: 'k4', name: '見本の車いす イエロー', code: ''})], true, 7000).length, 2);
+});
+
+test('白紙に戻す（ユーザーの指示「白紙に戻すボタンをつくる」）：商品・理由・日付・状態・備考を消し、お客様の情報・見積番号・住宅改修とのつながりは残す', () => {
+  const base = newSale([], S, 'kanda', 1000);
+  const sale = {
+    ...base,
+    customer: '見本 花子', kana: 'ミホン ハナコ', insuredNo: '0000000001', birthDate: '1940-01-02', gender: '女' as const,
+    address: '福岡県見本市1-2', tel: '000-0000-0000', careLevel: '要介護1', burdenRatio: 2 as const, careOffice: '見本居宅', careManager: '例題 太郎',
+    staff: '試験 次郎', items: [{...blankItem(S), name: '見本スロープ', reason: '段差で歩行器が引っかかる', disease: '見本の病気'}],
+    note: '見本の備考', applyDate: '2026-11-01', approveDate: '2026-11-05', deliveryDate: '2026-11-10', status: '納品' as const, payMethod: '償還払い' as const,
+    remaining: 50000, hacchuSentAt: 5, uriageCustomer: 'new' as const, showSelfPay: false, jutakuJob: 'j1', jutakuItems: 'k1',
+  };
+  const b = blankSale(sale, [sale], S, 2000);
+  assert.deepEqual(b.items, []);
+  assert.equal(b.note, '');
+  assert.equal(b.applyDate + b.approveDate + b.deliveryDate + b.claimDate + b.collectDate, '');
+  assert.equal(b.status, '見積');
+  assert.equal(b.payMethod, base.payMethod);
+  assert.equal(b.remaining, null);
+  assert.equal(b.hacchuSentAt, undefined);
+  assert.equal(b.uriageCustomer, undefined);
+  assert.equal(b.showSelfPay, undefined);
+  for (const k of ['id', 'customer', 'kana', 'insuredNo', 'birthDate', 'gender', 'address', 'tel', 'careLevel', 'burdenRatio', 'careOffice', 'careManager', 'staff', 'insurer', 'quoteNo', 'createdAt', 'jutakuJob', 'jutakuItems'] as const) {
+    assert.deepEqual(b[k], sale[k], k);
+  }
+  assert.equal(b.updatedAt, 2000);
 });

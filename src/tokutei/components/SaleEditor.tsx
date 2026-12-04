@@ -3,7 +3,7 @@ import type {FocusEvent, MouseEvent} from 'react';
 import {saleTotals} from '../calc.ts';
 import {insurerLabel, isOitaSale} from '../defaults.ts';
 import {HACCHU_IMPORT_KEY, hacchuImport, hacchuUrl, queueHacchu, unqueueHacchu} from '../handoff.ts';
-import {blankItem, rememberFavorites, copySale, customerLabel, customerPatch, itemFromProduct, makerChoices, markUsed, sameYearSales, saleWarnings, unregisteredItems, withoutBlankItems} from '../sales.ts';
+import {blankItem, blankSale, rememberFavorites, copySale, customerLabel, customerPatch, itemFromProduct, makerChoices, markUsed, sameYearSales, saleWarnings, unregisteredItems, withoutBlankItems} from '../sales.ts';
 import {shinseiForm, shinseiValues} from '../shinsei.ts';
 import {saveShinsei, useTemplate} from '../shinseiFiles.ts';
 import {FIELD_LABEL, missingFields, shinseiPreview} from '../shinseiPreview.ts';
@@ -35,7 +35,7 @@ import {Btn, btnClass, useToast} from './ui.tsx';
 
 // 状態を進めたとき、その日付が空なら今日を入れる
 /** 住宅改修の様邸の画面の上の段から頼めること（window.__taiyoTokuteiCmd。住宅改修の TokuteiEditor.tsx と同じ名前） */
-export type TokuteiCmd = 'excel' | 'print' | 'delete' | 'catalog' | 'uriage' | 'hacchu';
+export type TokuteiCmd = 'excel' | 'print' | 'delete' | 'blank' | 'catalog' | 'uriage' | 'hacchu';
 
 
 export function SaleEditor({
@@ -306,6 +306,13 @@ export function SaleEditor({
     onBack();
   };
 
+  // 白紙に戻す（ユーザーの指示「白紙に戻すボタンをつくる」2026-12-04。sales.ts の blankSale）。お客様の情報は残し、書いたものだけ消す
+  const blank = () => {
+    if (!window.confirm(`「${customerLabel(sale)}」の特定福祉用具の申請書・見積書を白紙に戻します。\n商品・福祉用具が必要な理由・日付・備考などを消します（お客様の情報は残します）。元に戻せません。よろしいですか？`)) return;
+    update('sales', (list) => list.map((x) => (x.id === sale.id ? blankSale(x, list, s) : x)));
+    toast('白紙に戻しました');
+  };
+
   // 複製は一度「不要」で外したが、ユーザーの指示「複製するボタン削除してもらいましたが、やはり残してください」（2026-10-26）で戻した（上の段・一覧とも）
   const duplicate = () => {
     const c = copySale(sale, data.sales);
@@ -367,6 +374,7 @@ export function SaleEditor({
     excel: () => (onShinsei ? excelShinsei() : (saveExcel(), true)),
     print: () => (onShinsei ? printShinseiIfReady() : (print(), true)),
     delete: () => (remove(), true),
+    blank: () => (blank(), true),
     catalog: () => (setPrintingCatalog({}), true),
     uriage: () => (setUriageOpen(true), true),
     hacchu: prepareHacchu,
@@ -418,6 +426,9 @@ export function SaleEditor({
               </>
             )}
             {/* 削除はどの画面にも同じ白（ユーザーの指示「住宅改修申請書、販売申請書、理由書、工事見積書全てに削除ボタンを設置する。ボタンの色は統一する」2026-10-28） */}
+            <Btn color="white" onClick={blank}>
+              白紙に戻す
+            </Btn>
             <Btn color="white" onClick={remove}>
               削除
             </Btn>

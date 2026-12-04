@@ -56,6 +56,34 @@ export function newSale(sales: Sale[], settings: Settings, insurer: string, now 
 }
 
 /**
+ * 白紙に戻す（ユーザーの指示「白紙に戻すボタンをつくる」2026-12-04）：この案件で書いたもの（商品・福祉用具が必要な理由・疾患名・日付・状態・備考・
+ * 支払方法・今年度の残りなど）を、新しい案件と同じ初めの値に戻す。お客様の情報（氏名・フリガナ・被保険者番号・生年月日・性別・住所・電話・要介護度・
+ * 保険者・負担割合・居宅介護支援事業所・ケアマネジャー・担当・生活保護）は残す（住宅改修の様邸と同じ情報で、ほかのタブでも使うため）。
+ * 案件の id・見積番号・作った日・住宅改修とのつながり（jutakuJob・jutakuSync・jutakuItems）も残す（jutakuItems を残すので、住宅改修の福祉用具がまた勝手に入ることはない）
+ */
+export function blankSale(sale: Sale, sales: Sale[], settings: Settings, now = Date.now()): Sale {
+  const fresh = newSale(sales, settings, sale.insurer, now);
+  const {hacchuSentAt: _sent, uriageCustomer: _uc, showSelfPay: _sp, ...rest} = sale;
+  return {
+    ...rest,
+    payMethod: fresh.payMethod,
+    remaining: fresh.remaining,
+    perItem: fresh.perItem,
+    carePlan: fresh.carePlan,
+    estimateDate: fresh.estimateDate,
+    applyDate: '',
+    approveDate: '',
+    deliveryDate: '',
+    claimDate: '',
+    collectDate: '',
+    status: fresh.status,
+    note: '',
+    items: [],
+    updatedAt: now,
+  };
+}
+
+/**
  * 何も入れていない商品の欄（「＋ 商品を追加」で開いて、商品名・品番・メーカー・金額のどれも入れていない。種目だけ選んだものも）。
  * 見積書（Excel・印刷・プレビュー）と販売受注簿には出さない（前は見積書に「1 台 10%」だけの行が出て、受注簿には0円のページが行った。2026-11-08 のデバッグ）
  */
