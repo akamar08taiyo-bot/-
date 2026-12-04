@@ -19,7 +19,7 @@ import type {JobDocs} from '../components/DocsDialog.tsx';
 
 const MIN_HEIGHT = 560;
 /** 特定福祉用具のアプリ（tokutei の SaleEditor.tsx）に頼めること。同じ名前を向こうでも使う */
-type TokuteiCmd = 'excel' | 'print' | 'delete' | 'catalog' | 'uriage' | 'hacchu';
+type TokuteiCmd = 'excel' | 'print' | 'delete' | 'blank' | 'catalog' | 'uriage' | 'hacchu';
 /** 販売受注簿作成ツール（特定福祉用具から開く口。tokutei の handoff.ts の hacchuUrl と同じ） */
 const HACCHU_URL = `${HACCHU_PATH}?from=tokutei`;
 const BOTTOM = 16; // 下の余白（main の py-4）
@@ -191,6 +191,11 @@ export function TokuteiEditor({
               {/* 名前は「売上伝票を作成」（前は「売上伝票依頼書」。ユーザーの指示「売上伝票…ではなく売上伝票を作成」2026-11-02） */}
               <Btn color="white" onClick={() => cmd('uriage')}>
                 🧾 売上伝票を作成
+              </Btn>
+              {/* 白紙に戻す（ユーザーの指示「白紙に戻すボタンをつくる」2026-12-04）。お客様の情報は残し、商品・必要な理由・日付・備考などを消す
+                  （中のアプリの sales.ts の blankSale。確かめの窓を出してから）。「その他 ▼」の中の削除（案件ごと消す）のすぐ上 */}
+              <Btn color="white" onClick={() => cmd('blank')}>
+                白紙に戻す
               </Btn>
             </>
           }
