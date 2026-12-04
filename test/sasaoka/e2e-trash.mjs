@@ -199,22 +199,14 @@ await row('見本一様邸').getByRole('button', {name: '削除', exact: true}).
 assert.equal(await rows.count(), 3);
 log('一覧の行の削除 → ゴミ箱（確かめ・キャンセル・Ctrl+Z・開いたままの請求書からも消える）OK');
 
-// ---------------- チェックして「削除する」→ まとめてゴミ箱へ（2件）→ ゴミ箱は3件
-const bar = page.getByRole('status', {name: '選んだ見積書'});
-await row('見本二様邸').getByRole('checkbox', {name: '選ぶ'}).check();
-await row('見本三様邸').getByRole('checkbox', {name: '選ぶ'}).check();
-assert.match(await bar.innerText(), /チェックした2件を/);
-assert.deepEqual(
-  (await bar.getByRole('button').allInnerTexts()).map((t) => t.trim()),
-  ['◀ 前月に回す', '次月に回す ▶', '削除する', 'チェックを外す'],
-);
-// 「削除する」も白いボタン（色はつけない）
-assert.equal(await bar.getByRole('button', {name: '削除する'}).evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
-await page.screenshot({path: path.join(outDir, 'trash-02-list-bar-1366.png')});
-await bar.getByRole('button', {name: '削除する'}).click();
-assert.equal(asked.pop(), '2件をゴミ箱に移しますか？');
-await page.locator('[aria-live] > div', {hasText: '2件をゴミ箱に移しました'}).waitFor();
-assert.ok(await bar.getByRole('button', {name: '削除する'}).isDisabled());
+// ---------------- 行の「削除」で2件ゴミ箱へ → ゴミ箱は3件（一覧のまとめてのチェック・帯は 2026-12-04 にユーザーの指示「ここのボタンは不要」でなくした）
+assert.equal(await page.getByRole('status', {name: '選んだ見積書'}).count(), 0);
+for (const n of ['見本二', '見本三']) {
+  await row(`${n}様邸`).getByRole('button', {name: '削除', exact: true}).click();
+  assert.equal(asked.pop(), `${n}様邸をゴミ箱に移しますか？`);
+  await row(`${n}様邸`).waitFor({state: 'detached'});
+}
+await page.screenshot({path: path.join(outDir, 'trash-02-list-1366.png')});
 assert.deepEqual((await rows.allInnerTexts()).map((t) => /見本./.exec(t)?.[0]), ['見本四']);
 assert.equal(await trashNum(), '3');
 // 探す（すべての月）にも出ない
@@ -249,7 +241,7 @@ assert.ok(printed.includes('見本四') && !/見本[一二三]/.test(printed), '
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
 await inv.getByRole('cell', {name: '見本三様邸', exact: true}).waitFor({state: 'detached'});
 assert.equal(await inv.locator('tbody tr', {hasText: '見本'}).count(), 1);
-log('チェックしてまとめてゴミ箱（確かめ・2件）・探す・件数・請求書・印刷・もう1つのアプリに出ないOK');
+log('行の削除で2件ゴミ箱（確かめ）・探す・件数・請求書・印刷・もう1つのアプリに出ないOK');
 
 // ---------------- ゴミ箱のタブ：削除した日の新しい順・お客様名・保険者・作成日・合計
 await trashTab.click();
@@ -379,11 +371,12 @@ for (const name of ['🧾 工務店請求書を確認する', '📈 売上見込
 }
 await sp.screenshot({path: path.join(outDir, 'trash-04-tabs-390.png'), clip: {x: 0, y: 0, width: 390, height: 300}});
 await sp.getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
-await sp.getByRole('row', {name: /見本二様邸/}).getByRole('checkbox', {name: '選ぶ'}).check();
-await sp.getByRole('row', {name: /見本三様邸/}).getByRole('checkbox', {name: '選ぶ'}).check();
-await noOverflow(sp, 'スマホ 一覧の選んだ帯');
-await sp.screenshot({path: path.join(outDir, 'trash-05-list-bar-390.png')});
-await sp.getByRole('status', {name: '選んだ見積書'}).getByRole('button', {name: '削除する'}).click();
+await noOverflow(sp, 'スマホ 一覧');
+await sp.screenshot({path: path.join(outDir, 'trash-05-list-390.png')});
+for (const n of ['見本二', '見本三']) {
+  await sp.getByRole('row', {name: new RegExp(`${n}様邸`)}).getByRole('button', {name: '削除', exact: true}).click();
+  await sp.getByRole('row', {name: new RegExp(`${n}様邸`)}).waitFor({state: 'detached'});
+}
 await (await navItem(sp, /ゴミ箱/)).click();
 await sp.getByRole('heading', {name: '🗑 ゴミ箱（2件）'}).waitFor();
 await sp.getByRole('checkbox', {name: '見本二様邸を選ぶ'}).check();

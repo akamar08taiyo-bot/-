@@ -251,6 +251,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   // 携帯から送った様邸のデータのメールのリンク（#receive）：見積もり・申請書を作成するの入口で、受け取る画面を出す（EstimateHome・DocImport.tsx）
   const [receive, setReceive] = useState(readReceive);
   const [tab, setTab] = useState<MainTab>(receive ? 'estimate' : (initial.tab ?? start));
+  const syncBackRef = useRef<MainTab | null>(null); // 同期のボタンで設定を開く前の画面
   const [estimateId, setEstimateId] = useState<string | null>(!receive && (initial.tab ?? start) === 'estimate' ? initial.job : null);
   const [invoiceId, setInvoiceId] = useState<string | null>((initial.tab ?? start) === 'invoice' ? initial.job : null);
   // 見積もり・申請書を作成する：最初の画面（新規作成・一覧から作成）か、月ごとの一覧か
@@ -559,7 +560,18 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
             </div>
             {gateOn && (
               <div className="flex flex-1 justify-center max-md:order-last max-md:basis-full">
-                <SyncButton cloud={cloud} onOpen={() => goTab('settings')} />
+                {/* 押すと設定（同期）を開く。設定を開いているときにもう一度押すと、前の画面に戻る（ユーザーの指示「もう一回押すともとに戻るようにする」2026-12-04） */}
+                <SyncButton
+                  cloud={cloud}
+                  open={tab === 'settings'}
+                  onOpen={() => {
+                    if (tab === 'settings') goTab(syncBackRef.current ?? 'estimate');
+                    else {
+                      syncBackRef.current = tab;
+                      goTab('settings');
+                    }
+                  }}
+                />
               </div>
             )}
             <div className={`ml-auto flex flex-wrap items-center gap-3 text-[11px] ${theme.sub}`}>

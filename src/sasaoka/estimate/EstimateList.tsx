@@ -10,7 +10,7 @@ import {estimateXlsx, XLSX_TYPE} from '../estimateXlsx.ts';
 import {estimateDateOf} from '../print/docMeta.ts';
 import {DocImportDrop, useDocImport} from './DocImport.tsx';
 import type {PrintRequest} from '../print/PrintView.tsx';
-import {jutakuSales, jutakuSalesMonth, linkedTokutei, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, withBillMonth} from '../salesPlan.ts';
+import {jutakuSales, jutakuSalesMonth, linkedTokutei, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY} from '../salesPlan.ts';
 import type {TokuteiSale} from '../salesPlan.ts';
 import {OTHER_FORMS} from '../otherForms.ts';
 import {addSamples, hasSamples} from '../samples.ts';
@@ -449,37 +449,17 @@ export function EstimateList({
   // 行ごとの「売上月」の ◀ ▶ も同じ（ユーザーの指示「何月分かっていうのを簡単に切り替えができるように一覧表の中で…切り替えた分に関しては受注残に飛ばすときにも、
   // その月の該当の月の受注残に含める」2026-10-26）。一覧の月は様邸の月（Job.month）。請求する月・売上見込みの月・この様邸の特定福祉用具の案件の月も一緒に移る
   // （salesPlan.ts の shiftSalesMonth。受注残には、移した月で入る）
-  const [checked, setChecked] = useState<Set<string>>(() => new Set());
-  useEffect(() => setChecked(new Set()), [month, query]);
-  const allChecked = shown.length > 0 && shown.every(({job}) => checked.has(job.id));
   // この月の請求書に入れた住宅改修の様邸の数（「🧾 請求書（一覧）を作る」）
   const invoiceCount = data.jobs.filter((j) => j.shikiri && hasEstimateRows(j) && j.month === month && !j.trashedAt).length;
-  const toggle = (id: string) =>
-    setChecked((c) => {
-      const next = new Set(c);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
   const shift = (ids: Set<string>, dir: 1 | -1) => {
     const months: Record<string, string> = {};
     for (const j of data.jobs) if (ids.has(j.id)) Object.assign(months, shiftSalesMonth(j, tokutei, s, dir).tokuteiMonths);
     update('jobs', (jobs) => jobs.map((j) => (ids.has(j.id) ? shiftSalesMonth(j, tokutei, s, dir).job : j)));
     if (Object.keys(months).length) update('settings', (st) => ({...st, tokuteiSalesMonths: {...st.tokuteiSalesMonths, ...months}}));
   };
-  const moveMonth = (dir: 1 | -1) => {
-    shift(checked, dir);
-    toast(`${checked.size}件を${searching ? (dir === 1 ? '次の月' : '前の月') : monthLabel(addMonths(month, dir))}に回しました`);
-    setChecked(new Set());
-  };
   const moveOne = (job: Job, name: string, dir: 1 | -1) => {
     shift(new Set([job.id]), dir);
     toast(`${name}を${monthLabel(addMonths(rowSalesMonth(job, tokutei, s), dir))}分にしました`);
-  };
-  // チェックした様邸をまとめてゴミ箱に移す（ユーザーの指示。確かめは「N件をゴミ箱に移しますか？」）
-  const trashChecked = () => {
-    const ids = shown.filter(({job}) => checked.has(job.id)).map(({job}) => job.id);
-    if (askTrash(ids, null, update, toast)) setChecked(new Set());
   };
   useTrashUndo(update); // さっきゴミ箱に移した様邸を Ctrl+Z で戻す
 
@@ -527,32 +507,6 @@ export function EstimateList({
       </div>
       {/* 特定福祉用具の金額を新しくする（特定福祉用具のアプリは開くたびにまとめを書き直す。売上見込みの画面と同じ） */}
       {!DEMO && all.length > 0 && <iframe src={`${TOKUTEI_URL}#embed=1`} title="特定福祉用具の金額を読む" className="hidden" aria-hidden="true" tabIndex={-1} />}
-      {/* チェックで何ができるかをいつも見せる（ユーザーの指示「これだけでは、チェックの意味がわからない」2026-12-03。前は選んだときだけ出た） */}
-      {all.length > 0 && (
-        <div
-          role="status"
-          aria-label={DEMO ? '選んだ申請書' : '選んだ見積書'}
-          className={`flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm ${checked.size ? 'bg-sky-100 text-sky-900' : 'bg-slate-50 text-slate-600'}`}
-        >
-          <span className="font-bold">
-            ☑ {checked.size ? `チェックした${checked.size}件を` : `一覧の「まとめて」の欄にチェックすると、まとめて：`}
-          </span>
-          <Btn small color="white" disabled={!checked.size} onClick={() => moveMonth(-1)}>
-            ◀ 前月に回す
-          </Btn>
-          <Btn small color="white" disabled={!checked.size} onClick={() => moveMonth(1)}>
-            次月に回す ▶
-          </Btn>
-          <Btn small color="white" disabled={!checked.size} onClick={trashChecked}>
-            削除する
-          </Btn>
-          {checked.size > 0 && (
-            <Btn small color="white" onClick={() => setChecked(new Set())}>
-              チェックを外す
-            </Btn>
-          )}
-        </div>
-      )}
 
       <div className="flex flex-col gap-3 min-[1600px]:flex-row min-[1600px]:items-start min-[1600px]:gap-4">
         {/* 見積書・申請書（理由書も）の Excel を、まとめて選ぶ・まとめてドロップして一度に取り込む（ユーザーの指示「見積もり・申請書を一気に取り込める
@@ -604,21 +558,6 @@ export function EstimateList({
                 <thead className="bg-emerald-50 text-sm text-emerald-900">
                   <tr>
                     <th className="w-px whitespace-nowrap px-1.5 py-2 text-left">{sortHead('kind', '種類')}</th>
-                    {!DEMO && (
-                      <th className="w-px whitespace-nowrap px-1.5 py-2 text-center" title={`${s.clientName || '工務店'}の請求書に入れる（住宅改修の見積書だけ）`}>
-                        請求書
-                      </th>
-                    )}
-                    <th className="w-px whitespace-nowrap px-1.5 py-2 text-center" title="チェックした見積書を、まとめて前月・次月に回す・削除する（一覧の上のボタン）">
-                      <span className="mr-0.5 align-middle text-xs">まとめて</span>
-                      <input
-                        type="checkbox"
-                        checked={allChecked}
-                        onChange={() => setChecked(allChecked ? new Set() : new Set(shown.map(({job}) => job.id)))}
-                        className="h-5 w-5 align-middle"
-                        aria-label="すべて選ぶ"
-                      />
-                    </th>
                     {/* 作成日・売上月は中身の幅だけ（スマホでもお客様名が見えるように） */}
                     <th className="w-px whitespace-nowrap px-1.5 py-2 text-left">{sortHead('date', '作成日')}</th>
                     <th className="w-px whitespace-nowrap px-1.5 py-2 text-left">売上月</th>
@@ -642,7 +581,7 @@ export function EstimateList({
                     // ◀ ▶ だけでは分かりにくいので字も（ユーザーの指示「次月に回す、前月に戻すの文言を加えることで、わかりやすくなる」2026-12-04）
                     const arrow = 'flex h-11 flex-col items-center justify-center whitespace-nowrap rounded px-1 text-[10px] font-bold leading-tight text-slate-600 hover:bg-slate-100 hover:text-slate-900';
                     return (
-                      <tr key={job.id} className={`cursor-pointer border-t border-slate-100 hover:bg-emerald-50/60 ${checked.has(job.id) ? 'bg-sky-50' : ''}`} onClick={() => onOpen(job.id)}>
+                      <tr key={job.id} className={`cursor-pointer border-t border-slate-100 hover:bg-emerald-50/60`} onClick={() => onOpen(job.id)}>
                         {/* 何を作っているか（ユーザーの指示「何の申請書を作成しているかわからないので、住改・特福のマークを先頭の赤枠の部分につける。ただし、基本的に住所・名前などは
                             連動していると思うので、見積書作成（住宅改修）見積書（特定福祉用具）を作成途中のものを前提とする」2026-10-27）：
                             住改＝住宅改修の見積書に行がある（見積書がなくても改修の箇所を入れた申請書）、特福＝特定福祉用具の案件に商品がある（申請書と見積書は同じ商品）か、
@@ -660,30 +599,6 @@ export function EstimateList({
                               </span>
                             )}
                           </span>
-                        </td>
-                        {/* 請求書に入れるか（住宅改修の見積書のある様邸だけ。ユーザーの指示「請求書にのせるか、載せないかのチェック欄を作成する。チェックしたら一覧形式で
-                            請求書を作れるようにする（住宅改修のみ）」2026-12-03）。見積書の上の「〇〇の請求書に入れる」と同じ（job.shikiri）。入れると請求する月は売上月 */}
-                        {!DEMO && (
-                          <td className="px-1.5 py-2 text-center" onClick={(e) => e.stopPropagation()}>
-                            {estimated && (
-                              <input
-                                type="checkbox"
-                                checked={job.shikiri}
-                                onChange={(e) => {
-                                  const on = e.target.checked;
-                                  // 請求する月を売上月にするときは withBillMonth（売上月が請求する月と同じになったら売上月の覚えを消す。前は売上月を残したままで、
-                                  // あとで請求する月を変えても売上月がついて来なかった。2026-12-03 のデバッグ）
-                                  update('jobs', (list) => list.map((j) => (j.id === job.id ? {...(on ? withBillMonth(j, jutakuSalesMonth(j)) : j), shikiri: on, updatedAt: Date.now()} : j)));
-                                }}
-                                className="h-5 w-5 accent-blue-700 align-middle"
-                                aria-label="請求書に入れる"
-                                title={`${s.clientName || '工務店'}の請求書に入れる`}
-                              />
-                            )}
-                          </td>
-                        )}
-                        <td className="px-1.5 py-2" onClick={(e) => e.stopPropagation()}>
-                          <input type="checkbox" checked={checked.has(job.id)} onChange={() => toggle(job.id)} className="h-5 w-5 align-middle" aria-label="選ぶ" />
                         </td>
                         <td className="whitespace-nowrap px-1.5 py-2 tabular-nums" title={dateText(date)}>
                           {/* 年は出さない（一覧が横にはみ出さないように。年は字にマウスを置くと出る） */}
@@ -782,7 +697,7 @@ export function EstimateList({
                 {list.length > 0 && (
                   <tfoot>
                     <tr className="border-t border-slate-200 bg-emerald-50/60 text-base">
-                      <td colSpan={DEMO ? 5 : 6} className="px-1.5 py-2 text-right font-bold text-emerald-900">
+                      <td colSpan={4} className="px-1.5 py-2 text-right font-bold text-emerald-900">
                         {searching ? `「${query}」の${DOC}` : `${monthLabel(month)}の${DOC}`}（{list.length}件）
                       </td>
                       <td className="px-1.5 py-2 text-right font-bold tabular-nums text-emerald-900">{yen(total)}</td>

@@ -62,26 +62,18 @@ log('一覧OK');
   log('見出しで並べかえ（作成日・種類＝住改→特福・お客様名）・金額の3つの見出し OK');
 }
 
-// ---------------- 一覧の先頭のチェック：選んで次月に回す・前月に回す（一覧の月＝様邸の月。笹岡工務店の請求書の月も一緒に）
+// ---------------- 一覧の「請求書」「まとめて」のチェックの欄・上の帯は出さない（ユーザーの指示「ここのボタンは不要」2026-12-04）。
+// 月を回すのは行の売上月の ◀ ▶、請求書に入れるかは見積書の画面の「工務店の請求書に入れる」
 const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 const nextMonth = `${next.getFullYear()}年${next.getMonth() + 1}月`;
-const bar = page.getByRole('status', {name: '選んだ見積書'});
-// 何も選んでいなくても、チェックでできることを出す（ボタンは押せない。「これだけでは、チェックの意味がわからない」2026-12-03）
-assert.match(await bar.innerText(), /「まとめて」の欄にチェックすると/);
-assert.ok(await bar.getByRole('button', {name: '次月に回す ▶'}).isDisabled());
-assert.match(await page.locator('thead').innerText(), /まとめて/);
-await sampleRow.getByRole('checkbox', {name: '選ぶ'}).check();
-assert.match(await bar.innerText(), /チェックした1件を/);
-await bar.getByRole('button', {name: '次月に回す ▶'}).click();
-await page.locator('[aria-live] > div', {hasText: `1件を${nextMonth}に回しました`}).waitFor();
-assert.equal(await sampleRow.count(), 0); // この月の一覧から消える
-await page.getByRole('button', {name: '次の月'}).click();
-assert.ok((await sampleRow.innerText()).includes(`${next.getMonth() + 1}月分に入れる`));
-await page.getByRole('checkbox', {name: 'すべて選ぶ'}).check();
-await bar.getByRole('button', {name: '◀ 前月に回す'}).click();
-await page.getByRole('button', {name: '前の月'}).click();
-assert.ok((await sampleRow.innerText()).includes(thisMonthLabel));
-log('一覧の先頭のチェックで次月・前月に回すOK');
+assert.equal(await page.getByRole('status', {name: '選んだ見積書'}).count(), 0);
+{
+  const hs = (await page.locator('thead th').allInnerTexts()).map((t) => t.replace(/[⇅▲▼\s]/g, ''));
+  assert.ok(!hs.includes('まとめて') && !hs.includes('請求書'), JSON.stringify(hs));
+}
+assert.equal(await sampleRow.getByRole('checkbox').count(), 0);
+assert.equal(await page.getByRole('checkbox', {name: 'すべて選ぶ'}).count(), 0);
+log('一覧にチェックの欄・まとめての帯は出ないOK');
 
 // ---------------- 行ごとの売上月（ユーザーの指示「見積もり作成日と、請求月というか販売月というか工事が発生する月っていうのは大きく異なります…
 // 何月分かっていうのを簡単に切り替えができるように一覧表の中で」「切り替えた分に関しては受注残に飛ばすときにも、その月の該当の月の受注残に含める」2026-10-26）。
@@ -89,7 +81,7 @@ log('一覧の先頭のチェックで次月・前月に回すOK');
 const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const salesGroup = sampleRow.getByRole('group', {name: '売上月'});
 assert.equal((await salesGroup.innerText()).replace(/\s+/g, ''), `◀前月に戻す${now.getMonth() + 1}月▶次月に回す`);
-const dateBefore = await sampleRow.locator('td').nth(2).innerText(); // 先頭は種類（住改・特福）、次に選ぶ
+const dateBefore = await sampleRow.locator('td').nth(1).innerText(); // 先頭は種類（住改・特福）、次に作成日
 await salesGroup.getByRole('button', {name: '売上月を次月に'}).click();
 await page.locator('[aria-live] > div', {hasText: `（サンプル）山田様邸を${nextMonth}分にしました`}).waitFor();
 assert.equal(await sampleRow.count(), 0);
@@ -97,7 +89,7 @@ const sentMonth = await page.evaluate(() => JSON.parse(localStorage.getItem('tai
 assert.equal(sentMonth, ym(next)); // 受注残に渡す月
 await page.getByRole('button', {name: '次の月'}).click();
 assert.ok((await sampleRow.innerText()).includes(`${next.getMonth() + 1}月分に入れる`));
-assert.equal(await sampleRow.locator('td').nth(2).innerText(), dateBefore); // 作成日は変えない
+assert.equal(await sampleRow.locator('td').nth(1).innerText(), dateBefore); // 作成日は変えない
 await page.screenshot({path: path.join(outDir, '51a-list-sales-month.png')});
 await salesGroup.getByRole('button', {name: '売上月を前月に'}).click();
 await page.getByRole('button', {name: '前の月'}).click();

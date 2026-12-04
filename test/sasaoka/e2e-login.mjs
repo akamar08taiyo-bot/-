@@ -74,6 +74,15 @@ await syncBtn.click();
 const secIn = p.getByRole('region', {name: 'スマホ・パソコンの同期'});
 await secIn.getByRole('button', {name: 'この端末の同期をやめる'}).waitFor();
 assert.equal(await secIn.getByLabel(/合言葉/).count(), 0, '合言葉の欄は出さない');
+// もう一度押すと、前の画面に戻る（ユーザーの指示「もう一回押すともとに戻るようにする」2026-12-04）
+const before = await p.evaluate(() => location.hash);
+assert.equal(await syncBtn.getAttribute('aria-pressed'), 'true');
+await syncBtn.click();
+await secIn.waitFor({state: 'detached'});
+assert.equal(await syncBtn.getAttribute('aria-pressed'), 'false');
+assert.ok(!(await p.evaluate(() => location.hash)).includes('settings'), before);
+await syncBtn.click();
+await secIn.waitFor();
 log('承認されると自動で中に入る・合言葉なしで自動で同期・上の帯に大きな「タブレットと同期済み」OK');
 
 // 開き直すと、ログインの画面を出さずに入る

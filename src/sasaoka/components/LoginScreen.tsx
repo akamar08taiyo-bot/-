@@ -55,7 +55,7 @@ export function LoginScreen({cloud}: {cloud: Cloud}) {
  * 上の帯のまん中の「☁ タブレットと同期」（ユーザーの指示「タブレットと同期と大きく表示する」2026-12-03。前は帯の上の細いお知らせ）。
  * まだ同期していなければ大きなボタン（押すと設定の合言葉）、同期していれば同期のようす（押すと設定）
  */
-export function SyncButton({cloud, onOpen}: {cloud: Cloud; onOpen: () => void}) {
+export function SyncButton({cloud, onOpen, open = false}: {cloud: Cloud; onOpen: () => void; open?: boolean}) {
   if (cloud.account.status !== 'member' && cloud.view.state === 'off') return null;
   const v = cloud.view;
   const off = v.state === 'off';
@@ -66,7 +66,9 @@ export function SyncButton({cloud, onOpen}: {cloud: Cloud; onOpen: () => void}) 
       type="button"
       onClick={onOpen}
       data-sync-button={v.state}
-      className={`no-print whitespace-nowrap rounded-lg border-2 px-5 py-2 text-lg font-bold shadow max-md:px-3 max-md:py-1.5 max-md:text-sm ${
+      aria-pressed={open}
+      title={open ? 'もう一度押すと、前の画面に戻ります' : '押すと同期の設定を開きます'}
+      className={`no-print whitespace-nowrap rounded-lg border-2 px-5 py-2 text-lg font-bold shadow ${open ? 'ring-4 ring-white/50' : ''} max-md:px-3 max-md:py-1.5 max-md:text-sm ${
         off ? 'border-white bg-white text-[#14532d] hover:bg-sky-50' : bad ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-white/60 bg-white/15 text-white hover:bg-white/25'
       }`}
     >
