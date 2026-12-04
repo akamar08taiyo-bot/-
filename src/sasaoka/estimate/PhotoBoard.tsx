@@ -1013,6 +1013,24 @@ export function PhotoBoard({
                                 </button>
                               )}
                             </div>
+                            {/* 写真のある枠の下の「＋ 写真を追加」：その枠に写真を足して並べる（2枚目・3枚目）。前は写真を選んでから上の「＋ 追加」だけ。
+                                ユーザーの指示「こっちからも写真を追加するのボタンも加えるようにしてください」2026-12-04 */}
+                            {id && onAdd && (
+                              <Btn
+                                small
+                                color="white"
+                                data-no-drag
+                                className="mt-1 w-full touch:min-h-10 touch:text-sm"
+                                title={`${SLOT_LABEL[slot]}の写真を足して並べる`}
+                                aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}に写真を追加`}
+                                onClick={() => {
+                                  setSelected(null);
+                                  onAdd(key);
+                                }}
+                              >
+                                ＋ 写真を追加
+                              </Btn>
+                            )}
                             {/* 北九州市：改修前の写真を改修後に複製（改修後の枠の下。改修後が改修前と同じ写真のままなら出さない。copyFromBefore） */}
                             {slot === 'after' && pairs && place.photos?.before && !afterMirrors(place) && (
                               <Btn

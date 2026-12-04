@@ -1,7 +1,7 @@
 // 写真貼付用紙の枠に写真を足して並べる（ユーザーの指示「追加で写真を追加できる機能もつける」2026-10-29。北九州市の完了報告書（写真）のプレビューで、
 // 改修後の枠に縦の写真が1枚入って左右が空いていた）。usePhotoActions の add・photoTile.ts・photos.ts の composeTiles：
 //   1. プレビューの写真を押す → 道具の「＋ 追加」→ 縦の写真をもう1枚 → 同じ枠に横に2枚並んだ1枚の写真になる（枠の中で写真が大きく見える）。撮影日はそのまま
-//   2. 写真の欄で写真を押す →「＋ 追加」で2枚まとめて足す（1回に並べるのは、いまの写真と足す写真の4枚まで）
+//   2. 写真の欄の枠の下の「＋ 写真を追加」で2枚まとめて足す（1回に並べるのは、いまの写真と足す写真の4枚まで）
 //   3. Excel の写真貼付用紙にも並べた写真が入る
 //   4. スマホ（390px）：道具の「＋ 追加」が画面に入る
 // usage: node e2e-photoadd.mjs <サイトのURL> <出力フォルダ>
@@ -113,11 +113,9 @@ const natural = (img) =>
   log('プレビューの「＋ 追加」：同じ枠に横に2枚並べる（枠の中で大きく・はみ出さない）OK');
 
   // 写真の欄：写真を押して「＋ 追加」で2枚 → 4枚（メイン1枚＋ほか3枚）。さらに足すと4枚までと知らせる
-  await board.getByRole('button', {name: '①玄関 改修後', exact: true}).click();
-  const status = page.getByRole('status', {name: '選んでいる写真'});
-  await status.waitFor();
+  // （2026-12-04 から）写真のある枠の下の「＋ 写真を追加」で（写真を選ばなくても足せる。選んでから上の「＋ 追加」はプレビューと同じ）
   {
-    const [ch] = await Promise.all([page.waitForEvent('filechooser'), status.getByRole('button', {name: '＋ 追加'}).click()]);
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), board.getByRole('button', {name: '①玄関 改修後に写真を追加', exact: true}).click()]);
     await ch.setFiles([await file(page, 'after3.png', 1200, 900, '#dc2626'), await file(page, 'after4.png', 1200, 900, '#9333ea')]);
   }
   await page.waitForFunction((src) => document.querySelector('[aria-label="写真貼付用紙①の改修後"] img')?.src !== src, two.src, {timeout: 10000});
@@ -154,7 +152,7 @@ const natural = (img) =>
   const areas = tiles.tiles.rects.map(([, , w, h]) => w * four.w * h * four.h);
   assert.ok(areas.slice(1).every((a) => a <= areas[0] + 1e-6 && a > areas[0] * 0.08), `メインがいちばん大きく、ほかも見える大きさ ${areas}`);
   await done.screenshot({path: path.join(outDir, 'photoadd-3-four.png')});
-  log('写真の欄の「＋ 追加」：2枚まとめて足して4枚（前の2枚も、もとの写真から並べ直す）OK');
+  log('写真の欄の「＋ 写真を追加」：2枚まとめて足して4枚（前の2枚も、もとの写真から並べ直す）OK');
 
   // Excel の完了報告書（写真）にも並べた写真
   const [dl] = await Promise.all([page.waitForEvent('download'), excelSave(page)]);
