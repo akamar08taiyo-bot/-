@@ -13,7 +13,8 @@ import {addMonths, monthLabel, staffShort, yen} from '../util.ts';
 import {Btn, useToast} from './ui.tsx';
 
 /** 受注残・進捗管理（太陽ポータルの別のアプリ。同じサイト） */
-export const PROGRESS_APP_URL = 'https://akamar08taiyo-bot.github.io/solar-silver-progress-app/';
+/** Google ログインの版（行橋営業所。ポータルの TRIAL_OFFICES）は、受注残もログインの版（login-test.html）を開く */
+export const PROGRESS_APP_URL = 'https://akamar08taiyo-bot.github.io/solar-silver-progress-app/login-test.html';
 
 const readStored = () => {
   try {
@@ -107,8 +108,15 @@ export function SalesPlanPage({
           <Btn color="softSky" disabled={plan.all.count === 0} onClick={() => onPrint({kind: 'sales', month, plan})}>
             🖨 印刷
           </Btn>
-          <a href={PROGRESS_APP_URL} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">
-            📊 受注残・進捗管理を開く
+          {/* 大きく分かりやすく（ユーザーの指示「大きくわかりやすくして、受注残に転記するにする」2026-12-04）。受注残のお知らせの「転記」で新規案件登録に入る */}
+          <a
+            href={PROGRESS_APP_URL}
+            target="_blank"
+            rel="noreferrer"
+            title="受注残・進捗管理を開きます。お知らせの「転記」を押すと、新規案件登録にお客様名・居宅名・金額が入ります"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-blue-700 bg-blue-600 px-6 py-2.5 text-lg font-bold text-white shadow hover:bg-blue-700"
+          >
+            📋 受注残に転記する
           </a>
         </div>
       </div>

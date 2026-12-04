@@ -116,6 +116,26 @@ export async function readCheck(space: string): Promise<Uint8Array | null> {
   const v = snap.exists() ? snap.data()?.v : null;
   return v && typeof v.toUint8Array === 'function' ? v.toUint8Array() : null;
 }
+/** アカウントの鍵（meta/key）。なければ null */
+export async function readKey(space: string): Promise<Uint8Array | null> {
+  const {app, F} = await authOf();
+  const snap = await F.getDoc(F.doc(F.getFirestore(app), 'artifacts', space, 'public', 'data', 'meta', 'key'));
+  const k = snap.exists() ? snap.data()?.k : null;
+  return k && typeof k.toUint8Array === 'function' ? k.toUint8Array() : null;
+}
+/** アカウントの鍵を置く。もうあれば（ほかの端末が同時に置いた）そちらを返す */
+export async function ensureKey(space: string, raw: Uint8Array): Promise<Uint8Array> {
+  const {app, F} = await authOf();
+  const db = F.getFirestore(app);
+  const r = F.doc(db, 'artifacts', space, 'public', 'data', 'meta', 'key');
+  return F.runTransaction(db, async (tx: Any) => {
+    const snap = await tx.get(r);
+    const k = snap.exists() ? snap.data()?.k : null;
+    if (k && typeof k.toUint8Array === 'function') return k.toUint8Array();
+    tx.set(r, {k: F.Bytes.fromUint8Array(raw)});
+    return raw;
+  });
+}
 export async function writeCheck(space: string, v: Uint8Array): Promise<void> {
   const {app, F} = await authOf();
   await F.setDoc(F.doc(F.getFirestore(app), 'artifacts', space, 'public', 'data', 'meta', 'check'), {v: F.Bytes.fromUint8Array(v)});

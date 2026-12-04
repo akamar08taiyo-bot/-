@@ -4,10 +4,10 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {photoIdsInUse, photosArrived} from '../photos.ts';
-import {deriveKeys, open as openSealed, seal} from './crypto.ts';
+import {deriveKeys, keyFromRaw, newRawKey, open as openSealed, seal} from './crypto.ts';
 import {CloudEngine, errorText, isOffline} from './engine.ts';
 import type {CloudState} from './engine.ts';
-import {cloudUser, connectFirestore, googleLogin, googleLogout, membership, personalSpace, readCheck, requestAccess, writeCheck} from './firestore.ts';
+import {cloudUser, connectFirestore, ensureKey, googleLogin, googleLogout, membership, personalSpace, readCheck, readKey, requestAccess, writeCheck} from './firestore.ts';
 import type {CloudUser, Membership} from './firestore.ts';
 import {allSources, clearCloudState, CLOUD_FROM, idbState, JUTAKU_DB, listSource, loadConfig, photoStore, saveConfig, TOKUTEI_DB} from './local.ts';
 
@@ -60,6 +60,11 @@ export function canEnter(a: CloudAccount): boolean {
   return (a.status === 'idle' || a.status === 'checking' || a.status === 'error') && !!memberMark();
 }
 
+/** この端末で「同期をやめる」を押した印（あれば、ログインしても自動では同期しない。「☁ 同期を始める」で消す） */
+const STOPPED = 'taiyo-jutaku-cloud-stopped';
+const stopped = () => { try { return localStorage.getItem(STOPPED) === '1'; } catch { return false; } };
+const setStopped = (on: boolean) => { try { on ? localStorage.setItem(STOPPED, '1') : localStorage.removeItem(STOPPED); } catch { /* 保存できなくても動く */ } };
+
 export function cloudEnabled(): boolean {
   if (CLOUD_ON) return true;
   try {
@@ -72,6 +77,8 @@ export function cloudEnabled(): boolean {
 export function useCloud(enabled = true, gate = false) {
   const [view, setView] = useState<CloudView>({state: 'off', at: null, message: ''});
   const [account, setAccount] = useState<CloudAccount>({status: 'idle', user: null});
+  // 前の版で合言葉を決めて同期していて、まだアカウントの鍵がクラウドにない（その合言葉を1回だけ入れてもらう）
+  const [needPass, setNeedPass] = useState(false);
   const engine = useRef<CloudEngine | null>(null);
   const release = useRef<(() => void) | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -122,26 +129,51 @@ export function useCloud(enabled = true, gate = false) {
       if (alive.current) setView({state: 'off', at: null, message: ''});
       return;
     }
-    const config = await loadConfig();
-    // ほかの人のアカウントで同期していた端末（共用のパソコンなど）なら、その覚えは使わない（その人の合言葉を入れ直してもらう）
-    if (config && acc.user && config.space !== personalSpace(acc.user.uid)) {
+    let config = await loadConfig();
+    const user = acc.user;
+    // ほかの人のアカウントで同期していた端末（共用のパソコンなど）なら、その覚えは使わない
+    if (config && user && config.space !== personalSpace(user.uid)) {
       await clearCloudState();
+      config = null;
+    }
+    // 合言葉なし（ユーザーの指示「合言葉なしで同期する」2026-12-03）：同じアカウントの鍵をクラウドから読んで（なければ作って）自動で始める
+    if (!config && user && !stopped()) {
+      const space = personalSpace(user.uid);
+      try {
+        let raw = await readKey(space);
+        if (!raw) {
+          if (await readCheck(space)) {
+            // 前の版の合言葉で同期したデータがある → その合言葉を1回だけ入れてもらう（prepare）
+            if (alive.current) {
+              setNeedPass(true);
+              setView({state: 'off', at: null, message: ''});
+            }
+            return;
+          }
+          raw = await ensureKey(space, newRawKey());
+        }
+        config = {space, key: await keyFromRaw(raw), since: {}, startedAt: Date.now()};
+        await saveConfig(config);
+      } catch (err) {
+        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
+        return;
+      }
+    }
+    if (alive.current) setNeedPass(false);
+    if (!config || !alive.current) {
       if (alive.current) setView({state: 'off', at: null, message: ''});
       return;
     }
-    if (!config || !alive.current) {
-      setView({state: 'off', at: null, message: ''});
-      return;
-    }
+    const cfg = config;
     stop();
     const go = async () => {
       setView((v) => ({...v, state: 'starting', message: ''}));
       try {
-        const remote = await connectFirestore(config.space);
+        const remote = await connectFirestore(cfg.space);
         const jobs = listSource('jobs', JUTAKU_DB, 'jobs');
         const e = new CloudEngine({
           remote,
-          key: config.key,
+          key: cfg.key,
           sources: allSources(),
           state: idbState,
           photos: photoStore,
@@ -208,7 +240,7 @@ export function useCloud(enabled = true, gate = false) {
   const prepare = useCallback(
     async (passphrase: string): Promise<CloudPlan> => {
       // 鍵は合言葉から（各自が自分で決める）。置き場所はその人のアカウントだけのもの（合言葉からは作らない）
-      const {key} = await deriveKeys(passphrase);
+      const {key, raw} = await deriveKeys(passphrase);
       const user = await cloudUser();
       if (!user) throw new Error('Google でログインしてください');
       const space = personalSpace(user.uid);
@@ -227,6 +259,9 @@ export function useCloud(enabled = true, gate = false) {
         localJobs,
         commit: async () => {
           if (!check) await writeCheck(space, await seal(key, 'meta/check', CHECK));
+          // 次からはほかの端末も合言葉なしで（この合言葉の鍵を、アカウントの鍵として置く）
+          await ensureKey(space, raw);
+          setStopped(false);
           const old = await loadConfig();
           if (!old || old.space !== space) await clearCloudState(); // 前に別の合言葉で同期していた覚えは使わない
           await saveConfig({space, key, since: {}, startedAt: Date.now()});
@@ -239,10 +274,17 @@ export function useCloud(enabled = true, gate = false) {
 
   /** この端末の同期をやめる（この端末のデータ・クラウドのデータはそのまま） */
   const disable = useCallback(async () => {
+    setStopped(true);
     stop();
     await clearCloudState();
     setView({state: 'off', at: null, message: ''});
   }, [stop]);
+
+  /** 「☁ 同期を始める」（やめた端末でもう一度。合言葉はいらない） */
+  const start = useCallback(async () => {
+    setStopped(false);
+    await run();
+  }, [run]);
 
   const syncNow = useCallback(() => engine.current?.syncNow().catch(() => undefined), []);
 
@@ -275,7 +317,7 @@ export function useCloud(enabled = true, gate = false) {
     [account.user, checkAccount],
   );
 
-  return {view, account, prepare, disable, syncNow, login, logout, request, recheck: run};
+  return {view, account, needPass, prepare, start, disable, syncNow, login, logout, request, recheck: run};
 }
 
 export type Cloud = ReturnType<typeof useCloud>;

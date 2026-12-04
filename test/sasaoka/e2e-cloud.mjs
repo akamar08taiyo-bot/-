@@ -1,9 +1,10 @@
 // 常時同期（cloud/。ユーザーの指示「常時同期させる」「受注残管理アプリみたいに、常時同期させる」2026-11-01）：
-//   パソコン：様邸（改修の箇所・写真・特定福祉用具の商品）を作ってから、設定のタブの「☁ スマホ・パソコンの同期」で合言葉を入れて始める（クラウドは空と出る）
-//   スマホ（別の端末）：同じ合言葉で始める（クラウドに様邸1件と出る）→ 一覧に様邸が入り、開くと箇所・写真・特定福祉用具の商品がそのまま
+//   合言葉なし（ユーザーの指示「合言葉なしで同期する」2026-12-03）：同じ Google アカウントでログインした端末は自動で同期する。
+//   パソコン：（同期をやめていた端末で）様邸（改修の箇所・写真・特定福祉用具の商品）を作ってから、設定のタブの「☁ 同期を始める」
+//   スマホ（別の端末）：開くだけで自動で同期 → 一覧に様邸が入り、開くと箇所・写真・特定福祉用具の商品がそのまま
 //   スマホで直す → パソコンの画面に、読み直さなくても入る。パソコンで新しい様邸 → スマホに入る
 //   クラウドの中身は暗号だけ（お客様名が見えない）。置き場所はその人のアカウントだけ（ほかの人の端末には何も入らない）。
-//   同じアカウントでもちがう合言葉では始められない。同期をやめても、この端末のデータは消えない
+//   前の版で合言葉を決めて同期していた人は、その合言葉を1回だけ（ちがう合言葉では始めない）→ 次からはほかの端末も合言葉なし。同期をやめても、この端末のデータは消えない
 // にせの Firebase（fakeFirebase.mjs）を使い、本物の Firebase にはつながない
 // usage: node e2e-cloud.mjs <サイトのURL> <出力フォルダ>（サイトは太陽ポータルと同じ形。tokutei/ も要る）
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
@@ -22,13 +23,13 @@ const cloud = fakeCloud();
 // 見本の人は管理者が承認済み（members）。承認は受注残・進捗管理の「利用者の管理」でする
 cloud.handle({op: 'set', path: `members/${MEMBER.email}`, data: {email: MEMBER.email, branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-test'}});
 
-async function context(options, login = true, user = MEMBER) {
+async function context(options, login = true, user = MEMBER, stoppedFirst = false) {
   const ctx = await browser.newContext({locale: 'ja-JP', acceptDownloads: true, ...options});
   await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await useFakeFirebase(ctx, cloud);
   await ctx.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
   // 承認済みの見本の人で Google にログインしている端末（login が false なら、ログインしていない端末）
-  if (login) await ctx.addInitScript((u) => { if (!sessionStorage.getItem('__seededLogin')) { localStorage.setItem('__fakeGoogleUser', JSON.stringify(u)); localStorage.setItem('taiyo-jutaku-cloud-account', u.email); sessionStorage.setItem('__seededLogin', '1'); } }, user);
+  if (login) await ctx.addInitScript(([u, st]) => { if (!sessionStorage.getItem('__seededLogin')) { localStorage.setItem('__fakeGoogleUser', JSON.stringify(u)); localStorage.setItem('taiyo-jutaku-cloud-account', u.email); if (st) localStorage.setItem('taiyo-jutaku-cloud-stopped', '1'); sessionStorage.setItem('__seededLogin', '1'); } }, [user, stoppedFirst]);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('dialog', (d) => void d.accept());
@@ -55,22 +56,17 @@ async function openList(p) {
   if (await open.count()) await open.click();
 }
 
-/** 設定のタブで合言葉を入れて始める。確かめの画面の文を返す */
-async function startSync(p, pass = PASS) {
+/** 同期が始まるのを待つ（同期をやめていた端末なら、設定のタブの「☁ 同期を始める」を押す） */
+async function startSync(p) {
   await goTab(p, '⚙ 設定');
   const sec = p.getByRole('region', {name: 'スマホ・パソコンの同期'});
-  await sec.getByLabel('合言葉').fill(pass);
-  await sec.getByRole('button', {name: '☁ 同期を始める'}).click();
-  const dlg = p.getByRole('dialog', {name: '同期を始める'});
-  await dlg.waitFor({timeout: 30000});
-  const text = await dlg.innerText();
-  await dlg.getByRole('button', {name: '同期を始める'}).click();
-  await dlg.waitFor({state: 'detached'});
+  const btn = sec.getByRole('button', {name: '☁ 同期を始める'});
+  await btn.or(p.locator('[data-cloud="idle"]')).first().waitFor({timeout: 30000});
+  if (await btn.count()) await btn.click();
   await p.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
-  return text;
 }
 
-// ---------------- ログインと承認：ログインしていない端末は合言葉の欄を出さない → ログイン → 申請 → 承認されたら合言葉の欄
+// ---------------- ログインと承認：ログインしていない端末は同期しない → ログイン → 申請 → 承認されたら自動で同期
 {
   const out = await context({viewport: {width: 1366, height: 900}}, false);
   const op = out.page;
@@ -98,18 +94,21 @@ async function startSync(p, pass = PASS) {
   cloud.handle({op: 'set', path: 'members/shinki@example.com', data: {email: 'shinki@example.com', branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-test'}});
   cloud.handle({op: 'delete', path: 'accessRequests/shinki@example.com'});
   await sec.getByRole('button', {name: '⟳ 確かめる'}).click();
-  await sec.getByLabel('合言葉').waitFor({timeout: 20000});
+  await op.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
+  assert.equal(await sec.getByLabel(/合言葉/).count(), 0, '合言葉はいらない');
   assert.ok(await sec.getByText('ログイン中：shinki@example.com').isVisible());
-  // ログアウトすると、合言葉の欄は消えて、ログインのボタンに戻る
+  assert.ok(cloud.docs.has('artifacts/taiyo-jutaku-u-g-new/public/data/meta/key'), 'アカウントの鍵を置く');
+  // ログアウトすると、同期は止まって、ログインのボタンに戻る
   await sec.getByRole('button', {name: 'ログアウト'}).click();
   await sec.getByRole('button', {name: 'Google でログイン'}).waitFor({timeout: 20000});
   await out.ctx.close();
   cloud.handle({op: 'delete', path: 'members/shinki@example.com'});
-  log('ログイン → 申請（承認待ち）→ 承認で合言葉の欄 → ログアウトで戻る。ログイン・承認がなければ同期しない');
+  for (const k of [...cloud.docs.keys()]) if (k.startsWith('artifacts/taiyo-jutaku-u-g-new/')) cloud.docs.delete(k);
+  log('ログイン → 申請（承認待ち）→ 承認で自動で同期（合言葉なし）→ ログアウトで戻る。ログイン・承認がなければ同期しない');
 }
 
 // ---------------- パソコン：様邸を作ってから同期を始める
-const pc = await context({viewport: {width: 1366, height: 900}});
+const pc = await context({viewport: {width: 1366, height: 900}}, true, MEMBER, true); // 同期をやめていた端末
 let p = pc.page;
 await p.goto(`${site}/jutaku-mitsumori/index.html`);
 await p.getByRole('region', {name: '新規作成'}).getByRole('button', {name: '＋ 行橋市', exact: true}).click();
@@ -150,9 +149,7 @@ await p.waitForTimeout(800);
 // 同期していない端末は、上の段に ☁ を出さない・クラウドに何も送らない
 assert.equal(await p.locator('[data-cloud]').count(), 0);
 assert.equal([...cloud.docs.keys()].filter((k) => k.startsWith('artifacts/')).length, 0); // 承認の登録（members）のほかは何もない
-const first = await startSync(p);
-assert.match(first, /まだ空です/);
-assert.match(first, /様邸 1 件/);
+await startSync(p);
 await p.screenshot({path: path.join(outDir, 'cloud-1-pc-settings.png')});
 // クラウドに様邸・特定福祉用具の案件・まとまり・写真。中身は暗号（お客様名・商品名が見えない）
 for (let i = 0; i < 40 && ![...cloud.docs.keys()].some((k) => k.includes('/photos/')); i++) await p.waitForTimeout(250);
@@ -170,7 +167,7 @@ const dump = JSON.stringify(paths.map((k) => cloud.docs.get(k)));
 for (const t of ['見本', '七郎', 'ミホン', '多点杖', '玄関']) assert.ok(!dump.includes(t), `クラウドに「${t}」が見える`);
 log('パソコン：同期を始める（クラウドは空）→ 様邸・特定福祉用具・まとまり・写真を暗号にして送る OK');
 
-// ---------------- スマホ：同じ合言葉で始める → 様邸・写真・特定福祉用具が入る
+// ---------------- スマホ：同じアカウントで開くだけ（合言葉なし）→ 様邸・写真・特定福祉用具が入る
 const phone = await context({
   viewport: {width: 390, height: 844},
   deviceScaleFactor: 2,
@@ -181,8 +178,8 @@ const phone = await context({
 const s = phone.page;
 await s.goto(`${site}/jutaku-mitsumori/index.html`);
 await s.getByRole('region', {name: '新規作成'}).waitFor();
-const second = await startSync(s);
-assert.match(second, /クラウドに様邸が 1 件/);
+await s.locator('[data-cloud="idle"]').waitFor({timeout: 30000}); // 何も押さずに同期
+await startSync(s);
 await s.screenshot({path: path.join(outDir, 'cloud-2-phone-settings.png')});
 await openList(s);
 const sRow = s.getByRole('row').filter({has: s.getByRole('cell', {name: '見本 七郎様邸', exact: true})});
@@ -198,7 +195,7 @@ const sTk = s.frameLocator(TK);
 await sTk.getByLabel('商品名').first().waitFor({timeout: 30000});
 assert.equal(await sTk.getByLabel('商品名').first().inputValue(), '見本の多点杖');
 await s.screenshot({path: path.join(outDir, 'cloud-3-phone-job.png')});
-log('スマホ：同じ合言葉で始める（クラウドに様邸1件）→ 様邸・箇所・写真・特定福祉用具の商品がそのまま入る OK');
+log('スマホ：同じアカウントで開くだけで同期（合言葉なし）→ 様邸・箇所・写真・特定福祉用具の商品がそのまま入る OK');
 
 // ---------------- スマホで直す → パソコンの画面に読み直さずに入る（パソコンは様邸の申請書を開いたまま）
 await goTab(p, '📝 見積もり・申請書を作成する');
@@ -231,19 +228,40 @@ assert.match(await s.locator('[data-cloud]').innerText(), /☁ 同期済み/);
 await s.screenshot({path: path.join(outDir, 'cloud-4-phone-list.png')});
 log('パソコンで新しい様邸 → スマホの一覧に入る OK');
 
-// ---------------- 同じアカウントでもちがう合言葉では始められない（前のデータが読めないので）
+// ---------------- 前の版で合言葉を決めて同期していた人：その合言葉を1回だけ（ちがう合言葉では始めない）→ ほかの端末は合言葉なし
 {
-  const again = await context({viewport: {width: 1280, height: 860}});
+  const MAE = {uid: 'g-mae', email: 'mae@example.com', displayName: '見本 前田', providerData: [{providerId: 'google.com'}]};
+  cloud.handle({op: 'set', path: `members/${MAE.email}`, data: {email: MAE.email, branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-test'}});
+  // 前の版が置いた合言葉の確かめ（meta/check）：合言葉から作った鍵で決まった文を暗号にしたもの（cloud/crypto.ts と同じ作り方）
+  const te = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', te.encode(PASS.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('taiyo-jutaku-cloud/v1'), iterations: 310000}, base, 384));
+  const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: te.encode('meta/check')}, key, te.encode('taiyo-jutaku-check-v1')));
+  const sealed = new Uint8Array([1, ...iv, ...body]);
+  cloud.handle({op: 'set', path: `artifacts/taiyo-jutaku-u-${MAE.uid}/public/data/meta/check`, data: {v: {__b: Buffer.from(sealed).toString('base64')}}});
+  const again = await context({viewport: {width: 1280, height: 860}}, true, MAE);
   const ap = again.page;
   await ap.goto(`${site}/jutaku-mitsumori/index.html`);
   await goTab(ap, '⚙ 設定');
   const sec2 = ap.getByRole('region', {name: 'スマホ・パソコンの同期'});
+  await sec2.getByText(/合言葉を1回だけ入れてください/).waitFor({timeout: 30000});
   await sec2.getByLabel('合言葉').fill('ちがう合言葉ですよ');
   await sec2.getByRole('button', {name: '☁ 同期を始める'}).click();
   await ap.getByText(/合言葉がちがいます/).first().waitFor({timeout: 30000});
-  assert.equal(await ap.getByRole('dialog', {name: '同期を始める'}).count(), 0);
+  await sec2.getByLabel('合言葉').fill(PASS);
+  await sec2.getByRole('button', {name: '☁ 同期を始める'}).click();
+  await ap.getByRole('dialog', {name: '同期を始める'}).getByRole('button', {name: '同期を始める'}).click();
+  await ap.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
+  assert.ok(cloud.docs.has(`artifacts/taiyo-jutaku-u-${MAE.uid}/public/data/meta/key`), '合言葉の鍵をアカウントの鍵として置く');
   await again.ctx.close();
-  log('同じアカウントでもちがう合言葉では始められない（合言葉がちがいます）OK');
+  // 次の端末は合言葉なしで
+  const next = await context({viewport: {width: 1280, height: 860}}, true, MAE);
+  await next.page.goto(`${site}/jutaku-mitsumori/index.html`);
+  await next.page.locator('[data-cloud="idle"]').waitFor({timeout: 30000});
+  await next.ctx.close();
+  log('前の版の合言葉の人：1回だけ合言葉（ちがう合言葉では始めない）→ ほかの端末は合言葉なしで同期 OK');
 }
 
 // ---------------- ほかの人（別のアカウント）の端末には入らない。同期をやめても、この端末のデータは消えない
@@ -253,8 +271,7 @@ const other = await context({viewport: {width: 1280, height: 860}}, true, OTHER)
 const o = other.page;
 await o.goto(`${site}/jutaku-mitsumori/index.html`);
 await o.getByRole('region', {name: '新規作成'}).waitFor();
-const third = await startSync(o, PASS); // 同じ合言葉でも、ほかの人のアカウントなら別の置き場所
-assert.match(third, /まだ空です/);
+await startSync(o); // ほかの人のアカウントなら別の置き場所
 await openList(o);
 await o.waitForTimeout(1500);
 assert.equal(await o.getByRole('cell', {name: '見本 七郎様邸', exact: true}).count(), 0);
@@ -263,14 +280,19 @@ await goTab(s, '⚙ 設定');
 const sec = s.getByRole('region', {name: 'スマホ・パソコンの同期'});
 await sec.getByRole('button', {name: 'この端末の同期をやめる'}).click();
 await s.getByRole('dialog', {name: 'この端末の同期をやめますか？'}).getByRole('button', {name: '同期をやめる'}).click();
-await sec.getByLabel('合言葉').waitFor();
+await sec.getByRole('button', {name: '☁ 同期を始める'}).waitFor();
+assert.equal(await s.locator('[data-cloud]').count(), 0);
+// 開き直しても、やめた端末は自動では始めない
+await s.reload();
+await s.getByRole('region', {name: '新規作成'}).or(s.getByRole('navigation', {name: '画面'})).first().waitFor();
+await s.waitForTimeout(1500);
 assert.equal(await s.locator('[data-cloud]').count(), 0);
 await openList(s);
 await s
   .getByRole('row')
   .filter({has: s.getByRole('cell', {name: '見本 八郎様邸', exact: true})})
   .waitFor();
-log('ほかの人のアカウントの端末には入らない（同じ合言葉でも）・同期をやめてもこの端末のデータは残る OK');
+log('ほかの人のアカウントの端末には入らない・同期をやめてもこの端末のデータは残る・開き直しても自動では始めない OK');
 
 await browser.close();
 console.log(errors.length ? `\nERRORS:\n${errors.join('\n')}` : '\nERRORS: なし');

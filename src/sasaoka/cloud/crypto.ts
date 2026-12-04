@@ -18,14 +18,22 @@ export const normalizePassphrase = (s: string): string => s.normalize('NFKC').tr
 
 export type CloudKeys = {key: CryptoKey; space: string};
 
-/** 合言葉から鍵（取り出せない AES-GCM の鍵）と置き場所の名前を作る */
-export async function deriveKeys(passphrase: string): Promise<CloudKeys> {
+/** 合言葉から鍵（取り出せない AES-GCM の鍵）と置き場所の名前を作る。raw は鍵の中身（前の版の合言葉の鍵を、アカウントの鍵としてクラウドに置くときだけ使う） */
+export async function deriveKeys(passphrase: string): Promise<CloudKeys & {raw: Uint8Array}> {
   const base = await crypto.subtle.importKey('raw', enc.encode(normalizePassphrase(passphrase)), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT), iterations: ITERATIONS}, base, 384));
-  const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const raw = bits.slice(0, 32);
+  const key = await keyFromRaw(raw);
   const space = `taiyo-jutaku-${[...bits.slice(32)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
-  return {key, space};
+  return {key, space, raw};
 }
+
+/**
+ * 合言葉なしの同期（ユーザーの指示「合言葉なしで同期する」2026-12-03）：アカウントの鍵（でたらめな 32 バイト）を初めの端末が作り、
+ * その人だけの置き場所（ルールで本人しか読めない）の meta/key に置く。同じ Google アカウントでログインした端末は、それを読んで同じ鍵で開く
+ */
+export const newRawKey = (): Uint8Array => crypto.getRandomValues(new Uint8Array(32));
+export const keyFromRaw = (raw: Uint8Array): Promise<CryptoKey> => crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt']);
 
 /** 暗号の形：1バイト目は版（1）、次の 12 バイトは IV、そのあとが暗号文（認証タグ込み） */
 const VERSION = 1;

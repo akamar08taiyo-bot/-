@@ -165,7 +165,9 @@ const look = await row('見本一様邸').evaluate((tr) => {
   const buttons = [...tr.querySelectorAll('button')].filter((b) => /削除/.test(b.textContent));
   return {font: parseFloat(getComputedStyle(tr.cells[4]).fontSize), button: parseFloat(getComputedStyle(buttons[0]).fontSize), gap: table.right - buttons[0].getBoundingClientRect().right};
 });
-assert.ok(look.font >= 16 && look.button >= 14 && look.gap >= 90, JSON.stringify(look));
+// 右の余白（前は 90px 以上）は、金額を住宅改修・特定福祉用具・合計の3列にしたので詰めた（ユーザーの指示「特定福祉用具いくら、住宅改修いくら、
+// 合計いくらと表示する」2026-12-04。一覧が横にはみ出さないのを先にする）。ボタンは右の端にくっつかない
+assert.ok(look.font >= 16 && look.button >= 14 && look.gap >= 4, JSON.stringify(look));
 // 行の先頭の印：住宅改修の見積書がある様邸は「住改」
 assert.equal((await row('見本一様邸').locator('td').first().innerText()).trim(), '住改');
 // 「← 戻る」で見積もりの入口（新規作成・一覧から作成）へ（ユーザーの指示「戻るボタンを設置。（新規作成と一覧のページ）」2026-10-27）
@@ -201,10 +203,10 @@ log('一覧の行の削除 → ゴミ箱（確かめ・キャンセル・Ctrl+Z�
 const bar = page.getByRole('status', {name: '選んだ見積書'});
 await row('見本二様邸').getByRole('checkbox', {name: '選ぶ'}).check();
 await row('見本三様邸').getByRole('checkbox', {name: '選ぶ'}).check();
-assert.match(await bar.innerText(), /2件を選んでいます/);
+assert.match(await bar.innerText(), /チェックした2件を/);
 assert.deepEqual(
   (await bar.getByRole('button').allInnerTexts()).map((t) => t.trim()),
-  ['◀ 前月に回す', '次月に回す ▶', '削除する', 'やめる'],
+  ['◀ 前月に回す', '次月に回す ▶', '削除する', 'チェックを外す'],
 );
 // 「削除する」も白いボタン（色はつけない）
 assert.equal(await bar.getByRole('button', {name: '削除する'}).evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
@@ -212,7 +214,7 @@ await page.screenshot({path: path.join(outDir, 'trash-02-list-bar-1366.png')});
 await bar.getByRole('button', {name: '削除する'}).click();
 assert.equal(asked.pop(), '2件をゴミ箱に移しますか？');
 await page.locator('[aria-live] > div', {hasText: '2件をゴミ箱に移しました'}).waitFor();
-assert.equal(await bar.count(), 0);
+assert.ok(await bar.getByRole('button', {name: '削除する'}).isDisabled());
 assert.deepEqual((await rows.allInnerTexts()).map((t) => /見本./.exec(t)?.[0]), ['見本四']);
 assert.equal(await trashNum(), '3');
 // 探す（すべての月）にも出ない

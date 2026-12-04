@@ -239,7 +239,7 @@ if (withTokutei) {
   assert.equal(await page.evaluate((id) => JSON.parse(localStorage.getItem('taiyo-jutaku-sales-v1')).tokuteiMonths[id], saleId), ym(nextM));
   await page.getByRole('button', {name: '次の月'}).click();
   // 年は一覧の月と年がちがうときだけ書く（EstimateList.tsx の shortMonth）。一覧も次の月にしたので同じ年＝「1月」（前は今日の年と比べていて、12月に落ちた。2026-12-02）
-  assert.equal((await hanako.innerText()).replace(/\s+/g, ''), `◀${nextM.getMonth() + 1}月▶`);
+  assert.equal((await hanako.innerText()).replace(/\s+/g, ''), `◀前月に戻す${nextM.getMonth() + 1}月▶次月に回す`);
   await page.getByRole('button', {name: '前の月'}).click();
   log('一覧の売上月：特定福祉用具の案件の月も移る（受注残に渡す月）OK');
 

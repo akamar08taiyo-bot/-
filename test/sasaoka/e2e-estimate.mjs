@@ -33,25 +33,50 @@ await page.getByRole('button', {name: /サンプルで試す/}).click();
 // トイレ：L型 11,000×0.8＝8,800・同上施工費（タイル2。見積は1箇所2,000）4,000・キャップ 450×0.8＝360×2
 // 部材 15,280・施工費 7,000・小計 22,280・諸経費 2,220（10%の 2,228 から、合計の末尾が0になるよう端数調整）・消費税 2,450（(22,280＋2,220)×0.1 切り捨て）・合計 26,950
 const now = new Date();
-const thisMonthLabel = `${now.getFullYear()}年${now.getMonth() + 1}月分に入れる`;
+const thisMonthLabel = `${now.getMonth() + 1}月分に入れる`; // 今年は年を書かない（一覧の幅を詰めた。2026-12-04）
 const sampleRow = page.getByRole('row', {name: /（サンプル）山田様邸/});
 const rowText = await sampleRow.innerText();
 for (const v of ['26,950', thisMonthLabel]) assert.ok(rowText.includes(v), `一覧に ${v} がない: ${rowText}`);
 for (const v of ['行橋市', '久保', '玄関・トイレ']) assert.ok(!rowText.includes(v), `一覧に ${v} が出ている: ${rowText}`);
 log('一覧OK');
 
+// ---------------- 見出しで並べかえ（ユーザーの指示「住宅改修、特定福祉用具の順。日付順など、並び替えもできるようにする」2026-12-04）・金額は住宅改修・特定福祉用具・合計
+{
+  const order = () => page.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => tr.innerText.replace(/\s+/g, ' ')));
+  const heads = (await page.locator('thead th').allInnerTexts()).map((t) => t.replace(/\s+/g, ''));
+  for (const h of ['住宅改修', '特定福祉用具', '合計']) assert.ok(heads.some((x) => x.startsWith(h)), `見出しに${h} ${heads}`);
+  const before = await order();
+  await page.getByRole('button', {name: '作成日で並べかえる'}).click(); // 初めは新しい順 → 古い順
+  const asc = await order();
+  assert.equal(asc.length, before.length);
+  if (before.length > 1) assert.notDeepEqual(asc, before);
+  await page.getByRole('button', {name: '作成日で並べかえる'}).click();
+  assert.deepEqual(await order(), before);
+  await page.getByRole('button', {name: 'お客様名で並べかえる'}).click();
+  await page.getByRole('button', {name: '種類で並べかえる'}).click();
+  const kinds = (await order()).map((t) => (/^住改 特福/.test(t) ? 1 : /^住改/.test(t) ? 0 : 2));
+  assert.deepEqual(kinds, [...kinds].sort((a, b) => a - b), `住改 → 特福の順 ${kinds}`);
+  await page.getByRole('button', {name: '作成日で並べかえる'}).click(); // もとの順（新しい順）に戻す
+  if ((await order()).join() !== before.join()) await page.getByRole('button', {name: '作成日で並べかえる'}).click();
+  assert.deepEqual(await order(), before);
+  log('見出しで並べかえ（作成日・種類＝住改→特福・お客様名）・金額の3つの見出し OK');
+}
+
 // ---------------- 一覧の先頭のチェック：選んで次月に回す・前月に回す（一覧の月＝様邸の月。笹岡工務店の請求書の月も一緒に）
 const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 const nextMonth = `${next.getFullYear()}年${next.getMonth() + 1}月`;
 const bar = page.getByRole('status', {name: '選んだ見積書'});
-assert.equal(await bar.count(), 0);
+// 何も選んでいなくても、チェックでできることを出す（ボタンは押せない。「これだけでは、チェックの意味がわからない」2026-12-03）
+assert.match(await bar.innerText(), /「まとめて」の欄にチェックすると/);
+assert.ok(await bar.getByRole('button', {name: '次月に回す ▶'}).isDisabled());
+assert.match(await page.locator('thead').innerText(), /まとめて/);
 await sampleRow.getByRole('checkbox', {name: '選ぶ'}).check();
-assert.match(await bar.innerText(), /1件を選んでいます/);
+assert.match(await bar.innerText(), /チェックした1件を/);
 await bar.getByRole('button', {name: '次月に回す ▶'}).click();
 await page.locator('[aria-live] > div', {hasText: `1件を${nextMonth}に回しました`}).waitFor();
 assert.equal(await sampleRow.count(), 0); // この月の一覧から消える
 await page.getByRole('button', {name: '次の月'}).click();
-assert.ok((await sampleRow.innerText()).includes(`${nextMonth}分に入れる`));
+assert.ok((await sampleRow.innerText()).includes(`${next.getMonth() + 1}月分に入れる`));
 await page.getByRole('checkbox', {name: 'すべて選ぶ'}).check();
 await bar.getByRole('button', {name: '◀ 前月に回す'}).click();
 await page.getByRole('button', {name: '前の月'}).click();
@@ -63,7 +88,7 @@ log('一覧の先頭のチェックで次月・前月に回すOK');
 // ▶ で次の月へ（請求する月・売上見込みの月・受注残に渡す月も）。作成日はそのまま
 const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const salesGroup = sampleRow.getByRole('group', {name: '売上月'});
-assert.equal((await salesGroup.innerText()).replace(/\s+/g, ''), `◀${now.getMonth() + 1}月▶`);
+assert.equal((await salesGroup.innerText()).replace(/\s+/g, ''), `◀前月に戻す${now.getMonth() + 1}月▶次月に回す`);
 const dateBefore = await sampleRow.locator('td').nth(2).innerText(); // 先頭は種類（住改・特福）、次に選ぶ
 await salesGroup.getByRole('button', {name: '売上月を次月に'}).click();
 await page.locator('[aria-live] > div', {hasText: `（サンプル）山田様邸を${nextMonth}分にしました`}).waitFor();
@@ -71,7 +96,7 @@ assert.equal(await sampleRow.count(), 0);
 const sentMonth = await page.evaluate(() => JSON.parse(localStorage.getItem('taiyo-jutaku-sales-v1') || '{}').rows?.find((r) => r.customer.includes('山田'))?.month);
 assert.equal(sentMonth, ym(next)); // 受注残に渡す月
 await page.getByRole('button', {name: '次の月'}).click();
-assert.ok((await sampleRow.innerText()).includes(`${nextMonth}分に入れる`));
+assert.ok((await sampleRow.innerText()).includes(`${next.getMonth() + 1}月分に入れる`));
 assert.equal(await sampleRow.locator('td').nth(2).innerText(), dateBefore); // 作成日は変えない
 await page.screenshot({path: path.join(outDir, '51a-list-sales-month.png')});
 await salesGroup.getByRole('button', {name: '売上月を前月に'}).click();

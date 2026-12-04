@@ -191,7 +191,7 @@ assert.match(cards[2], /合計\s*3件/);
 // 住宅改修の行の金額を足すと住宅改修の合計
 const rowInc = (await jutaku.locator('li').allInnerTexts()).map((t) => yenOf(/税込 ([\d,]+)円/.exec(t)[1]));
 assert.equal(rowInc.reduce((a, b) => a + b, 0), inc[0]);
-assert.equal(await page.getByRole('link', {name: '📊 受注残・進捗管理を開く'}).getAttribute('href'), 'https://akamar08taiyo-bot.github.io/solar-silver-progress-app/');
+assert.equal(await page.getByRole('link', {name: '📋 受注残に転記する'}).getAttribute('href'), 'https://akamar08taiyo-bot.github.io/solar-silver-progress-app/login-test.html');
 // 印刷・受注残のボタンは上の段のまん中（ユーザーの指示「位置を少し中央にずらす」2026-10-28。前は右の端）
 //   1366px では左の月の欄・次月に回すにかぶらない所まで（まん中から 100px 以内）、ユーザーの画面の幅（1600px）ではちょうどまん中
 const midOf = () =>

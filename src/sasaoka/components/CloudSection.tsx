@@ -1,5 +1,5 @@
 // 設定のタブの「☁ スマホ・パソコンの同期」（常時同期。ユーザーの指示「常時同期させる」「受注残管理アプリみたいに、常時同期させる」2026-11-01。cloud/）：
-// 営業所で決めた合言葉を入れて「同期を始める」→ クラウドの件数を見せて確かめてから始める。同期しているあいだは最後に同期した時刻と「今すぐ同期」「この端末の同期をやめる」。
+// 同じ Google アカウントでログインすると自動で同期する（合言葉なし。2026-12-03）。前の版で合言葉を決めていた人だけ、その合言葉を1回入れる。同期しているあいだは最後に同期した時刻と「今すぐ同期」「この端末の同期をやめる」。
 // 上の段の「☁ 同期済み」などは CloudBadge
 
 import {useState} from 'react';
@@ -156,7 +156,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="スマホ・パソコンの同期">
       <h2 className="mb-1 text-base font-bold text-[#0c315e]">☁ スマホ・パソコンの同期</h2>
       <p className="mb-3 text-xs leading-5 text-slate-500">
-        同じ Google アカウントでログインしたご自分のスマホ・パソコンで、様邸（申請書・見積書・理由書・写真）・特定福祉用具・部材リスト・設定がいつも同じになります。ほかの人には見えません。合言葉（ご自分で決める言葉）で暗号にしてから送ります。
+        同じ Google アカウントでログインしたご自分のパソコン・タブレット・スマホで、様邸（申請書・見積書・理由書・写真）・特定福祉用具・部材リスト・設定が自動でいつも同じになります（合言葉はいりません）。ほかの人には見えません。
       </p>
       {cloud.account.user && (
         <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -181,6 +181,20 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
             この端末の同期をやめる
           </Btn>
         </div>
+      ) : !cloud.needPass ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-slate-700">この端末は同期していません。</span>
+          <Btn
+            color="softBlue"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void cloud.start().finally(() => setBusy(false));
+            }}
+          >
+            ☁ 同期を始める
+          </Btn>
+        </div>
       ) : (
         <form
           className="flex flex-wrap items-end gap-2"
@@ -189,8 +203,9 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
             if (!short && !busy) void check();
           }}
         >
+          <p className="w-full text-sm text-slate-700">前に合言葉を決めて同期を始めています。その合言葉を<b>1回だけ</b>入れてください（次からは、ほかの端末も合言葉なしで同期します）。</p>
           <label className="grid min-w-0 flex-1 basis-64 gap-1 text-xs font-bold text-slate-600">
-            合言葉（ご自分で決める言葉。{PASSPHRASE_MIN}文字以上。ほかの人に教えない・忘れない）
+            前に決めた合言葉（{PASSPHRASE_MIN}文字以上）
             <TextInput type={show ? 'text' : 'password'} value={pass} onChange={setPass} autoComplete="off" className="w-full" aria-label="合言葉" />
           </label>
           <label className="flex h-9 items-center gap-1 text-xs text-slate-600">
@@ -249,7 +264,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
             </>
           }
         >
-          <p className="text-sm leading-6">この端末のデータも、クラウドのデータも消えません。もう一度始めるときは、同じ合言葉を入れます。</p>
+          <p className="text-sm leading-6">この端末のデータも、クラウドのデータも消えません。もう一度始めるときは「☁ 同期を始める」を押します。</p>
         </Modal>
       )}
     </section>

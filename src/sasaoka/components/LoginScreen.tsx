@@ -60,7 +60,7 @@ export function SyncButton({cloud, onOpen}: {cloud: Cloud; onOpen: () => void}) 
   const v = cloud.view;
   const off = v.state === 'off';
   const bad = v.state === 'error' || v.state === 'offline';
-  const label = off ? '☁ タブレットと同期する' : bad ? '☁ タブレットと同期できていません' : cloudLabel(v).replace(/^☁ /, '☁ タブレットと');
+  const label = off ? '☁ タブレットと同期する' : bad ? '☁ タブレットと同期できていません' : v.state === 'idle' ? cloudLabel(v).replace(/^☁ /, '☁ タブレットと') : '☁ タブレットと同期中…';
   return (
     <button
       type="button"
