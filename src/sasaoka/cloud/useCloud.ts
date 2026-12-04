@@ -188,18 +188,9 @@ export function useCloud(enabled = true, gate = false) {
     if (!config && user && !stopped()) {
       const space = personalSpace(user.uid);
       try {
-        let raw = await readKey(space);
-        if (!raw) {
-          if (await readCheck(space)) {
-            // 前の版の合言葉で同期したデータがある → その合言葉を1回だけ入れてもらう（prepare）
-            if (alive.current) {
-              setNeedPass(true);
-              setView({state: 'off', at: null, message: ''});
-            }
-            return;
-          }
-          raw = await ensureKey(space, newRawKey());
-        }
+        // 鍵がなければ作る。前の版で合言葉を決めて同期した端末があっても、合言葉は聞かない（ユーザーの指示「暗号もいらないはずなのに、暗号がでます」2026-12-04）。
+        // その端末は次に開いたとき、この鍵にのりかえて、その端末のデータを新しい鍵で送り直す（上の「前の版で合言葉を決めて始めた端末」）
+        const raw = (await readKey(space)) ?? (await ensureKey(space, newRawKey()));
         config = {space, key: await keyFromRaw(raw), since: {}, startedAt: Date.now(), acct: true};
         await saveConfig(config);
       } catch (err) {
