@@ -2,6 +2,7 @@
 // 同じ端末でアプリを2つのタブ（jutaku-mitsumori/ と sasaoka/ も）で開いても、同期するのは1つのタブだけ（navigator.locks）。ほかのタブの保存は、
 // 保存の知らせ（BroadcastChannel）で同期するタブに届き、同期するタブがクラウドから入れたものは、ほかのタブにも同じ知らせで届く。
 
+import {DEMO} from '../demo/flag.ts';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {photoIdsInUse, photosArrived} from '../photos.ts';
 import {deriveKeys, keyFromRaw, newRawKey, open as openSealed, seal} from './crypto.ts';
@@ -69,6 +70,8 @@ const stopped = () => { try { return localStorage.getItem(STOPPED) === '1'; } ca
 const setStopped = (on: boolean) => { try { on ? localStorage.setItem(STOPPED, '1') : localStorage.removeItem(STOPPED); } catch { /* 保存できなくても動く */ } };
 
 export function cloudEnabled(): boolean {
+  // （株）イヤーズ デモアプリ（社外に渡す見本）は、社内のクラウドとつながない（ログイン・同期の欄・同期のボタンを出さない）
+  if (DEMO) return false;
   if (CLOUD_ON) return true;
   try {
     return localStorage.getItem(CLOUD_TRY) === '1';

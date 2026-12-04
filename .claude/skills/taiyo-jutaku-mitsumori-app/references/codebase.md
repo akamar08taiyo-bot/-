@@ -239,3 +239,6 @@ Excelで保存・メールで送付の `tokuteiFiles`（見えない枠の `__ta
 - 直し：切りかえをやめた（`signInWithPopup` だけ）。止められたら `CloudSection.tsx` の `AccountGate` が、消えない赤い知らせ（`data-login-hint`）で
   「Safari か Chrome で開く」「ポップアップブロックを切る」を出す。テスト：`e2e-login.mjs`（にせの Firebase の `__fakePopupBlocked`）。
 - 本物のスマホでの動きは作業環境から確かめられない。もう一度 `signInWithRedirect` を足さないこと。
+- （株）イヤーズ デモアプリ（2026-12-04 ユーザーの指示「イヤーズ版もなおして公開」）：`cloudEnabled()` はデモでは false（社外に渡す見本を社内のクラウドとつながない。
+  設定の「☁ スマホ・パソコンの同期」・同期のボタン・ログインを出さない）。前は同期の欄の「見積書」の字で `e2e-years` の設定の確かめが落ちていた。
+  公開はリポジトリ akamar08taiyo-bot/years-demo の main（`dist-years/index.html`・`version.json` を置く。`status.json`＝期限と止めるスイッチは書きかえない）。
