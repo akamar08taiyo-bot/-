@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
-import {newFromList} from './more.mjs';
+import {newFromList, waitUntil} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -983,7 +983,7 @@ log('Excel：1シート（印刷と同じ向き）・平面図の画像・一覧
   assert.equal((await art()).match(/fill="#0070c0"/g)?.length ?? 0, before + 1);
   await page.getByRole('button', {name: '✓ 申請書の平面図に入れる'}).click();
   await page.locator('[data-plan-draw]').waitFor({state: 'detached'});
-  await page.waitForFunction(async (n) => {
+  await waitUntil(page, async (n) => {
     const img = document.querySelector('[data-plan-slot] img');
     return !!img && ((await (await fetch(img.src)).text()).match(/fill="#0070c0"/g)?.length ?? 0) === n;
   }, before + 1);

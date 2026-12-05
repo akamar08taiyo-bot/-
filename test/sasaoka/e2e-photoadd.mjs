@@ -12,6 +12,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
 import {excelSave} from './e2eDocs.mjs';
+import {waitUntil} from './more.mjs';
 
 const [site, outDir = 'e2e-out'] = process.argv.slice(2);
 mkdirSync(outDir, {recursive: true});
@@ -211,7 +212,7 @@ const natural = (img) =>
   await dropOn(toilet, [await file(page, 'step2.png', 1200, 900, '#16a34a')], false);
   assert.match(await toilet.innerText(), /ここに離す（足して並べる）/);
   await dropOn(toilet, [await file(page, 'step2.png', 1200, 900, '#16a34a')]);
-  await page.waitForFunction(async (old) => {
+  await waitUntil(page, async (old) => {
     const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
     const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
     const jobs = await new Promise((res) => {
@@ -223,7 +224,7 @@ const natural = (img) =>
   }, first.photo, {timeout: 15000});
   // 3枚目も同じ枠に（3枚の並べた写真）
   await dropOn(toilet, [await file(page, 'step3.png', 900, 1200, '#dc2626')]);
-  await page.waitForFunction(async () => {
+  await waitUntil(page, async () => {
     const r = indexedDB.open('taiyo-sasaoka-shikiri', 1);
     const db = await new Promise((res) => (r.onsuccess = () => res(r.result)));
     const jobs = await new Promise((res) => {

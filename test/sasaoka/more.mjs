@@ -132,3 +132,16 @@ export async function pickAt(sheet, kind) {
   const cur = sheet.locator(`tr[data-current] [data-pick="${kind}"]`);
   await clickStable((await cur.count()) ? cur : sheet.locator(`tr[data-new] [data-pick="${kind}"]`));
 }
+
+/**
+ * page.waitForFunction の async 版。waitForFunction に async の関数を渡すと、返す Promise を「真」とみなして待たずに進む
+ * （2026-12-05 の全体のデバッグで見つけた。5か所で、保存・絵の描き直しを待たずに次を確かめていた）
+ */
+export async function waitUntil(page, fn, arg = null, {timeout = 15000, interval = 100} = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (await page.evaluate(fn, arg).catch(() => false)) return;
+    if (Date.now() > end) throw new Error(`waitUntil: ${timeout}ms 待っても条件にならない`);
+    await new Promise((r) => setTimeout(r, interval));
+  }
+}

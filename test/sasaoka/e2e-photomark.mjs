@@ -17,6 +17,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
 import {excelSave} from './e2eDocs.mjs';
+import {waitUntil} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -1152,7 +1153,7 @@ assert.equal(await pvSlot.locator('[data-mark]').count(), 8);
   await draw.waitFor({state: 'detached'});
   // プレビューの平面図の枠に、描いたものも出る（枠の図は平面図のタブの今の図）
   const shown = () => planSlot.locator('img').evaluate(async (img) => (await fetch(img.src)).text());
-  await page.waitForFunction(async () => {
+  await waitUntil(page, async () => {
     const img = document.querySelector('[data-plan-slot] img');
     return !!img && (await (await fetch(img.src)).text()).includes('fill="#0070c0"');
   });
@@ -1180,7 +1181,7 @@ assert.equal(await pvSlot.locator('[data-mark]').count(), 8);
     d.items.add(new File([bytes], 'image.png', {type: 'image/png'}));
     (document.activeElement ?? document.body).dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true}));
   }, (await makePhoto(1131, 1600)).toString('base64'));
-  await page.waitForFunction(async (old) => {
+  await waitUntil(page, async (old) => {
     const img = document.querySelector('[data-plan-slot] img');
     const t = img ? await (await fetch(img.src)).text() : '';
     return t.includes('②') && img.getAttribute('src') !== old;
