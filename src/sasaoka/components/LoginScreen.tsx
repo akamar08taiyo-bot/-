@@ -1,6 +1,6 @@
 // 開いたらまず出すログインの画面（ユーザーの指示「このアプリでもログインして入るようにする。タブレットでも連動できるようにする」2026-12-03）。
 // Google でログイン → 承認されていなければ営業所とお名前で申請 → 管理者が受注残・進捗管理の「利用者の管理」で承認すると、この画面のまま自動で開く。
-// 中に入ったら、上の帯のまん中に「☁ タブレットと同期する」（SyncButton）を大きく出す。
+// 中に入ったら、上の帯のまん中に「☁ 会社のパソコンと同期する」（2026-12-05 ユーザーの指示「タブレットと同期ではなく、会社のパソコンの内容と同期」。前は「タブレットと同期する」）（SyncButton）を大きく出す。
 
 import {useEffect} from 'react';
 import type {Cloud} from '../cloud/useCloud.ts';
@@ -63,11 +63,11 @@ export function SyncButton({cloud, onOpen, open = false}: {cloud: Cloud; onOpen:
   // ほかのタブで同期しているとき・つないでいるときも「同期中…」だと、止まって見えた（ユーザーの「タブレットと同期中」2026-12-04）。
   // ようすごとの言葉（cloudLabel）にし、同期中は何枚目の写真かも出す
   const label = off
-    ? '☁ タブレットと同期する'
+    ? '☁ 会社のパソコンと同期する'
     : bad
-      ? '☁ タブレットと同期できていません'
+      ? '☁ 会社のパソコンと同期できていません'
       : v.state === 'idle' || v.state === 'syncing'
-        ? cloudLabel(v).replace(/^☁ /, '☁ タブレットと')
+        ? cloudLabel(v).replace(/^☁ /, '☁ 会社のパソコンと')
         : cloudLabel(v);
   return (
     <button

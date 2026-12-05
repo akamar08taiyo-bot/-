@@ -68,8 +68,8 @@ log('ログインしていない → ログインの画面だけ・申請 → �
 cloud.handle({op: 'set', path: `members/${NEWBIE.email}`, data: {email: NEWBIE.email, branchId: '行橋', branchName: '行橋営業所', appId: 'solar-silver-行橋-test'}});
 cloud.handle({op: 'delete', path: `accessRequests/${NEWBIE.email}`});
 await nav(p).waitFor({timeout: 40000});
-// 合言葉なしで自動で同期し、上の帯のまん中に「☁ タブレットと同期済み」を大きく（ユーザーの指示「タブレットと同期と大きく表示する」「合言葉なしで同期する」）
-const syncBtn = p.getByRole('button', {name: /^☁ タブレットと同期済み/});
+// 合言葉なしで自動で同期し、上の帯のまん中に「☁ 会社のパソコンと同期済み」を大きく（ユーザーの指示「タブレットと同期と大きく表示する」「合言葉なしで同期する」）
+const syncBtn = p.getByRole('button', {name: /^☁ 会社のパソコンと同期済み/});
 await syncBtn.waitFor({timeout: 30000});
 {
   const b = await syncBtn.boundingBox();
@@ -115,7 +115,7 @@ await t.screenshot({path: path.join(outDir, 'login-4-ipad.png')});
 log('タブレットで同じアカウント → すぐ入る OK');
 
 // iPad も同じアカウントなので、何も押さずに同期する
-await t.getByRole('button', {name: /^☁ タブレットと同期済み/}).waitFor({timeout: 30000});
+await t.getByRole('button', {name: /^☁ 会社のパソコンと同期済み/}).waitFor({timeout: 30000});
 log('iPad も何も押さずに同期（タブレットと同期済み）OK');
 
 // ---------------- 承認を確かめた端末は、通信できなくても入れる（Firebase が読めない）

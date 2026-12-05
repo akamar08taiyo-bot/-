@@ -46,7 +46,7 @@ const nav = (p) => p.getByRole('navigation', {name: '画面'});
   const p = watch(await ctx.newPage());
   await p.goto(URL);
   await nav(p).waitFor({timeout: 30000});
-  await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).waitFor({timeout: 30000});
+  await p.getByRole('button', {name: /^☁ 会社のパソコンと同期済み/}).waitFor({timeout: 30000});
   assert.equal(await p.locator('[data-admin-button]').count(), 0, 'ふつうの人には出さない');
   await ctx.close();
   log('ふつうの利用者には「👥 利用者の管理」を出さない OK');
@@ -57,7 +57,7 @@ const ctx = await context(MEMBER);
 const p = watch(await ctx.newPage());
 await p.goto(URL);
 await nav(p).waitFor({timeout: 30000});
-await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).waitFor({timeout: 30000});
+await p.getByRole('button', {name: /^☁ 会社のパソコンと同期済み/}).waitFor({timeout: 30000});
 // 申請が1件来ている：ボタンに「申請 1件」（ユーザーの指示「申請が来ている事を分かるようにする」2026-12-04）。同期のボタンの下
 const open = p.locator('[data-admin-button]');
 await p.locator('[data-admin-button="1"]').waitFor({timeout: 15000});
@@ -67,7 +67,7 @@ assert.equal(await open.getAttribute('aria-label'), '利用者の管理（申請
   const b = await open.boundingBox();
   const head = await p.locator('header').first().boundingBox();
   assert.ok(head && b.y >= head.y && b.y + b.height <= head.y + head.height, '上の帯の中');
-  const sync = await p.getByRole('button', {name: /^☁ タブレットと同期済み/}).boundingBox();
+  const sync = await p.getByRole('button', {name: /^☁ 会社のパソコンと同期済み/}).boundingBox();
   assert.ok(b.y >= sync.y + sync.height - 1, `同期のボタンの下 ${JSON.stringify([sync, b])}`);
   assert.ok(Math.abs(b.x + b.width / 2 - (sync.x + sync.width / 2)) < 4, '同期のボタンの真下（まん中をそろえる）');
   const tabs = await p.getByRole('navigation', {name: '画面'}).boundingBox();
