@@ -275,3 +275,34 @@ test('鍵ののりかえ（前の版で合言葉を決めて同期していた�
   pc2.engine.stop();
   phone.engine.stop();
 });
+
+test('まだ前の鍵の端末が書いた様邸・設定：新しい鍵の端末は上書きせず、止まらない（「同期できていません」にしない）。前の端末がのりかえると、まとめて入る', async () => {
+  const remote = new MemRemote();
+  // パソコン：前の鍵で同期済み（設定・様邸）
+  const pc = await device(remote, {jobs: {j1: job('j1', '見本 花子')}, keys: {'j.settings': {office: '行橋', a: 1}}});
+  await pc.engine.start();
+  await settle(pc);
+  await pc.engine.syncNow();
+  pc.engine.stop();
+  // スマホ：新しい鍵。この端末にも同じ設定（別の項目）と、この端末だけの様邸
+  const {key: acct} = await deriveKeys('アカウントの鍵の見本2');
+  const phone = await device(remote, {jobs: {j9: job('j9', '例題 九郎')}, keys: {'j.settings': {office: '行橋', b: 2}}}, PASS, {key: acct});
+  await phone.engine.start();
+  await settle(phone);
+  await phone.engine.syncNow();
+  assert.ok(!phone.status.includes('error'), JSON.stringify(phone.status));
+  assert.deepEqual(phone.keysSrc.map.get('j.settings'), {office: '行橋', b: 2}, 'この端末の設定はそのまま');
+  // パソコンがのりかえて送り直す → スマホにまとめて入る（設定は両方の項目）・スマホの様邸はパソコンに入る
+  const pc2 = await device(remote, {}, PASS, {key: acct, rekey: true, from: pc});
+  await pc2.engine.start();
+  await pc2.engine.synced();
+  await settle(pc2, phone);
+  await phone.engine.syncNow();
+  await settle(pc2, phone);
+  assert.deepEqual([...phone.jobs.map.keys()].sort(), ['j1', 'j9']);
+  assert.deepEqual([...pc2.jobs.map.keys()].sort(), ['j1', 'j9']);
+  assert.deepEqual(phone.keysSrc.map.get('j.settings'), {office: '行橋', a: 1, b: 2});
+  assert.ok(!phone.status.includes('error') && !pc2.status.includes('error'), JSON.stringify([phone.status, pc2.status]));
+  pc2.engine.stop();
+  phone.engine.stop();
+});

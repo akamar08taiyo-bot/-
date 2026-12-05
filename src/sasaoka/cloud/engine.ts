@@ -332,15 +332,24 @@ export class CloudEngine {
     const coll = src.coll;
     let merged: unknown;
     let mine: unknown;
+    let skipped = false;
     const doc = await this.o.remote.write(coll, id, async (got) => {
       let cur = got;
       const base = this.bases.get(this.keyOf(coll, id));
       // 鍵を新しくした直後：前の鍵で書かれていて開けないものは、ないものとして（この端末の中身で）上書きする
-      if (this.o.rekey && cur && !cur.del && !(base && cur.ver === base.ver)) {
+      skipped = false;
+      if (cur && !cur.del && !(base && cur.ver === base.ver)) {
         try {
           await this.decode(coll, cur);
         } catch {
-          cur = null;
+          // 鍵を新しくした直後：前の鍵で書かれていて開けないものは、ないものとして（この端末の中身で）上書きする
+          if (this.o.rekey) cur = null;
+          else {
+            // ほかの端末がまだ前の鍵（前の版の合言葉）のまま書いたもの：上書きせず、そのままにする。その端末が新しい鍵にのりかえて送り直すと、
+            // ここに届いてまとめる（前は開けずに「同期できていません」になった。2026-12-05 ユーザーの「なぜかログインできない」）
+            skipped = true;
+            return null;
+          }
         }
       }
       mine = (await src.read()).get(id);
@@ -352,6 +361,7 @@ export class CloudEngine {
       if (cur && !cur.del && theirs !== DELETED && same(merged, theirs)) return null; // クラウドと同じ（書かない）
       return {ver: newVer(), v: await sealJson(this.o.key, this.keyOf(coll, id), merged)};
     });
+    if (skipped) return;
     if (doc) await this.setBase(coll, id, doc.del ? {ver: doc.ver, del: true} : {ver: doc.ver, value: merged});
     else await this.setBase(coll, id, undefined);
     if (!same(merged, mine)) await src.write(new Map([[id, merged]]));
