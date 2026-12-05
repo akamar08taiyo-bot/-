@@ -4,3 +4,10 @@ dist/
 coverage/
 .DS_Store
 *.log
+
+# imozuru: 原文の写しと引用を含むページは公開リポジトリに置かない
+research/*/sources/
+research/*/report.html
+research/*/digest.html
+research/*/extracts.json
+research/*/digest.json
