@@ -1,0 +1,15 @@
+{"url": "https://www.jil.go.jp/institute/research/2023/documents/0231.pdf", "name": "jilpt-2023-fukugyosha-jittai-231", "status": "OK", "at": "2026-12-05T22:58:24+00:00", "file": "jilpt-2023-fukugyosha-jittai-231.txt"}
+{"url": "https://www.jil.go.jp/press/documents/20230519.pdf", "name": "jilpt-2023-press-fukugyosha", "status": "OK", "at": "2026-12-05T22:58:27+00:00", "file": "jilpt-2023-press-fukugyosha.txt"}
+{"url": "https://www.kokusen.go.jp/news/data/n-20180802_1.html", "name": "kokusen-2018-joho-shozai", "status": "OK", "at": "2026-12-05T22:58:28+00:00", "file": "kokusen-2018-joho-shozai.md"}
+{"url": "https://www.kokusen.go.jp/news/data/n-20210210_1.html", "name": "kokusen-2021-tenbai-business", "status": "OK", "at": "2026-12-05T22:58:29+00:00", "file": "kokusen-2021-tenbai-business.md"}
+{"url": "https://www.kokusen.go.jp/news/data/n-20240904_1.html", "name": "kokusen-2024-task-fukugyo", "status": "OK", "at": "2026-12-05T22:58:30+00:00", "file": "kokusen-2024-task-fukugyo.md"}
+{"url": "https://www.kokusen.go.jp/news/data/n-20260519_1.html", "name": "kokusen-2026-moukebanashi", "status": "OK", "at": "2026-12-05T22:58:31+00:00", "file": "kokusen-2026-moukebanashi.md"}
+{"url": "https://www.caa.go.jp/notice/entry/040985/", "name": "caa-2025-task-fukugyo", "status": "OK", "at": "2026-12-05T22:58:33+00:00", "file": "caa-2025-task-fukugyo.md"}
+{"url": "https://affiliate-marketing.jp/release/202506.pdf", "name": "jao-2025-affiliate-chosa", "status": "OK", "at": "2026-12-05T22:58:38+00:00", "file": "jao-2025-affiliate-chosa.txt"}
+{"url": "https://webtan.impress.co.jp/n/2023/05/02/44775", "name": "webtan-2023-jao-affiliate", "status": "FAIL", "at": "2026-12-05T22:58:38+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://laborcenter.berkeley.edu/gig-passenger-and-delivery-driver-pay-in-five-metro-areas", "name": "berkeley-gig-driver-pay", "status": "OK", "at": "2026-12-05T22:58:40+00:00", "file": "berkeley-gig-driver-pay.md"}
+{"url": "https://sidehustlenation.com/side-hustle-statistics/", "name": "sidehustlenation-2026-statistics", "status": "FAIL", "at": "2026-12-05T22:58:42+00:00", "reason": "本文が短すぎる（82文字）"}
+{"url": "https://www.rieti.go.jp/jp/publications/dp/24j026.pdf", "name": "rieti-2024-fukugyo-skill", "status": "OK", "at": "2026-12-05T22:58:46+00:00", "file": "rieti-2024-fukugyo-skill.txt"}
+{"url": "https://news.allabout.co.jp/articles/o/61254/", "name": "allabout-2025-blog-sumpyakuen", "status": "FAIL", "at": "2026-12-05T22:58:47+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://news.allabout.co.jp/articles/o/61253/", "name": "allabout-2025-blog-1man", "status": "FAIL", "at": "2026-12-05T22:58:47+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://doi.org/10.1016/j.japwor.2018.09.004", "name": "kawakami-2018-multiple-job-skills", "status": "FAIL", "at": "2026-12-05T22:59:53+00:00", "reason": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>"}
