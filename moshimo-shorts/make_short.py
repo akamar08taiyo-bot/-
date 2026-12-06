@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W,H,FPS=1080,1920,24
 IY,IH=360,1080
+TY,TH=190,1480  # 題字を出さない場面の、縦に広げた絵の枠
 JP='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
 SANS='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 SERIF='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
@@ -33,23 +34,26 @@ def load(p):
     return cache[p]
 rng=np.random.default_rng(1); random.seed(9)
 snow=[(random.random(),random.random(),random.uniform(2,5),random.uniform(0.03,0.08)) for _ in range(70)]
-mask=Image.new('L',(IH,IH),0); ImageDraw.Draw(mask).rounded_rectangle((20,40,IH-20,IH-40),radius=150,fill=255); mask=mask.filter(ImageFilter.GaussianBlur(10))
-def chrome(fr):
+def mk(h):
+    m=Image.new('L',(IH,h),0); ImageDraw.Draw(m).rounded_rectangle((20,40,IH-20,h-40),radius=150,fill=255); return m.filter(ImageFilter.GaussianBlur(10))
+mask=mk(IH); maskT=mk(TH)
+def chrome(fr,full=True):
     d=ImageDraw.Draw(fr); top=cfg['top']
+    d.text((W/2,1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
+    if not full: return
     d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
     d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
     d.text((W/2,1585),logo['big'],font=F(190 if not BW else 170,(SERIF if BW else SANS) if logo['big'].isascii() else JP),fill=(225,225,225) if BW else lc,anchor='mm')
     d.text((W/2,1715),logo['sub'],font=F(logo.get('sub_size',120)),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
-    d.text((W/2,1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
-def window(sh,lt):
+def window(sh,lt,hh=IH):
     im=load(sh['img']); S=im.width; p=lt/sh['dur']
-    if sh.get('fit'):
+    if sh.get('fit') or S/im.height>1.5:
         # 横長の絵(集合写真)を切らずに全員入れる
-        g=Image.new('RGB',(IH,IH),(0,0,0)); hh=int(IH*im.height/S); g.paste(im.resize((IH,hh),Image.LANCZOS),(0,70)); return g
+        g=Image.new('RGB',(IH,hh),(0,0,0)); h2=int(IH*im.height/S); g.paste(im.resize((IH,h2),Image.LANCZOS),(0,70 if sh.get('cover') else (hh-h2)//2)); return g
     z=sh.get('z0',1.0)+(sh.get('z1',1.1)-sh.get('z0',1.0))*p; fx,fy=sh.get('focus',[0.5,0.5])
-    Hh=im.height; cw=S/z; cx=fx*S-cw/2; cy=fy*Hh-cw/2
-    cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-cw,cy))
-    return im.crop((int(cx),int(cy),int(cx+cw),int(cy+cw))).resize((IH,IH),Image.BILINEAR)
+    Hh=im.height; ar=hh/IH; cw=min(S,Hh/ar)/z; ch=cw*ar; cx=fx*S-cw/2; cy=fy*Hh-ch/2
+    cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-ch,cy))
+    return im.crop((int(cx),int(cy),int(cx+cw),int(cy+ch))).resize((IH,hh),Image.BILINEAR)
 def card(sh,t):
     g=Image.new('RGB',(IH,IH),(10,10,10)); d=ImageDraw.Draw(g)
     if 'list' in sh:
@@ -85,9 +89,13 @@ def frame(i):
         if t<acc+sh['dur']: break
         acc+=sh['dur']
     lt=t-acc
-    if 'card' in sh or 'list' in sh: g=card(sh,t)
+    full=(not BW) or sh is TL[0] or sh is TL[-1] or bool(sh.get('cover')) or cfg.get('chrome')=='always'
+    hh=IH if full else TH
+    if 'card' in sh or 'list' in sh:
+        g=card(sh,t)
+        if not full: g2=Image.new('RGB',(IH,TH),(10,10,10)); g2.paste(g,(0,(TH-IH)//2)); g=g2
     else:
-        g=window(sh,lt); d=ImageDraw.Draw(g,'RGBA')
+        g=window(sh,lt,hh); d=ImageDraw.Draw(g,'RGBA')
         if sh.get('action') and not BW:
             random.seed(i//2)
             for _ in range(26):
@@ -104,7 +112,7 @@ def frame(i):
                 cut=[k+1 for k,ch in enumerate(cap[:-1]) if ch in '、。!? ']; m=min(cut,key=lambda k:abs(k-len(cap)/2)) if cut else len(cap)//2
                 lines=[cap[:m].strip(),cap[m:].strip()]
             for k,ln in enumerate(lines):
-                d.text((IH/2,IH-(150 if BW else 90)-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
+                d.text((IH/2,hh-(170 if BW else 90)-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
         if sh.get('cover'):
             # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
             cv=sh['cover']+['','','']
@@ -112,11 +120,11 @@ def frame(i):
             d.text((IH/2,690),cv[0],font=F(66),fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
             d.text((IH/2,840),cv[1],font=F(230),fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
             if cv[2]: d.text((IH/2,985),cv[2],font=F(58),fill=(255,225,110,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
-        elif lt<0.3: d.rectangle((0,0,IH,IH),fill=(0,0,0,int(200*(1-lt/0.3))))
+        elif lt<0.3: d.rectangle((0,0,IH,hh),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))
-    if BW: fr.paste(crt(g,t,i),(0,IY),mask)
+    if BW: fr.paste(crt(g,t,i),(0,IY if full else TY),mask if full else maskT)
     else: fr.paste(g,(0,IY))
-    chrome(fr); return fr
+    chrome(fr,full); return fr
 def thumbs():
     th=cfg.get('thumb')
     if not th: return
