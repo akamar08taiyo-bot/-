@@ -47,11 +47,16 @@ def chrome(fr,full=True,cover=False):
         # 題字は1か所だけ: 表紙は絵の下の題字、最後の画面は上の見出し。下の大きな題字は出さない(YouTubeの表示と重なる)
         if not full: d.text((W/2,150),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm'); return
         if cover:
-            d.text((W/2,215),top[1],font=F(46 if len(top[1])>15 else 52),fill='white',anchor='mm')
-            d.text((W/2,292),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm'); return
-        d.text((W/2,150),top[0],font=F(68,TF),fill='white',anchor='mm')
-        d.text((W/2,250),top[1],font=F(46 if len(top[1])>15 else 52),fill='white',anchor='mm')
-        d.text((W/2,312),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm'); return
+            # YouTubeアプリ上部の戻る・検索ボタン(およそ y=130〜250)に重ならないよう、その下に置く
+            ts=54
+            while d.textlength(top[1],font=F(ts))>W-60 and ts>36: ts-=2
+            d.text((W/2,268),note,font=F(24,GOTH),fill=(160,160,160),anchor='mm')
+            d.text((W/2,332),top[1],font=F(ts),fill=(255,225,110),anchor='mm',stroke_width=1,stroke_fill=(255,225,110)); return
+        ts=46
+        while d.textlength(top[1],font=F(ts))>W-60 and ts>34: ts-=2
+        d.text((W/2,262),note,font=F(24,GOTH),fill=(160,160,160),anchor='mm')
+        d.text((W/2,305),top[0],font=F(50,TF),fill='white',anchor='mm')
+        d.text((W/2,358),top[1],font=F(ts),fill=(255,225,110),anchor='mm'); return
     d.text((W/2,1860),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm')
     d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
     d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
