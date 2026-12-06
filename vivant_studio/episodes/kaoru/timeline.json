@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "title": "VIVANT 薫編（シティハンター風）",
+    "version": "v2-cityhunter",
+    "width": 1920, "height": 1080, "fps": 30, "duration": 50.0,
+    "letterbox": 0.055, "grain": 1.0,
+    "style": "1980年代TVアニメ（セル画・都会の夜・ネオン）。ラストは絵が止まりセピアに褪せるフリーズ演出"
+  },
+  "shots": [
+    {"id": "S01", "start": 0.0,  "end": 5.0,  "image": "assets/images/kaoru_S01_eye.png",
+     "desc": "薫の目の極端なアップ（瞳に砂漠の炎が映る）",
+     "motion": {"zoom": [1.0, 1.18], "focus": [[0.5, 0.5], [0.52, 0.48]], "ease": "linear"}, "fade_from_black": 1.2},
+    {"id": "S02", "start": 5.0,  "end": 10.0, "image": "assets/images/kaoru_S02_profile.png",
+     "desc": "夜の病院の窓辺、ネオンに照らされた薫の横顔",
+     "motion": {"zoom": [1.12, 1.02], "focus": [[0.62, 0.42], [0.55, 0.45]]}},
+    {"id": "S03", "start": 10.0, "end": 15.0, "image": "assets/images/kaoru_S03_clinic.png",
+     "desc": "砂漠の診療所。薫と少女（ジャミーン）",
+     "motion": {"zoom": [1.0, 1.06], "focus": [[0.35, 0.5], [0.6, 0.5]]}, "dissolve": 0.6},
+    {"id": "S04", "start": 15.0, "end": 20.0, "image": "assets/images/kaoru_S04_city.png",
+     "desc": "雨の夜の街、遠ざかる男の背中を見つめる薫",
+     "motion": {"zoom": [1.04, 1.14], "focus": [[0.3, 0.5], [0.42, 0.48]]}},
+    {"id": "S05", "start": 20.0, "end": 25.0, "image": "assets/images/kaoru_S05_hands.png",
+     "desc": "伏線：薫の手元。一枚の古い写真（文字なし）",
+     "motion": {"zoom": [1.2, 1.05], "focus": [[0.5, 0.55], [0.5, 0.5]]}, "fx": ["flash_in"]},
+    {"id": "S06", "start": 25.0, "end": 30.5, "image": "assets/images/kaoru_S06_desert.png",
+     "desc": "砂漠の夕日。並んで立つ二つのシルエット",
+     "motion": {"zoom": [1.0, 1.04], "focus": [[0.4, 0.5], [0.58, 0.5]], "ease": "linear"}, "dissolve": 0.8},
+    {"id": "S07", "start": 30.5, "end": 35.0, "image": "assets/images/kaoru_S07_phone.png",
+     "desc": "深夜の電話ボックス。受話器を握る薫",
+     "motion": {"zoom": [1.0, 1.1], "focus": [[0.5, 0.45], [0.5, 0.42]]}},
+    {"id": "S08", "start": 35.0, "end": 39.0, "image": "assets/images/kaoru_S08_turn.png",
+     "desc": "衝撃：薫の目つきが鋭く変わる",
+     "motion": {"zoom": [1.15, 1.25], "focus": [[0.5, 0.42], [0.5, 0.42]], "shake": 2.0, "ease": "out"},
+     "fx": ["flash_in", "speed_lines"]},
+    {"id": "S09", "start": 39.0, "end": 43.2, "image": "assets/images/kaoru_S09_rooftop.png",
+     "desc": "ビル屋上、夜風に髪がなびく薫。眼下にネオン街",
+     "motion": {"zoom": [1.0, 1.12], "focus": [[0.5, 0.6], [0.5, 0.4]]}},
+    {"id": "S10", "start": 43.2, "end": 46.0, "image": "assets/images/kaoru_S10_lookback.png",
+     "desc": "振り返る薫（絵が止まりセピアに褪せる）",
+     "motion": {"zoom": [1.0, 1.05], "focus": [[0.5, 0.45], [0.5, 0.45]]}, "freeze_at": 0.18},
+    {"id": "S11", "start": 46.0, "end": 50.0, "image": "assets/images/kaoru_S11_theater.png",
+     "desc": "満席の映画館を最後列の後方から（VIVANT上映中）",
+     "motion": {"zoom": [1.0, 1.06], "focus": [[0.5, 0.5], [0.5, 0.45]], "ease": "linear"},
+     "fade_from_black": 0.5, "fade_to_black": 0.8}
+  ],
+  "texts": [
+    {"text": "その瞳が見ていたのは、誰だ。", "start": 43.7, "end": 46.0, "y": 0.5, "size": 0.052}
+  ],
+  "audio": {
+    "bgm": [
+      {"id": "B1", "track": "VIVANT <Adagio> もしくは <Piano solo>（試聴して決定）", "file": null,
+       "start": 5.0, "end": 35.6, "offset": 0, "gain_db": 0, "fade_in": 2.5, "fade_out": 0.6, "temp_intensity": [0.25, 0.9]},
+      {"id": "B2", "track": "VIVANT <Energico>（盛り上がり頂点が42秒付近に来るよう offset 調整）", "file": null,
+       "start": 35.0, "end": 43.4, "offset": 0, "gain_db": 1.5, "fade_in": 0.6, "fade_out": 0.25, "temp_intensity": [0.8, 1.0]}
+    ],
+    "dialogue": [
+      {"id": "D1", "speaker": "柚木薫", "line_id": null, "file": null, "start": 6.0, "dur": 2.6,
+       "search_hint": "search --speaker 柚木 --min-importance 4（自分の気持ち・乃木への言葉）"},
+      {"id": "D2", "speaker": "乃木憂助", "line_id": null, "file": null, "start": 16.2, "dur": 2.4,
+       "search_hint": "search --speaker 乃木 --keyword 薫"},
+      {"id": "D3", "speaker": "柚木薫", "line_id": null, "file": null, "start": 31.0, "dur": 2.6,
+       "search_hint": "伏線候補：電話・秘密・嘘 に関わる発言（本編で前後関係を確認）"}
+    ],
+    "narration": [],
+    "sfx": [
+      {"synth": "heartbeat", "start": 0.0, "dur": 6.5, "gain_db": -9, "params": {"bpm": 56}, "fade_out": 1.5},
+      {"synth": "impact", "start": 20.0, "dur": 1.5, "gain_db": -12},
+      {"synth": "riser", "start": 31.2, "dur": 3.8, "gain_db": -15, "fade_out": 0.05},
+      {"synth": "sub_boom", "start": 35.0, "dur": 3.0, "gain_db": -4},
+      {"synth": "heartbeat", "start": 39.0, "dur": 4.3, "gain_db": -12, "params": {"bpm": 72, "accel_to": 112}},
+      {"synth": "heartbeat", "start": 43.4, "dur": 2.6, "gain_db": -13, "params": {"bpm": 48}, "fade_out": 0.8}
+    ],
+    "ambience": [
+      {"synth": "room_tone", "start": 0.0, "dur": 46.0, "gain_db": -6, "fade_out": 0.5},
+      {"synth": "desert_wind", "start": 10.0, "dur": 5.5, "gain_db": -12, "fade_in": 0.8, "fade_out": 1.0},
+      {"synth": "desert_wind", "start": 25.0, "dur": 5.8, "gain_db": -14, "fade_in": 1.0, "fade_out": 1.0},
+      {"synth": "theater_murmur", "start": 45.7, "dur": 4.3, "gain_db": -3, "params": {"people": 400}, "fade_in": 1.0, "fade_out": 0.9}
+    ]
+  },
+  "silences": [
+    {"start": 43.3, "end": 46.0, "keep": ["sfx", "ambience"], "fade": 0.12}
+  ],
+  "mix": {"target_lufs": -14.0, "true_peak_db": -1.0},
+  "manual_qc": {}
+}

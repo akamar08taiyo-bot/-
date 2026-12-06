@@ -1,0 +1,13 @@
+{
+  "_note": "status: unconfirmed / personal_only / cleared / rejected。全項目 cleared になるまで公開禁止（自動投稿もしない）。",
+  "items": [
+    {"name": "BGM B1/B2（千住明 作曲 VIVANT 公式サウンドトラック）", "status": "unconfirmed",
+     "note": "音源購入≠動画使用許諾。作詞作曲の権利（JASRAC等の管理状況）に加え、原盤権（レコード会社）の許諾が必要。YouTubeの包括契約は作詞作曲部分のみで原盤はカバーされない"},
+    {"name": "セリフ D1〜D3（TBS日曜劇場『VIVANT』本編音声）", "status": "unconfirmed",
+     "note": "放送事業者・制作会社の著作権／著作隣接権、実演家（俳優）の権利。引用の要件を満たさない限り許諾が必要"},
+    {"name": "イラスト S01〜S11（ChatGPTで生成）", "status": "unconfirmed",
+     "note": "OpenAI利用規約上の出力の扱いを確認。作品キャラクターの二次創作に当たるため原作側ガイドラインも確認。実在俳優の肖像に似せない"},
+    {"name": "効果音・環境音（studio/sfx.py でローカル合成）", "status": "cleared", "note": "自作"},
+    {"name": "画面テキスト『その瞳が見ていたのは、誰だ。』", "status": "cleared", "note": "自作コピー"}
+  ]
+}

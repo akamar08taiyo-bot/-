@@ -4,3 +4,17 @@ dist/
 coverage/
 .DS_Store
 *.log
+# vivant_studio: 素材・生成物はリポジトリに含めない（権利物・大容量）
+vivant_studio/assets/**/*.wav
+vivant_studio/assets/**/*.mp3
+vivant_studio/assets/**/*.flac
+vivant_studio/assets/**/*.mp4
+vivant_studio/assets/**/*.mkv
+vivant_studio/assets/source/
+vivant_studio/assets/reference/
+vivant_studio/assets/images/*.png
+vivant_studio/assets/images/*.jpg
+vivant_studio/data/*.sqlite
+vivant_studio/data/cache/
+vivant_studio/out/
+__pycache__/

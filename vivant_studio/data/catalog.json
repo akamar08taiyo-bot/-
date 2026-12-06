@@ -1,0 +1,31 @@
+{
+  "_note": "verified=0 / title_verified=0 は未照合。公式サイト・公式盤のクレジット・本編と照合してから 1 にする。所属・関係は照合前に断定表示しないこと。",
+  "characters": [
+    {"name": "乃木憂助", "affiliation": "丸菱商事（要照合）／別班", "relations": "F（もう一つの人格）、ノゴーン・ベキ（実父）", "verified": 0},
+    {"name": "F", "affiliation": "乃木の内なる人格", "relations": "乃木憂助", "verified": 0},
+    {"name": "黒須駿", "affiliation": "別班（要照合）", "relations": "乃木憂助", "verified": 0},
+    {"name": "柚木薫", "affiliation": "医師（バルカで医療活動・要照合）", "relations": "乃木憂助、ジャミーン", "verified": 0},
+    {"name": "野崎守", "affiliation": "警視庁公安部（要照合）", "relations": "乃木憂助、ドラム", "verified": 0},
+    {"name": "ノゴーン・ベキ", "affiliation": "テント（要照合）", "relations": "乃木憂助（実子）、ノコル（養子）", "verified": 0},
+    {"name": "ノコル", "affiliation": "テント（要照合）", "relations": "ノゴーン・ベキ", "verified": 0},
+    {"name": "バトラカ", "affiliation": "要照合", "relations": "", "verified": 0},
+    {"name": "ピヨ", "affiliation": "要照合", "relations": "", "verified": 0},
+    {"name": "チンギス", "affiliation": "要照合", "relations": "", "verified": 0},
+    {"name": "ドラム", "affiliation": "要照合", "relations": "野崎守", "verified": 0},
+    {"name": "新庄浩太郎", "affiliation": "要照合", "relations": "野崎守", "verified": 0},
+    {"name": "櫻井里美", "affiliation": "要照合", "relations": "", "verified": 0},
+    {"name": "ジャミーン", "affiliation": "要照合", "relations": "柚木薫", "verified": 0}
+  ],
+  "bgm_tracks": [
+    {"title": "VIVANT（メインテーマ）", "categories": ["メインテーマ", "壮大な場面", "エンディング"], "album": "TBS系 日曜劇場「VIVANT」ORIGINAL SOUNDTRACK", "source": "アナログ盤収録曲報道（ぴあ）による英訳表記。公式盤の日本語曲名と要照合"},
+    {"title": "Marubishi Corporation（丸菱商事）", "categories": ["謎", "疑惑"], "source": "同上・曲調は試聴して確定"},
+    {"title": "Fate and Bond（運命と絆）", "categories": ["家族愛", "感動", "悲しみ"], "source": "同上・曲名からの推定分類"},
+    {"title": "VIVANT <Adagio>", "categories": ["悲しみ", "伏線", "余韻"], "source": "同上・曲名からの推定分類"},
+    {"title": "Desert Chase（砂漠の追跡）", "categories": ["緊迫した場面", "別班の活動"], "source": "同上・曲名からの推定分類"},
+    {"title": "Suite on the Sands（砂の組曲）", "categories": ["壮大な場面"], "source": "同上・曲名からの推定分類"},
+    {"title": "VIVANT <Energico>", "categories": ["クライマックス", "衝撃的な展開", "別班の活動"], "source": "同上・曲名からの推定分類"},
+    {"title": "Family Love（家族愛）", "categories": ["家族愛", "感動"], "source": "同上・曲名からの推定分類"},
+    {"title": "Father's Land（父の大地）", "categories": ["家族愛", "壮大な場面"], "source": "同上・曲名からの推定分類"},
+    {"title": "VIVANT <Piano solo>", "categories": ["悲しみ", "謎", "余韻"], "source": "KKBOX配信表記（2023/09/06 サントラ）"}
+  ]
+}
