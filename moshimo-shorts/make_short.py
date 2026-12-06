@@ -9,12 +9,15 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W,H,FPS=1080,1920,24
 IY,IH=360,1080
 TY,TH=190,1480  # 題字を出さない場面の、縦に広げた絵の枠
-JP='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
+GOTH='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
+JP=GOTH
 SANS='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 SERIF='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
-F=lambda s,p=JP:ImageFont.truetype(p,s)
+F=lambda s,p=None:ImageFont.truetype(p or JP,s)
 cfg=json.load(open(sys.argv[1])); name=os.path.splitext(os.path.basename(sys.argv[1]))[0]
 BW=cfg.get('style')=='bw'; TL=cfg['timeline']
+TF=JP
+if BW: JP='assets/fonts/YujiSyuku-Regular.ttf'; TF='assets/fonts/YujiBoku-Regular.ttf'  # 昭和の活字ふう字幕と、筆文字の題字
 if cfg.get('beat'):
     # 曲の拍に場面の切り替えを合わせる: 切り替え時刻を拍の位置に寄せ、全体の長さは total に固定
     B=cfg['beat']; per=60/B['bpm']; off=B['offset']; tot=B.get('total',sum(x['dur'] for x in TL))
@@ -42,14 +45,14 @@ def chrome(fr,full=True,cover=False):
     note=cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物')
     if BW:
         # 題字は1か所だけ: 表紙は絵の下の題字、最後の画面は上の見出し。下の大きな題字は出さない(YouTubeの表示と重なる)
-        if not full: d.text((W/2,150),note,font=F(28),fill=(160,160,160),anchor='mm'); return
+        if not full: d.text((W/2,150),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm'); return
         if cover:
-            d.text((W/2,215),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
-            d.text((W/2,292),note,font=F(28),fill=(160,160,160),anchor='mm'); return
-        d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
-        d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
-        d.text((W/2,312),note,font=F(28),fill=(160,160,160),anchor='mm'); return
-    d.text((W/2,1860),note,font=F(28),fill=(160,160,160),anchor='mm')
+            d.text((W/2,215),top[1],font=F(46 if len(top[1])>15 else 52),fill='white',anchor='mm')
+            d.text((W/2,292),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm'); return
+        d.text((W/2,150),top[0],font=F(68,TF),fill='white',anchor='mm')
+        d.text((W/2,250),top[1],font=F(46 if len(top[1])>15 else 52),fill='white',anchor='mm')
+        d.text((W/2,312),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm'); return
+    d.text((W/2,1860),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm')
     d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
     d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
     d.text((W/2,1585),logo['big'],font=F(190,SANS if logo['big'].isascii() else JP),fill=lc,anchor='mm')
@@ -73,8 +76,8 @@ def card(sh,t):
             x0=(90+430*ci) if two else 190
             for k,(l,r) in enumerate(col):
                 y=(IH-step*n)/2+step*k+step/2
-                d.text((x0,y),l,font=F(46 if two else 64),fill=(245,245,245),anchor='lm',stroke_width=1,stroke_fill=(245,245,245))
-                d.text((x0+(190 if two else 370),y),r,font=F(30 if two else 48),fill=(225,225,225),anchor='lm')
+                d.text((x0,y),l,font=F(46 if two else 64,TF),fill=(245,245,245),anchor='lm')
+                d.text((x0+(200 if two else 370),y),r,font=F(30 if two else 48),fill=(225,225,225),anchor='lm')
         d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
@@ -83,8 +86,8 @@ def card(sh,t):
     if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
     if b:
         bs=sh.get('size',170)
-        while d.textlength(b,font=F(bs))>IH-260 and bs>40: bs-=4   # 枠からはみ出さない大きさに
-        d.text((IH/2+jx,540+jy),b,font=F(bs),fill=col,anchor='mm',stroke_width=max(1,bs//40),stroke_fill=col)
+        while d.textlength(b,font=F(bs,TF))>IH-260 and bs>40: bs-=4   # 枠からはみ出さない大きさに
+        d.text((IH/2+jx,540+jy),b,font=F(bs,TF),fill=col,anchor='mm',stroke_width=max(1,bs//(70 if BW else 40)),stroke_fill=col)
     if c: d.text((IH/2+jx,760+jy),c,font=F(60),fill=(225,225,225),anchor='mm')
     if BW: d.rectangle((90,110,IH-90,IH-110),outline=(200,200,200),width=5)
     return g
@@ -120,7 +123,7 @@ def frame(i):
             for y in range(0,IH,4): d.line((0,y,W,y),fill=(0,0,0,28))
         if sh.get('cap') and lt>0.4:
             # YouTubeショートの画面部品(下の投稿者名・曲名、右のボタン)に重ならない位置と幅に収める
-            fs=sh.get('cap_size',58); cap=sh['cap']; MAXW=760; cxp=470
+            fs=sh.get('cap_size',62); cap=sh['cap']; MAXW=760; cxp=470
             def split(cf):
                 if d.textlength(cap,font=cf)<=MAXW: return [cap]
                 cut=[k+1 for k,ch in enumerate(cap[:-1]) if ch in '、。!? ']; m=min(cut,key=lambda k:abs(k-len(cap)/2)) if cut else len(cap)//2
@@ -134,8 +137,8 @@ def frame(i):
             # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
             cv=sh['cover']+['','','']
             for yy in range(560,IH): d.line((0,yy,IH,yy),fill=(0,0,0,min(215,int((yy-560)*0.62))))
-            d.text((IH/2,690),cv[0],font=F(66),fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
-            d.text((IH/2,840),cv[1],font=F(230),fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
+            d.text((IH/2,690),cv[0],font=F(66,TF),fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
+            d.text((IH/2,840),cv[1],font=F(240,TF),fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
             if cv[2]: d.text((IH/2,985),cv[2],font=F(58),fill=(255,225,110,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
         elif lt<0.3: d.rectangle((0,0,IH,hh),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))
