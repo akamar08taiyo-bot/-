@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""投稿セットを作る: upload/NN_名前/ に 動画・貼る文.txt・1画面のコピー用ページ(post.html) を置く。make_sheet.py の VIDS と同じ文を使う。"""
+import html,os,shutil,importlib.util,sys,io,contextlib
+with contextlib.redirect_stdout(io.StringIO()):
+    spec=importlib.util.spec_from_file_location('ms','make_sheet.py'); ms=importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
+V={v[1]:v for v in ms.VIDS}
+ORDER=[('12/6(日)20:00','showa_movie_yokoku.mp4','01_映画予告篇'),('12/7(月)19:00','showa_soushuhen1.mp4','02_総集編第一部'),
+       ('12/8(火)19:00','showa_saishukai_yokoku.mp4','03_最終回予告'),('12/9(水)19:00','showa_soushuhen_90.mp4','04_総集編90秒')]
+PIN='あなたの推しの当て字は誰? 次に昭和化してほしいVIVANTの場面をコメントで教えてください。'
+CSS='body{font-family:sans-serif;max-width:640px;margin:0 auto;padding:14px;background:#f6f4ef;color:#222;line-height:1.6}h1{font-size:20px}.s{background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}.n{display:inline-block;background:#222;color:#fff;border-radius:50%;width:28px;height:28px;text-align:center;line-height:28px;margin-right:8px}button{font-size:17px;padding:10px 0;width:100%;border-radius:8px;border:0;background:#b00;color:#fff;margin-top:8px}button.ok{background:#1a7f37}textarea{width:100%;box-sizing:border-box;margin-top:8px;font-size:14px;border:1px solid #ddd;border-radius:6px;padding:8px;background:#fafafa}'
+JS="function cp(i,b){var t=document.getElementById('t'+i);t.select();var d=function(){b.textContent='コピーしました ✓';b.className='ok'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(d,function(){try{document.execCommand('copy');d()}catch(e){}})}else{try{document.execCommand('copy');d()}catch(e){}}}"
+for k,(when,f,folder) in enumerate(ORDER):
+    name,file,song,title,desc,tags_h,tags=V[f]; link=ms.LINK if k>0 else ''
+    full=f"{desc}{link}\n\n{ms.NOTE}\n\n{tags_h}"; alltags=f"{ms.BASE},{tags},{ms.STYLE}"
+    d=f'upload/{folder}'; os.makedirs(d,exist_ok=True); shutil.copy(f'out/{f}',f'{d}/{f}')
+    open(f'{d}/貼る文.txt','w').write(f"【投稿日時】{when}\n【チャンネル】@vivant-re(丸画像=銅鑼夢と陳義守)\n【動画】{f}\n【曲】{song}(曲の頭から)\n\n【タイトル】\n{title}\n\n【説明】\n{full}\n\n【タグ】\n{alltags}\n\n【固定コメント】\n{PIN}\n")
+    steps=[('アプリ右下のアイコンが <b>@vivant-re</b>(銅鑼夢と陳義守)か確認 →「＋」→ 動画 <b>'+f+'</b> を選ぶ',None,None),
+           ('「音声を追加」→ <b>'+html.escape(song)+'</b> を検索して、曲の頭(0秒)から付ける',None,None),
+           ('タイトルを貼る','タイトルをコピー',title),('説明を貼る','説明をコピー',full),
+           ('視聴者=子ども向けではない / 改変されたコンテンツ=<b>はい</b> →「ショート動画をアップロード」',None,None),
+           ('投稿後:ブラウザの studio.youtube.com で動画を開き「タグ」に貼る(アプリにタグ欄がある場合はそこに)','タグをコピー',alltags),
+           ('投稿後:自分でコメントして「固定」','固定コメントをコピー',PIN)]
+    h=[f'<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{folder}</title><style>{CSS}</style><h1>{when} に投稿:{html.escape(name)}</h1><p>上から順に進めるだけです。</p>']
+    for i,(txt,btn,val) in enumerate(steps,1):
+        h.append(f'<div class="s"><span class="n">{i}</span>{txt}'+(f'<button onclick="cp({i},this)">{btn}</button><textarea id="t{i}" rows="{min(8,max(1,val.count(chr(10))+1+len(val)//28))}" readonly onclick="this.select()">{html.escape(val)}</textarea>' if btn else '')+'</div>')
+    h.append(f'<script>{JS}</script></html>'); open(f'{d}/post.html','w').write('\n'.join(h)); print(d)
