@@ -124,6 +124,9 @@ def frame(i):
         if sh.get('cap') and lt>0.4:
             # YouTubeショートの画面部品(下の投稿者名・曲名、右のボタン)に重ならない位置と幅に収める
             fs=sh.get('cap_size',62); cap=sh['cap']; MAXW=760; cxp=470
+            # {漢字|よみ} と書くと、その漢字の上に小さくふりがなを出す
+            import re as _re
+            ruby=_re.findall(r'\{([^|}]+)\|([^}]+)\}',cap); cap=_re.sub(r'\{([^|}]+)\|[^}]+\}',r'\1',cap)
             def split(cf):
                 if d.textlength(cap,font=cf)<=MAXW: return [cap]
                 cut=[k+1 for k,ch in enumerate(cap[:-1]) if ch in '、。!? ']; m=min(cut,key=lambda k:abs(k-len(cap)/2)) if cut else len(cap)//2
@@ -131,8 +134,15 @@ def frame(i):
             cf=F(fs); lines=split(cf)
             while max(d.textlength(l,font=cf) for l in lines)>MAXW and fs>34: fs-=2; cf=F(fs); lines=split(cf)
             base=(1290-(IY if full else TY)) if BW else hh-90
+            gap=104 if ruby else 78; rf=F(30)
             for k,ln in enumerate(lines):
-                d.text((cxp if BW else IH/2,base-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
+                lx=cxp if BW else IH/2; ly=base-gap*(len(lines)-1-k)
+                d.text((lx,ly),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
+                for kj,yomi in ruby:
+                    i=ln.find(kj)
+                    if i<0: continue
+                    x0=lx-d.textlength(ln,font=cf)/2+d.textlength(ln[:i],font=cf); rx=x0+d.textlength(kj,font=cf)/2
+                    d.text((rx,ly-fs/2-20),yomi,font=rf,fill=(255,255,255,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0,255))
         if sh.get('cover'):
             # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
             cv=sh['cover']+['','','']
