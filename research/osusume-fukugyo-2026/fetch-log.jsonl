@@ -14,3 +14,16 @@
 {"url": "https://news.allabout.co.jp/articles/o/61253/", "name": "allabout-2025-blog-1man", "status": "FAIL", "at": "2026-12-05T22:58:47+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
 {"url": "https://doi.org/10.1016/j.japwor.2018.09.004", "name": "kawakami-2018-multiple-job-skills", "status": "FAIL", "at": "2026-12-05T22:59:53+00:00", "reason": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>"}
 {"url": "https://www.mhlw.go.jp/content/11200000/000962665.pdf", "name": "mhlw-2022-fukugyo-guideline-honbun", "status": "OK", "at": "2026-12-06T12:57:58+00:00", "file": "mhlw-2022-fukugyo-guideline-honbun.txt"}
+{"url": "https://www.mhlw.go.jp/content/000662505.pdf", "name": "mhlw-2020-rosai-fukusu-jigyo", "status": "OK", "at": "2026-12-06T12:59:19+00:00", "file": "mhlw-2020-rosai-fukusu-jigyo.txt"}
+{"url": "https://www.mhlw.go.jp/content/11909500/001317944.pdf", "name": "mhlw-2024-freelance-unyo-kijun", "status": "OK", "at": "2026-12-06T12:59:20+00:00", "file": "mhlw-2024-freelance-unyo-kijun.txt"}
+{"url": "https://www.mhlw.go.jp/content/11909000/001279839.pdf", "name": "mhlw-model-shugyo-kisoku", "status": "FAIL", "at": "2026-12-06T12:59:21+00:00", "reason": "HTTPError: HTTP Error 404: Not Found"}
+{"url": "https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2023/pdf/001.pdf", "name": "nta-2023-shinkoku-tebiki", "status": "OK", "at": "2026-12-06T12:59:25+00:00", "file": "nta-2023-shinkoku-tebiki.txt"}
+{"url": "https://www.nber.org/papers/w18917.pdf", "name": "pallais-2014-inefficient-hiring", "status": "OK", "at": "2026-12-06T13:01:19+00:00", "file": "pallais-2014-inefficient-hiring.txt"}
+{"url": "https://www.help-note.com/hc/ja/articles/360011358873", "name": "note-help-tesuryo", "status": "FAIL", "at": "2026-12-06T13:01:19+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://support.google.com/youtube/answer/1311392?hl=ja", "name": "youtube-help-reused-content", "status": "OK", "at": "2026-12-06T13:01:20+00:00", "file": "youtube-help-reused-content.md"}
+{"url": "https://support.upwork.com/hc/en-us/articles/34924882793107-Build-a-100-complete-profile", "name": "upwork-help-complete-profile", "status": "FAIL", "at": "2026-12-06T13:01:21+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://coconala.com/news/226", "name": "coconala-news-226", "status": "OK", "at": "2026-12-06T13:01:25+00:00", "file": "coconala-news-226.md"}
+{"url": "https://coconala.com/news/1263", "name": "coconala-news-1263", "status": "OK", "at": "2026-12-06T13:01:28+00:00", "file": "coconala-news-1263.md"}
+{"url": "https://www2.jpx.co.jp/disc/39000/140120260514533991.pdf", "name": "crowdworks-2026-2q-kessan", "status": "OK", "at": "2026-12-06T13:01:29+00:00", "file": "crowdworks-2026-2q-kessan.txt"}
+{"url": "https://www2.jpx.co.jp/disc/215A0/140120250313593070.pdf", "name": "timee-2025-1q-kessan", "status": "OK", "at": "2026-12-06T13:01:30+00:00", "file": "timee-2025-1q-kessan.txt"}
+{"url": "https://blog.freelance-jp.org/wp-content/uploads/2025/04/FreelanceSurvey2025.pdf", "name": "freelance-hakusho-2025", "status": "OK", "at": "2026-12-06T13:01:33+00:00", "file": "freelance-hakusho-2025.txt"}
