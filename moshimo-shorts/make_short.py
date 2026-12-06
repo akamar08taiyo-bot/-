@@ -32,13 +32,23 @@ def chrome(fr):
 def window(sh,lt):
     im=load(sh['img']); S=im.width; p=lt/sh['dur']
     z=sh.get('z0',1.0)+(sh.get('z1',1.1)-sh.get('z0',1.0))*p; fx,fy=sh.get('focus',[0.5,0.5])
-    cw=S/z; cx=fx*S-cw/2; cy=fy*S-cw/2
+    Hh=im.height; cw=S/z; cx=fx*S-cw/2; cy=fy*Hh-cw/2
     if sh.get('action'): cx+=8*math.sin(lt*47); cy+=10*math.sin(lt*61+1)
     elif BW: cx+=3*math.sin(lt*19); cy+=4*math.sin(lt*27)
-    cx=max(0,min(S-cw,cx)); cy=max(0,min(S-cw,cy))
+    cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-cw,cy))
     return im.crop((int(cx),int(cy),int(cx+cw),int(cy+cw))).resize((IH,IH),Image.BILINEAR)
 def card(sh,t):
-    g=Image.new('RGB',(IH,IH),(10,10,10)); d=ImageDraw.Draw(g); a,b,c=(sh['card']+['','',''])[:3]
+    g=Image.new('RGB',(IH,IH),(10,10,10)); d=ImageDraw.Draw(g)
+    if 'list' in sh:
+        d.text((IH/2,150),sh.get('title',''),font=F(46),fill=(240,240,240),anchor='mm',stroke_width=1,stroke_fill=(240,240,240))
+        n=len(sh['list']); step=min(92,(IH-360)/max(n,1))
+        for k,(l,r) in enumerate(sh['list']):
+            y=250+step*k+step/2
+            d.text((130,y),l,font=F(56),fill=(245,245,245),anchor='lm',stroke_width=1,stroke_fill=(245,245,245))
+            d.text((IH-110,y),r,font=F(40),fill=(225,225,225),anchor='rm')
+        d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
+        return g
+    a,b,c=(sh['card']+['','',''])[:3]
     jx=int(3*math.sin(t*23)) if BW else 0; jy=int(3*math.sin(t*31+1)) if BW else 0
     col=tuple(sh.get('color',[240,240,240]))
     if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
@@ -59,7 +69,7 @@ def frame(i):
         if t<acc+sh['dur']: break
         acc+=sh['dur']
     lt=t-acc
-    if 'card' in sh: g=card(sh,t)
+    if 'card' in sh or 'list' in sh: g=card(sh,t)
     else:
         g=window(sh,lt); d=ImageDraw.Draw(g,'RGBA')
         if sh.get('action') and not BW:
@@ -73,7 +83,12 @@ def frame(i):
                 d.ellipse((x-r,y-r,x+r,y+r),fill=(255,255,255,200))
             for y in range(0,IH,4): d.line((0,y,W,y),fill=(0,0,0,28))
         if sh.get('cap') and lt>0.4:
-            d.text((IH/2,IH-(150 if BW else 90)),sh['cap'],font=F(sh.get('cap_size',58)),fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
+            cf=F(sh.get('cap_size',58)); cap=sh['cap']; lines=[cap]
+            if d.textlength(cap,font=cf)>IH-140:
+                cut=[k+1 for k,ch in enumerate(cap[:-1]) if ch in '、。!? ']; m=min(cut,key=lambda k:abs(k-len(cap)/2)) if cut else len(cap)//2
+                lines=[cap[:m].strip(),cap[m:].strip()]
+            for k,ln in enumerate(lines):
+                d.text((IH/2,IH-(150 if BW else 90)-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
         if lt<0.25: d.rectangle((0,0,IH,IH),fill=(255,255,255,int(190*(1-lt/0.25))))
     fr=Image.new('RGB',(W,H),(0,0,0))
     if BW: fr.paste(crt(g,t,i),(0,IY),mask)

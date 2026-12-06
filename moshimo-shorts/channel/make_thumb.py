@@ -19,12 +19,16 @@ def title(im,cx,cy,txt,fs,sub=None,subfs=0):
 g=Image.open('assets/cast/group.png')
 t=tv(g,1280,720)
 # 上部を暗くして題字
-a=np.asarray(t).astype(np.float32); y=np.arange(720)[:,None,None]; a*=np.clip(0.25+(y/230.0),0.25,1.0)
-t=Image.fromarray(a.astype(np.uint8)); title(t,640,105,'美 伴 徒',150,'ビバント ― 昭和三十三年版 総出演',44)
+a=np.asarray(t).astype(np.float32); y=np.arange(720)[:,None,None]; a*=np.clip(0.2+((720-y)/260.0),0.2,1.0)
+t=Image.fromarray(a.astype(np.uint8)); title(t,640,585,'美 伴 徒',150,'もし『VIVANT』が昭和のテレビだったら',46)
 t.save('channel/thumb_group_1280x720.jpg',quality=92)
-b=Image.new('RGB',(2560,1440),(12,12,12)); gg=tv(g,2560,1440,2)
-a=np.asarray(gg).astype(np.float32)*0.45; b=Image.fromarray(a.astype(np.uint8))
-band=tv(g,1546,423,3); a=np.asarray(band).astype(np.float32); x=np.arange(1546)[None,:,None]; a*=np.clip(0.2+np.abs(x-560)/500.0,0.2,1)*0+0.55
-b.paste(Image.fromarray(a.astype(np.uint8)),(507,508))
-title(b,1280,690,'美 伴 徒',200,'もしもの昭和テレビ劇場  ビバント',60)
+gg=tv(g,2560,1440,2).filter(ImageFilter.GaussianBlur(14))
+b=Image.fromarray((np.asarray(gg).astype(np.float32)*0.28).astype(np.uint8))
+# 安全領域(中央1546x423)に集合写真の全員と題字を収める
+ph=tv(g,740,416,3); d=ImageDraw.Draw(b)
+d.rectangle((517,502,517+760,502+436),fill=(235,235,235)); b.paste(ph,(527,512))
+title(b,1680,660,'美伴徒',170,None)
+f=ImageFont.truetype(JP,50); d.text((1680,790),'ビ バ ン ト',font=f,fill=(255,225,120),anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
+f=ImageFont.truetype(JP,36); d.text((1680,870),'もしもの昭和テレビ劇場',font=f,fill=(235,235,235),anchor='mm',stroke_width=5,stroke_fill=(0,0,0))
 b.save('channel/banner_2560x1440.jpg',quality=90)
+b.crop((507,508,2053,931)).save('channel/banner_safe_preview.jpg',quality=90)
