@@ -1,0 +1,49 @@
+---
+name: moshimo-shorts
+description: 「もしも〇〇だったら」シリーズの縦長ショート動画(60秒・1080x1920)とサムネイルを作る。題材の作品を別の時代・作風に置き換える動画を、絵の用意から台本、描き出し、ナレーション、サムネまで一式作るときに使う。
+---
+
+# もしもシリーズ ショート動画の作り方
+
+作業場所は `moshimo-shorts/`。全体の経緯と未解決事項は `moshimo-shorts/HANDOVER.md`、制作計画は `PLAN.md`、作品の内容メモは `RESEARCH.md` を先に読む。
+
+## 1本を作る手順
+
+1. **お題を決める**: 「もし〇〇(時代・作風)だったら?」。`PLAN.md` の一覧から選ぶか、利用者の指定に従う。
+2. **絵を用意する**: 1:1 の絵を 6〜9 場面 × 2 テイク。作風を示す前置きを全場面で同じにする(例は下)。保存先は `assets/<お題>/s<番号><a|b>.jpg`。
+3. **台本を書く**: `episodes/<名前>.json`。合計 60 秒前後。題字カード → 場面(1枚 3〜4.2 秒)→ 「つづく」カード。
+4. **描き出す**: `cd moshimo-shorts && python3 make_short.py episodes/<名前>.json`
+   - `out/<名前>.mp4`(無音)、`out/<名前>_thumb.jpg`(1280x720)、`out/<名前>_cover.jpg`(縦)ができる。
+   - サムネだけ作り直すときは末尾に `thumb` を付ける。
+5. **確認する**: `ffmpeg -ss <秒> -i out/<名前>.mp4 -frames:v 1 x.jpg` で数コマ抜き出して目で見る。字幕の切れ、題字の重なりを確かめる。
+6. **音を付ける**: ナレーション(放送局のアナウンサー風)と主題歌を重ねる。`ffmpeg -i 動画 -i 音声 -c:v copy -c:a aac -shortest 出力`。
+
+## 台本(JSON)の書式
+
+- `style`: `"bw"`(白黒ブラウン管・ノイズ・走査線)か `"color"`(雪・走査線・白い切り替え光)
+- `top`: 上の題名 2 行。`logo`: 下の大きな題字 `big` と副題 `sub`
+- `timeline` の要素
+  - 題字カード: `{"card":[上の行, 大きい行, 下の行], "dur":秒, "size":文字の大きさ}`
+  - 場面: `{"img":パス, "cap":字幕, "dur":秒, "z0":開始倍率, "z1":終了倍率, "focus":[x,y], "action":true で揺れと集中線}`
+  - 1 枚の絵を「引き」と「顔の寄り」(`z0` 1.9、`focus` を顔に)の 2 回使うと場面数を倍にできる
+- `thumb`: `{"img":パス, "cover_t":縦サムネに使う秒, "lines":[[文字, 大きさ, [R,G,B]], ...]}`
+
+## 絵の指示文の前置き(実績のあるもの)
+
+- 90年代深夜アニメ: `1990s late-night TV anime screenshot, hand-painted cel animation, bold ink lines, heavy black shadows, gritty realistic gekiga-style character design, muted film colors, slight VHS grain.`
+- 昭和のテレビ初期: `Frame from a late-1950s Japanese black-and-white television drama, monochrome, soft focus, heavy film grain, low contrast kinescope look, slight vignette.`
+- 末尾に必ず `No text, no logos. Invented face, not based on any real person.` を付ける。
+
+## 守ること
+
+- 実在の俳優の顔には似せない。役どころ・服装・小道具・字幕で伝える。
+- 作品の公式ロゴ・実際の映像・実際の音楽は使わない。音楽はオリジナルを作る。
+- 画面に「非公式ファンメイド」と入れる。
+- 時代に合わせて小道具を置き換えると面白くなる(スマホ→黒電話、四駆→ジープ)。
+- ナレーションは です・ます調の報道口調。60 秒で 300〜330 字が目安。
+- 有料のクレジットを使う操作(絵・曲・ダウンロード)は、残高と使う数を利用者に伝える。
+
+## チャンネル「美伴徒(ビバント)」の決まり
+- 登場人物は全員漢字の当て字(`moshimo-shorts/channel/character_names.json`)。字幕・題字もこの名前を使う。
+- キャラ絵は昭和の白黒テレビ実写風で統一(`moshimo-shorts/assets/cast/`)。アイコン類は `python3 channel/make_cast.py` で再生成。
+- 画像生成の残高が無いときは Figma の generate_image が使える(www.figma.com を環境の許可ホストに追加済み)。

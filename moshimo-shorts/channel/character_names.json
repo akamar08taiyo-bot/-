@@ -1,0 +1,96 @@
+{
+ "1": {
+  "kanji": "能義",
+  "yomi": "のぎ",
+  "role": "商社マン",
+  "image": "assets/cast/01.png"
+ },
+ "2": {
+  "kanji": "乃佐喜",
+  "yomi": "のざき",
+  "role": "公安の刑事",
+  "image": "assets/cast/02.png"
+ },
+ "3": {
+  "kanji": "香流",
+  "yomi": "かおる",
+  "role": "女医",
+  "image": "assets/cast/03.png"
+ },
+ "4": {
+  "kanji": "銅鑼夢",
+  "yomi": "どらむ",
+  "role": "相棒",
+  "image": "assets/cast/04.png"
+ },
+ "5": {
+  "kanji": "若美音",
+  "yomi": "じゃみいん",
+  "role": "少女",
+  "image": "assets/cast/05.png"
+ },
+ "6": {
+  "kanji": "野虎流",
+  "yomi": "のこる",
+  "role": "若き幹部",
+  "image": "assets/cast/06.png"
+ },
+ "7": {
+  "kanji": "辺輝",
+  "yomi": "べき",
+  "role": "指導者",
+  "image": "assets/cast/07.png"
+ },
+ "8": {
+  "kanji": "九炉守",
+  "yomi": "くろす",
+  "role": "別班の後輩",
+  "image": "assets/cast/08.png"
+ },
+ "9": {
+  "kanji": "陳義守",
+  "yomi": "ちんぎす",
+  "role": "異国の警官",
+  "image": "assets/cast/09.png"
+ },
+ "10": {
+  "kanji": "逢多",
+  "yomi": "おおた",
+  "role": "電算係",
+  "image": "assets/cast/10.png"
+ },
+ "11": {
+  "kanji": "志麗",
+  "yomi": "しれい",
+  "role": "司令",
+  "image": "assets/cast/11.png"
+ },
+ "12": {
+  "kanji": "千夢",
+  "yomi": "せんむ",
+  "role": "専務",
+  "image": "assets/cast/12.png"
+ },
+ "13": {
+  "kanji": "邪魔元",
+  "yomi": "やまもと",
+  "role": "同僚",
+  "image": "assets/cast/13.png"
+ },
+ "14": {
+  "kanji": "馬虎良可",
+  "yomi": "ばとらか",
+  "role": "側近",
+  "image": "assets/cast/14.png"
+ },
+ "15": {
+  "kanji": "真情",
+  "yomi": "しんじょう",
+  "role": "若手刑事",
+  "image": "assets/cast/15.png"
+ },
+ "alter_ego": {
+  "kanji": "絵風",
+  "yomi": "えふ"
+ }
+}

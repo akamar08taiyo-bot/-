@@ -1,0 +1,238 @@
+{
+ "style": "color",
+ "top": [
+  "『VIVANT』",
+  "もし90年代深夜アニメの　クリスマス回だったら?"
+ ],
+ "logo": {
+  "big": "VIVANT",
+  "sub": "聖 夜 編",
+  "sub_size": 140,
+  "color": [
+   215,
+   25,
+   30
+  ]
+ },
+ "note": "※非公式ファンメイド/絵はオリジナル",
+ "timeline": [
+  {
+   "card": [
+    "",
+    "What if",
+    "VIVANT ...?"
+   ],
+   "dur": 2.5,
+   "size": 120
+  },
+  {
+   "img": "assets/a90/s1a.jpg",
+   "cap": "ある商社マン、砂漠に消ゆ。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s1b.jpg",
+   "cap": "その目は、何を見たのか。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s2a.jpg",
+   "cap": "聖夜、ひとり。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s2b.jpg",
+   "cap": "百四十億円の行方を追って。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s3a.jpg",
+   "cap": "「つかまってろ!」",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": true
+  },
+  {
+   "img": "assets/a90/s3b.jpg",
+   "cap": "公安の男、ノザキ。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": true
+  },
+  {
+   "img": "assets/a90/s4a.jpg",
+   "cap": "追う者。追われる者。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": true
+  },
+  {
+   "img": "assets/a90/s4b.jpg",
+   "cap": "国境まで、あと少し。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": true
+  },
+  {
+   "img": "assets/a90/s6a.jpg",
+   "cap": "しゃべるのは、いつもスマホ。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s6b.jpg",
+   "cap": "「メリークリスマス♪」",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s5a.jpg",
+   "cap": "守りたい、小さな命。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s5b.jpg",
+   "cap": "医師カオルと、少女ジャミーン。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s8a.jpg",
+   "cap": "その名は、誰も知らない。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s8b.jpg",
+   "cap": "別班。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s7a.jpg",
+   "cap": "白き衣の一団。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s7b.jpg",
+   "cap": "その名は、テント。",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s9a.jpg",
+   "cap": "もう一人の、自分。",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.12,
+   "action": false
+  },
+  {
+   "img": "assets/a90/s9b.jpg",
+   "cap": "「オレに任せろ」",
+   "dur": 3.0,
+   "z0": 1.14,
+   "z1": 1.02,
+   "action": false
+  },
+  {
+   "card": [
+    "Merry Christmas",
+    "つづく",
+    "次回 もし昭和のテレビ初期だったら?"
+   ],
+   "dur": 3.5,
+   "size": 190,
+   "color": [
+    255,
+    225,
+    120
+   ]
+  }
+ ],
+ "thumb": {
+  "img": "assets/a90/s1a.jpg",
+  "cover_t": 3.5,
+  "lines": [
+   [
+    "もしも",
+    70,
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   [
+    "VIVANT が",
+    90,
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   [
+    "90年代",
+    120,
+    [
+     255,
+     60,
+     60
+    ]
+   ],
+   [
+    "深夜アニメ",
+    105,
+    [
+     255,
+     60,
+     60
+    ]
+   ],
+   [
+    "だったら?",
+    80,
+    [
+     255,
+     255,
+     255
+    ]
+   ]
+  ]
+ }
+}

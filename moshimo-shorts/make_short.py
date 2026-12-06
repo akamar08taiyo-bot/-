@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""もしもシリーズ 縦長ショート動画ジェネレーター
+使い方: python3 make_short.py episodes/<name>.json   (moshimo-shorts/ で実行)
+出力: out/<name>.mp4 (1080x1920, 無音) / out/<name>_thumb.jpg (1280x720) / out/<name>_cover.jpg (1080x1920)
+"""
+import json, math, random, subprocess, sys, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+W,H,FPS=1080,1920,24
+IY,IH=360,1080
+JP='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
+SANS='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+SERIF='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
+F=lambda s,p=JP:ImageFont.truetype(p,s)
+cfg=json.load(open(sys.argv[1])); name=os.path.splitext(os.path.basename(sys.argv[1]))[0]
+BW=cfg.get('style')=='bw'; TL=cfg['timeline']; TOTAL=sum(x['dur'] for x in TL)
+logo=cfg['logo']; lc=tuple(logo.get('color',[215,25,30]))
+cache={}
+def load(p):
+    if p not in cache: cache[p]=Image.open(p).convert('RGB')
+    return cache[p]
+rng=np.random.default_rng(1); random.seed(9)
+snow=[(random.random(),random.random(),random.uniform(2,5),random.uniform(0.03,0.08)) for _ in range(70)]
+mask=Image.new('L',(IH,IH),0); ImageDraw.Draw(mask).rounded_rectangle((20,40,IH-20,IH-40),radius=150,fill=255); mask=mask.filter(ImageFilter.GaussianBlur(10))
+def chrome(fr):
+    d=ImageDraw.Draw(fr); top=cfg['top']
+    d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
+    d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
+    d.text((W/2,1585),logo['big'],font=F(190 if not BW else 170,(SERIF if BW else SANS) if logo['big'].isascii() else JP),fill=(225,225,225) if BW else lc,anchor='mm')
+    d.text((W/2,1715),logo['sub'],font=F(logo.get('sub_size',120)),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
+    d.text((W/2,1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
+def window(sh,lt):
+    im=load(sh['img']); S=im.width; p=lt/sh['dur']
+    z=sh.get('z0',1.0)+(sh.get('z1',1.1)-sh.get('z0',1.0))*p; fx,fy=sh.get('focus',[0.5,0.5])
+    cw=S/z; cx=fx*S-cw/2; cy=fy*S-cw/2
+    if sh.get('action'): cx+=8*math.sin(lt*47); cy+=10*math.sin(lt*61+1)
+    elif BW: cx+=3*math.sin(lt*19); cy+=4*math.sin(lt*27)
+    cx=max(0,min(S-cw,cx)); cy=max(0,min(S-cw,cy))
+    return im.crop((int(cx),int(cy),int(cx+cw),int(cy+cw))).resize((IH,IH),Image.BILINEAR)
+def card(sh,t):
+    g=Image.new('RGB',(IH,IH),(10,10,10)); d=ImageDraw.Draw(g); a,b,c=(sh['card']+['','',''])[:3]
+    jx=int(3*math.sin(t*23)) if BW else 0; jy=int(3*math.sin(t*31+1)) if BW else 0
+    col=tuple(sh.get('color',[240,240,240]))
+    if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
+    if b: d.text((IH/2+jx,540+jy),b,font=F(sh.get('size',170)),fill=col,anchor='mm',stroke_width=4,stroke_fill=col)
+    if c: d.text((IH/2+jx,760+jy),c,font=F(60),fill=(225,225,225),anchor='mm')
+    if BW: d.rectangle((90,110,IH-90,IH-110),outline=(200,200,200),width=5)
+    return g
+def crt(g,t,i):
+    a=np.asarray(g.convert('L')).astype(np.float32)
+    a*=0.88+0.10*math.sin(t*37)+0.04*rng.random(); a+=rng.normal(0,13,a.shape); a[::3,:]*=0.80
+    if (i%131)<4: a=np.roll(a,int(60*((i%131)+1)),axis=0)
+    if rng.random()<0.25:
+        y=rng.integers(0,a.shape[0]-8); a[y:y+4,:]=np.roll(a[y:y+4,:],rng.integers(-40,40),axis=1)+40
+    return Image.fromarray(np.clip(a,0,255).astype(np.uint8)).convert('RGB')
+def frame(i):
+    t=i/FPS; acc=0
+    for sh in TL:
+        if t<acc+sh['dur']: break
+        acc+=sh['dur']
+    lt=t-acc
+    if 'card' in sh: g=card(sh,t)
+    else:
+        g=window(sh,lt); d=ImageDraw.Draw(g,'RGBA')
+        if sh.get('action') and not BW:
+            random.seed(i//2)
+            for _ in range(26):
+                a=random.random()*2*math.pi; r0=random.uniform(380,520)
+                d.line((IH/2+r0*math.cos(a),IH/2+r0*math.sin(a),IH/2+900*math.cos(a),IH/2+900*math.sin(a)),fill=(255,255,255,150),width=random.randint(2,6))
+        if not BW:
+            for sx,sy,r,v in snow:
+                x=(sx*W+30*math.sin(t*1.3+sx*20))%W; y=((sy+v*t*2)%1)*IH
+                d.ellipse((x-r,y-r,x+r,y+r),fill=(255,255,255,200))
+            for y in range(0,IH,4): d.line((0,y,W,y),fill=(0,0,0,28))
+        if sh.get('cap') and lt>0.4:
+            d.text((IH/2,IH-(150 if BW else 90)),sh['cap'],font=F(sh.get('cap_size',58)),fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
+        if lt<0.25: d.rectangle((0,0,IH,IH),fill=(255,255,255,int(190*(1-lt/0.25))))
+    fr=Image.new('RGB',(W,H),(0,0,0))
+    if BW: fr.paste(crt(g,t,i),(0,IY),mask)
+    else: fr.paste(g,(0,IY))
+    chrome(fr); return fr
+def thumbs():
+    th=cfg.get('thumb')
+    if not th: return
+    im=load(th['img']); im=im.convert('L').convert('RGB') if BW else im
+    # 16:9
+    t=Image.new('RGB',(1280,720),(0,0,0)); t.paste(im.resize((720,720),Image.LANCZOS),(0,0)); d=ImageDraw.Draw(t)
+    d.rectangle((640,0,1280,720),fill=(0,0,0)); grad=Image.linear_gradient('L').rotate(90).resize((160,720)); t.paste(Image.new('RGB',(160,720),(0,0,0)),(560,0),grad.transpose(Image.FLIP_LEFT_RIGHT))
+    y=110
+    for txt,size,col in th['lines']:
+        d.text((950,y),txt,font=F(size),fill=tuple(col),anchor='mm',stroke_width=3,stroke_fill=tuple(col)); y+=size+40
+    t.save(f'out/{name}_thumb.jpg',quality=92)
+    # 9:16 cover: frame at given time
+    frame(int(th.get('cover_t',5)*FPS)).save(f'out/{name}_cover.jpg',quality=92)
+if __name__=='__main__':
+    os.makedirs('out',exist_ok=True); thumbs()
+    if len(sys.argv)>2 and sys.argv[2]=='thumb': sys.exit()
+    n=int(TOTAL*FPS)
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','30' if BW else '26',f'out/{name}.mp4'],stdin=subprocess.PIPE)
+    for i in range(n): p.stdin.write(frame(i).tobytes())
+    p.stdin.close(); p.wait(); print('done',name,round(n/FPS,1),'sec')
