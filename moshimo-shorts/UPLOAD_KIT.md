@@ -6,7 +6,7 @@
 | 項目 | 入れる内容 |
 |---|---|
 | 名前 | `連続テレビ劇場 美伴徒` |
-| ハンドル | `@bibanto-showa`(取れなければ `@bibanto_tv` / `@moshimo-bibanto`) |
+| ハンドル | `@vivant-re`(取得済み) |
 | 丸画像 | `channel/icon_800.png`(銅鑼夢と陳義守) |
 | バナー | `channel/banner_2560x1440.jpg`(集合写真) |
 | 動画の透かし | `channel/icon_800.png`、表示は「動画全体」 |
