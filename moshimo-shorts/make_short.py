@@ -77,7 +77,9 @@ def card(sh,t):
             for k,(l,r) in enumerate(col):
                 y=(IH-step*n)/2+step*k+step/2
                 d.text((x0,y),l,font=F(46 if two else 64,TF),fill=(245,245,245),anchor='lm')
-                d.text((x0+(200 if two else 370),y),r,font=F(30 if two else 48),fill=(225,225,225),anchor='lm')
+                rs=30 if two else 48
+                while not two and d.textlength(r,font=F(rs))>IH-110-(x0+370) and rs>28: rs-=2
+                d.text((x0+(200 if two else 370),y),r,font=F(rs),fill=(225,225,225),anchor='lm')
         d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
@@ -134,7 +136,7 @@ def frame(i):
             cf=F(fs); lines=split(cf)
             while max(d.textlength(l,font=cf) for l in lines)>MAXW and fs>34: fs-=2; cf=F(fs); lines=split(cf)
             base=(1290-(IY if full else TY)) if BW else hh-90
-            gap=104 if ruby else 78; rf=F(30)
+            gap=110 if ruby else 78; rf=F(36)
             for k,ln in enumerate(lines):
                 lx=cxp if BW else IH/2; ly=base-gap*(len(lines)-1-k)
                 d.text((lx,ly),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
@@ -142,7 +144,7 @@ def frame(i):
                     i=ln.find(kj)
                     if i<0: continue
                     x0=lx-d.textlength(ln,font=cf)/2+d.textlength(ln[:i],font=cf); rx=x0+d.textlength(kj,font=cf)/2
-                    d.text((rx,ly-fs/2-20),yomi,font=rf,fill=(255,255,255,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0,255))
+                    d.text((rx,ly-fs/2-24),yomi,font=rf,fill=(255,255,255,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0,255))
         if sh.get('cover'):
             # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
             cv=sh['cover']+['','','']

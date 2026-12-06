@@ -10,6 +10,7 @@ PL={'showa_movie_yokoku.mp4':'①全話 と ③予告篇','showa_soushuhen1.mp4'
 PIN0='あなたの推しの当て字は誰? 次に昭和化してほしいVIVANTの場面をコメントで教えてください。'
 CSS='body{font-family:sans-serif;max-width:640px;margin:0 auto;padding:14px;background:#f6f4ef;color:#222;line-height:1.6}h1{font-size:20px}.s{background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}.n{display:inline-block;background:#222;color:#fff;border-radius:50%;width:28px;height:28px;text-align:center;line-height:28px;margin-right:8px}button{font-size:17px;padding:10px 0;width:100%;border-radius:8px;border:0;background:#b00;color:#fff;margin-top:8px}button.ok{background:#1a7f37}textarea{width:100%;box-sizing:border-box;margin-top:8px;font-size:14px;border:1px solid #ddd;border-radius:6px;padding:8px;background:#fafafa}'
 JS="function cp(i,b){var t=document.getElementById('t'+i);t.select();var d=function(){b.textContent='コピーしました ✓';b.className='ok'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(d,function(){try{document.execCommand('copy');d()}catch(e){}})}else{try{document.execCommand('copy');d()}catch(e){}}}"
+ALL=[f'<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美伴徒 投稿まとめ</title><style>{CSS}h2{{border-left:6px solid #b00;padding-left:10px;margin-top:36px}}</style><h1>投稿部 まとめ(@vivant-re)</h1><p>5本ぶんの投稿内容です。アプリでまとめて「スケジュールを設定」で予約すると、毎日自動で公開されます。必ず丸画像が銅鑼夢と陳義守のチャンネルで。</p>']; N=0
 for k,(when,f,folder) in enumerate(ORDER):
     name,file,song,title,desc,tags_h,tags=V[f]; link=ms.LINK if k>0 else ''; PIN=PIN0+(f'\n{ms.OTHER_LABEL} {ms.OTHER_URL}' if k>0 and ms.OTHER_URL else '')
     full=f"{desc}\n{ms.CTA}{link}\n\n{ms.NOTE}\n\n{tags_h}"; alltags=f"{ms.BASE},{tags},{ms.STYLE}"
@@ -26,4 +27,9 @@ for k,(when,f,folder) in enumerate(ORDER):
     h=[f'<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{folder}</title><style>{CSS}</style><h1>{when} に投稿:{html.escape(name)}</h1><p>上から順に進めるだけです。5本を一度に予約しておけば、あとは毎日自動で公開されます。</p>']
     for i,(txt,btn,val) in enumerate(steps,1):
         h.append(f'<div class="s"><span class="n">{i}</span>{txt}'+(f'<button onclick="cp({i},this)">{btn}</button><textarea id="t{i}" rows="{min(8,max(1,val.count(chr(10))+1+len(val)//28))}" readonly onclick="this.select()">{html.escape(val)}</textarea>' if btn else '')+'</div>')
+    ALL.append(f'<h2>{k+1}本目 {when}:{html.escape(name)}</h2><p>動画 <b>{f}</b> / 曲 <b>{html.escape(song)}</b>(頭から)/ 再生リスト {PL[f]}</p>')
+    for lab,val in [('タイトル',title),('説明',full),('タグ',alltags),('固定コメント',PIN)]:
+        N+=1; ALL.append(f'<div class="s"><b>{lab}</b>({len(val)}字)<button onclick="cp({N},this)">{lab}をコピー</button><textarea id="t{N}" rows="{min(10,max(1,val.count(chr(10))+1+len(val)//28))}" readonly onclick="this.select()">{html.escape(val)}</textarea></div>')
     h.append(f'<script>{JS}</script></html>'); open(f'{d}/post.html','w').write('\n'.join(h)); print(d)
+
+ALL.append(f'<script>{JS}</script></html>'); open('upload/投稿まとめ.html','w').write('\n'.join(ALL)); print('upload/投稿まとめ.html')
