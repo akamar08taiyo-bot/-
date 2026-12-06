@@ -193,31 +193,40 @@
    "cap": "その眼は、もう香流ではない。"
   },
   {
-   "card": [
-    "",
-    "だが、引き渡しの場で――",
-    ""
+   "img": "assets/russia/hikiwatashi.png",
+   "dur": 2.8,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.3
    ],
-   "dur": 1.8,
-   "size": 66
+   "action": false,
+   "cap": "記録の引き渡し。だが、その場で――"
   },
   {
-   "card": [
-    "",
-    "養父母の裏切り。",
-    ""
+   "img": "assets/russia/fubo.png",
+   "dur": 2.6,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.3
    ],
-   "dur": 1.6,
-   "size": 66
+   "action": false,
+   "cap": "養父母が、香流を裏切る。"
   },
   {
-   "card": [
-    "",
-    "香流は、能義をかばつて撃たれた。",
-    ""
+   "img": "assets/movie/sakura.png",
+   "dur": 3.0,
+   "z0": 1.25,
+   "z1": 1.4,
+   "focus": [
+    0.5,
+    0.35
    ],
-   "dur": 2.4,
-   "size": 66
+   "action": false,
+   "cap": "香流は、能義をかばつて撃たれた。"
   },
   {
    "img": "assets/movie/microfilm.png",
