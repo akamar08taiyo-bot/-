@@ -183,7 +183,8 @@ await page.emulateMedia({media: 'print'});
   for (const b of boxes) {
     assert.equal(b.right, '0px', JSON.stringify(b));
     assert.ok(b.originAtRight && b.inside, JSON.stringify(b));
-    assert.ok(Math.abs(b.mm - 273) < 1, `A4 横の余白（左右 11mm）の内側 275mm のうち 273mm ${JSON.stringify(b)}`);
+    // 紙いっぱいに（余白 6mm。ユーザーの指示「印刷が小さくならないようにする。a4用紙いっぱいにする」2026-12-06。前は余白 11mm・273mm）
+    assert.ok(Math.abs(b.mm - 283) < 1, `A4 横の余白（左右 6mm）の内側 285mm のうち 283mm ${JSON.stringify(b)}`);
   }
 }
 await page.emulateMedia({media: 'screen'});

@@ -1254,7 +1254,7 @@ for (const [name, vp, touch] of [
     await d2.getByRole('button', {name: '線の色を選ぶ'}).tap();
     const colors = d2.getByRole('group', {name: '線の色', exact: true}).getByRole('button');
     await colors.first().waitFor();
-    assert.equal(await colors.count(), 12);
+    assert.equal(await colors.count(), 16); // 茶色の濃さちがい4色を足した（2026-12-06）
     for (const b of await colors.all()) {
       const r = await b.boundingBox();
       assert.ok(r.x >= 0 && r.x + r.width <= vp.width, `色が画面からはみ出す ${JSON.stringify(r)}`);

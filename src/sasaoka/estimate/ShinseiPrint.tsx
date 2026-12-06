@@ -13,6 +13,8 @@ import {paper, ShinseiPages} from './ShinseiPreview.tsx';
 import type {PreviewPhotos, PreviewPlan} from './ShinseiPreview.tsx';
 
 const MM = 96 / 25.4;
+/** 申請書・理由書の印刷の紙の余白（mm） */
+const PRINT_MARGIN = 6;
 const NO_MARKS = {} as ShinseiMarks;
 
 /**
@@ -38,10 +40,12 @@ export function ShinseiPrint({
   all?: boolean;
   landscape?: boolean;
 }) {
-  // 上下23mm・左右22mmの印刷余白より少し内側に帳票を収める。
+  // A4 の紙いっぱいに印刷する（ユーザーの指示「印刷が小さくならないようにする。a4用紙いっぱいにする」2026-12-06）。
+  // 紙の余白は 6mm（PRINT_MARGIN。ふつうのプリンターが刷れない端は 4〜5mm）。前は 11〜12mm で、申請書は紙の幅の 82% だった。
+  // 帳票は余白の内側より 1mm ずつ小さく収める（sasaoka.css の .shinsei-sheet の高さ＝紙 − 余白×2 − 2mm より低く）
   const pageWidth = (landscape ? 297 : 210) * MM;
-  const innerWidth = pageWidth - 24 * MM;
-  const innerHeight = ((landscape ? 210 : 297) - 29) * MM;
+  const innerWidth = pageWidth - (PRINT_MARGIN * 2 + 2) * MM;
+  const innerHeight = ((landscape ? 210 : 297) - (PRINT_MARGIN * 2 + 4)) * MM;
   const fit = () => Math.min(1, Math.max(0.3, (window.innerWidth - 16) / pageWidth));
   const [zoom, setZoom] = useState(fit);
   const [picked, setPicked] = useState<Set<number>>(() => new Set(all ? pages.map((_, i) => i) : [0]));
@@ -91,7 +95,7 @@ export function ShinseiPrint({
   // 様邸の画面（印刷しない main の中）から開くので、body の直下に出す（main ごと印刷から外れないように）
   return createPortal(
     <div ref={overlayRef} className="print-overlay">
-      {landscape && <style>{'@media print { @page { size: A4 landscape; } }'}</style>}
+      <style>{`@media print { @page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: ${PRINT_MARGIN}mm; } }`}</style>
       {/* 上の帯の中身はまん中に寄せる（ユーザーの指示「赤枠の部分を中央にもってくる」2026-10-28。前は 申請書（A4縦）・ページのチェックが左の端、印刷する・閉じるが右の端） */}
       <div ref={barRef} className="print-toolbar justify-center">
         <div className="text-sm font-bold">{book}（A4{landscape ? '横' : '縦'}）</div>
