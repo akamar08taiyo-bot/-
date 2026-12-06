@@ -23,6 +23,10 @@ CH_DESC="""もしも、あの日曜劇場『VIVANT』(ヴィヴァン)が「昭�
 新作ショートを毎週日曜の夜に公開します。
 
 あなたの推しの当て字は誰ですか? 昭和化してほしい場面はコメントで教えてください。"""
+# もう一つのチャンネルへのリンク。URLが決まったら OTHER_URL に入れて実行し直す(空のあいだは説明に入らない)
+OTHER_LABEL="▼ もう一つのチャンネルはこちら"
+OTHER_URL=""
+LINK=f"\n\n{OTHER_LABEL}\n{OTHER_URL}" if OTHER_URL else ""
 BASE="VIVANT,ヴィヴァン,ビバント,vivant"
 STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,美伴徒,AI映像,パロディ"
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)
@@ -82,7 +86,7 @@ box('固定コメント','あなたの推しの当て字は誰? 次に昭和化�
 for name,file,song,title,desc,hashtags,tags in VIDS:
     alltags=f"{BASE},{tags},{STYLE}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100
     h.append(f'<h2 style="border-color:#b00">{name}</h2><p>ファイル: <code>out/{file}</code> / 付ける曲: <b>{html.escape(song)}</b>(頭から)</p>')
-    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
+    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}{LINK}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
 h+=['<h2>D. ホームタブと再生リスト</h2>',
 '<div class="note">スマホの「[ホーム]タブ」オン、「おすすめ」オンのままでOK。並びを決めたいときはブラウザで studio.youtube.com →「カスタマイズ」→「ホームタブ」→「セクションを追加」で、ショート動画 → 再生リスト① → 再生リスト③ の順に足します。</div>',
 box('再生リスト①の名前','VIVANT 昭和三十三年版|連続テレビ劇場 美伴徒(全話)'),
