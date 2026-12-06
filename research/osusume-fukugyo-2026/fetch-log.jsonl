@@ -13,3 +13,4 @@
 {"url": "https://news.allabout.co.jp/articles/o/61254/", "name": "allabout-2025-blog-sumpyakuen", "status": "FAIL", "at": "2026-12-05T22:58:47+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
 {"url": "https://news.allabout.co.jp/articles/o/61253/", "name": "allabout-2025-blog-1man", "status": "FAIL", "at": "2026-12-05T22:58:47+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
 {"url": "https://doi.org/10.1016/j.japwor.2018.09.004", "name": "kawakami-2018-multiple-job-skills", "status": "FAIL", "at": "2026-12-05T22:59:53+00:00", "reason": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>"}
+{"url": "https://www.mhlw.go.jp/content/11200000/000962665.pdf", "name": "mhlw-2022-fukugyo-guideline-honbun", "status": "OK", "at": "2026-12-06T12:57:58+00:00", "file": "mhlw-2022-fukugyo-guideline-honbun.txt"}
