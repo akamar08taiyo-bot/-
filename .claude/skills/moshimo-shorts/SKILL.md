@@ -47,3 +47,4 @@ description: 「もしも〇〇だったら」シリーズの縦長ショート�
 - 登場人物は全員漢字の当て字(`moshimo-shorts/channel/character_names.json`)。字幕・題字もこの名前を使う。
 - キャラ絵は昭和の白黒テレビ実写風で統一(`moshimo-shorts/assets/cast/`)。アイコン類は `python3 channel/make_cast.py` で再生成。
 - 画像生成の残高が無いときは Figma の generate_image が使える(www.figma.com を環境の許可ホストに追加済み)。
+- 画面は揺らさない(「ガタガタ動かしすぎて気分が悪くなる」と指摘あり)。手ぶれ・白フラッシュは禁止、動きはゆっくりしたズームと黒フェードのみ。ただし古いテレビの「映像の乱れ」(ノイズ・走査線・横ずれの線・まれな軽い縦流れ)は残す(ユーザー希望)。

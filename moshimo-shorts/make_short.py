@@ -33,8 +33,6 @@ def window(sh,lt):
     im=load(sh['img']); S=im.width; p=lt/sh['dur']
     z=sh.get('z0',1.0)+(sh.get('z1',1.1)-sh.get('z0',1.0))*p; fx,fy=sh.get('focus',[0.5,0.5])
     Hh=im.height; cw=S/z; cx=fx*S-cw/2; cy=fy*Hh-cw/2
-    if sh.get('action'): cx+=8*math.sin(lt*47); cy+=10*math.sin(lt*61+1)
-    elif BW: cx+=3*math.sin(lt*19); cy+=4*math.sin(lt*27)
     cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-cw,cy))
     return im.crop((int(cx),int(cy),int(cx+cw),int(cy+cw))).resize((IH,IH),Image.BILINEAR)
 def card(sh,t):
@@ -49,7 +47,7 @@ def card(sh,t):
         d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
-    jx=int(3*math.sin(t*23)) if BW else 0; jy=int(3*math.sin(t*31+1)) if BW else 0
+    jx=jy=0
     col=tuple(sh.get('color',[240,240,240]))
     if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
     if b: d.text((IH/2+jx,540+jy),b,font=F(sh.get('size',170)),fill=col,anchor='mm',stroke_width=4,stroke_fill=col)
@@ -58,9 +56,9 @@ def card(sh,t):
     return g
 def crt(g,t,i):
     a=np.asarray(g.convert('L')).astype(np.float32)
-    a*=0.88+0.10*math.sin(t*37)+0.04*rng.random(); a+=rng.normal(0,13,a.shape); a[::3,:]*=0.80
-    if (i%131)<4: a=np.roll(a,int(60*((i%131)+1)),axis=0)
-    if rng.random()<0.25:
+    a*=0.92+0.04*math.sin(t*9)+0.02*rng.random(); a+=rng.normal(0,13,a.shape); a[::3,:]*=0.80
+    if (i%211)<3: a=np.roll(a,int(18*((i%211)+1)),axis=0)
+    if rng.random()<0.22:
         y=rng.integers(0,a.shape[0]-8); a[y:y+4,:]=np.roll(a[y:y+4,:],rng.integers(-40,40),axis=1)+40
     return Image.fromarray(np.clip(a,0,255).astype(np.uint8)).convert('RGB')
 def frame(i):
@@ -89,7 +87,7 @@ def frame(i):
                 lines=[cap[:m].strip(),cap[m:].strip()]
             for k,ln in enumerate(lines):
                 d.text((IH/2,IH-(150 if BW else 90)-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
-        if lt<0.25: d.rectangle((0,0,IH,IH),fill=(255,255,255,int(190*(1-lt/0.25))))
+        if lt<0.3: d.rectangle((0,0,IH,IH),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))
     if BW: fr.paste(crt(g,t,i),(0,IY),mask)
     else: fr.paste(g,(0,IY))
