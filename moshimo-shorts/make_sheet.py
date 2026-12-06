@@ -83,10 +83,11 @@ box('固定コメント','あなたの推しの当て字は誰? 次に昭和化�
 <li>再生リスト:D の①に必ず入れる</li>
 <li>公開:まず「非公開」で確認 → 日曜20:30ごろ公開</li></ol></div>
 <h2>C. 動画ごと</h2><p>タグは投稿画面の「すべて表示」→「タグ」に貼ります(スマホのアプリにタグ欄がない場合は、投稿後にブラウザの studio.youtube.com で動画を開いて貼ります)。</p>''']
-for name,file,song,title,desc,hashtags,tags in VIDS:
+for vi,(name,file,song,title,desc,hashtags,tags) in enumerate(VIDS):
+    link=LINK if vi>0 else ''   # 1本目にはリンクを入れない。2本目から入れる
     alltags=f"{BASE},{tags},{STYLE}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100
     h.append(f'<h2 style="border-color:#b00">{name}</h2><p>ファイル: <code>out/{file}</code> / 付ける曲: <b>{html.escape(song)}</b>(頭から)</p>')
-    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}{LINK}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
+    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}{link}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
 h+=['<h2>D. ホームタブと再生リスト</h2>',
 '<div class="note">スマホの「[ホーム]タブ」オン、「おすすめ」オンのままでOK。並びを決めたいときはブラウザで studio.youtube.com →「カスタマイズ」→「ホームタブ」→「セクションを追加」で、ショート動画 → 再生リスト① → 再生リスト③ の順に足します。</div>',
 box('再生リスト①の名前','VIVANT 昭和三十三年版|連続テレビ劇場 美伴徒(全話)'),
