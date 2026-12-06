@@ -39,11 +39,11 @@ def card(sh,t):
     g=Image.new('RGB',(IH,IH),(10,10,10)); d=ImageDraw.Draw(g)
     if 'list' in sh:
         d.text((IH/2,150),sh.get('title',''),font=F(46),fill=(240,240,240),anchor='mm',stroke_width=1,stroke_fill=(240,240,240))
-        n=len(sh['list']); step=min(92,(IH-360)/max(n,1))
+        n=len(sh['list']); step=min(100,(IH-300)/max(n,1))
         for k,(l,r) in enumerate(sh['list']):
-            y=250+step*k+step/2
-            d.text((130,y),l,font=F(56),fill=(245,245,245),anchor='lm',stroke_width=1,stroke_fill=(245,245,245))
-            d.text((IH-110,y),r,font=F(40),fill=(225,225,225),anchor='rm')
+            y=(IH-step*n)/2+step*k+step/2
+            d.text((190,y),l,font=F(64),fill=(245,245,245),anchor='lm',stroke_width=1,stroke_fill=(245,245,245))
+            d.text((560,y),r,font=F(48),fill=(225,225,225),anchor='lm')
         d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
