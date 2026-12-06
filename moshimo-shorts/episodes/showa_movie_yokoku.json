@@ -22,7 +22,7 @@
   {
    "img": "assets/movie/ketsui.png",
    "cap": "「最後は僕が決着をつけます」",
-   "dur": 2.2,
+   "dur": 3.0,
    "z0": 1.1,
    "z1": 1.2,
    "focus": [
@@ -37,12 +37,36 @@
     "美伴徒",
     "予 告 篇"
    ],
-   "dur": 1.8
+   "dur": 2.0
   },
   {
-   "img": "assets/movie/heya.png",
-   "cap": "能義と乃佐喜、最後の冒険へ。",
-   "dur": 2.4,
+   "img": "assets/scenes/sabaku.png",
+   "cap": "あの砂漠から、",
+   "dur": 2.5,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "action": false
+  },
+  {
+   "img": "assets/scenes/rakuda.png",
+   "cap": "あの逃走から、",
+   "dur": 2.5,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "action": false
+  },
+  {
+   "img": "assets/scenes/oyako.png",
+   "cap": "父との別れから――",
+   "dur": 2.5,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -57,13 +81,37 @@
     "世界中に散らばつた",
     "謎を解け。"
    ],
-   "dur": 1.8,
+   "dur": 2.2,
    "size": 104
+  },
+  {
+   "img": "assets/movie/heya.png",
+   "cap": "能義と乃佐喜、最後の冒険へ。",
+   "dur": 3.6,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "action": false
+  },
+  {
+   "img": "assets/cast/02.png",
+   "cap": "乃佐喜",
+   "dur": 1.8,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "action": false
   },
   {
    "img": "assets/cast/04.png",
    "cap": "銅鑼夢",
-   "dur": 1.3,
+   "dur": 1.8,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -75,7 +123,7 @@
   {
    "img": "assets/cast/06.png",
    "cap": "野虎流",
-   "dur": 1.3,
+   "dur": 1.8,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -87,7 +135,7 @@
   {
    "img": "assets/cast/08.png",
    "cap": "九炉守",
-   "dur": 1.3,
+   "dur": 1.8,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -99,7 +147,19 @@
   {
    "img": "assets/cast/15.png",
    "cap": "真情",
-   "dur": 1.3,
+   "dur": 1.8,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "action": false
+  },
+  {
+   "img": "assets/cast/07.png",
+   "cap": "辺輝",
+   "dur": 1.8,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -111,7 +171,7 @@
   {
    "img": "assets/movie/microfilm.png",
    "cap": "鍵は、一片のフィルム。",
-   "dur": 2.4,
+   "dur": 3.4,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -123,7 +183,7 @@
   {
    "img": "assets/scenes/efu.png",
    "cap": "能義と、もう一人の自分 絵風。",
-   "dur": 2.0,
+   "dur": 3.0,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -133,9 +193,21 @@
    "action": false
   },
   {
+   "img": "assets/cast/03.png",
+   "cap": "そして、香流。",
+   "dur": 1.8,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "action": false
+  },
+  {
    "img": "assets/movie/sakura.png",
-   "cap": "桜の下の、香流。",
-   "dur": 2.6,
+   "cap": "桜の下の、二人。",
+   "dur": 4.0,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -147,7 +219,7 @@
   {
    "img": "assets/movie/scarf.png",
    "cap": "その眼は、何を見てゐる。",
-   "dur": 2.2,
+   "dur": 3.4,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
@@ -159,7 +231,7 @@
   {
    "img": "assets/cast/group.png",
    "cap": "おなじみの顔ぶれ、総出演",
-   "dur": 2.4,
+   "dur": 3.0,
    "z0": 1.8,
    "z1": 1.9,
    "focus": [
@@ -246,7 +318,7 @@
     "封 切",
     "原作:映画『VIVANT』"
    ],
-   "dur": 2.6,
+   "dur": 3.0,
    "size": 190
   }
  ],
