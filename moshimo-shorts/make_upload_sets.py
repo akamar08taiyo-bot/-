@@ -28,8 +28,13 @@ for k,(when,f,folder) in enumerate(ORDER):
     for i,(txt,btn,val) in enumerate(steps,1):
         h.append(f'<div class="s"><span class="n">{i}</span>{txt}'+(f'<button onclick="cp({i},this)">{btn}</button><textarea id="t{i}" rows="{min(8,max(1,val.count(chr(10))+1+len(val)//28))}" readonly onclick="this.select()">{html.escape(val)}</textarea>' if btn else '')+'</div>')
     ALL.append(f'<h2>{k+1}本目 {when}:{html.escape(name)}</h2><p>動画 <b>{f}</b> / 曲 <b>{html.escape(song)}</b>(頭から)/ 再生リスト {PL[f]}</p>')
+    ALL.append(f'<!--DL--><div class="s"><video src="{f}" controls preload="none" playsinline style="width:100%;max-height:420px;background:#000;border-radius:8px"></video><button class="dl" data-f="{f}" onclick="dl(this)">動画をダウンロード({f})</button><div class="m" style="font-size:13px;color:#666"></div></div><!--/DL-->')
     for lab,val in [('タイトル',title),('説明',full),('タグ',alltags),('固定コメント',PIN)]:
         N+=1; ALL.append(f'<div class="s"><b>{lab}</b>({len(val)}字)<button onclick="cp({N},this)">{lab}をコピー</button><textarea id="t{N}" rows="{min(10,max(1,val.count(chr(10))+1+len(val)//28))}" readonly onclick="this.select()">{html.escape(val)}</textarea></div>')
     h.append(f'<script>{JS}</script></html>'); open(f'{d}/post.html','w').write('\n'.join(h)); print(d)
 
-ALL.append(f'<script>{JS}</script></html>'); open('upload/投稿まとめ.html','w').write('\n'.join(ALL)); print('upload/投稿まとめ.html')
+import re,os
+DLJS="var DLP=window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null);async function dl(b){var m=b.nextElementSibling,f=b.dataset.f;b.disabled=true;m.textContent='準備中…(数秒かかります)';try{var d=await DLP;if(!d){m.textContent='この画面では保存できません。上の動画を長押しして保存するか、ブラウザで開いてください。';b.disabled=false;return}var r=await fetch(f);if(!r.ok)throw {message:'読み込み失敗'};var bl=await r.blob();await d.save({filename:f,data:bl});m.textContent='保存しました ✓';b.className='ok'}catch(e){m.textContent=(e&&e.code==='declined')?'保存を取りやめました。':'保存できませんでした('+((e&&(e.code||e.message))||'')+')。上の動画を長押しして保存を試してください。'}b.disabled=false}"
+page='\n'.join(ALL)
+open('upload/投稿まとめ.html','w').write(re.sub(r'<!--DL-->.*?<!--/DL-->','',page)+f'<script>{JS}</script></html>')
+os.makedirs('upload/artifact',exist_ok=True); open('upload/artifact/index.html','w').write(page+f'<script>{JS}{DLJS}</script></html>'); print('upload/投稿まとめ.html')
