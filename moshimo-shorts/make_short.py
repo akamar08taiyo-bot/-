@@ -37,13 +37,22 @@ snow=[(random.random(),random.random(),random.uniform(2,5),random.uniform(0.03,0
 def mk(h):
     m=Image.new('L',(IH,h),0); ImageDraw.Draw(m).rounded_rectangle((20,40,IH-20,h-40),radius=150,fill=255); return m.filter(ImageFilter.GaussianBlur(10))
 mask=mk(IH); maskT=mk(TH)
-def chrome(fr,full=True):
+def chrome(fr,full=True,cover=False):
     d=ImageDraw.Draw(fr); top=cfg['top']
-    d.text((W/2,(312 if full else 150) if BW else 1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
-    if not full: return
+    note=cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物')
+    if BW:
+        # 題字は1か所だけ: 表紙は絵の下の題字、最後の画面は上の見出し。下の大きな題字は出さない(YouTubeの表示と重なる)
+        if not full: d.text((W/2,150),note,font=F(28),fill=(160,160,160),anchor='mm'); return
+        if cover:
+            d.text((W/2,215),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
+            d.text((W/2,292),note,font=F(28),fill=(160,160,160),anchor='mm'); return
+        d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
+        d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
+        d.text((W/2,312),note,font=F(28),fill=(160,160,160),anchor='mm'); return
+    d.text((W/2,1860),note,font=F(28),fill=(160,160,160),anchor='mm')
     d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
     d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
-    d.text((W/2,1585),logo['big'],font=F(190 if not BW else 170,(SERIF if BW else SANS) if logo['big'].isascii() else JP),fill=(225,225,225) if BW else lc,anchor='mm')
+    d.text((W/2,1585),logo['big'],font=F(190,SANS if logo['big'].isascii() else JP),fill=lc,anchor='mm')
     d.text((W/2,1715),logo['sub'],font=F(logo.get('sub_size',120)),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
 def window(sh,lt,hh=IH):
     im=load(sh['img']); S=im.width; p=lt/sh['dur']
@@ -72,7 +81,10 @@ def card(sh,t):
     jx=jy=0
     col=tuple(sh.get('color',[240,240,240]))
     if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
-    if b: d.text((IH/2+jx,540+jy),b,font=F(sh.get('size',170)),fill=col,anchor='mm',stroke_width=4,stroke_fill=col)
+    if b:
+        bs=sh.get('size',170)
+        while d.textlength(b,font=F(bs))>IH-260 and bs>40: bs-=4   # 枠からはみ出さない大きさに
+        d.text((IH/2+jx,540+jy),b,font=F(bs),fill=col,anchor='mm',stroke_width=max(1,bs//40),stroke_fill=col)
     if c: d.text((IH/2+jx,760+jy),c,font=F(60),fill=(225,225,225),anchor='mm')
     if BW: d.rectangle((90,110,IH-90,IH-110),outline=(200,200,200),width=5)
     return g
@@ -129,7 +141,7 @@ def frame(i):
     fr=Image.new('RGB',(W,H),(0,0,0))
     if BW: fr.paste(crt(g,t,i),(0,IY if full else TY),mask if full else maskT)
     else: fr.paste(g,(0,IY))
-    chrome(fr,full); return fr
+    chrome(fr,full,bool(sh.get('cover'))); return fr
 def thumbs():
     th=cfg.get('thumb')
     if not th: return

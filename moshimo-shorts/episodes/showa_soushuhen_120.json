@@ -37,24 +37,16 @@
    "size": 150
   },
   {
-   "img": "assets/scenes/uragiri.png",
+   "img": "assets/cast/01.png",
    "cap": "この男、味方を撃つた。なぜか?",
    "dur": 2.5,
-   "z0": 1.15,
-   "z1": 1.27,
+   "z0": 1.0,
+   "z1": 1.08,
    "focus": [
     0.5,
     0.4
    ],
    "action": true
-  },
-  {
-   "card": [
-    "連続テレビ劇場",
-    "美伴徒",
-    "昭和三十三年版 総集編"
-   ],
-   "dur": 2.0
   },
   {
    "img": "assets/scenes/gosoukin.png",
