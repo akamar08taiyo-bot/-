@@ -39,7 +39,7 @@ def mk(h):
 mask=mk(IH); maskT=mk(TH)
 def chrome(fr,full=True):
     d=ImageDraw.Draw(fr); top=cfg['top']
-    d.text((W/2,1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
+    d.text((W/2,(312 if full else 150) if BW else 1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
     if not full: return
     d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
     d.text((W/2,250),top[1],font=F(48 if len(top[1])>15 else 54),fill='white',anchor='mm',stroke_width=1,stroke_fill='white')
@@ -61,11 +61,11 @@ def card(sh,t):
         L=sh['list']; cols=[L] if len(L)<=8 else [L[:(len(L)+1)//2],L[(len(L)+1)//2:]]
         two=len(cols)>1; n=len(cols[0]); step=min(100,(IH-300)/max(n,1))
         for ci,col in enumerate(cols):
-            x0=(110+480*ci) if two else 190
+            x0=(90+430*ci) if two else 190
             for k,(l,r) in enumerate(col):
                 y=(IH-step*n)/2+step*k+step/2
                 d.text((x0,y),l,font=F(46 if two else 64),fill=(245,245,245),anchor='lm',stroke_width=1,stroke_fill=(245,245,245))
-                d.text((x0+(200 if two else 370),y),r,font=F(30 if two else 48),fill=(225,225,225),anchor='lm')
+                d.text((x0+(190 if two else 370),y),r,font=F(30 if two else 48),fill=(225,225,225),anchor='lm')
         d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
@@ -107,12 +107,17 @@ def frame(i):
                 d.ellipse((x-r,y-r,x+r,y+r),fill=(255,255,255,200))
             for y in range(0,IH,4): d.line((0,y,W,y),fill=(0,0,0,28))
         if sh.get('cap') and lt>0.4:
-            cf=F(sh.get('cap_size',58)); cap=sh['cap']; lines=[cap]
-            if d.textlength(cap,font=cf)>IH-140:
+            # YouTubeショートの画面部品(下の投稿者名・曲名、右のボタン)に重ならない位置と幅に収める
+            fs=sh.get('cap_size',58); cap=sh['cap']; MAXW=760; cxp=470
+            def split(cf):
+                if d.textlength(cap,font=cf)<=MAXW: return [cap]
                 cut=[k+1 for k,ch in enumerate(cap[:-1]) if ch in '、。!? ']; m=min(cut,key=lambda k:abs(k-len(cap)/2)) if cut else len(cap)//2
-                lines=[cap[:m].strip(),cap[m:].strip()]
+                return [cap[:m].strip(),cap[m:].strip()]
+            cf=F(fs); lines=split(cf)
+            while max(d.textlength(l,font=cf) for l in lines)>MAXW and fs>34: fs-=2; cf=F(fs); lines=split(cf)
+            base=(1290-(IY if full else TY)) if BW else hh-90
             for k,ln in enumerate(lines):
-                d.text((IH/2,hh-(170 if BW else 90)-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
+                d.text((cxp if BW else IH/2,base-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
         if sh.get('cover'):
             # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
             cv=sh['cover']+['','','']
