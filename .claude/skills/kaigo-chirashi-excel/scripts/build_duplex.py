@@ -421,7 +421,7 @@ def flow_part(book, ws, spec, refs, top):
     c.font = ba.font(16, True, ba.TEXT)   # 担当者名と携帯の番号は少し大きく
     c.alignment = Alignment(horizontal="left", vertical="center", indent=1, shrink_to_fit=True)
     ba.paint(ws, r, B, r, G, ba.TEAL_LIGHT)
-    longest = max(STAFF_LIST, key=lambda x: len(x[0]) + len(x[1]))
+    longest = max(STAFF_LIST, key=lambda x: len(x[0]) + len(x[1]), default=("＿＿＿＿＿＿", "000-0000-0000"))   # 担当者が未登録でも作れるように
     assert ba.count_lines(f"担当：{longest[0]}　　携帯：{longest[1]}", 16, True, full_w) == 1
     c.comment = Comment("営業所と担当者は、「設定」のタブで選べます（担当者は一覧から選び、携帯電話の番号は自動で入ります）。", "説明資料")
     c.comment.width, c.comment.height = 260, 60
