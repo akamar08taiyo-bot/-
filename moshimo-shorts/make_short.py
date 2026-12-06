@@ -31,6 +31,9 @@ def chrome(fr):
     d.text((W/2,1860),cfg.get('note','※非公式ファンメイド/画像はAIで作った架空の人物'),font=F(28),fill=(160,160,160),anchor='mm')
 def window(sh,lt):
     im=load(sh['img']); S=im.width; p=lt/sh['dur']
+    if sh.get('fit'):
+        # 横長の絵(集合写真)を切らずに全員入れる
+        g=Image.new('RGB',(IH,IH),(0,0,0)); hh=int(IH*im.height/S); g.paste(im.resize((IH,hh),Image.LANCZOS),(0,70)); return g
     z=sh.get('z0',1.0)+(sh.get('z1',1.1)-sh.get('z0',1.0))*p; fx,fy=sh.get('focus',[0.5,0.5])
     Hh=im.height; cw=S/z; cx=fx*S-cw/2; cy=fy*Hh-cw/2
     cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-cw,cy))

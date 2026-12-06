@@ -11,7 +11,7 @@
  },
  "timeline": [
   {
-   "img": "assets/showa/s1a.jpg",
+   "img": "assets/cast/group.png",
    "cover": [
     "連続テレビ劇場",
     "美伴徒",
@@ -24,7 +24,8 @@
     0.5,
     0.4
    ],
-   "action": false
+   "action": false,
+   "fit": true
   },
   {
    "card": [
@@ -174,7 +175,7 @@
   }
  ],
  "thumb": {
-  "img": "assets/showa/s1a.jpg",
+  "img": "assets/cast/group.png",
   "cover_t": 6.5,
   "lines": [
    [

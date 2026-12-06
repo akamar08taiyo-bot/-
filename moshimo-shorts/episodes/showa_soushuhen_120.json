@@ -24,7 +24,8 @@
     0.5,
     0.5
    ],
-   "action": false
+   "action": false,
+   "fit": true
   },
   {
    "card": [
@@ -378,7 +379,7 @@
   }
  ],
  "thumb": {
-  "img": "assets/scenes/rakuda.png",
+  "img": "assets/cast/group.png",
   "cover_t": 6.5,
   "lines": [
    [
