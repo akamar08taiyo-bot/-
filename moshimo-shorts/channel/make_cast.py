@@ -42,7 +42,7 @@ for i,(k,y,role) in enumerate(CAST):
     icon(i,640).save(f'channel/line_icons/{i+1:02d}_{y}.png')
 # 一覧
 W,cell=5*400+60,400; sheet=Image.new('RGB',(W,150+3*470+30),(14,14,14)); d=ImageDraw.Draw(sheet)
-d.text((W/2,75),'美伴徒(ビバント) 登場人物 十五人',font=ImageFont.truetype(JP,64),fill=(240,240,240),anchor='mm',stroke_width=1,stroke_fill=(240,240,240))
+d.text((W/2,75),'美伴徒 登場人物 十五人',font=ImageFont.truetype(JP,64),fill=(240,240,240),anchor='mm',stroke_width=1,stroke_fill=(240,240,240))
 for i,(k,y,role) in enumerate(CAST):
     cx=30+(i%5)*400; cy=150+(i//5)*470
     ic=icon(i,380); msk=Image.new('L',(380,380),0); ImageDraw.Draw(msk).ellipse((0,0,379,379),fill=255)
