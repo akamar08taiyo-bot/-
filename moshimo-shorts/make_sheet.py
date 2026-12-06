@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""YouTube登録シート(youtube_touroku.html)を作る。投稿SEO部(.claude/skills/youtube-seo)の決まりに沿って VIDS を書き換えて実行する。"""
+import html
+ATEJI="能義(のぎ)/乃佐喜(のざき)/香流(かおる)/銅鑼夢(どらむ)/若美音(じゃみいん)/野虎流(のこる)/辺輝(べき)/九炉守(くろす)/陳義守(ちんぎす)/逢多(おおた)/志麗(しれい)/千夢(せんむ)/邪魔元(やまもと)/馬虎良可(ばとらか)/真情(しんじょう)"
+NOTE=f"""※非公式ファンメイドです。TBS・番組公式とは関係ありません。
+※映像はAIで生成した架空の人物で、実在の俳優の方々の映像ではありません。
+原作:TBS 日曜劇場『VIVANT』
+
+当て字:{ATEJI}"""
+CH_DESC="""もしも、あの日曜劇場『VIVANT』(ヴィヴァン)が「昭和三十三年の白黒テレビ」で放送されていたら?
+
+連続テレビ劇場「美伴徒」は、VIVANTの名場面・総集編・予告を、昭和の白黒テレビドラマふうに作り直すショート動画のチャンネルです。
+
+■ 登場人物は全員、漢字の当て字
+能義(のぎ)/乃佐喜(のざき)/香流(かおる)/銅鑼夢(どらむ)/若美音(じゃみいん)/野虎流(のこる)/辺輝(べき)/九炉守(くろす)/陳義守(ちんぎす)ほか
+
+■ このチャンネルの決まり
+・ドラマ・映画本編の実際の場面だけを題材にしています
+・映像はAIで作った架空の人物です(実在の俳優の方々の映像ではありません)
+・TBS・番組公式とは関係のない、非公式のファンメイドです
+
+■ 更新
+新作ショートを毎週日曜の夜に公開します。
+
+あなたの推しの当て字は誰ですか? 昭和化してほしい場面はコメントで教えてください。"""
+BASE="VIVANT,ヴィヴァン,ビバント,vivant"
+STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,美伴徒,AI映像,パロディ"
+# (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)
+VIDS=[
+("① 総集編 第一部(60秒)","showa_soushuhen1.mp4","別班儀礼曲",
+ "VIVANT 総集編|もし昭和33年の白黒テレビだったら【1分で前半】",
+ "VIVANT(ヴィヴァン)第1期の前半を1分で総集編。誤送金、砂漠、死の逃走、そして父との再会までを、昭和三十三年の白黒テレビふうに。",
+ "#VIVANT #VIVANT総集編 #Shorts #別班 #昭和レトロ",
+ "VIVANT 総集編,VIVANT あらすじ,VIVANT まとめ,VIVANT 1話,乃木憂助,野崎,ドラム,チンギス,死の砂漠,誤送金"),
+("② 最終回 予告(60秒)","showa_saishukai_yokoku.mp4","別班儀礼曲",
+ "VIVANT 最終回 予告|もし昭和のテレビの次回予告だったら",
+ "VIVANT(ヴィヴァン)最終回の直前までを、昭和の次回予告ふうに。父か。国か。乃木とベキ、別班とテントの決着へ。",
+ "#VIVANT #VIVANT最終回 #Shorts #別班 #昭和レトロ",
+ "VIVANT 最終回,VIVANT 予告,VIVANT 次回予告,テント,ベキ,ノコル,乃木憂助,野崎,F,親子"),
+("③ 映画 予告篇(60秒)","showa_movie_yokoku.mp4","別班儀礼曲",
+ "【ネタバレあり】映画VIVANT 予告|もし昭和の劇場予告篇だったら",
+ "※映画『VIVANT』の結末に触れる「残された謎」が最後に出ます。未見の方はご注意ください。\n映画VIVANT(ヴィヴァン)の予告を、昭和の劇場予告篇ふうに。「世界中に散らばった謎を解け。」",
+ "#VIVANT #映画VIVANT #Shorts #VIVANT考察 #昭和レトロ",
+ "映画VIVANT,VIVANT 映画,VIVANT 予告,VIVANT 考察,VIVANT ネタバレ,乃木憂助,野崎,薫,ドラム,核融合"),
+("④ 総集編 90秒で全話(90秒)","showa_soushuhen_90.mp4","VIVANT <Aggressive>",
+ "VIVANT 全話まとめ|もし昭和33年の白黒テレビだったら【90秒】",
+ "VIVANT(ヴィヴァン)第1期の全話を90秒でまとめ。誤送金から最終回まで、昭和三十三年の白黒テレビふうに。",
+ "#VIVANT #VIVANTまとめ #Shorts #別班 #昭和レトロ",
+ "VIVANT まとめ,VIVANT 全話,VIVANT 総集編,VIVANT あらすじ,VIVANT 最終回,乃木憂助,野崎,ドラム,チンギス,ベキ,テント"),
+]
+n=[0]
+def box(label,text,where=''):
+    n[0]+=1;i=n[0]; rows=min(14,max(1,text.count('\n')+1+len(text)//30))
+    return f'<div class="f"><div class="l"><b>{label}</b><span>{where}</span><button onclick="cp({i},this)">コピー</button></div><textarea id="t{i}" rows="{rows}" readonly onclick="this.select()">{html.escape(text)}</textarea></div>'
+h=['''<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美伴徒 YouTube登録シート</title>
+<style>body{font-family:sans-serif;max-width:760px;margin:0 auto;padding:14px;background:#f6f4ef;color:#222;line-height:1.6}
+h1{font-size:22px}h2{font-size:18px;margin-top:34px;border-left:6px solid #222;padding-left:10px}
+.f{background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin:10px 0}
+.l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.l span{color:#666;font-size:13px;flex:1}
+button{font-size:15px;padding:6px 16px;border-radius:6px;border:1px solid #222;background:#222;color:#fff}button.ok{background:#1a7f37;border-color:#1a7f37}
+textarea{width:100%;box-sizing:border-box;margin-top:8px;font-size:15px;border:1px solid #ddd;border-radius:6px;padding:8px;background:#fafafa;resize:vertical}
+ol,ul{padding-left:22px}li{margin:4px 0}.note{background:#fff8d6;border:1px solid #e3cf6a;border-radius:8px;padding:10px;font-size:14px}.warn{background:#ffe3e3;border:1px solid #d66;border-radius:8px;padding:10px;font-size:14px}</style>
+<h1>連続テレビ劇場 美伴徒 ― YouTube登録シート</h1>
+<p>「コピー」を押して、YouTubeの同じ名前の欄に貼るだけです。コピーできないときは枠の中を押すと全部選ばれます。</p>
+<div class="warn"><b>投稿の前に必ず確認</b>:チャンネルが2つあります。YouTubeアプリ右下の自分のアイコンが「銅鑼夢と陳義守の丸画像」、ハンドルが <b>@vivant-re</b> になっていることを見てから「＋」を押してください。違っていたらアイコン →「アカウントを切り替える」。</div>
+<h2>A. チャンネルの設定(最初に1回)</h2>''']
+h+=[box('名前','連続テレビ劇場 美伴徒','カスタマイズ → 基本情報 → 名前'),box('ハンドル','@vivant-re','取得済み'),
+box('チャンネルの説明',CH_DESC,'カスタマイズ → 基本情報 → 説明'),
+box('チャンネルのキーワード(チャンネル自体のタグ)','VIVANT ヴィヴァン ビバント vivant 美伴徒 連続テレビ劇場 "VIVANT 総集編" "VIVANT 考察" "映画VIVANT" 別班 日曜劇場 もしもシリーズ 昭和レトロ 白黒テレビ ドラマ パロディ AI映像 ショート','ブラウザで studio.youtube.com → 設定 → チャンネル → 基本情報 → キーワード'),
+'<ul><li>丸画像: <code>channel/icon_800.png</code>(銅鑼夢と陳義守)</li><li>バナー: <code>channel/banner_2560x1440.jpg</code>(集合写真)</li><li>設定 → チャンネル → 詳細設定 →「いいえ、子ども向けではありません」/居住国「日本」</li></ul>',
+'<h2>B. 全部の動画に共通</h2>',
+box('固定コメント','あなたの推しの当て字は誰? 次に昭和化してほしいVIVANTの場面をコメントで教えてください。','公開後、自分でコメントして「固定」'),
+'''<div class="note"><b>投稿画面で毎回えらぶもの</b><ol>
+<li>音声:「音声を追加」で下に書いた曲を<b>曲の頭(0秒)から</b>付ける(場面の切り替えを拍に合わせてあります)</li>
+<li>視聴者:「いいえ、子ども向けではありません」</li>
+<li>改変されたコンテンツ:<b>「はい」</b>(AIで作った実写風の人物なので必ず)</li>
+<li>カテゴリ:エンターテイメント / 言語:日本語</li>
+<li>サムネ:最初の1秒が集合写真の題字画面なので、いちばん最初のコマを選ぶ</li>
+<li>再生リスト:D の①に必ず入れる</li>
+<li>公開:まず「非公開」で確認 → 日曜20:30ごろ公開</li></ol></div>
+<h2>C. 動画ごと</h2><p>タグは投稿画面の「すべて表示」→「タグ」に貼ります(スマホのアプリにタグ欄がない場合は、投稿後にブラウザの studio.youtube.com で動画を開いて貼ります)。</p>''']
+for name,file,song,title,desc,hashtags,tags in VIDS:
+    alltags=f"{BASE},{tags},{STYLE}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100
+    h.append(f'<h2 style="border-color:#b00">{name}</h2><p>ファイル: <code>out/{file}</code> / 付ける曲: <b>{html.escape(song)}</b>(頭から)</p>')
+    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
+h+=['<h2>D. ホームタブと再生リスト</h2>',
+'<div class="note">スマホの「[ホーム]タブ」オン、「おすすめ」オンのままでOK。並びを決めたいときはブラウザで studio.youtube.com →「カスタマイズ」→「ホームタブ」→「セクションを追加」で、ショート動画 → 再生リスト① → 再生リスト③ の順に足します。</div>',
+box('再生リスト①の名前','VIVANT 昭和三十三年版|連続テレビ劇場 美伴徒(全話)'),
+box('再生リスト①の説明','もし『VIVANT』が昭和三十三年の白黒テレビで放送されていたら? 連続テレビ劇場「美伴徒」の全ショートを公開順に。※非公式ファンメイド/映像はAIで作った架空の人物です。','全部の動画を入れる'),
+box('再生リスト②の名前','VIVANT 総集編・まとめ(昭和版)'),
+box('再生リスト②の説明','『VIVANT』第1期を、昭和の連続テレビ劇場ふうに短くまとめた総集編です。※非公式ファンメイド','①と④を入れる'),
+box('再生リスト③の名前','VIVANT 予告篇(昭和版)'),
+box('再生リスト③の説明','最終回の次回予告と、映画『VIVANT』の予告を昭和ふうに。※映画予告篇は結末に触れます。※非公式ファンメイド','②と③を入れる'),
+'''<script>function cp(i,b){var t=document.getElementById('t'+i);t.select();var d=function(){b.textContent='コピーしました';b.className='ok';setTimeout(function(){b.textContent='コピー';b.className=''},1500)};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(d,function(){try{document.execCommand('copy');d()}catch(e){}})}else{try{document.execCommand('copy');d()}catch(e){}}}</script></html>''']
+open('youtube_touroku.html','w').write('\n'.join(h))
+for v in VIDS: print(v[0],len(v[3]),'字',len(f"{BASE},{v[6]},{STYLE}"),'字')
