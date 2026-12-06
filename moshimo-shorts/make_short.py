@@ -13,7 +13,19 @@ SANS='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 SERIF='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 F=lambda s,p=JP:ImageFont.truetype(p,s)
 cfg=json.load(open(sys.argv[1])); name=os.path.splitext(os.path.basename(sys.argv[1]))[0]
-BW=cfg.get('style')=='bw'; TL=cfg['timeline']; TOTAL=sum(x['dur'] for x in TL)
+BW=cfg.get('style')=='bw'; TL=cfg['timeline']
+if cfg.get('beat'):
+    # 曲の拍に場面の切り替えを合わせる: 切り替え時刻を拍の位置に寄せ、全体の長さは total に固定
+    B=cfg['beat']; per=60/B['bpm']; off=B['offset']; tot=B.get('total',sum(x['dur'] for x in TL))
+    sc=tot/sum(x['dur'] for x in TL); acc=0; prev=0
+    for k,x in enumerate(TL):
+        acc+=x['dur']*sc
+        if k==len(TL)-1: end=tot
+        else:
+            end=off+round((acc-off)/per)*per
+            while end-prev<max(per*1.5,1.0 if k==0 else 0): end+=per
+        x['dur']=end-prev; prev=end
+TOTAL=sum(x['dur'] for x in TL)
 logo=cfg['logo']; lc=tuple(logo.get('color',[215,25,30]))
 cache={}
 def load(p):
