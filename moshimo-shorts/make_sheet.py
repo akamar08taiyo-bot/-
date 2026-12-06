@@ -20,37 +20,44 @@ CH_DESC="""もしも、あの日曜劇場『VIVANT』(ヴィヴァン)が「昭�
 ・TBS・番組公式とは関係のない、非公式のファンメイドです
 
 ■ 更新
-新作ショートを毎週日曜の夜に公開します。
+新作ショートを毎日よる7時(日曜は8時)に公開します。
 
 あなたの推しの当て字は誰ですか? 昭和化してほしい場面はコメントで教えてください。"""
 # もう一つのチャンネルへのリンク。URLが決まったら OTHER_URL に入れて実行し直す(空のあいだは説明に入らない)
 OTHER_LABEL="▼ もう一つのチャンネルはこちら"
-OTHER_URL=""
+OTHER_URL="https://www.youtube.com/@duskandmellow"
 LINK=f"\n\n{OTHER_LABEL}\n{OTHER_URL}" if OTHER_URL else ""
 BASE="VIVANT,ヴィヴァン,ビバント,vivant"
 STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,美伴徒,AI映像,パロディ"
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)
+CTA="▶ 毎日よる7時に新作ショート。チャンネル登録で、VIVANTの名場面を昭和の白黒テレビで振り返れます。"
+# (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)  ※並びは作った順。投稿順は make_upload_sets.py の ORDER
 VIDS=[
 ("① 総集編 第一部(60秒)","showa_soushuhen1.mp4","別班儀礼曲",
- "VIVANT 総集編|もし昭和33年の白黒テレビだったら【1分で前半】",
- "VIVANT(ヴィヴァン)第1期の前半を1分で総集編。誤送金、砂漠、死の逃走、そして父との再会までを、昭和三十三年の白黒テレビふうに。",
+ "VIVANT 総集編|1分でわかる前半あらすじ【もし昭和33年の白黒テレビだったら】",
+ "VIVANT(ヴィヴァン)第1期・前半のあらすじを1分でおさらいできる総集編です。誤送金、死の砂漠、別班、そして父との再会まで。\nもしVIVANTが昭和三十三年の白黒テレビで放送されていたら?という「もしもシリーズ」。",
  "#VIVANT #VIVANT総集編 #Shorts #別班 #昭和レトロ",
- "VIVANT 総集編,VIVANT あらすじ,VIVANT まとめ,VIVANT 1話,乃木憂助,野崎,ドラム,チンギス,死の砂漠,誤送金"),
+ "VIVANT 総集編,VIVANT あらすじ,VIVANT まとめ,VIVANT おさらい,VIVANT 1話,VIVANT ドラマ,乃木憂助,野崎守,ドラム,チンギス,死の砂漠,誤送金"),
 ("② 最終回 予告(60秒)","showa_saishukai_yokoku.mp4","別班儀礼曲",
- "VIVANT 最終回 予告|もし昭和のテレビの次回予告だったら",
- "VIVANT(ヴィヴァン)最終回の直前までを、昭和の次回予告ふうに。父か。国か。乃木とベキ、別班とテントの決着へ。",
+ "VIVANT 最終回 予告|父か、国か【もし昭和のテレビの次回予告だったら】",
+ "VIVANT(ヴィヴァン)第1期の最終回直前までを、昭和のテレビの次回予告ふうにまとめました。乃木とベキ、別班とテントの決着へ。父か。国か。\nもしVIVANTが昭和三十三年の白黒テレビで放送されていたら?という「もしもシリーズ」。",
  "#VIVANT #VIVANT最終回 #Shorts #別班 #昭和レトロ",
- "VIVANT 最終回,VIVANT 予告,VIVANT 次回予告,テント,ベキ,ノコル,乃木憂助,野崎,F,親子"),
+ "VIVANT 最終回,VIVANT 予告,VIVANT 次回予告,VIVANT ドラマ,VIVANT あらすじ,テント,ノゴーン・ベキ,ノコル,乃木憂助,野崎守,F,親子"),
 ("③ 映画 予告篇(60秒)","showa_movie_yokoku.mp4","別班儀礼曲",
- "【ネタバレあり】映画VIVANT 予告|もし昭和の劇場予告篇だったら",
- "※映画『VIVANT』の結末に触れる「残された謎」が最後に出ます。未見の方はご注意ください。\n映画VIVANT(ヴィヴァン)の予告を、昭和の劇場予告篇ふうに。「世界中に散らばった謎を解け。」",
+ "【ネタバレあり】映画VIVANT 予告|残された謎【もし昭和の劇場予告篇だったら】",
+ "※映画『VIVANT』の結末に触れる「残された謎」が最後に出ます。未見の方はご注意ください。\n映画VIVANT(ヴィヴァン)の予告を、昭和の映画館でかかる劇場予告篇ふうに。核融合をめぐる争い、「世界中に散らばった謎を解け。」\nもしVIVANTが昭和の作品だったら?という「もしもシリーズ」。",
  "#VIVANT #映画VIVANT #Shorts #VIVANT考察 #昭和レトロ",
- "映画VIVANT,VIVANT 映画,VIVANT 予告,VIVANT 考察,VIVANT ネタバレ,乃木憂助,野崎,薫,ドラム,核融合"),
+ "映画VIVANT,VIVANT 映画,VIVANT 予告,VIVANT 映画 ネタバレ,VIVANT 映画 考察,VIVANT 映画 結末,VIVANT 考察,劇場版VIVANT,乃木憂助,野崎守,柚木薫,ドラム,核融合"),
 ("④ 総集編 90秒で全話(90秒)","showa_soushuhen_90.mp4","VIVANT <Aggressive>",
- "VIVANT 全話まとめ|もし昭和33年の白黒テレビだったら【90秒】",
- "VIVANT(ヴィヴァン)第1期の全話を90秒でまとめ。誤送金から最終回まで、昭和三十三年の白黒テレビふうに。",
+ "VIVANT 全話まとめ|90秒でわかる第1期あらすじ【もし昭和33年の白黒テレビだったら】",
+ "VIVANT(ヴィヴァン)第1期の全話あらすじを90秒でまとめました。誤送金から最終回まで、映画や続編の前のおさらいに。\nもしVIVANTが昭和三十三年の白黒テレビで放送されていたら?という「もしもシリーズ」。",
  "#VIVANT #VIVANTまとめ #Shorts #別班 #昭和レトロ",
- "VIVANT まとめ,VIVANT 全話,VIVANT 総集編,VIVANT あらすじ,VIVANT 最終回,乃木憂助,野崎,ドラム,チンギス,ベキ,テント"),
+ "VIVANT まとめ,VIVANT 全話,VIVANT 総集編,VIVANT あらすじ,VIVANT おさらい,VIVANT 最終回,VIVANT ドラマ,乃木憂助,野崎守,ドラム,チンギス,ノゴーン・ベキ,テント"),
+("⑤ 敵方篇 新思(60秒)","showa_shinshi.mp4","別班儀礼曲",
+ "【ネタバレあり】VIVANT 続編|敵シンシー側から見た第2期【もし昭和の白黒テレビだったら】",
+ "※VIVANT第2期(続編)の最終回に触れます。未見の方はご注意ください。\nVIVANT(ヴィヴァン)続編を、敵である中国の諜報組織「シンシー」の側からまとめました。首領ハン・リンシン、諜報員リュウ・ミンシュエン、公安に潜った鈴木、そして中央特務局の黒幕まで。\nもしVIVANTが昭和三十三年の白黒テレビで放送されていたら?という「もしもシリーズ」。\n当て字(敵方):新思(シンシー)/樊林杏(ハン・リンシン)/劉銘軒(リュウ・ミンシュエン)/胡天昇(コ・テンショウ)",
+ "#VIVANT #VIVANT続編 #Shorts #シンシー #昭和レトロ",
+ "VIVANT 続編,VIVANT2,VIVANT 第2期,VIVANT シンシー,シンシー,リュウ・ミンシュエン,劉銘軒,VIVANT 最終回,VIVANT 考察,VIVANT ネタバレ,野崎守,黒須,核融合"),
 ]
 n=[0]
 def box(label,text,where=''):
@@ -85,9 +92,9 @@ box('固定コメント','あなたの推しの当て字は誰? 次に昭和化�
 <h2>C. 動画ごと</h2><p>タグは投稿画面の「すべて表示」→「タグ」に貼ります(スマホのアプリにタグ欄がない場合は、投稿後にブラウザの studio.youtube.com で動画を開いて貼ります)。</p>''']
 for vi,(name,file,song,title,desc,hashtags,tags) in enumerate(VIDS):
     link=LINK if vi>0 else ''   # 1本目にはリンクを入れない。2本目から入れる
-    alltags=f"{BASE},{tags},{STYLE}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100
+    alltags=f"{BASE},{tags},{STYLE}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100 and title.find('VIVANT')<12 and hashtags.startswith('#VIVANT ') and hashtags.split()[2]=='#Shorts',name
     h.append(f'<h2 style="border-color:#b00">{name}</h2><p>ファイル: <code>out/{file}</code> / 付ける曲: <b>{html.escape(song)}</b>(頭から)</p>')
-    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}{link}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
+    h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}\n{CTA}{link}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
 h+=['<h2>D. ホームタブと再生リスト</h2>',
 '<div class="note">スマホの「[ホーム]タブ」オン、「おすすめ」オンのままでOK。並びを決めたいときはブラウザで studio.youtube.com →「カスタマイズ」→「ホームタブ」→「セクションを追加」で、ショート動画 → 再生リスト① → 再生リスト③ の順に足します。</div>',
 box('再生リスト①の名前','VIVANT 昭和三十三年版|連続テレビ劇場 美伴徒(全話)'),
