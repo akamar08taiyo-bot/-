@@ -60,6 +60,11 @@ body {
   overflow: hidden;
 }
 
+/* 申請書の印刷は紙いっぱいに（余白 6mm。PrintView.tsx の INNER_WIDE） */
+.est-sheet.est-wide {
+  padding: 6mm;
+}
+
 /* 申請書の印刷で、印刷するページから外したページ（画面では薄く、印刷には出さない） */
 .est-skip {
   opacity: 0.35;

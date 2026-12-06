@@ -12,6 +12,11 @@ const A4_WIDTH_PX = (210 / 25.4) * 96;
 const MM = 96 / 25.4;
 /** 原本の印刷の余白（左 17mm・右 10mm・上 14mm・下 8mm）の内側に、1枚に収まる大きさで描く */
 const INNER = {w: (210 - 17 - 10) * MM, h: (297 - 14 - 8) * MM};
+/**
+ * 申請書は A4 の紙いっぱいに（ユーザーの指示「印刷が小さくならないようにする。a4用紙いっぱいにする」2026-12-06。前は見積書と同じ余白で、紙の幅の 82% だった）。
+ * 紙の余白は 6mm（tokutei.css の .est-sheet.est-wide。ふつうのプリンターが刷れない端は 4〜5mm）。見積書は会社の原本の余白のまま
+ */
+const INNER_WIDE = {w: (210 - 12) * MM, h: (297 - 14) * MM};
 
 export function useFitZoom(): number {
   const calc = () => Math.min(1, Math.max(0.3, (window.innerWidth - 16) / A4_WIDTH_PX));
@@ -137,8 +142,8 @@ export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPag
       </div>
       <div className="print-root" style={{zoom}}>
         {pages.map((p, i) => (
-          <div key={i} className={`est-sheet ${picked.has(i) ? '' : 'est-skip'} ${i === last ? 'est-last' : ''}`} aria-label={`申請書の印刷（${i + 1}ページ目）`}>
-            <ShinseiPages pages={[p]} missing={NO_FIELDS} active={null} label={() => ''} onOpen={() => undefined} title="申請書" print fixedScale={Math.min(INNER.w / (p.width + 36), INNER.h / (p.height + 36))} />
+          <div key={i} className={`est-sheet est-wide ${picked.has(i) ? '' : 'est-skip'} ${i === last ? 'est-last' : ''}`} aria-label={`申請書の印刷（${i + 1}ページ目）`}>
+            <ShinseiPages pages={[p]} missing={NO_FIELDS} active={null} label={() => ''} onOpen={() => undefined} title="申請書" print fixedScale={Math.min(INNER_WIDE.w / (p.width + 36), INNER_WIDE.h / (p.height + 36))} />
           </div>
         ))}
       </div>
