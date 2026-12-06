@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Excelファイルの使い方</title>
+<style>
+  @font-face { font-family: "BIZ UDPGothic"; font-weight: 400; src: url("file:///root/.local/share/fonts/BIZUDPGothic_400Regular.ttf"); }
+  @font-face { font-family: "BIZ UDPGothic"; font-weight: 700; src: url("file:///root/.local/share/fonts/BIZUDPGothic_700Bold.ttf"); }
+  @page { size: A4; margin: 11mm 12mm 10mm 12mm; }
+  :root { --teal: #1F6E75; --teal-light: #E3F0F1; --ink: #222222; --sub: #4F5B5D; --mark: #E40014; --line: #B5C4C6; --yellow: #FFF2A8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "BIZ UDPGothic", sans-serif; color: var(--ink); font-size: 10.3pt; line-height: 1.5; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  h1 { margin: 0; font-size: 23pt; color: var(--teal); line-height: 1.25; }
+  .lead { margin: .5mm 0 3mm; font-size: 12.5pt; font-weight: 700; color: var(--sub); }
+  .files { border: 1.2pt solid var(--line); border-radius: 2mm; padding: 2.2mm 4mm; background: #F5F7F7; }
+  .files b.t { color: var(--teal); }
+  .files ul { margin: .5mm 0 1mm; padding-left: 5mm; }
+  .files li { font-size: 9.8pt; line-height: 1.4; }
+  .files .sub { color: var(--sub); margin-left: 1mm; }
+  .files .f { margin: .8mm 0 0; }
+  .files .f .n { font-weight: 700; font-size: 9.8pt; }
+  .files .f .tabs { margin: .6mm 0 .2mm 4mm; }
+  .tab.g { border-bottom-color: #2E7D32; }
+  .tabs { display: inline-block; margin: 0 0 .8mm 2mm; }
+  .tab { display: inline-block; padding: .6mm 4mm; border: 1pt solid var(--line); border-bottom: 2.2pt solid var(--teal); border-radius: 1.5mm 1.5mm 0 0;
+         background: white; font-weight: 700; font-size: 10pt; margin-right: 1.5mm; }
+  .tab.y { background: var(--yellow); }
+  h2 { margin: 3mm 0 2mm; padding: 1.6mm 4mm; background: var(--teal); color: white; font-size: 14pt; border-radius: 1.5mm; }
+  h2 small { font-size: 10.5pt; font-weight: 400; margin-left: 3mm; }
+  .step { display: flex; gap: 3mm; margin: 2mm 0 .5mm; align-items: flex-start; }
+  .no { flex: 0 0 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--mark); color: white; font-weight: 700; font-size: 13pt;
+        display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .step .body { flex: 1; min-width: 0; }
+  .step .ttl { font-weight: 700; font-size: 12pt; }
+  .row { display: flex; gap: 4mm; align-items: flex-start; }
+  .row > * { flex: 1; min-width: 0; }
+  figure { margin: 1.5mm 0 0; }
+  figure img { width: 100%; max-width: 100%; height: auto; display: block; }
+  figcaption { font-size: 8.5pt; color: var(--sub); margin-top: .6mm; }
+  .tips { margin-top: 2.5mm; font-size: 9.6pt; line-height: 1.4; border-left: 3pt solid var(--teal); background: var(--teal-light); padding: 2.5mm 4mm; border-radius: 0 1.5mm 1.5mm 0; }
+  .tips b.t { color: var(--teal); font-size: 11.5pt; }
+  .tips ul, .plain { margin: 1mm 0 0; padding-left: 5mm; }
+  .tips li, .plain li { margin-bottom: .4mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2.5mm 0 1mm; font-size: 9.6pt; }
+  th { background: var(--teal); color: white; font-weight: 700; padding: 1.2mm 2mm; border: .8pt solid var(--teal); }
+  td { border: .8pt solid var(--line); padding: 1mm 2mm; vertical-align: middle; line-height: 1.35; }
+  td.k { font-weight: 700; }
+  .abc { display: inline-flex; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--mark); color: white; font-weight: 700; font-size: 10pt;
+         align-items: center; justify-content: center; margin-right: 1.2mm; vertical-align: -1mm; line-height: 1; }
+  .only { display: inline-block; font-size: 8.5pt; font-weight: 400; color: var(--mark); border: .8pt solid var(--mark); border-radius: 1mm; padding: 0 1.2mm; margin-left: 7mm; }
+  .foot { margin-top: 1.5mm; font-size: 8.5pt; color: var(--sub); text-align: right; }
+  .y { background: var(--yellow); padding: 0 1mm; border-radius: .8mm; }
+  ol.steps { margin: 1.5mm 0 0; padding-left: 0; list-style: none; }
+  ol.steps li { display: flex; gap: 2.5mm; align-items: flex-start; margin-bottom: 1mm; }
+  ol.steps .n { flex: 0 0 auto; color: var(--mark); font-weight: 700; font-size: 12pt; line-height: 1.35; }
+  .note { font-size: 9.6pt; color: var(--sub); }
+  .n1 { color: var(--mark); font-weight: 700; font-size: 12pt; }
+  .side { display: flex; gap: 4mm; align-items: flex-start; }
+  .side figure { flex: 0 0 58%; margin-top: 0; }
+  .side .txt { flex: 1; min-width: 0; }
+  .side ol.steps { margin-top: 0; }
+  .side2 { display: flex; gap: 4mm; align-items: center; }
+  .side2 figure { flex: 0 0 62%; margin-top: 0; }
+  .side2 .txt { flex: 1; min-width: 0; font-size: 9.8pt; line-height: 1.45; }
+  .side2 ul { margin: 0; padding-left: 4.5mm; }
+  .side2 li { margin-bottom: .6mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================ 1ページ目 ============================ -->
+<div class="page">
+  <h1>Excelファイルの使い方</h1>
+  <div class="lead">営業所と担当者の選び方、日数の目安の確認</div>
+
+  <div class="files">
+    <b class="t">この説明の対象（2つのファイル）と、画面の下のタブ</b>
+    <div class="f"><span class="n">チラシ_自費ベッドレンタル・レンタル手すり_両面.xlsx</span><br>
+      <div class="tabs"><span class="tab">チラシ（両面）</span><span class="tab y">設定</span></div></div>
+    <div class="f"><span class="n">介護保険_住宅改修・特定福祉用具購入の流れ_両面.xlsx</span><span class="sub">（両面の資料が2種類。表はどちらも住宅改修）</span><br>
+      <div class="tabs"><span class="tab">特福事前申請あり</span><span class="tab g">特福事前申請なし</span><span class="tab y">設定</span></div></div>
+    はじめは、小倉営業所が選ばれています。「設定」のタブで営業所と担当者を選ぶと、連絡先が印刷するタブに自動で入ります。
+  </div>
+
+  <h2>1　営業所と担当者を選ぶ<small>（「設定」のタブの「営業所と担当者」）</small></h2>
+  <div class="side">
+    <figure><img src="fig7/list_staff.png"><figcaption>行橋営業所を選んだところ</figcaption></figure>
+    <div class="txt">
+      <ol class="steps">
+        <li><span class="n">①</span><span>「営業所名」の ▼ を押します。「（すべて選択）」のチェックを外し、自分の営業所だけにチェックを入れて「OK」を押すと、その営業所の担当者が縦に表示されます。</span></li>
+        <li><span class="n">②</span><span>黄色のセルに、上から順に、担当者の名前と携帯電話の番号を入力します（10人まで）。入力できるのは、選んだ営業所の担当者だけです。</span></li>
+        <li><span class="n">③</span><span>「資料に出す担当者」を ▼ から選びます。②で入力した人が一覧に出ます（はじめは、いちばん上の人）。携帯電話の番号は、自動で入ります。</span></li>
+      </ol>
+      <span class="note">行橋営業所は4名を登録してあります。住所・TEL・FAXは、表の右側で直せます。</span>
+    </div>
+  </div>
+
+  <h2>2　印刷するタブに、自動で入ります<small>（<b>①</b> 営業所の欄　<b>②</b> 担当者の欄）</small></h2>
+  <div class="row" style="width: 92%">
+    <figure><img src="fig7/result_flyer.png"><figcaption>チラシの連絡先（表面・裏面）</figcaption></figure>
+    <figure><img src="fig7/result_handout.png"><figcaption>介護保険の流れの「お問い合わせ先」（2つのタブの表面・裏面）</figcaption></figure>
+  </div>
+
+  <div class="tips" style="margin-top: 3.5mm">
+    <b class="t">知っておくと便利なこと</b>
+    <ul>
+      <li>営業所を2つ以上表示すると赤い注意が出て、選ばれていない営業所の行は灰色になります（入力できません）。</li>
+      <li>前の営業所の担当者が残っていると赤い注意が出ます。「資料に出す担当者」を選び直します。</li>
+      <li>新しい営業所は、▼ で「予備1」を選んで書き換えます。上書き保存すると、次に開いたときもそのまま使えます。</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================ 2ページ目 ============================ -->
+<div class="page">
+  <h2 style="margin-top: 0">3　日数の目安を確認する<small>（介護保険の流れのファイル：「設定」のタブの「日数・期間の目安」）</small></h2>
+  日数や期間の目安は、市町村によって違います。黄色いセルを確認し、違うときは ▼ から選ぶか、直接入力して直します（空欄にすると、その表示は出なくなります）。
+  <figure><img src="fig7/settings_days.png"><figcaption>A・B・C の黄色いセルの内容が、資料に表示されます（B は、タブごとに1つずつ）。</figcaption></figure>
+
+  <table>
+    <tr><th style="width: 38%">設定の項目</th><th style="width: 30%">資料に出る場所</th><th>はじめに入っている値</th></tr>
+    <tr><td class="k"><span class="abc">A</span>住宅改修：申請から許可までの日数<br><span class="only">2つのタブ共通</span></td>
+        <td>表面<br>手順4「申請」と5「許可」の間の帯</td><td>1週間前後</td></tr>
+    <tr><td class="k"><span class="abc">B</span>住宅改修：工事が終わるまでの期間<br><span class="only">タブごとに1つずつ</span></td>
+        <td>表面<br>タイトルのすぐ下の帯</td><td>事前申請あり：3週間～1か月前後<br>事前申請なし：1か月前後</td></tr>
+    <tr><td class="k"><span class="abc">C</span>特定福祉用具：申請から承認までの日数<br><span class="only">事前申請ありのタブだけ</span></td>
+        <td>裏面<br>手順2「申請」と3「承認」の間の帯</td><td>1週間前後</td></tr>
+  </table>
+
+  <figure><img src="fig7/front_total.png" style="width: 40%"><figcaption>B：表面のタイトルのすぐ下（工事が終わるまでの全体の期間）</figcaption></figure>
+  <div class="row">
+    <figure><img src="fig7/front_badge.png"><figcaption>A：表面の手順4と5の間（申請から許可まで）</figcaption></figure>
+    <figure><img src="fig7/back_badge.png"><figcaption>C：裏面の手順2と3の間（申請から承認まで）※特福事前申請あり</figcaption></figure>
+  </div>
+  <ul class="plain" style="margin-top: 2mm">
+    <li>はじめの値は、行橋市・苅田町（特福事前申請あり）と福岡県介護保険広域連合（特福事前申請なし）でお聞きした目安です。ほかの地域で使うときは、その地域の目安に直してください。</li>
+  </ul>
+
+  <h2>4　印刷するとき</h2>
+  <ul class="plain">
+    <li>印刷するタブを開いて印刷します。介護保険の流れは、保険者に合わせて <b>特福事前申請あり</b>（購入の前に申請。行橋市など）か <b>特福事前申請なし</b>（購入したあとに申請。福岡県介護保険広域連合など）を選びます。</li>
+    <li>用紙は A4・縦、両面印刷（長辺とじ）。倍率や余白は、そのまま使います。「設定」のタブは、印刷しなくてかまいません。</li>
+    <li>介護保険の流れの表（住宅改修）は、2つのタブに同じ内容が入っています。書き換えるときは、両方のタブを直します。</li>
+  </ul>
+  <div class="foot">太陽シルバーサービス株式会社　／　2026年12月</div>
+</div>
+</body>
+</html>
