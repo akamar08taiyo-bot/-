@@ -87,7 +87,14 @@ def frame(i):
                 lines=[cap[:m].strip(),cap[m:].strip()]
             for k,ln in enumerate(lines):
                 d.text((IH/2,IH-(150 if BW else 90)-78*(len(lines)-1-k)),ln,font=cf,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(0,0,0,255))
-        if lt<0.3: d.rectangle((0,0,IH,IH),fill=(0,0,0,int(200*(1-lt/0.3))))
+        if sh.get('cover'):
+            # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
+            cv=sh['cover']+['','','']
+            for yy in range(560,IH): d.line((0,yy,IH,yy),fill=(0,0,0,min(215,int((yy-560)*0.62))))
+            d.text((IH/2,690),cv[0],font=F(66),fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
+            d.text((IH/2,840),cv[1],font=F(230),fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
+            if cv[2]: d.text((IH/2,985),cv[2],font=F(58),fill=(255,225,110,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
+        elif lt<0.3: d.rectangle((0,0,IH,IH),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))
     if BW: fr.paste(crt(g,t,i),(0,IY),mask)
     else: fr.paste(g,(0,IY))
