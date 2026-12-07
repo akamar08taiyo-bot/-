@@ -67,7 +67,7 @@
     0.4
    ],
    "action": false,
-   "cap": "話すのは、この小さな機械の声。"
+   "cap": "言葉は話さない。機械の声で話す。"
   },
   {
    "img": "assets/drum/bug.png",
@@ -84,23 +84,23 @@
   {
    "card": [
     "",
-    "やがて、能義たちは追はれる身に。",
+    "第一話。能義が、警察に追はれる。",
     ""
    ],
    "dur": 1.8,
    "size": 66
   },
   {
-   "img": "assets/drum/car.png",
+   "img": "assets/drum/keikan.png",
    "dur": 3.0,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
     0.5,
-    0.45
+    0.4
    ],
    "action": false,
-   "cap": "追はれる一行を、車で救ひ出す。"
+   "cap": "警官に化けて運転。隣の警官を突き落とす。"
   },
   {
    "img": "assets/drum/dora.png",
@@ -112,10 +112,10 @@
     0.45
    ],
    "action": false,
-   "cap": "銅鑼を鳴らし、羊の群れを走らせる。"
+   "cap": "銅鑼を鳴らし、羊の群れを警察へ走らせる。"
   },
   {
-   "img": "assets/scenes/taishikan.png",
+   "img": "assets/drum/truck.png",
    "dur": 3.0,
    "z0": 1.0,
    "z1": 1.08,
@@ -124,19 +124,16 @@
     0.45
    ],
    "action": false,
-   "cap": "一行は、日本大使館へ逃げ込んだ。"
+   "cap": "一行はトラックで、大使館の門を突破。"
   },
   {
-   "img": "assets/cast/04.png",
-   "dur": 3.0,
-   "z0": 1.2,
-   "z1": 1.35,
-   "focus": [
-    0.5,
-    0.3
+   "card": [
+    "",
+    "第三話。死の砂漠を、駱駝で越える。",
+    ""
    ],
-   "action": false,
-   "cap": "脱出の車を用意したのも、この男。"
+   "dur": 1.8,
+   "size": 66
   },
   {
    "img": "assets/scenes/rakuda.png",
@@ -148,12 +145,48 @@
     0.5
    ],
    "action": false,
-   "cap": "死の砂漠も、共に越えた。"
+   "cap": "能義、香流、乃佐喜と共に砂漠へ。"
+  },
+  {
+   "img": "assets/drum/rakuda2.png",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "action": false,
+   "cap": "駱駝二頭を、連れ戻して来た。"
+  },
+  {
+   "img": "assets/drum/kokkyo.png",
+   "dur": 3.0,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "action": false,
+   "cap": "国境で、能義・香流と共に手錠をかけられる。"
+  },
+  {
+   "img": "assets/drum/kokkyo.png",
+   "dur": 3.0,
+   "z0": 1.5,
+   "z1": 1.65,
+   "focus": [
+    0.4,
+    0.12
+   ],
+   "action": false,
+   "cap": "そこへ、戦車が現れた。"
   },
   {
    "card": [
     "",
-    "そして、舞台は日本へ。",
+    "第四話。舞台は日本へ。",
     ""
    ],
    "dur": 1.8,
@@ -169,19 +202,7 @@
     0.45
    ],
    "action": false,
-   "cap": "{若美音|じゃみいん}に付き添ひ、日本へ渡る。"
-  },
-  {
-   "img": "assets/scenes/byoin.png",
-   "dur": 3.0,
-   "z0": 1.0,
-   "z1": 1.08,
-   "focus": [
-    0.5,
-    0.35
-   ],
-   "action": false,
-   "cap": "病院でも、若美音のそばに。"
+   "cap": "{若美音|じゃみいん}と一緒に、日本へ渡る。"
   },
   {
    "img": "assets/drum/radio.png",
