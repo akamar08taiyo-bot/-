@@ -7,7 +7,7 @@
    "note": "放送局・制作会社の権利と俳優の権利。許諾なしでは公開版に使えない"},
   {"name": "予告ナレーション N1〜N3", "status": "unconfirmed",
    "note": "原稿は自作。自分の声なら cleared にできる。合成音声を使う場合はそのサービスの商用・動画利用の規約を確認"},
-  {"name": "イラスト K01〜K27・K30（ChatGPT/Codexで生成）", "status": "unconfirmed",
+  {"name": "イラスト K01〜K27・K30（Codexで生成）", "status": "unconfirmed",
    "note": "作品キャラクターの二次創作。実在俳優に似せない。参考動画（Ohayo! AI Studio）の絵・構図は使わない"},
   {"name": "画面テキスト（章題・黒地の一言・VIVANT FILEロゴ）", "status": "unconfirmed",
    "note": "文言は自作。参考動画の題字・『別班 陸上幕僚監部調査部 奪還編』ロゴの文言やデザインは使わない。作品名『VIVANT』の表記は非公式ファン動画であることを概要欄に明記"},

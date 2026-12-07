@@ -9,8 +9,7 @@
   "letterbox": 0.0,
   "grain": 1.0,
   "vhs": 1.0,
-  "bpm": 120,
-  "beat_offset": 0.0,
+  "bpm": 125.3,
   "beat_division": 2,
   "style": "1990年代TVアニメの予告編。セル画・深い陰影・VHS再生の質感。速い連打と長い『ため』を交互に置く",
   "vertical": {
@@ -75,13 +74,14 @@
      "stroke": 0.05
     }
    ]
-  }
+  },
+  "beats_file": "music_beats.json"
  },
  "shots": [
   {
    "id": "K01",
    "start": 0.0,
-   "end": 3.0,
+   "end": 2.973,
    "desc": "静かな導入：主人公の目元のアップ（夜・逆光）",
    "image": "assets/images/trailer_K01.png",
    "motion": {
@@ -106,8 +106,8 @@
   },
   {
    "id": "K02",
-   "start": 3.0,
-   "end": 6.0,
+   "start": 2.973,
+   "end": 6.885,
    "desc": "主人公の横顔、窓の外に夜の街",
    "image": "assets/images/trailer_K02.png",
    "motion": {
@@ -129,8 +129,8 @@
   },
   {
    "id": "K03",
-   "start": 6.0,
-   "end": 7.5,
+   "start": 6.885,
+   "end": 7.613,
    "desc": "人物紹介1：本編の主要人物（正面・決め顔）",
    "image": "assets/images/trailer_K03.png",
    "fx": [
@@ -156,8 +156,8 @@
   },
   {
    "id": "K04",
-   "start": 7.5,
-   "end": 9.0,
+   "start": 7.613,
+   "end": 9.071,
    "desc": "人物紹介2：司令室・作戦室のモニター群",
    "image": "assets/images/trailer_K04.png",
    "motion": {
@@ -179,8 +179,8 @@
   },
   {
    "id": "K05",
-   "start": 9.0,
-   "end": 10.0,
+   "start": 9.071,
+   "end": 10.042,
    "desc": "人物紹介3：握りしめた拳のアップ",
    "image": "assets/images/trailer_K05.png",
    "fx": [
@@ -206,8 +206,8 @@
   },
   {
    "id": "K06",
-   "start": 10.0,
-   "end": 11.5,
+   "start": 10.042,
+   "end": 11.496,
    "desc": "人物紹介4：怒鳴る上司・上官",
    "image": "assets/images/trailer_K06.png",
    "motion": {
@@ -231,8 +231,8 @@
   },
   {
    "id": "K07",
-   "start": 11.5,
-   "end": 12.5,
+   "start": 11.496,
+   "end": 12.463,
    "desc": "人物紹介5：不敵に笑う敵役",
    "image": "assets/images/trailer_K07.png",
    "fx": [
@@ -258,8 +258,8 @@
   },
   {
    "id": "K08",
-   "start": 12.5,
-   "end": 14.0,
+   "start": 12.463,
+   "end": 13.91,
    "desc": "人物紹介6：ヒロイン（振り向き）",
    "image": "assets/images/trailer_K08.png",
    "motion": {
@@ -282,8 +282,8 @@
   },
   {
    "id": "K09",
-   "start": 14.0,
-   "end": 15.0,
+   "start": 13.91,
+   "end": 15.114,
    "desc": "人物紹介7：仲間たちが並ぶ",
    "image": "assets/images/trailer_K09.png",
    "motion": {
@@ -306,8 +306,8 @@
   },
   {
    "id": "K10",
-   "start": 15.0,
-   "end": 16.5,
+   "start": 15.114,
+   "end": 16.557,
    "desc": "人物紹介8：年配の大物（高笑い）",
    "image": "assets/images/trailer_K10.png",
    "motion": {
@@ -331,8 +331,8 @@
   },
   {
    "id": "K11",
-   "start": 16.5,
-   "end": 18.0,
+   "start": 16.557,
+   "end": 18,
    "desc": "人物紹介9：主人公の二面性（静と動）",
    "image": "assets/images/trailer_K11.png",
    "fx": [
@@ -357,8 +357,8 @@
   },
   {
    "id": "K12",
-   "start": 18.0,
-   "end": 20.0,
+   "start": 18,
+   "end": 19.921,
    "desc": "ギャグ転調：本編の軽い場面（花を背負った決め顔など）",
    "image": "assets/images/trailer_K12.png",
    "motion": {
@@ -381,8 +381,8 @@
   },
   {
    "id": "K13",
-   "start": 20.0,
-   "end": 22.0,
+   "start": 19.921,
+   "end": 22.078,
    "desc": "ギャグ転調2：それを見て赤面・ずっこける人物",
    "image": "assets/images/trailer_K13.png",
    "motion": {
@@ -406,8 +406,8 @@
   },
   {
    "id": "K14",
-   "start": 22.0,
-   "end": 25.0,
+   "start": 22.078,
+   "end": 24.949,
    "desc": "任務の提示：作戦図・建物の見取り図（青い線画）",
    "image": "assets/images/trailer_K14.png",
    "fx": [
@@ -433,8 +433,8 @@
   },
   {
    "id": "K15",
-   "start": 25.0,
-   "end": 27.5,
+   "start": 24.949,
+   "end": 27.576,
    "desc": "作戦会議：黒服の一団と指揮官",
    "image": "assets/images/trailer_K15.png",
    "motion": {
@@ -456,8 +456,8 @@
   },
   {
    "id": "K16",
-   "start": 27.5,
-   "end": 30.0,
+   "start": 27.576,
+   "end": 29.957,
    "desc": "出発：夜の車列・航空機",
    "image": "assets/images/trailer_K16.png",
    "motion": {
@@ -480,8 +480,8 @@
   },
   {
    "id": "K17",
-   "start": 30.0,
-   "end": 31.5,
+   "start": 29.957,
+   "end": 31.385,
    "desc": "アクション1：潜入（赤いレーザーをくぐる）",
    "image": "assets/images/trailer_K17.png",
    "fx": [
@@ -506,8 +506,8 @@
   },
   {
    "id": "K18",
-   "start": 31.5,
-   "end": 32.5,
+   "start": 31.385,
+   "end": 32.575,
    "desc": "アクション2：狙撃手の目",
    "image": "assets/images/trailer_K18.png",
    "fx": [
@@ -534,8 +534,8 @@
   },
   {
    "id": "K19",
-   "start": 32.5,
-   "end": 33.0,
+   "start": 32.575,
+   "end": 33.051,
    "desc": "アクション3：銃口の閃光",
    "image": "assets/images/trailer_K19.png",
    "fx": [
@@ -561,8 +561,8 @@
   },
   {
    "id": "K20",
-   "start": 33.0,
-   "end": 34.0,
+   "start": 33.051,
+   "end": 34.003,
    "desc": "アクション4：走る主人公（横移動）",
    "image": "assets/images/trailer_K20.png",
    "fx": [
@@ -588,8 +588,8 @@
   },
   {
    "id": "K21",
-   "start": 34.0,
-   "end": 35.5,
+   "start": 34.003,
+   "end": 35.431,
    "desc": "アクション5：爆発・車が吹き飛ぶ",
    "image": "assets/images/trailer_K21.png",
    "fx": [
@@ -617,8 +617,8 @@
   },
   {
    "id": "K22",
-   "start": 35.5,
-   "end": 36.5,
+   "start": 35.431,
+   "end": 36.382,
    "desc": "アクション6：傷ついた仲間",
    "image": "assets/images/trailer_K22.png",
    "motion": {
@@ -641,8 +641,8 @@
   },
   {
    "id": "K23",
-   "start": 36.5,
-   "end": 38.0,
+   "start": 36.382,
+   "end": 38.047,
    "desc": "アクション7：ボタンを押す指（決断の瞬間）",
    "image": "assets/images/trailer_K23.png",
    "fx": [
@@ -668,8 +668,8 @@
   },
   {
    "id": "K24",
-   "start": 38.0,
-   "end": 42.0,
+   "start": 38.047,
+   "end": 42.087,
    "desc": "ため：主人公がゆっくり顔を上げる（スロー）",
    "image": "assets/images/trailer_K24.png",
    "motion": {
@@ -696,8 +696,8 @@
   },
   {
    "id": "K25",
-   "start": 42.0,
-   "end": 44.0,
+   "start": 42.087,
+   "end": 43.989,
    "desc": "泣き・決意1：無音の中の主人公（決め台詞）",
    "image": "assets/images/trailer_K25.png",
    "fx": [
@@ -723,8 +723,8 @@
   },
   {
    "id": "K26",
-   "start": 44.0,
-   "end": 46.0,
+   "start": 43.989,
+   "end": 45.89,
    "desc": "泣き・決意2：回想（子ども時代・家族）",
    "image": "assets/images/trailer_K26.png",
    "motion": {
@@ -747,8 +747,8 @@
   },
   {
    "id": "K27",
-   "start": 46.0,
-   "end": 48.0,
+   "start": 45.89,
+   "end": 48.027,
    "desc": "泣き・決意3：砂漠に並ぶ一行の後ろ姿",
    "image": "assets/images/trailer_K27.png",
    "motion": {
@@ -772,8 +772,8 @@
   },
   {
    "id": "K28",
-   "start": 48.0,
-   "end": 50.0,
+   "start": 48.027,
+   "end": 49.928,
    "desc": "黒地に白文字の一言（自作のコピー）",
    "card": {
     "bg": [
@@ -785,8 +785,8 @@
   },
   {
    "id": "K29",
-   "start": 50.0,
-   "end": 54.0,
+   "start": 49.928,
+   "end": 53.964,
    "desc": "タイトルロゴ（自作ロゴ）",
    "card": {
     "bg": [
@@ -801,7 +801,7 @@
   },
   {
    "id": "K30",
-   "start": 54.0,
+   "start": 53.964,
    "end": 60.0,
    "desc": "おまけのオチ：本編の軽い掛け合い（最初の絵へつながる）",
    "image": "assets/images/trailer_K30.png",
@@ -827,8 +827,8 @@
  "texts": [
   {
    "text": "掟|の男",
-   "start": 1.5,
-   "end": 5.6,
+   "start": 1.491,
+   "end": 5.668,
    "vertical": true,
    "style": "chapter",
    "x": 0.18,
@@ -839,8 +839,8 @@
   },
   {
    "text": "任務|開始",
-   "start": 22.5,
-   "end": 25.0,
+   "start": 22.557,
+   "end": 24.949,
    "vertical": true,
    "style": "chapter",
    "x": 0.84,
@@ -851,8 +851,8 @@
   },
   {
    "text": "最後の|一手",
-   "start": 38.5,
-   "end": 41.8,
+   "start": 38.523,
+   "end": 41.85,
    "vertical": true,
    "style": "chapter",
    "x": 0.16,
@@ -863,8 +863,8 @@
   },
   {
    "text": "帰る場所は、ひとつ。",
-   "start": 48.2,
-   "end": 49.9,
+   "start": 48.265,
+   "end": 49.928,
    "style": "card",
    "x": 0.5,
    "y": 0.5,
@@ -875,8 +875,8 @@
   },
   {
    "text": "VIVANT FILE",
-   "start": 50.0,
-   "end": 53.9,
+   "start": 49.928,
+   "end": 53.964,
    "x": 0.5,
    "y": 0.42,
    "size": 0.17,
@@ -892,8 +892,8 @@
   },
   {
    "text": "○○編",
-   "start": 50.3,
-   "end": 53.9,
+   "start": 50.402,
+   "end": 53.964,
    "style": "chapter",
    "x": 0.5,
    "y": 0.66,
@@ -906,62 +906,18 @@
   "bgm": [
    {
     "id": "B1",
-    "track": "イントロ：静かなピアノ／弦（自作・または権利確認済みの曲）",
-    "file": null,
+    "track": "Suno『VIVANT FILE Trailer Theme』テイク1（オリジナル曲・D短調・125BPM）",
+    "file": "assets/music/trailer_theme_take1.wav",
+    "suno_id": "918c99a6-4a6e-4889-bc6a-82b85e2f9b8f",
     "start": 0.0,
-    "end": 6.3,
-    "offset": 0,
-    "gain_db": -4,
-    "fade_in": 1.0,
-    "fade_out": 0.3,
-    "temp_intensity": [
-     0.15,
-     0.35
-    ]
-   },
-   {
-    "id": "B2",
-    "track": "メインテーマ（人物紹介の連打を乗せる。拍に合わせてカット替え）",
-    "file": null,
-    "start": 6.0,
-    "end": 18.0,
+    "end": 60.0,
     "offset": 0,
     "gain_db": 0,
-    "fade_in": 0.3,
-    "fade_out": 0.1,
+    "fade_in": 0.05,
+    "fade_out": 3.0,
     "temp_intensity": [
-     0.6,
-     0.85
-    ]
-   },
-   {
-    "id": "B3",
-    "track": "緊迫・アクション曲（40秒付近が盛り上がりの頂点）",
-    "file": null,
-    "start": 22.0,
-    "end": 42.0,
-    "offset": 0,
-    "gain_db": 0.5,
-    "fade_in": 0.2,
-    "fade_out": 0.1,
-    "temp_intensity": [
-     0.5,
+     0.4,
      1.0
-    ]
-   },
-   {
-    "id": "B4",
-    "track": "泣き・余韻（ピアノと弦。ロゴで一度だけ大きく鳴らす）",
-    "file": null,
-    "start": 43.4,
-    "end": 50.3,
-    "offset": 0,
-    "gain_db": -1,
-    "fade_in": 1.0,
-    "fade_out": 0.3,
-    "temp_intensity": [
-     0.3,
-     0.6
     ]
    }
   ],
@@ -971,7 +927,7 @@
     "speaker": "主人公（編ごとに本編で照合）",
     "line_id": null,
     "file": null,
-    "start": 1.0,
+    "start": 0.996,
     "dur": 1.8,
     "search_hint": "静かな独り言・決意を感じる短い一言"
    },
@@ -980,7 +936,7 @@
     "speaker": "敵役または上官（編ごとに本編で照合）",
     "line_id": null,
     "file": null,
-    "start": 12.6,
+    "start": 12.705,
     "dur": 1.3,
     "search_hint": "人物紹介中の短い叫び・一言（1.5秒以内）"
    },
@@ -989,7 +945,7 @@
     "speaker": "ギャグ担当（編ごとに本編で照合）",
     "line_id": null,
     "file": null,
-    "start": 18.4,
+    "start": 18.48,
     "dur": 1.4,
     "search_hint": "音楽が止まった瞬間に入る軽い一言"
    },
@@ -998,7 +954,7 @@
     "speaker": "主人公（決め台詞）",
     "line_id": null,
     "file": null,
-    "start": 42.3,
+    "start": 42.325,
     "dur": 1.6,
     "search_hint": "無音の中で言う決め台詞。BGMは止めたまま"
    },
@@ -1007,7 +963,7 @@
     "speaker": "おまけの掛け合い",
     "line_id": null,
     "file": null,
-    "start": 55.0,
+    "start": 54.913,
     "dur": 2.4,
     "search_hint": "最後のオチ。冒頭の絵に戻りたくなる一言"
    }
@@ -1017,7 +973,7 @@
     "id": "N1",
     "speaker": "予告ナレーション（自作原稿）",
     "file": null,
-    "start": 6.6,
+    "start": 7.37,
     "dur": 3.0,
     "search_hint": "例『その男には、誰にも言えない顔がある――』"
    },
@@ -1025,7 +981,7 @@
     "id": "N2",
     "speaker": "予告ナレーション（自作原稿）",
     "file": null,
-    "start": 26.0,
+    "start": 25.905,
     "dur": 3.2,
     "search_hint": "例『奪われたものを取り戻すため、いま動き出す』"
    },
@@ -1033,7 +989,7 @@
     "id": "N3",
     "speaker": "予告ナレーション（自作原稿）",
     "file": null,
-    "start": 51.0,
+    "start": 51.115,
     "dur": 2.4,
     "search_hint": "タイトルコール『VIVANT FILE、○○編』"
    }
@@ -1050,7 +1006,7 @@
    {
     "synth": "heartbeat",
     "start": 0.0,
-    "dur": 6.0,
+    "dur": 6.9,
     "gain_db": -12,
     "params": {
      "bpm": 60
@@ -1059,116 +1015,116 @@
    },
    {
     "synth": "whoosh",
-    "start": 1.25,
+    "start": 1.243,
     "dur": 0.8,
     "gain_db": -10
    },
    {
     "synth": "hit",
-    "start": 6.0,
+    "start": 6.885,
     "dur": 2.0,
     "gain_db": -6
    },
    {
     "synth": "impact",
-    "start": 9.0,
+    "start": 9.071,
     "dur": 1.0,
     "gain_db": -16
    },
    {
     "synth": "impact",
-    "start": 11.5,
+    "start": 11.496,
     "dur": 1.0,
     "gain_db": -16
    },
    {
     "synth": "impact",
-    "start": 16.5,
+    "start": 16.557,
     "dur": 1.0,
     "gain_db": -16
    },
    {
     "synth": "impact",
-    "start": 18.0,
+    "start": 18,
     "dur": 0.8,
     "gain_db": -14
    },
    {
     "synth": "whoosh",
-    "start": 22.1,
+    "start": 22.078,
     "dur": 0.8,
     "gain_db": -10
    },
    {
     "synth": "impact",
-    "start": 30.0,
+    "start": 29.957,
     "dur": 1.0,
     "gain_db": -14
    },
    {
     "synth": "impact",
-    "start": 31.5,
+    "start": 31.385,
     "dur": 1.0,
     "gain_db": -14
    },
    {
     "synth": "impact",
-    "start": 32.5,
+    "start": 32.575,
     "dur": 0.6,
     "gain_db": -12
    },
    {
     "synth": "impact",
-    "start": 33.0,
+    "start": 33.051,
     "dur": 1.0,
     "gain_db": -14
    },
    {
     "synth": "sub_boom",
-    "start": 34.0,
+    "start": 34.003,
     "dur": 2.0,
     "gain_db": -6
    },
    {
     "synth": "impact",
-    "start": 36.5,
+    "start": 36.382,
     "dur": 1.0,
     "gain_db": -14
    },
    {
     "synth": "whoosh",
-    "start": 38.2,
+    "start": 38.285,
     "dur": 0.8,
     "gain_db": -11
    },
    {
     "synth": "riser",
-    "start": 38.5,
+    "start": 38.523,
     "dur": 3.5,
     "gain_db": -14,
     "fade_out": 0.05
    },
    {
     "synth": "sub_boom",
-    "start": 42.0,
+    "start": 42.087,
     "dur": 2.5,
     "gain_db": -5
    },
    {
     "synth": "hit",
-    "start": 50.0,
+    "start": 49.928,
     "dur": 2.5,
     "gain_db": -3
    },
    {
     "synth": "sub_boom",
-    "start": 50.0,
+    "start": 49.928,
     "dur": 3.0,
     "gain_db": -6
    },
    {
     "synth": "impact",
-    "start": 54.0,
+    "start": 53.964,
     "dur": 0.8,
     "gain_db": -18
    }
@@ -1185,8 +1141,8 @@
  },
  "silences": [
   {
-   "start": 18.0,
-   "end": 22.0,
+   "start": 18,
+   "end": 22.078,
    "keep": [
     "dialogue",
     "narration",
@@ -1196,8 +1152,8 @@
    "fade": 0.08
   },
   {
-   "start": 42.0,
-   "end": 43.4,
+   "start": 42.087,
+   "end": 43.514,
    "keep": [
     "dialogue",
     "sfx",

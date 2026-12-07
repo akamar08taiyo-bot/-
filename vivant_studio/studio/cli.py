@@ -68,6 +68,7 @@ def cmd_analyze(a):
 def cmd_render(a):
     ep = (ROOT / a.episode) if not Path(a.episode).is_absolute() else Path(a.episode)
     tl = json.loads((ep / "timeline.json").read_text(encoding="utf-8"))
+    tl["_episode"] = ep.name
     rights = json.loads((ep / "rights.json").read_text(encoding="utf-8")) if (ep / "rights.json").exists() else {}
     preview = not a.final
     if a.draft:  # 構成確認用の半解像度（約4倍速）

@@ -103,14 +103,25 @@ def check(tl: dict, audio_result: dict | None, video_result: dict | None, rights
 
     # ---- 曲の拍とカット替えのずれ（meta.bpm がある場合） ----
     bpm = meta.get("bpm")
+    beats = None
+    if meta.get("beats_file"):  # 実際の曲のビート位置（テンポの揺れも含む）で判定
+        bf = Path(meta["beats_file"])
+        for cand in (bf, ROOT / bf, ROOT / "episodes" / tl.get("_episode", "") / bf):
+            if cand.exists():
+                bt = json.loads(cand.read_text())["beats"]
+                beats = sorted(bt + [(a + b) / 2 for a, b in zip(bt, bt[1:])])
+                break
     if bpm:
         beat = 60.0 / bpm
         off = meta.get("beat_offset", 0.0)
         grid = beat / meta.get("beat_division", 2)  # 既定は半拍まで許容
         off_beat = []
         for s in shots[1:]:
-            d = (s["start"] - off) / grid
-            err = abs(d - round(d)) * grid
+            if beats:
+                err = min(abs(s["start"] - b) for b in beats)
+            else:
+                d = (s["start"] - off) / grid
+                err = abs(d - round(d)) * grid
             if err > 0.06:
                 off_beat.append(f"{s['id']}({s['start']:.2f}s, {err * 1000:.0f}ms)")
         if off_beat:
