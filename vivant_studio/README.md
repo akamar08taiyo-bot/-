@@ -22,6 +22,7 @@ cd vivant_studio
 python3 -m studio.cli seed                   # 人物・BGMカタログ投入
 python3 -m studio.cli render episodes/kaoru --draft   # 半解像度で構成確認（約1分）
 python3 -m studio.cli render episodes/kaoru           # フル解像度プレビュー
+python3 -m studio.cli render episodes/trailer_template --draft --layout both   # 予告編テンプレ（16:9＋縦版）
 ```
 出力：`out/kaoru/<日時>/` に `preview.mp4`、`audio/stem_{bgm,dialogue,narration,sfx,ambience}.wav`（単体ファイル）、`mix_final.wav`（合成済み）、`qc_report.md`、使用した `timeline.json`。
 

@@ -73,6 +73,8 @@ def check(tl: dict, audio_result: dict | None, video_result: dict | None, rights
         ref_hashes = json.loads(rh.read_text())
     for s in shots:
         img = s.get("image")
+        if s.get("card") is not None or not img:  # 文字だけのカットは画像チェック対象外
+            continue
         if img in seen_img and not s.get("allow_reuse"):
             crit.append(f"同じ画像の再使用: {s['id']} と {seen_img[img]}（{img}）")
         seen_img.setdefault(img, s["id"])
@@ -98,6 +100,26 @@ def check(tl: dict, audio_result: dict | None, video_result: dict | None, rights
         for b in BANNED_TEXT:
             if b in tx["text"]:
                 crit.append(f"表示禁止の文字『{b}』: {tx['text']}")
+
+    # ---- 曲の拍とカット替えのずれ（meta.bpm がある場合） ----
+    bpm = meta.get("bpm")
+    if bpm:
+        beat = 60.0 / bpm
+        off = meta.get("beat_offset", 0.0)
+        grid = beat / meta.get("beat_division", 2)  # 既定は半拍まで許容
+        off_beat = []
+        for s in shots[1:]:
+            d = (s["start"] - off) / grid
+            err = abs(d - round(d)) * grid
+            if err > 0.06:
+                off_beat.append(f"{s['id']}({s['start']:.2f}s, {err * 1000:.0f}ms)")
+        if off_beat:
+            warn.append(f"拍から外れたカット替え {len(off_beat)}件（{bpm}BPM・半拍基準）: " + ", ".join(off_beat[:8]))
+        else:
+            info.append(f"カット替えはすべて {bpm}BPM の半拍に一致")
+    for tx in tl.get("texts", []):
+        if tx.get("style") == "chapter" and tx["end"] - tx["start"] < 1.0:
+            warn.append(f"章題『{tx['text']}』の表示が {tx['end'] - tx['start']:.1f}秒（1秒未満は読めない）")
 
     # ---- セリフ・BGM 構成 ----
     used = {}

@@ -160,6 +160,45 @@ def reverb(x: np.ndarray, rt60: float = 1.2, wet: float = 0.3) -> np.ndarray:
     return out.astype(np.float32)
 
 
+def whoosh(dur: float = 0.8) -> np.ndarray:
+    """風切り音（章題の文字が入る瞬間・速いカット替え）. 中央で最大になり左右に流れる."""
+    n = int(dur * SR)
+    tt = np.linspace(0, 1, n)
+    out = np.zeros(n)
+    L = n // 8
+    x = rng.standard_normal(n)
+    win = np.hanning(L * 2)
+    for i in range(8):
+        st = max(0, i * L - L // 2)
+        seg = x[st:st + L * 2]
+        c = 500 + 3500 * np.sin(np.pi * (i / 8))
+        b = _fft_band(seg, c * 0.5, c * 1.6) * win[: len(seg)]
+        out[st:st + len(b)] += b
+    env = np.sin(np.pi * tt) ** 2
+    y = _norm(out * env, -4)
+    pan = np.clip(tt, 0, 1)
+    return np.stack([y * (1 - 0.6 * pan), y * (0.4 + 0.6 * pan)], 1).astype(np.float32)
+
+
+def hit(dur: float = 2.0) -> np.ndarray:
+    """オーケストラ・ヒット風の一撃（ロゴ・決めのカット）. 低音＋金属的な倍音＋残響."""
+    tt = _t(dur)
+    x = np.zeros(len(tt))
+    for f, a in ((55, 1.0), (110, 0.6), (165, 0.35), (220, 0.3), (330, 0.2), (440, 0.15), (659, 0.1)):
+        x += np.sin(2 * np.pi * f * tt + rng.uniform(0, 6.28)) * a
+    x *= np.exp(-tt * 3.2)
+    x += _fft_band(rng.standard_normal(len(tt)), 200, 6000) * np.exp(-tt * 18) * 0.5
+    st = reverb(_stereo(_norm(x, -3), width=0.8), rt60=1.8, wet=0.3)
+    return _norm(st, -2).astype(np.float32)
+
+
+def tape_hiss(dur: float = 10.0) -> np.ndarray:
+    """VHSテープのヒスノイズ（ごく小さく敷いて90年代の録画感を出す）."""
+    n = int(dur * SR)
+    x = _fft_band(rng.standard_normal(n), 3000, 12000)
+    return _stereo(_norm(x, -30), width=1.0)
+
+
 GENERATORS = {
     "heartbeat": heartbeat,
     "sub_boom": sub_boom,
@@ -168,6 +207,9 @@ GENERATORS = {
     "room_tone": room_tone,
     "desert_wind": desert_wind,
     "theater_murmur": theater_murmur,
+    "whoosh": whoosh,
+    "hit": hit,
+    "tape_hiss": tape_hiss,
 }
 
 

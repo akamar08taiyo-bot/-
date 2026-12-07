@@ -8,6 +8,7 @@
   python -m studio.cli search --speaker 柚木 --keyword 医者
   python -m studio.cli analyze-bgm FILE             盛り上がり位置の推定
   python -m studio.cli render episodes/kaoru        音響→映像→検品を一括（--final で仮素材禁止 / --draft で半解像度）
+  python -m studio.cli render episodes/trailer_template --layout both   予告編テンプレ：16:9と縦版を同時に書き出し
   python -m studio.cli ref-hash 参考動画.mp4         参考動画のフレームを登録（同一素材の使用をQCで検出）
 """
 from __future__ import annotations
@@ -78,8 +79,15 @@ def cmd_render(a):
     t0 = time.time()
     ar = mixer.render_audio(tl, out / "audio", preview=preview)
     print(f"音響完了 {time.time() - t0:.0f}s  {ar['loudness']}")
-    vr = video.render_video(tl, out / ("preview.mp4" if preview else "final.mp4"), Path(ar["mix"]), preview)
-    print(f"映像完了 {time.time() - t0:.0f}s")
+    layouts = ["wide", "vertical"] if a.layout == "both" else [a.layout]
+    if "vertical" in layouts and not tl["meta"].get("vertical"):
+        raise SystemExit("縦版の設定（meta.vertical）が timeline.json にありません")
+    vr = None
+    for lay in layouts:
+        name = ("preview" if preview else "final") + ("" if lay == "wide" else "_vertical") + ".mp4"
+        r = video.render_video(tl, out / name, Path(ar["mix"]), preview, layout=lay)
+        vr = vr or r
+        print(f"映像完了（{lay}） {time.time() - t0:.0f}s → {name}")
     rep = qc.check(tl, ar, vr, rights)
     (out / "qc_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
     (out / "qc_report.md").write_text(qc.to_markdown(rep, tl["meta"]["title"]))
@@ -125,6 +133,8 @@ def main(argv=None):
     s = sp.add_parser("analyze-bgm"); s.add_argument("file"); s.set_defaults(f=cmd_analyze)
     s = sp.add_parser("render"); s.add_argument("episode"); s.add_argument("--final", action="store_true")
     s.add_argument("--draft", action="store_true", help="半解像度で高速プレビュー")
+    s.add_argument("--layout", choices=["wide", "vertical", "both"], default="wide",
+                   help="wide=16:9 / vertical=9:16の帯テンプレ / both=両方")
     s.set_defaults(f=cmd_render)
     s = sp.add_parser("ref-hash"); s.add_argument("video"); s.set_defaults(f=cmd_refhash)
     a = p.parse_args(argv)
