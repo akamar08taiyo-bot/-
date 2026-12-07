@@ -187,7 +187,7 @@ function yukuhashiSheet(job: Job, s: Settings, date: string): XSheet {
       if (l.memo) {
         // 明細の下の介護保険の内訳（careLines.ts）：改修内容〜内容の3つの欄を結合して1行の文字。利用者負担は赤字（印刷と同じ）
         const m = fit(l.memo.text, YK.A + YK.B + YK.C, YK_ROW, 10);
-        b.put(r, 0, m.v, {...m.st, h: 'left', ...(l.memo.red ? {color: CARE_RED_XLSX} : {})}, edges(`ml${bottom}`, true), 1, 3);
+        b.put(r, 0, m.v, {...m.st, h: 'left', ...(l.memo.red ? {color: CARE_RED_XLSX} : {}), ...(l.memo.bold ? {bold: true} : {})}, edges(`ml${bottom}`, true), 1, 3);
         ['nr', 'nl', '', 'mr', 'nr', 'nl', '', 'mr', 'mr', 'mr'].forEach((cls, c) => put(c + 3, null, cls));
         continue;
       }
@@ -345,7 +345,7 @@ function kouikiSheet(job: Job, s: Settings): XSheet {
       if (l.memo) {
         // 明細の下の介護保険の内訳（careLines.ts）：改修箇所〜部材・仕様の4つの欄を結合して1行の文字。利用者負担は赤字（印刷と同じ）
         const m = fit(l.memo.text, KK.A + KK.B + KK.C + KK.D, height, 11);
-        b.put(r, 0, m.v, {font: MINCHO, ...m.st, h: 'left', ...(l.memo.red ? {color: CARE_RED_XLSX} : {})}, edges(`ml mr${bottom}`, true), 1, 4);
+        b.put(r, 0, m.v, {font: MINCHO, ...m.st, h: 'left', ...(l.memo.red ? {color: CARE_RED_XLSX} : {}), ...(l.memo.bold ? {bold: true} : {})}, edges(`ml mr${bottom}`, true), 1, 4);
         ['gap', 'ml', '', '', 'mr', 'gap', 'ml', '', 'ml', '', '', 'mr', 'ml', 'mr'].forEach((cls, c) => put(c + 4, null, cls));
         return;
       }

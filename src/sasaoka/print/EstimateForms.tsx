@@ -345,7 +345,7 @@ function YkLine({line: l, gap, bottom, editable, sheet}: {line: FormLine | undef
     const f = fitted(l.memo.text, YK.A + YK.B + YK.C, YK_ROW, 10);
     return (
       <tr className="g" style={{height: `${YK_ROW}mm`}} data-care="">
-        <td colSpan={3} className={`ml${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {})}} {...ed(editable && sheet !== null, 'care')}>
+        <td colSpan={3} className={`ml${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {}), ...(l.memo.bold ? {fontWeight: 700} : {})}} {...ed(editable && sheet !== null, 'care')}>
           {f.body}
         </td>
         {['nr', 'nl', '', 'mr', 'nr', 'nl', '', 'mr', 'mr', 'mr'].map((c, i) => (
@@ -607,7 +607,7 @@ function KkLine({
     const f = fitted(l.memo.text, KK.A + KK.B + KK.C + KK.D, height, 11);
     return (
       <tr className="g" style={{height: `${height}mm`}} data-care="">
-        <td colSpan={4} className={`ml mr${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {})}} {...ed(editable && sheet !== null, 'care')}>
+        <td colSpan={4} className={`ml mr${bottom}`} style={{...f.style, ...(l.memo.red ? {color: CARE_RED} : {}), ...(l.memo.bold ? {fontWeight: 700} : {})}} {...ed(editable && sheet !== null, 'care')}>
           {f.body}
         </td>
         {['gap', 'ml', '', '', 'mr', 'gap', 'ml', '', 'ml', '', '', 'mr', 'ml', 'mr'].map((c, i) => (

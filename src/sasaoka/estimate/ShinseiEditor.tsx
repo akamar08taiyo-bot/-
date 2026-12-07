@@ -526,7 +526,7 @@ export function ShinseiEditor({
         return (
           <>
             <RemainingInput info={info} setInfo={setInfo} />
-            <Note>{info.remaining != null ? '介護保険の対象はこの金額まで（見積書の自己負担に入ります）' : '任意：前に住宅改修を使った方だけ入れます（空欄は20万円）'}</Note>
+            {info.remaining != null && <Note>介護保険の対象はこの金額まで（見積書の自己負担に入ります）</Note>}
           </>
         );
       case 'renovated':
@@ -879,6 +879,18 @@ export function BurdenPicker({info, setInfo}: {info: ShinseiInfo; setInfo: (patc
  * ユーザーの指示「残額設定をできるようにする。1割、2割、３割、自己負担が変わってくるため、見積もりに記載」（2026-12-07）
  */
 export function RemainingInput({info, setInfo}: {info: ShinseiInfo; setInfo: (patch: Partial<ShinseiInfo>) => void}) {
+  // ふだんは閉じておき、20万円（限度額）と出すだけ。「変更」を押すと入れる欄が開く（ユーザーの指示「基本は閉じておき、２０００００円をいれておく」2026-12-07）。
+  // 残額を入れてある様邸は開いたまま
+  const [open, setOpen] = useState(info.remaining != null);
+  if (info.remaining == null && !open)
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span className="tabular-nums text-slate-700">{yen(HOUSING_LIMIT)}円</span>
+        <Btn small color="white" onClick={() => setOpen(true)} aria-label="住宅改修費の残額を変更">
+          変更
+        </Btn>
+      </span>
+    );
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap">
       <TextInput
@@ -891,9 +903,20 @@ export function RemainingInput({info, setInfo}: {info: ShinseiInfo; setInfo: (pa
         inputMode="numeric"
         className="w-28 text-right tabular-nums"
         aria-label="住宅改修費の残額"
+        autoFocus={open}
         data-nav
       />
       円
+      <Btn
+        small
+        color="white"
+        onClick={() => {
+          setInfo({remaining: null});
+          setOpen(false);
+        }}
+      >
+        20万円にもどす
+      </Btn>
     </span>
   );
 }

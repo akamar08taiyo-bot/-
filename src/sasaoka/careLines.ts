@@ -24,7 +24,7 @@ export const showsCareLines = (job: Pick<Job, 'showSelfPay'>) => job.showSelfPay
 /** 利用者負担の行（見積書では赤字。見積書の上の「自己負担額を表示」の横にも出す） */
 export const userBurdenLine = (ratio: number, amount: number) => `利用者負担（${ratio}割）　${yen(amount)}円`;
 
-export type CareLines = {lines: string[]; red: number; user: number | null; pay: number};
+export type CareLines = {lines: string[]; red: number; user: number | null; pay: number; reds: number[]};
 
 /**
  * 介護保険の内訳の行。red は赤字にする行（利用者負担）の番号（なければ -1）、pay はお客様のご負担額（合計）の行の番号（赤字。なければ -1）、user は利用者負担の金額（負担割合を選んでいなければ null）。
@@ -47,7 +47,7 @@ export function careAmounts(job: CareJob, s: EstimateSettings) {
 
 export function careLines(job: CareJob, s: EstimateSettings): CareLines {
   const {t, ratio, covered, share} = careAmounts(job, s);
-  if (t.target.total <= 0) return {lines: [], red: -1, user: null, pay: -1};
+  if (t.target.total <= 0) return {lines: [], red: -1, user: null, pay: -1, reds: []};
   const si = job.shinsei ?? NO_SHINSEI;
   const pay = job.uriage?.billing === 'reimbursement' ? '償還払い' : '受領委任払い';
   // 残額を入れてあるとき（前に住宅改修を使った方）は、残額の行を書き、超えた分は「残額を超えた分」と書く
@@ -63,6 +63,9 @@ export function careLines(job: CareJob, s: EstimateSettings): CareLines {
     }
     lines.push(`保険者負担（${10 - ratio}割）　${yen(covered - share)}円`);
   }
+  const extra: number[] = []; // 負担割合の分のほかにお客様が払う行（超えた分・対象外）
+  if (t.target.total > covered) extra.push(lines.length);
+  if (t.all.total > t.target.total) extra.push(lines.length + (t.target.total > covered ? 1 : 0));
   if (t.target.total > covered) lines.push(`${left ? '残額' : '限度額'}を超えた分　${yen(t.target.total - covered)}円`);
   if (t.all.total > t.target.total) lines.push(`介護保険の対象外　${yen(t.all.total - t.target.total)}円`);
   // お客様が払う合計（負担割合の分＋限度額・残額を超えた分＋介護保険の対象外）：負担割合の分のほかに払うものがあるときだけ、赤字で1行
@@ -70,18 +73,22 @@ export function careLines(job: CareJob, s: EstimateSettings): CareLines {
   const over = t.target.total - covered;
   const out = t.all.total - t.target.total;
   let total = -1;
+  const reds = red >= 0 ? [red] : [];
   if (ratio && over + out > 0) {
     const mine = si.welfare ? 0 : share;
     const parts = [...(mine ? [`${ratio}割負担分`] : []), ...(over > 0 ? ['超過分'] : []), ...(out > 0 ? ['対象外'] : [])];
     total = lines.length;
+    // 合計を書くときは、足したもの（負担割合の分・超えた分・対象外）も赤字、合計は赤の太字
+    // （ユーザーの指示「１割分と超えた分を赤字、総合計を赤字の太字にする」2026-12-07）
+    reds.push(...extra, total);
     lines.push(`お客様のご負担額　${yen(mine + over + out)}円（${parts.join('＋')}）`);
   }
   if (pay === '償還払い') lines.push(`いったんお支払いいただく金額　${yen(t.all.total)}円`, ...(ratio ? [`（あとで保険者から ${yen(covered - share)}円が払い戻されます）`] : []));
-  return {lines, red, user: ratio ? (si.welfare ? 0 : share) : null, pay: total};
+  return {lines, red, user: ratio ? (si.welfare ? 0 : share) : null, pay: total, reds};
 }
 
 /** 内訳の1行（見積書の明細の行の形。memo の行は文字だけを左の欄に書く） */
-function memoLine(text: string, red: boolean): FormLine {
+function memoLine(text: string, red: boolean, bold = false): FormLine {
   return {
     place: -1, // 箇所の行とは別のまとまり（paginate で同じページに入れる）
     placeId: '',
@@ -110,7 +117,7 @@ function memoLine(text: string, red: boolean): FormLine {
     note: null,
     manualAmount: false,
     blank: true,
-    memo: {text, red},
+    memo: {text, red, ...(bold ? {bold} : {})},
   };
 }
 
@@ -125,5 +132,5 @@ export function withCareLines(lines: FormLine[], job: Parameters<typeof careLine
   const pages = paginate(lines, perPage);
   const free = perPage - TOTAL_ROWS - pages[pages.length - 1].length;
   const gap = lines.length > 0 && free >= care.lines.length + 1 ? [memoLine('', false)] : [];
-  return [...lines, ...gap, ...care.lines.map((text, i) => memoLine(text, i === care.red || i === care.pay))];
+  return [...lines, ...gap, ...care.lines.map((text, i) => memoLine(text, care.reds.includes(i), i === care.pay))];
 }

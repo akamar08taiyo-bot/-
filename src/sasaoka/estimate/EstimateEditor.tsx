@@ -347,7 +347,7 @@ export function EstimateEditor({
               自己負担額を表示
             </label>
             {showsCareLines(job) && (care.pay >= 0 || care.red >= 0) && (
-              <span className="tabular-nums" style={{color: CARE_RED}}>
+              <span className="tabular-nums" style={{color: CARE_RED, ...(care.pay >= 0 ? {fontWeight: 700} : {})}}>
                 {care.lines[care.pay >= 0 ? care.pay : care.red]}
               </span>
             )}

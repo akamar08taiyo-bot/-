@@ -164,6 +164,11 @@ test('住宅改修費の残額：入れた残額まで介護保険の対象（�
   // お客様が払う合計（1割負担分＋超過分）を赤字で1行（ユーザーの指示「利用者の負担額がしっかりとわかるようにする　1割負担分+超過分」2026-12-07）
   assert.equal(c.lines[c.pay], `お客様のご負担額　${(5000 + t.target.total - 50000).toLocaleString('en-US')}円（1割負担分＋超過分）`);
   assert.equal(c.pay, c.lines.length - 1);
+  // 合計を書くときは、1割分と超えた分も赤字・合計は赤の太字（ユーザーの指示 2026-12-07）
+  assert.deepEqual(c.reds, [3, c.lines.findIndex((l) => l.startsWith('残額を超えた分')), c.pay]);
+  const memos = withCareLines([], mk('1', 50000), S, 18).filter((l) => l.memo);
+  assert.deepEqual(memos.filter((l) => l.memo!.bold).map((l) => l.memo!.text), [c.lines[c.pay]]);
+  assert.equal(memos.filter((l) => l.memo!.red).length, 3);
   assert.equal(careLines(job({burden: '1'}), S).pay, -1); // 負担割合の分だけのときは書かない（利用者負担の行と同じ金額）
   const w = careLines(job({burden: '1', remaining: 50000, welfare: true}, {places: [place('浴室', [mat('見本のユニットバス', 300000)])]}), S);
   assert.match(w.lines[w.pay], /円（超過分）$/); // 生活保護は超過分だけ
