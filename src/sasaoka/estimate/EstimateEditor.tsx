@@ -78,12 +78,11 @@ export function EstimateEditor({
   const importInput = useRef<HTMLInputElement>(null);
   const [readingEstimate, setReadingEstimate] = useState(false);
   const [estimateImport, setEstimateImport] = useState<ReadDoc | null>(null);
-  // 同じファイルを、ほかの様邸に取り込んであるときだけ止める（二重の登録を防ぐ）。この様邸には何度でも取り込める：
-  // 取り込みは上書きなので、明細を消して（全て削除・白紙に戻す）もう一度取り込めば、一から入る
-  // （ユーザーの指摘「自ら削除して、再度見積もりを添付するときは、一から添付できるようにする。全て削除しても添付できない」2026-12-07。
-  // 前はこの様邸に取り込んだファイルも「取り込み済み」で止めていた）
-  const alreadyImported = (jobs: Job[], doc: ReadDoc) =>
-    jobs.some((j) => j.id !== job.id && !j.trashedAt && j.imported?.some((d) => d.hash === doc.hash));
+  // 同じファイルでも止めない（知らせるだけ）。取り込みは上書きなので、この様邸に前に取り込んだファイルも、ほかの様邸（複製のもと・明細を消した様邸）に
+  // 取り込んだファイルも、もう一度取り込める（ユーザーの指摘「自ら削除して、再度見積もりを添付するときは、一から添付できるようにする。全て削除しても
+  // 添付できない」「一度削除してしまったため、2回目に申請書を作成しようとすると、見積もりの添付ができないので、できるようにする」2026-12-07。
+  // 前は「取り込み済み」で止めていた）。ほかの様邸に取り込んであるときは、その様邸の名前を出す
+  const importedElsewhere = (jobs: Job[], doc: ReadDoc) => jobs.find((j) => j.id !== job.id && !j.trashedAt && j.imported?.some((d) => d.hash === doc.hash));
 
   const readEstimateFile = async (file: File) => {
     setReadingEstimate(true);
@@ -116,10 +115,9 @@ export function EstimateEditor({
   };
 
   const importIntoEstimate = () => {
-    if (!canImport || !estimateImport || alreadyImported(data.jobs, estimateImport)) return;
+    if (!canImport || !estimateImport) return;
     const d = estimateImport;
     update('jobs', (jobs) => {
-      if (alreadyImported(jobs, d)) return jobs;
       // 今の明細に足すのではなく、取り込んだ見積書に置きかえる（上書き。ユーザーの指示「見積もりを貼り付けた場合に、もともとある内容がのこっている。
       // 上書きする形にする」2026-12-01。replaceEstimate）。申請書の箇所・写真・寸法は残る
       // 前に同じファイルを取り込んだ目印は外してから（目印が2つにならないように）
@@ -455,7 +453,7 @@ export function EstimateEditor({
           footer={
             <>
               <Btn color="white" onClick={() => setEstimateImport(null)}>キャンセル</Btn>
-              <Btn color="emerald" onClick={importIntoEstimate} disabled={alreadyImported(data.jobs, estimateImport)}>この見積書に取り込む</Btn>
+              <Btn color="emerald" onClick={importIntoEstimate}>この見積書に取り込む</Btn>
             </>
           }
         >
@@ -467,7 +465,7 @@ export function EstimateEditor({
             {job.customer.trim() && compactName(job.customer) !== compactName(estimateImport.name) && (
               <p className="font-bold text-amber-800">ファイルのお客様名は、現在の「{job.customer}」と異なります。取り込み先を確認してください。</p>
             )}
-            {alreadyImported(data.jobs, estimateImport) && <p className="font-bold">このファイルは、ほかの様邸に取り込み済みです。</p>}
+            {importedElsewhere(data.jobs, estimateImport) && <p>このファイルは「{jobName(importedElsewhere(data.jobs, estimateImport)!)}」にも取り込んであります（この様邸にも取り込めます）。</p>}
           </div>
         </Modal>
       )}

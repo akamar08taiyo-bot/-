@@ -138,6 +138,19 @@ assert.deepEqual(await names(), ['①玄関', '②トイレ']);
 assert.match(await sheet.innerText(), /ブラケット/);
 log('白紙に戻す → 同じ見積書をもう一度取り込める OK');
 
+// 複製した様邸（もとの様邸に取り込んだファイルの目印も写る）でも、白紙に戻してから同じ見積書を取り込める
+// （ユーザーの指摘「一度削除してしまったため、2回目に申請書を作成しようとすると、見積もりの添付ができないので、できるようにする」2026-12-07。前は「取り込み済み」で止めた）
+await page.getByRole('button', {name: /^その他/}).click();
+await page.getByRole('button', {name: /複製/}).click();
+await page.getByRole('heading', {name: /コピー/}).first().waitFor();
+await page.getByRole('button', {name: '白紙に戻す', exact: true}).click();
+await page.getByText('見積書を白紙に戻しました').first().waitFor();
+assert.deepEqual(await names(), []);
+const copy = await importFile(fileA);
+assert.match(copy, /にも取り込んであります/);
+assert.deepEqual(await names(), ['①玄関', '②トイレ']);
+log('複製した様邸でも、同じ見積書を取り込める OK');
+
 console.log('\nERRORS:', errors.length ? errors : 'なし');
 await browser.close();
 if (errors.length) process.exit(1);

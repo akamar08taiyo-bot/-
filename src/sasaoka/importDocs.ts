@@ -782,7 +782,9 @@ export function planImport(docs: ReadDoc[], jobs: Job[], today = todayIso()): Im
   const live = jobs.filter((j) => !j.trashedAt);
   const known = knownSurnames([...docs.map((d) => d.name), ...live.map((j) => j.customer)]);
   const seen = new Map<string, string>();
-  for (const j of live) for (const d of j.imported ?? []) seen.set(d.hash, j.id);
+  // 見積書の明細を消した様邸（全て削除・白紙に戻す）の見積書の目印は数えない：消したあと、同じ見積書をもう一度取り込める
+  // （ユーザーの指摘「一度削除してしまったため、2回目に申請書を作成しようとすると、見積もりの添付ができない」2026-12-07）
+  for (const j of live) for (const d of j.imported ?? []) if (!(d.kind === 'estimate' && d.rows && !hasEstimateRows(j))) seen.set(d.hash, j.id);
   const groups = new Map<string, ImportGroup>();
   const once = new Set<string>();
   for (const d of docs) {
