@@ -892,7 +892,8 @@ export function RemainingInput({info, setInfo}: {info: ShinseiInfo; setInfo: (pa
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+    // 「20万円にもどす」のボタンは置かない（ユーザーの指示「２０万円に戻すボタンは不要」2026-12-07）。欄を空にして離れると、20万円にもどって閉じる
+    <span className="inline-flex items-center gap-1 whitespace-nowrap" onBlur={() => info.remaining == null && setOpen(false)}>
       <TextInput
         value={info.remaining != null ? String(info.remaining) : ''}
         onChange={(t) => {
@@ -907,16 +908,6 @@ export function RemainingInput({info, setInfo}: {info: ShinseiInfo; setInfo: (pa
         data-nav
       />
       円
-      <Btn
-        small
-        color="white"
-        onClick={() => {
-          setInfo({remaining: null});
-          setOpen(false);
-        }}
-      >
-        20万円にもどす
-      </Btn>
     </span>
   );
 }
