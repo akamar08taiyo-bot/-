@@ -28,7 +28,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {DragEvent, PointerEvent as ReactPointerEvent, ReactNode} from 'react';
 import type {EstimateRates} from '../calc.ts';
 import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToast} from '../components/ui.tsx';
-import {circled, photoNumbers, swapPhotoNumbers} from '../estimateForms.ts';
+import {circled, photoNumbers, renumberPlace, swapPhotoNumbers} from '../estimateForms.ts';
 import {cleanEdit, clampLight, lightFactor, normRot, turn} from '../photoEdit.ts';
 import {afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
 import {marksBetween, photoBounds, turnMarks} from '../photoMarks.ts';
@@ -166,7 +166,16 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   const setMarks = (key: PhotoKey, marks: PhotoMark[]) =>
     setJob((j) => ({...j, places: j.places.map((p) => (p.id === key.placeId ? withSlot(p, 'photoMarks', key.slot, marks.length ? marks : undefined) : p))}));
   /** 2つの箇所の写真番号を入れ替える（写真・撮影日・向きは箇所と一緒に動く） */
-  const swapPlaces = (a: string, b: string) => setJob((j) => ({...j, places: swapPhotoNumbers(j.places, a, b)}));
+  const swapPlaces = (a: string, b: string) => setJob((j) => ({...j, places: swapPhotoNumbers(j.places, a, b, rates)}));
+  /**
+   * 箇所 a を箇所 b の番号の所へ動かす（あいだの箇所は1つずつずれる。ユーザーの指示「写真8を写真１にもってきたとき…もともと写真１にあったものは
+   * 写真２に全ての内容をずらすようにする」2026-12-07。前はドラッグでも ①⇔⑧ の入れ替えだった）
+   */
+  const movePlace = (a: string, b: string) =>
+    setJob((j) => {
+      const k = photoNumbers(j, rates).get(b);
+      return k === undefined ? j : {...j, places: renumberPlace(j.places, a, k, rates)};
+    });
   /**
    * 写真の日付（撮影日時・写っている日付）を入れる：その写真の枠と、同じ改修前・改修後で写真のまだない枠に。
    * 日付を読んでいる間に写真を差し替えた・消したとき、撮影日を手で入れたとき（写真を入れたときに、その枠の撮影日は空にしている）は入れない
@@ -371,7 +380,7 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   };
   /** 北九州市：改修前の写真を改修後に複製する（「改修前を複製」。photoPair.ts の copyBeforeToAfter） */
   const copyBefore = (placeId: string) => setJob((j) => ({...j, places: j.places.map((p) => (p.id === placeId ? copyBeforeToAfter(p) : p))}));
-  return {put, add, swap, remove, drop, setDate, setNote, setEdit, setLight, setMarks, swapPlaces, copyBefore, busy, ordering};
+  return {put, add, swap, remove, drop, setDate, setNote, setEdit, setLight, setMarks, swapPlaces, movePlace, copyBefore, busy, ordering};
 }
 
 /** 貼る順番を選ぶ画面に出すもの：写真（画面の URL・ファイルの名前）・入る枠の名前（1枚目から）・選び終わったとき */
@@ -783,7 +792,10 @@ export function PhotoBoard({
         window.setTimeout(() => (swallowClick.current = false), 0);
       }
       end();
-      if (target) swapPlaces(id, target);
+      if (target) {
+        actions.movePlace(id, target);
+        setSelected(null);
+      }
     };
     holding.current = phase !== 'wait';
     if (phase === 'wait')

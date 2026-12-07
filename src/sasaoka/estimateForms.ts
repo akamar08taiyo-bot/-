@@ -251,29 +251,65 @@ export function sortByPhotoNumber(places: Place[], rates: EstimateRates): Place[
 }
 
 /**
- * 箇所の写真番号を k にして、順番も番号の順に動かす（申請書の箇所の番号を選び直す・見積書の改修場所に番号を打つ。ユーザーの指示
- * 「①が勝手に7番目に動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）。
- * ほかの箇所が k なら、その箇所は元の番号と入れ替える（①⇔⑤）。ほかの箇所の番号は変えない（pinPhotoNumbers）。
- * 写真・撮影日・書き込みは箇所が持っているので一緒に動き、見積書・申請書の改修の内容・平面図の番号もそろう
+ * 番号の出ている箇所を order の順に並べ、番号（numbers。小さい順）を上から振り直す（番号の出ていない箇所はその場所のまま）。
+ * 箇所の順番と番号がいつも同じになる（見積書・申請書の改修の内容・写真貼付用紙・平面図の番号がそろう）
+ */
+function placeInOrder(places: Place[], order: Place[], numbers: number[], rates: EstimateRates): Place[] {
+  const nums = photoNumbers({places}, rates);
+  const slots = places.flatMap((p, i) => (nums.has(p.id) ? [i] : []));
+  const out = places.slice();
+  slots.forEach((slot, i) => {
+    out[slot] = order[i].photo === numbers[i] ? order[i] : {...order[i], photo: numbers[i]};
+  });
+  return out;
+}
+/** 番号の出ている箇所を、いまの番号の順に（同じ番号どうしは今の順） */
+function numberedInOrder(places: Place[], rates: EstimateRates): Place[] {
+  const nums = photoNumbers({places}, rates);
+  return places.filter((p) => nums.has(p.id)).sort((a, b) => nums.get(a.id)! - nums.get(b.id)!);
+}
+
+/**
+ * 箇所を k 番目に動かす（申請書の箇所の番号を選び直す・見積書の改修場所に番号を打つ）。その箇所を抜いて k 番目に入れ、あいだの箇所は1つずつずれる
+ * （ユーザーの指示「写真8を写真１にもってきたとき、箇所、長さ、見積もりの長さなど、全て写真１にもってくる。もともと写真１にあったものは写真２に
+ * 全ての内容をずらすようにする」2026-12-07。前は ①⇔⑧ の入れ替えで、番号と順番が合わなくなることがあり「ぐちゃぐちゃになる」）。
+ * 番号は、いまある番号を上から振り直す。写真・撮影日・書き込み・寸法・見積書の行は箇所が持っているので一緒に動く
  */
 export function renumberPlace(places: Place[], id: string, k: number, rates: EstimateRates): Place[] {
+  const order = numberedInOrder(places, rates);
+  const from = order.findIndex((p) => p.id === id);
+  if (from < 0 || !(k >= 1)) return places;
   const nums = photoNumbers({places}, rates);
-  const old = nums.get(id);
-  if (old === undefined || !(k >= 1) || old === k) return places;
-  const other = places.find((p) => p.id !== id && nums.get(p.id) === k);
-  const pinned = pinPhotoNumbers(places, rates).map((p) => (p.id === id ? {...p, photo: k} : p.id === other?.id ? {...p, photo: old} : p));
-  return sortByPhotoNumber(pinned, rates);
+  const old = nums.get(id)!;
+  if (old === k) return places;
+  // 番号のあつまり：k がいまある番号なら変えない（①〜⑧のまま、あいだがずれる）。空いた番号（③までしかないのに⑤、②からなのに①）なら、
+  // 動かす箇所の番号だけ k にかえる（ほかの箇所の番号は変えない）
+  const all = [...nums.values()];
+  const numbers = (all.includes(k) ? all : all.map((n) => (n === old ? k : n))).sort((x, y) => x - y);
+  const [moved] = order.splice(from, 1);
+  order.splice(numbers.indexOf(k), 0, moved);
+  const out = placeInOrder(places, order, numbers, rates);
+  return out.every((p, i) => p === places[i]) ? places : out;
 }
 
 /**
  * 2つの箇所の写真番号を入れ替える（ユーザーの指示「写真番号の1と2を簡単に入れ替える」。①勝手口・②浴室 → ①浴室・②勝手口）。
- * 写真番号は見積書の箇所の順番（手で入れた番号があればその番号）なので、箇所の順番と手で入れた番号の両方を入れ替える。
- * 写真・撮影日・向きは箇所が持っているので一緒に動き、見積書・申請書の改修の内容・平面図の番号もそろう
+ * 写真・撮影日・向き・見積書の行は箇所が持っているので一緒に動く。番号は上から振り直す（placeInOrder。順番と番号がずれない）
  */
-export function swapPhotoNumbers(places: Place[], a: string, b: string): Place[] {
+export function swapPhotoNumbers(places: Place[], a: string, b: string, rates?: EstimateRates): Place[] {
   const i = places.findIndex((p) => p.id === a);
   const k = places.findIndex((p) => p.id === b);
   if (i < 0 || k < 0 || i === k) return places;
+  if (rates) {
+    const order = numberedInOrder(places, rates);
+    const x = order.findIndex((p) => p.id === a);
+    const y = order.findIndex((p) => p.id === b);
+    if (x >= 0 && y >= 0) {
+      const numbers = [...photoNumbers({places}, rates).values()].sort((p, q) => p - q);
+      [order[x], order[y]] = [order[y], order[x]];
+      return placeInOrder(places, order, numbers, rates);
+    }
+  }
   const out = places.slice();
   out[i] = {...places[k], photo: places[i].photo};
   out[k] = {...places[i], photo: places[k].photo};

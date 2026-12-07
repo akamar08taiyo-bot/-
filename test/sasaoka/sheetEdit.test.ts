@@ -347,7 +347,7 @@ test('箇所の欄：改修場所に「浴室③」→ 名前と写真番号。�
   assert.equal(sheetValue(job, `place:${p2}:work`, yk), '便器の取替');
 });
 
-test('改修場所に番号を打って変える：ほかの箇所の番号なら入れ替わり、順番も番号の順に動く（申請書の箇所の番号を選び直すのと同じ）', () => {
+test('改修場所に番号を打って変える：ほかの箇所の番号ならそこへ入ってあいだがずれ、順番も番号の順に動く（申請書の箇所の番号を選び直すのと同じ）', () => {
   // ユーザーの指示「数字を変えることが出来たり、変えたら順番も動くようにする」（2026-12-01）
   let {job} = type(emptyJob(), [
     ['new:name', '玄関'],
@@ -359,7 +359,7 @@ test('改修場所に番号を打って変える：ほかの箇所の番号な�
   ]);
   const ids = job.places.map((p) => p.id);
   ({job} = type(job, [[`place:${ids[2]}:name`, '①浴室']]));
-  assert.deepEqual(job.places.map((p) => [p.name, photoNumbers(job, S).get(p.id)]), [['浴室', 1], ['トイレ', 2], ['玄関', 3]]);
+  assert.deepEqual(job.places.map((p) => [p.name, photoNumbers(job, S).get(p.id)]), [['浴室', 1], ['玄関', 2], ['トイレ', 3]]); // ①へ入り、玄関・トイレは1つずつずれる（2026-12-07。前は ①⇔③ の入れ替え）
   // 名前だけ直す（番号はそのまま）・空いた番号にする（入れ替えない。番号の順）
   ({job} = type(job, [[`place:${ids[1]}:name`, '②お手洗い']]));
   assert.deepEqual(job.places.map((p) => p.name), ['浴室', 'お手洗い', '玄関']);
