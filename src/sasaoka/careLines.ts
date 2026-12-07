@@ -8,7 +8,7 @@ import type {EstimateSettings} from './calc.ts';
 import {NO_SHINSEI, paginate, TOTAL_ROWS} from './estimateForms.ts';
 import type {FormLine} from './estimateForms.ts';
 import type {Job} from './types.ts';
-import {HOUSING_LIMIT} from './uriage.ts';
+import {hasRemaining, housingLimit} from './uriage.ts';
 import {yen} from './util.ts';
 
 /** 利用者負担の行の赤（画面・印刷。Excel は同じ色の C00000） */
@@ -16,7 +16,7 @@ export const CARE_RED = '#c00000';
 export const CARE_RED_XLSX = 'C00000';
 
 /** 介護保険の内訳の行の文字（見積書の Excel を取り込むとき、明細の行と見分ける。importDocs.ts） */
-export const CARE_LINE = /^(介護保険（|介護保険の対象|介護保険の対象外|利用者負担（|生活保護（|保険者負担（|限度額を超えた分|いったんお支払いいただく金額|（あとで保険者から)/;
+export const CARE_LINE = /^(介護保険（|介護保険の対象|介護保険の対象外|利用者負担（|生活保護（|保険者負担（|限度額を超えた分|残額を超えた分|住宅改修費の残額|いったんお支払いいただく金額|（あとで保険者から)/;
 
 /** 書くか（「自己負担額を表示」。初めは書く。外すと false） */
 export const showsCareLines = (job: Pick<Job, 'showSelfPay'>) => job.showSelfPay !== false;
@@ -40,7 +40,7 @@ type CareJob = Pick<Job, 'places' | 'overhead' | 'overheadTarget' | 'shinsei' | 
 export function careAmounts(job: CareJob, s: EstimateSettings) {
   const t = estimateTotals(job, s);
   const ratio = Number((job.shinsei ?? NO_SHINSEI).burden) || 0;
-  const covered = Math.min(t.target.total, HOUSING_LIMIT);
+  const covered = Math.min(t.target.total, housingLimit(job));
   const share = ratio ? Math.ceil((covered * ratio) / 10) : 0;
   return {t, ratio, covered, share, benefit: ratio ? covered - share : 0};
 }
@@ -50,7 +50,9 @@ export function careLines(job: CareJob, s: EstimateSettings): CareLines {
   if (t.target.total <= 0) return {lines: [], red: -1, user: null};
   const si = job.shinsei ?? NO_SHINSEI;
   const pay = job.uriage?.billing === 'reimbursement' ? '償還払い' : '受領委任払い';
-  const lines = [`介護保険（${pay}）`, `介護保険の対象　${yen(covered)}円`];
+  // 残額を入れてあるとき（前に住宅改修を使った方）は、残額の行を書き、超えた分は「残額を超えた分」と書く
+  const left = hasRemaining(job);
+  const lines = [`介護保険（${pay}）`, ...(left ? [`住宅改修費の残額　${yen(housingLimit(job))}円`] : []), `介護保険の対象　${yen(covered)}円`];
   let red = -1;
   if (ratio) {
     // 生活保護のときの負担割合の分は「生活保護（1割）」と書く（「介護扶助」とは書かない。販売見積書と同じ）
@@ -61,7 +63,7 @@ export function careLines(job: CareJob, s: EstimateSettings): CareLines {
     }
     lines.push(`保険者負担（${10 - ratio}割）　${yen(covered - share)}円`);
   }
-  if (t.target.total > covered) lines.push(`限度額を超えた分　${yen(t.target.total - covered)}円`);
+  if (t.target.total > covered) lines.push(`${left ? '残額' : '限度額'}を超えた分　${yen(t.target.total - covered)}円`);
   if (t.all.total > t.target.total) lines.push(`介護保険の対象外　${yen(t.all.total - t.target.total)}円`);
   if (pay === '償還払い') lines.push(`いったんお支払いいただく金額　${yen(t.all.total)}円`, ...(ratio ? [`（あとで保険者から ${yen(covered - share)}円が払い戻されます）`] : []));
   return {lines, red, user: ratio ? (si.welfare ? 0 : share) : null};

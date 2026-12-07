@@ -144,3 +144,30 @@ test('委任状の保険給付額：負担割合を選べば 介護保険の対�
   const orig = proxySheet(KANDA).xml;
   assert.equal(cellText(proxySheet(fillShinsei(KANDA, SHINSEI.kanda!, shinseiValues(job(), S))).xml, 'B23'), cellText(orig, 'B23'));
 });
+
+test('住宅改修費の残額：入れた残額まで介護保険の対象（利用者負担・保険給付額が変わる）。空は20万円', () => {
+  // ユーザーの指示「残額設定をできるようにする。1割、2割、３割、自己負担が変わってくるため、見積もりに記載」（2026-12-07）
+  const mk = (burden: '1' | '2' | '3', remaining: number | null) => job({burden, remaining}, {places: [place('浴室', [mat('見本のユニットバス', 300000)])]});
+  const t = estimateTotals(mk('1', null), S);
+  for (const [burden, ratio] of [['1', 1], ['2', 2], ['3', 3]] as const) {
+    const a = careAmounts(mk(burden, 50000), S);
+    assert.equal(a.covered, 50000);
+    assert.equal(a.share, 5000 * ratio);
+    assert.equal(a.benefit, 50000 - 5000 * ratio);
+  }
+  const c = careLines(mk('1', 50000), S);
+  assert.equal(c.lines[1], `住宅改修費の残額　${(50000).toLocaleString('en-US')}円`);
+  assert.equal(c.lines[2], `介護保険の対象　${(50000).toLocaleString('en-US')}円`);
+  assert.equal(c.lines[3], `利用者負担（1割）　${(5000).toLocaleString('en-US')}円`);
+  assert.equal(c.red, 3);
+  assert.ok(c.lines.includes(`残額を超えた分　${(t.target.total - 50000).toLocaleString('en-US')}円`));
+  for (const l of c.lines) assert.ok(CARE_LINE.test(l), l);
+  // 空・20万円以上は、今までどおり（残額の行を書かない）
+  assert.deepEqual(careLines(mk('1', null), S).lines, careLines(mk('1', 200000), S).lines);
+  assert.ok(!careLines(mk('1', null), S).lines.some((l) => l.includes('残額')));
+  // 残額より少ない工事は、工事の金額が対象
+  const small = job({burden: '1', remaining: 150000});
+  assert.equal(careAmounts(small, S).covered, Math.min(estimateTotals(small, S).target.total, 150000));
+  // 残額 0 円：全部が自己負担
+  assert.equal(careAmounts(mk('1', 0), S).covered, 0);
+});

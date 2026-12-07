@@ -5,7 +5,7 @@ import type {MouseEvent, ReactNode} from 'react';
 import {Btn, Modal, useToast} from '../components/ui.tsx';
 import {MARK_INFO, NO_SHINSEI} from '../estimateForms.ts';
 import type {Job, Settings, ShinseiInfo} from '../types.ts';
-import {HOUSING_LIMIT, URIAGE_IMPORT_KEY, uriageAmounts, uriageMissing, uriageRequest, uriageUrl} from '../uriage.ts';
+import {housingLimit, URIAGE_IMPORT_KEY, uriageAmounts, uriageMissing, uriageRequest, uriageUrl} from '../uriage.ts';
 import type {Billing, CustomerType} from '../uriage.ts';
 import {staffFull, todayIso, yen} from '../util.ts';
 import {Circles} from './ShinseiEditor.tsx';
@@ -54,7 +54,7 @@ export function UriageDialog({job, s, setJob, onClose}: {job: Job; s: Settings; 
   );
   const text = (v: string) => (v.trim() ? <span className="text-slate-800">{v}</span> : <span className="text-rose-700">見積書で入れてください</span>);
   // 売上伝票と同じ計算（介護保険の対象は限度額まで・利用者負担は切り上げ）
-  const covered = Math.min(a.target, HOUSING_LIMIT);
+  const covered = Math.min(a.target, housingLimit(job));
   const share = si.burden ? Math.ceil((covered * Number(si.burden)) / 10) : 0;
 
   return (

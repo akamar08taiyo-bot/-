@@ -15,6 +15,17 @@ export const URIAGE_IMPORT_KEY = 'taiyo-uriage-import-v1';
 export const URIAGE_PATH = '/taiyo-uriage-denpyo/';
 /** 住宅改修の支給限度基準額（20万円）。介護保険の対象がこれを超えるとき、超えた分は売上伝票で実費になるように残高を渡す */
 export const HOUSING_LIMIT = 200000;
+/**
+ * この様邸で介護保険が使える上限：申請書のタブの「住宅改修費の残額」（前に住宅改修を使った方）。入れていなければ限度額の20万円。
+ * ユーザーの指示「残額設定をできるようにする。1割、2割、３割、自己負担が変わってくるため、見積もりに記載」（2026-12-07）。
+ * 見積書の内訳（careLines.ts）・申請書の保険給付額（shinsei.ts）・売上伝票（下の uriageRequest）で同じ上限を使う
+ */
+export function housingLimit(job: Pick<Job, 'shinsei'>): number {
+  const r = job.shinsei?.remaining;
+  return r == null || !Number.isFinite(r) ? HOUSING_LIMIT : Math.min(Math.max(0, Math.round(r)), HOUSING_LIMIT);
+}
+/** 残額を入れてあるか（20万円より少ない残額。見積書の内訳に「住宅改修費の残額」の行を書く） */
+export const hasRemaining = (job: Pick<Job, 'shinsei'>) => job.shinsei?.remaining != null && housingLimit(job) < HOUSING_LIMIT;
 
 export type CustomerType = 'new' | 'existing';
 export type Billing = 'receipt' | 'reimbursement';
@@ -57,7 +68,7 @@ export function uriageRequest(job: Job, s: Settings, c: UriageChoice, now = Date
   const a = uriageAmounts(job, s);
   // 介護保険の対象外の工事があるか、対象が限度額（20万円）を超えるときは、売上伝票の「介護保険残高」に対象（20万円まで）を入れて、
   // 残りを実費（超過分）にする（売上伝票は残高が空欄なら全額を対象にする）
-  const covered = Math.min(a.target, HOUSING_LIMIT);
+  const covered = Math.min(a.target, housingLimit(job));
   return {
     kind: 'taiyo-uriage-request',
     v: 1,

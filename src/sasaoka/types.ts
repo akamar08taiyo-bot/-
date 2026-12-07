@@ -286,6 +286,7 @@ export type ShinseiInfo = ShinseiMarks & {
   start: string; // 着工予定日（みやこ町・広域連合は支給申請書の着工日） 'YYYY-MM-DD'
   end: string; // 完了予定日（みやこ町・広域連合は支給申請書の完成日）
   cost: number | null; // 改修費用を手で入れたとき（null なら見積書の介護保険対象分の合計）
+  remaining?: number | null; // 住宅改修費の残額（前に住宅改修を使った方。空＝限度額の20万円がそのまま残っている）。介護保険の対象はこの金額まで（uriage.ts の housingLimit）
   // 介護保険証から（2026-10-22。理由書・特定福祉用具にも転記する）
   careFrom: string; // 認定の有効期間のはじめ 'YYYY-MM-DD'
   careTo: string; // 認定の有効期間のおわり

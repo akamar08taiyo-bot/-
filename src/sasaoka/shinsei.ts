@@ -12,7 +12,7 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {estimateTotals, isBlankRow} from './calc.ts';
 import type {EstimateRates, EstimateSettings} from './calc.ts';
 import {careAmounts} from './careLines.ts';
-import {HOUSING_LIMIT} from './uriage.ts';
+import {housingLimit} from './uriage.ts';
 import {BASE_PLATE} from './cutLink.ts';
 import {lengthParts, mmText} from './lengthText.ts';
 import {circled, eraOf, formLines, INSURER_INFO, jobInsurer, KINDS, lineNote, MARK_INFO, MARK_KEYS, NO_MARKS, NO_SHINSEI, photoNumbers, reiwa, shinseiKindNames} from './estimateForms.ts';
@@ -1530,7 +1530,7 @@ export function shinseiCare(job: Job, s: EstimateSettings): ReturnType<typeof ca
   const typed = job.shinsei?.cost;
   if (typed == null || !Number.isFinite(typed)) return c;
   const excluded = costIsTotal(jobInsurer(job)) ? Math.max(0, c.t.all.total - c.t.target.total) : 0;
-  const covered = Math.min(Math.max(0, Math.round(typed) - excluded), HOUSING_LIMIT);
+  const covered = Math.min(Math.max(0, Math.round(typed) - excluded), housingLimit(job));
   const share = c.ratio ? Math.ceil((covered * c.ratio) / 10) : 0;
   return {...c, covered, share, benefit: c.ratio ? covered - share : 0};
 }

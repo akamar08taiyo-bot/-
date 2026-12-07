@@ -10,7 +10,7 @@ import {MaterialPicker} from '../components/Pickers.tsx';
 import {Btn, DropArea, Modal, TextInput, useToast} from '../components/ui.tsx';
 import {canImportOitaEstimate, FORM_INFO, formLabel, INSURER_IDS, INSURER_INFO, insurerForAddress, jobForm, jobInsurer, NO_SHINSEI} from '../estimateForms.ts';
 import {CARE_RED, careLines, showsCareLines} from '../careLines.ts';
-import {BurdenPicker} from './ShinseiEditor.tsx';
+import {BurdenPicker, RemainingInput} from './ShinseiEditor.tsx';
 import {builderChoices} from '../shinseiOffice.ts';
 import {estimateDateOf} from '../print/docMeta.ts';
 import {fixedEstimateOffice} from '../print/formLayout.ts';
@@ -338,6 +338,10 @@ export function EstimateEditor({
           負担割合
           <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 font-normal">
             <BurdenPicker info={info} setInfo={setInfo} />
+            <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
+              残額（任意）
+              <RemainingInput info={info} setInfo={setInfo} />
+            </span>
             <label className="flex items-center gap-1.5 text-sm text-slate-700">
               <input type="checkbox" checked={showsCareLines(job)} onChange={(e) => setJob((j) => ({...j, showSelfPay: e.target.checked ? undefined : false}))} />
               自己負担額を表示

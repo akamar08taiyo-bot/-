@@ -25,6 +25,7 @@ export type ShinseiField =
   | 'reason'
   | 'works'
   | 'cost'
+  | 'remaining' // 住宅改修費の残額（申請書には書かない。見積書の内訳・保険給付額の計算に使う。2026-12-07）
   | 'renovated'
   | 'dates'
   | 'photoDates'

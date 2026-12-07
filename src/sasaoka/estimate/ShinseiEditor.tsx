@@ -30,6 +30,7 @@ import {applicationNeedsAccount, applicationSetupUsed} from '../applicationBank.
 import {OFFICES} from '../company.ts';
 import {defaultStaff} from '../lastStaff.ts';
 import {yen} from '../util.ts';
+import {HOUSING_LIMIT} from '../uriage.ts';
 import {addressOfZip, zipCandidates, zipLabel} from '../zip.ts';
 import {PhotoBoard, PhotoOrderDialog, photoPlaces, SLOT_LABEL, usePhotoActions, usePlanActions} from './PhotoBoard.tsx';
 import {MadoriEditor} from '../madori/MadoriEditor.tsx';
@@ -103,6 +104,7 @@ function label(f: Field, i: Insurer): string {
     phone: '電話番号',
     care: '要介護状態区分',
     burden: '負担割合',
+    remaining: '住宅改修費の残額（任意）',
     owner: '住宅の所有者',
     reason: '住宅改修が必要な理由書作成者',
     works: '改修の内容・箇所及び規模',
@@ -224,7 +226,8 @@ export function ShinseiEditor({
     // 選んでいなければ保険者・区から決まる営業所。イヤーズのデモは元請けを1つも入れていなければ、まだ入っていない
     builder: DEMO && !(s.builders ?? []).length,
   };
-  const fields = insurer ? FIELDS[insurer] : [];
+  // 住宅改修費の残額は、どの保険者も改修費用のすぐ下（申請書には書かない欄。見積書の内訳と保険給付額に使う）
+  const fields: Field[] = insurer ? FIELDS[insurer].flatMap((f): Field[] => (f === 'cost' ? ['cost', 'remaining'] : [f])) : [];
 
   // 申請書のプレビュー：原本に今の内容を転記して描く（打つたびに作り直す。打つのを待たせないように少し遅れてよい）
   const template = useTemplate(insurer);
@@ -517,6 +520,13 @@ export function ShinseiEditor({
                 見積書の金額にもどす
               </Btn>
             )}
+          </>
+        );
+      case 'remaining':
+        return (
+          <>
+            <RemainingInput info={info} setInfo={setInfo} />
+            <Note>{info.remaining != null ? '介護保険の対象はこの金額まで（見積書の自己負担に入ります）' : '任意：前に住宅改修を使った方だけ入れます（空欄は20万円）'}</Note>
           </>
         );
       case 'renovated':
@@ -860,6 +870,31 @@ export function BurdenPicker({info, setInfo}: {info: ShinseiInfo; setInfo: (patc
         生活保護
       </label>
     </>
+  );
+}
+
+/**
+ * 住宅改修費の残額（前に住宅改修を使った方の残り。空なら20万円＝まだ使っていない）。住宅改修申請書のタブと工事見積書のタブの負担割合の横で同じ値。
+ * 見積書の「介護保険の対象」「利用者負担」と委任状などの保険給付額が、この金額までになる（uriage.ts の housingLimit）。
+ * ユーザーの指示「残額設定をできるようにする。1割、2割、３割、自己負担が変わってくるため、見積もりに記載」（2026-12-07）
+ */
+export function RemainingInput({info, setInfo}: {info: ShinseiInfo; setInfo: (patch: Partial<ShinseiInfo>) => void}) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+      <TextInput
+        value={info.remaining != null ? String(info.remaining) : ''}
+        onChange={(t) => {
+          const n = Number(t.normalize('NFKC').replace(/[,，\s¥円]/g, ''));
+          setInfo({remaining: t.trim() === '' || !Number.isFinite(n) ? null : Math.min(Math.max(0, Math.round(n)), HOUSING_LIMIT)});
+        }}
+        placeholder={yen(HOUSING_LIMIT)}
+        inputMode="numeric"
+        className="w-28 text-right tabular-nums"
+        aria-label="住宅改修費の残額"
+        data-nav
+      />
+      円
+    </span>
   );
 }
 
