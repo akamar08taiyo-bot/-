@@ -7,6 +7,7 @@ import {laborRow, manualRow, materialRow, newPlace, setLaborCount} from '../../s
 import {
   applySheet,
   bindShinseiPlace,
+  blankEstimate,
   clearedSheet,
   deleteLine,
   describeKey,
@@ -665,6 +666,18 @@ test('白紙に戻す：見積書の内容と、申請書の項目・理由書�
   assert.deepEqual([blank.customer, blank.address, blank.places.length, blank.riyu, blank.shinsei?.kana], ['', '', 0, undefined, '']);
   assert.equal('planPhoto' in blank, false); // 平面図の図もお宅のもの（箇所の写真と同じく消す）
   assert.deepEqual([blank.staff, blank.insurer, blank.shikiri], ['久保', 'yukuhashi', true]);
+});
+
+test('工事見積書の白紙に戻す：明細・諸経費を消す。お客様の情報と申請書の箇所（名前のある箇所）は残す', () => {
+  // ユーザーの指示「白紙の戻すボタンを設置」（2026-12-07）
+  const {job} = type({...emptyJob(), customer: '見本の方', staff: '久保', address: '福岡県行橋市中央1丁目', insurer: 'yukuhashi'}, [['new:text', '木の手すり 35φ 4m', rail]]);
+  const named: Job = {...job, places: job.places.map((p, i) => (i === 0 ? {...p, name: '玄関'} : p)), overhead: 1000, overheadTarget: 900, shinsei: {...job.shinsei, kana: 'ミホンノカタ'} as Job['shinsei']};
+  const blank = blankEstimate(named);
+  assert.deepEqual([blank.customer, blank.address, blank.staff, blank.shinsei?.kana], ['見本の方', '福岡県行橋市中央1丁目', '久保', 'ミホンノカタ']);
+  assert.deepEqual([blank.overhead, blank.overheadTarget, blank.order], [null, null, null]);
+  assert.deepEqual(blank.places.map((p) => [p.name, p.rows.length, offEstimate(p)]), [['玄関', 0, true]]);
+  assert.equal(estimateTotals(blank, S).all.total, 0);
+  assert.equal(blankEstimate(job).places.length, 0); // 名前も申請書の内容もない箇所は消す
 });
 
 // ユーザーの指摘「施工費を入力したら、勝手に②になってしまった」（2026-10-25）：①廊下の部材（手すり・ベースプレート・ブラケット）のあとに入れる施工費は、

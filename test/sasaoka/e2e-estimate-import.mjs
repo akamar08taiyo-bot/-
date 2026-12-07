@@ -127,6 +127,17 @@ await sheet.waitFor();
 assert.deepEqual(await names(), ['①トイレ', '②玄関']);
 log('申請書のタブで番号を選び直す → 入れ替わり・順番も番号の順（見積書も）OK');
 
+// 白紙に戻す → 前に取り込んだ同じファイルを、もう一度取り込める（一から入る）
+// （ユーザーの指示「白紙の戻すボタンを設置」「自ら削除して、再度見積もりを添付するときは、一から添付できるようにする。全て削除しても添付できない」2026-12-07）
+await page.getByRole('button', {name: '白紙に戻す', exact: true}).click();
+await page.getByText('見積書を白紙に戻しました').first().waitFor();
+assert.deepEqual(await names(), []);
+const again = await importFile(fileA);
+assert.doesNotMatch(again, /取り込み済み/);
+assert.deepEqual(await names(), ['①玄関', '②トイレ']);
+assert.match(await sheet.innerText(), /ブラケット/);
+log('白紙に戻す → 同じ見積書をもう一度取り込める OK');
+
 console.log('\nERRORS:', errors.length ? errors : 'なし');
 await browser.close();
 if (errors.length) process.exit(1);

@@ -18,6 +18,7 @@ import type {PrintRequest} from '../print/PrintView.tsx';
 import {fillAdded, placeAfterQty, withBrackets} from '../cutLink.ts';
 import {addMaterial, changeRowQty, insertRowsAt, newPlace as makePlace, removeOneMaterial} from '../rows.ts';
 import {isOpenSlot, slotQuery} from '../railSlots.ts';
+import {blankEstimate} from '../sheetEdit.ts';
 import type {BookId} from '../makerCatalogs.ts';
 import {jutakuSalesMonth, withBillMonth, withSalesMonth} from '../salesPlan.ts';
 import type {AppData, Insurer, Job, Kit, Material, NameSuffix, Place, ShinseiInfo} from '../types.ts';
@@ -77,8 +78,12 @@ export function EstimateEditor({
   const importInput = useRef<HTMLInputElement>(null);
   const [readingEstimate, setReadingEstimate] = useState(false);
   const [estimateImport, setEstimateImport] = useState<ReadDoc | null>(null);
+  // 同じファイルを、ほかの様邸に取り込んであるときだけ止める（二重の登録を防ぐ）。この様邸には何度でも取り込める：
+  // 取り込みは上書きなので、明細を消して（全て削除・白紙に戻す）もう一度取り込めば、一から入る
+  // （ユーザーの指摘「自ら削除して、再度見積もりを添付するときは、一から添付できるようにする。全て削除しても添付できない」2026-12-07。
+  // 前はこの様邸に取り込んだファイルも「取り込み済み」で止めていた）
   const alreadyImported = (jobs: Job[], doc: ReadDoc) =>
-    jobs.some((j) => !j.trashedAt && j.imported?.some((d) => d.hash === doc.hash));
+    jobs.some((j) => j.id !== job.id && !j.trashedAt && j.imported?.some((d) => d.hash === doc.hash));
 
   const readEstimateFile = async (file: File) => {
     setReadingEstimate(true);
@@ -117,7 +122,8 @@ export function EstimateEditor({
       if (alreadyImported(jobs, d)) return jobs;
       // 今の明細に足すのではなく、取り込んだ見積書に置きかえる（上書き。ユーザーの指示「見積もりを貼り付けた場合に、もともとある内容がのこっている。
       // 上書きする形にする」2026-12-01。replaceEstimate）。申請書の箇所・写真・寸法は残る
-      return jobs.map((j) => j.id === job.id && !j.trashedAt ? replaceEstimate(j, d, s) : j);
+      // 前に同じファイルを取り込んだ目印は外してから（目印が2つにならないように）
+      return jobs.map((j) => j.id === job.id && !j.trashedAt ? replaceEstimate({...j, imported: j.imported?.filter((x) => x.hash !== d.hash)}, d, s) : j);
     });
     setEstimateImport(null);
   };
@@ -387,6 +393,19 @@ export function EstimateEditor({
           </>
         }
         remove={(className) => <RemoveJobButton job={job} settings={s} update={update} onBack={onBack} className={className} />}
+        // 白紙に戻す（ユーザーの指示「白紙の戻すボタンを設置」2026-12-07。その他 ▼ のすぐ右）：見積書の明細・諸経費を消す。お客様の情報と申請書の箇所・写真は残す（sheetEdit.ts の blankEstimate）
+        after={
+          <Btn
+            color="white"
+            onClick={() => {
+              if (!confirm('見積書の明細と諸経費をすべて消して、白紙に戻します。お客様の情報と申請書の箇所・写真は残ります。よろしいですか？')) return;
+              setJob((j) => blankEstimate(j));
+              toast('見積書を白紙に戻しました');
+            }}
+          >
+            白紙に戻す
+          </Btn>
+        }
         secondary={
           <>
             {docs?.mail}
@@ -448,7 +467,7 @@ export function EstimateEditor({
             {job.customer.trim() && compactName(job.customer) !== compactName(estimateImport.name) && (
               <p className="font-bold text-amber-800">ファイルのお客様名は、現在の「{job.customer}」と異なります。取り込み先を確認してください。</p>
             )}
-            {alreadyImported(data.jobs, estimateImport) && <p className="font-bold">このファイルは取り込み済みです。</p>}
+            {alreadyImported(data.jobs, estimateImport) && <p className="font-bold">このファイルは、ほかの様邸に取り込み済みです。</p>}
           </div>
         </Modal>
       )}

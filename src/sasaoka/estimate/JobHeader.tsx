@@ -49,6 +49,7 @@ export function JobHeader({
   secondary,
   remove,
   tail,
+  after,
   fields,
 }: {
   onBack: () => void;
@@ -58,6 +59,7 @@ export function JobHeader({
   secondary?: ReactNode;
   remove?: (className: string) => ReactNode;
   tail?: ReactNode; // 削除のうしろに置く、ボタンでないもの（販売見積書の売上月）
+  after?: ReactNode; // 保存・印刷の段のすぐ右（工事見積書の「白紙に戻す」）
   fields?: ReactNode; // ボタンの段の右の空いた所に置く欄（住宅改修申請書の保険者・保険者番号）
 }) {
   // ボタンの段：スマホは同じ幅の2列。長い名前は2行に折り返す（字を小さくしない。「申請書をExcelで保存」は「Excelで保存」を切らない span にしてあるので「を」のあとで。
@@ -94,6 +96,8 @@ export function JobHeader({
         )}
         {tail}
       </div>
+      {/* 保存・印刷の段のすぐ右に置く、タブだけのボタン（工事見積書の「白紙に戻す」）。段の外なので、3つのボタンの並び・大きさはどのタブでも同じまま */}
+      {after && <div className="flex min-w-0 items-center max-lg:w-full max-lg:justify-center">{after}</div>}
       {fields && <div role="group" aria-label="保険者・保険者番号" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 max-lg:w-full max-lg:justify-center">{fields}</div>}
       {extra && <div className="min-w-0 max-lg:w-full max-lg:[&>*]:mx-auto lg:ml-auto">{extra}</div>}
     </div>

@@ -881,6 +881,16 @@ export function removePlaceFromEstimate(job: Job, placeId: string): Job {
   return pi < 0 ? job : leaveEstimate(job, pi);
 }
 
+/**
+ * 工事見積書の「白紙に戻す」（ユーザーの指示「白紙の戻すボタンを設置」2026-12-07）：見積書の明細（全部の箇所の行）・諸経費・発注書で直したところを消す。
+ * お客様の情報（氏名・番号・住所・負担割合など）と申請書の箇所（名前・写真・寸法）はそのまま（特定福祉用具の「白紙に戻す」と同じ考え方。
+ * 箇所は「全て削除」と同じく見積書から外すだけ）。様邸ごと消すのは「その他 ▼」の削除
+ */
+export function blankEstimate(job: Job): Job {
+  const places = job.places.filter((p) => keepsShinsei(p)).map((p) => (p.rows.length || !p.estimateOff ? {...p, rows: [], estimateOff: true} : p));
+  return {...job, places, overhead: null, overheadTarget: null, order: null};
+}
+
 /** 申請書に出すもののある箇所（改修場所の名前か、申請書のタブで入れた内容がある） */
 const keepsShinsei = (p: Place) => !!p.name.trim() || hasShinseiData(p);
 
