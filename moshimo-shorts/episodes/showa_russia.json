@@ -109,13 +109,16 @@
    "cap": "医師 香流。誰もが信じた。"
   },
   {
-   "card": [
-    "",
-    "幼き日、戦火で両親を失ふ。",
-    ""
+   "dur": 2.4,
+   "img": "assets/russia/senka.png",
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.5
    ],
-   "dur": 2.0,
-   "size": 66
+   "action": false,
+   "cap": "幼き日、戦火で両親を失ふ。"
   },
   {
    "img": "assets/russia/yoko.png",
@@ -142,13 +145,13 @@
    "cap": "そして養父。二人も露西亜の人間。"
   },
   {
-   "img": "assets/russia/damdin.png",
+   "img": "assets/russia/kunren.png",
    "dur": 3.0,
-   "z0": 1.25,
-   "z1": 1.4,
+   "z0": 1.0,
+   "z1": 1.08,
    "focus": [
     0.5,
-    0.25
+    0.4
    ],
    "action": false,
    "cap": "少女を諜報員に育てたのは、この男。"
@@ -190,49 +193,49 @@
    "cap": "能義の隣で、機を待つ。"
   },
   {
-   "img": "assets/movie/scarf.png",
+   "img": "assets/russia/tebukuro.png",
    "dur": 3.0,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
     0.5,
-    0.3
+    0.4
    ],
    "action": false,
    "cap": "その眼は、もう香流ではない。"
   },
   {
-   "img": "assets/russia/hikiwatashi.png",
+   "img": "assets/russia/hikiwatashi2.png",
    "dur": 2.8,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
     0.5,
-    0.3
+    0.4
    ],
    "action": false,
    "cap": "記録の引き渡し。だが、その場で――"
   },
   {
-   "img": "assets/russia/fubo.png",
+   "img": "assets/russia/uragiri2.png",
    "dur": 2.6,
    "z0": 1.0,
    "z1": 1.08,
    "focus": [
     0.5,
-    0.3
+    0.4
    ],
    "action": false,
    "cap": "養父母が、香流を裏切る。"
   },
   {
-   "img": "assets/movie/sakura.png",
+   "img": "assets/russia/kabau.png",
    "dur": 3.0,
-   "z0": 1.25,
-   "z1": 1.4,
+   "z0": 1.0,
+   "z1": 1.08,
    "focus": [
     0.5,
-    0.35
+    0.5
    ],
    "action": false,
    "cap": "香流は、能義をかばつて撃たれた。"
