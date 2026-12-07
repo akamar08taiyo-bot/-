@@ -161,6 +161,12 @@ test('住宅改修費の残額：入れた残額まで介護保険の対象（�
   assert.equal(c.lines[3], `利用者負担（1割）　${(5000).toLocaleString('en-US')}円`);
   assert.equal(c.red, 3);
   assert.ok(c.lines.includes(`残額を超えた分　${(t.target.total - 50000).toLocaleString('en-US')}円`));
+  // お客様が払う合計（1割負担分＋超過分）を赤字で1行（ユーザーの指示「利用者の負担額がしっかりとわかるようにする　1割負担分+超過分」2026-12-07）
+  assert.equal(c.lines[c.pay], `お客様のご負担額　${(5000 + t.target.total - 50000).toLocaleString('en-US')}円（1割負担分＋超過分）`);
+  assert.equal(c.pay, c.lines.length - 1);
+  assert.equal(careLines(job({burden: '1'}), S).pay, -1); // 負担割合の分だけのときは書かない（利用者負担の行と同じ金額）
+  const w = careLines(job({burden: '1', remaining: 50000, welfare: true}, {places: [place('浴室', [mat('見本のユニットバス', 300000)])]}), S);
+  assert.match(w.lines[w.pay], /円（超過分）$/); // 生活保護は超過分だけ
   for (const l of c.lines) assert.ok(CARE_LINE.test(l), l);
   // 空・20万円以上は、今までどおり（残額の行を書かない）
   assert.deepEqual(careLines(mk('1', null), S).lines, careLines(mk('1', 200000), S).lines);

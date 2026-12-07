@@ -346,9 +346,9 @@ export function EstimateEditor({
               <input type="checkbox" checked={showsCareLines(job)} onChange={(e) => setJob((j) => ({...j, showSelfPay: e.target.checked ? undefined : false}))} />
               自己負担額を表示
             </label>
-            {showsCareLines(job) && care.red >= 0 && (
+            {showsCareLines(job) && (care.pay >= 0 || care.red >= 0) && (
               <span className="tabular-nums" style={{color: CARE_RED}}>
-                {care.lines[care.red]}
+                {care.lines[care.pay >= 0 ? care.pay : care.red]}
               </span>
             )}
           </div>
