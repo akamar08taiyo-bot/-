@@ -561,8 +561,14 @@ class Chara:
             return (self.OX_U * s + self.side * q[0] * s, img.height - self.OY_U * s - q[1] * s)
         out = dict(anchor=px((0, 0)), head=px(K["head"]), chest=px(K["chest"]), handB=px(K["handB"]),
                    handF=px(K["handF"]), top=px((K["head"][0], K["head"][1] + HEAD_R * 1.15)))
+        hc = K["head"]
+        out.update(eye=px((hc[0] + p["turn"] * HEAD_R * 0.45, hc[1] - HEAD_R * 0.1)), shoulder=px(K["shF"]),
+                   elbow=px(K["elbF"]), hip=px(K["pel"]), knee=px(K["kneeF"]), foot=px(K["ankF"]),
+                   footB=px(K["ankB"]), hand=px(K["handB"]), glove=px(K["handF"]), bat=px(K["handB"]))
         if K["bat"]:
-            out["tip"], out["grip"] = px(K["bat"][1]), px((p["gx"], p["gy"]))
+            k0, tip, _ = K["bat"]
+            out["tip"], out["grip"] = px(tip), px((p["gx"], p["gy"]))
+            out["bat"] = px((lerp(k0[0], tip[0], 0.6), lerp(k0[1], tip[1], 0.6)))
         out.update(marks_px={k: px(v) for k, v in marks.items()})
         return img, out
 
