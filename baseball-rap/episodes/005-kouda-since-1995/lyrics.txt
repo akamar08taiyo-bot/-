@@ -1,4 +1,4 @@
-[Chorus: fast rap from the very first beat, no intro, no ad-libs, deep low voice]
+[Hook: starts instantly on beat one, no intro, catchy chant-like rap hook, deep low voice]
 首位打者 だけで 組んだ オーダー
 九十五年から 巧打の 最強 打線
 
@@ -17,12 +17,16 @@
 打率 三六九 百九十二 安打
 百五十三 打点は 歴代 二位
 
+[Hook]
+首位打者 だけで 組んだ オーダー
+九十五年から 巧打の 最強 打線
+
 [Verse 2: fast rap, harder but clear]
 五番 ファースト うちかわせいいち
 打率 三七八 右打者 最高
-セでも パでも 首位打者
+セでも パでも 打率 一位
 六番 指名打者 こんどうけんすけ
-打率 一位に MVP
+打率 トップに MVP
 出塁率は 五度の リーグ 一位
 七番 サード みやざきとしろう
 二千十七年 二千二十三年
@@ -31,10 +35,14 @@
 キャッチャーで 打率 一位
 出塁率 四二九 そして MVP
 
+[Hook]
+首位打者 だけで 組んだ オーダー
+九十五年から 巧打の 最強 打線
+
 [Verse 3: fast rap, clear and steady]
 九番 センター あきやましょうご
 二百 十六 安打 シーズン 最多
-二千十七年 首位打者
+二千十七年 打率 一位
 ここで 切り札
 代打 かわばたしんご
 二千十五年の 首位打者
@@ -47,6 +55,7 @@
 抑えは ささきかずひろ
 四十五 セーブ 防御率 れい点 六四
 
-[Outro: deep low voice, short ending]
-打者は 全員 首位打者
-異論は 認める コメントで 待ってる
+[Final Hook: same hook, biggest energy, hard stop on the last word]
+首位打者 だけで 組んだ オーダー
+九十五年から 巧打の 最強 打線
+異論は 認める これが 最強 打線

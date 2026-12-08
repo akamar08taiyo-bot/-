@@ -243,9 +243,13 @@ def card_title(ep, alpha=185):
 
 
 def card_outro(ep, alpha=185):
+    # 締めの画面。"outro" が無ければ、題の画面に戻る(くり返し再生で、終わりと始まりがつながる)。
+    # 「コメントで教えてください」のような呼びかけは出さない(歌として終わらせる)。
+    if not ep.get("outro"):
+        return card_title(ep, alpha)
     accent = hex_rgb(ep["accent_color"])
     img, d = card_base(alpha)
-    o = ep.get("outro", ["あなたの最強打線は?", "コメントで教えてください", "異論は認めます。"])
+    o = (list(ep["outro"]) + ["", ""])[:3]
     shadow_text(d, (60, 190), o[0], fit_font(d, o[0], PW - 120, 120), (255, 255, 255, 255), off=7)
     shadow_text(d, (64, 380), o[1], fit_font(d, o[1], PW - 120, 80), accent + (255,))
     shadow_text(d, (64, 530), o[2], fit_font(d, o[2], PW - 120, 80), (255, 255, 255, 255))
@@ -869,6 +873,8 @@ def main():
     ap.add_argument("--height", type=int, default=1440, choices=[1080, 1440, 2160],
                     help="書き出す縦の画素数。1440以上で上げるとYouTubeで鮮明に見えやすい")
     ap.add_argument("--crf", type=int, default=17, help="画質(小さいほど高画質・大きなファイル)")
+    ap.add_argument("--lead", type=float, default=0.3,
+                    help="前奏を切る: 最初の歌い出しの、この秒数だけ前から始める(歌詞の時刻が要る)。-1で切らない")
     ap.add_argument("--start", type=float, default=0.0, help="確認用: この秒から書き出す")
     ap.add_argument("--length", type=float, default=0.0, help="確認用: この秒数だけ書き出す")
     a = ap.parse_args()
@@ -881,6 +887,21 @@ def main():
         words = json.load(open(a.alignment, encoding="utf-8")).get("words", [])
     os.makedirs(a.out, exist_ok=True)
     dur = probe_duration(a.audio)
+    # 前奏を切る: 歌い出しの a.lead 秒前から始める。0秒目から歌が聞こえないと、すぐ閉じられる。
+    cut = 0.0
+    firsts = [w.get("start_s", w.get("start")) for w in words if str(w.get("word") or w.get("text") or "").strip()]
+    firsts = [t for t in firsts if t is not None]
+    if firsts and a.lead >= 0:
+        cut = max(0.0, min(firsts) - a.lead)
+        if cut < 0.15:
+            cut = 0.0
+    if cut:
+        for w in words:
+            for key in ("start_s", "end_s", "start", "end"):
+                if w.get(key) is not None:
+                    w[key] = max(0.0, w[key] - cut)
+        dur -= cut
+        print(f"前奏を {cut:.2f} 秒切った(歌い出しは {a.lead:.1f} 秒から)", file=sys.stderr)
     text, times = char_timeline(words, lines, dur)
 
     cues = [slot_cue(s) for s in ep["slots"]] + [ep.get("outro_cue", lines[-2])]
@@ -906,11 +927,12 @@ def main():
     ff = subprocess.Popen([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        "-ss", f"{t0:.3f}", "-i", a.audio,
+        "-ss", f"{t0 + cut:.3f}", "-i", a.audio,
         "-vf", (f"scale=-2:{a.height}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,"
                 f"setpts=PTS+{t0:.3f}/TB,ass={ass},setpts=PTS-STARTPTS"),
         "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf),
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+        *(["-af", "afade=t=in:st=0:d=0.04"] if cut and t0 == 0 else []),      # 切り口の「プチッ」を防ぐ
         "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", out_mp4],
         stdin=subprocess.PIPE)
 
@@ -940,7 +962,8 @@ def main():
             ff.kill()
 
     thumbnail(ep, os.path.join(a.out, "thumbnail.jpg"))
-    json.dump({"segments": seg, "cues": cues, "mode": r.layout, "shots": r.shot_count, "height": a.height},
+    json.dump({"segments": seg, "cues": cues, "mode": r.layout, "shots": r.shot_count, "height": a.height,
+               "intro_cut": round(cut, 3)},
               open(os.path.join(a.out, "timing.json"), "w"), ensure_ascii=False, indent=1)
     print(out_mp4)
 

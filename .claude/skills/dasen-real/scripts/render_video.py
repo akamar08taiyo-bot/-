@@ -195,8 +195,8 @@ def card_title(ep, outro=False):
     img = background(ep)
     d = ImageDraw.Draw(img)
     badge(img, ep)
-    if outro:
-        o = ep.get("outro", ["あなたの最強打線は?", "コメントで教えてください", "異論は認めます。"])
+    if outro and ep.get("outro"):      # "outro" が無ければ、題の画面に戻る(呼びかけの文は出さない)
+        o = (list(ep["outro"]) + ["", ""])[:3]
         text_shadow(d, (70, 260), o[0], fit_font(d, o[0], 1200, 120), (255, 255, 255), off=7)
         text_shadow(d, (70, 440), o[1], fit_font(d, o[1], 1200, 80), accent)
         text_shadow(d, (70, 600), o[2], fit_font(d, o[2], 1200, 80), (255, 255, 255))

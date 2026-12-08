@@ -13,10 +13,11 @@ Sunoのコネクタ(MCP)を使う。道具の引数は、使う前にその道�
 `{色}` を、その回のチームカラーに合わせて書きかえる(球団が混ざる回は、色の言葉を外す)。
 
 ```
-No intro, no ad-libs, no count-in. The rap starts on the very first beat: the chorus itself is fast rap, not sung. Japanese fast rap at 140 BPM, steady clear flow locked to the beat, fast but never rushed, no mumbling or slurring, deep low-pitched male rapper with crisp articulation, every Japanese syllable easy to understand, a short breath at the end of each line, simple tight rhymes, lead vocal loud, upfront and dry, sparse beat that leaves space for the voice, punchy drums, deep 808 bass kept under the vocal, occasional stadium trumpet stabs and a roaring {色}-clad crowd only between lines, the rap starts immediately on the first beat, no instrumental intro, no build-up, total length about 2 minutes, no repeated choruses, the song ends right after the last line
+Cold open: zero intro, no count-in, no ad-libs, the voice starts on the very first beat of the track. A complete, replayable song: a short catchy chant-like rap hook that comes back with exactly the same words after each verse, and a final hook that ends the song. Japanese fast rap at 140 BPM, steady clear flow locked to the beat, fast but never rushed, no mumbling or slurring, deep low-pitched male rapper with crisp articulation, every Japanese syllable easy to understand, a short breath at the end of each line, simple tight rhymes, lead vocal loud, upfront and dry, hook doubled with gang vocals so it is easy to shout along, sparse beat in the verses that leaves space for the voice, fuller beat on the hooks, punchy drums, deep 808 bass kept under the vocal, occasional stadium trumpet stabs and a roaring {色}-clad crowd only between lines, no instrumental intro, no build-up, no instrumental break, total length about 2 minutes, the song ends with a hard stop on the last word of the final hook, no fade-out, no long outro
 ```
 
-- 「前奏なし」と書いても、数秒の前奏が付くことがある(001は歌い出しが約4秒)。動画では、その間にタイトルとテーマを出す。
+- **歌として完成させる**(依頼者の指示、2026-12-08):サビが同じ言葉で戻ってくる。最後のサビで、きっぱり終わる。くり返し聴ける曲にする。
+- **前奏は0秒をねらう。** 「前奏なし」と書いても、数秒の前奏が付くことがある(001は歌い出しが約4秒)。付いてしまった前奏は、動画の道具が自動で切る(歌い出しの0.3秒前から始まる。`render_spirits.py --lead`)。
 - 毎回同じ曲に聞こえないように、回ごとに1〜2か所変える(テンポ、楽器、声の高さ)。変えた点は議事録に書く。
 - 既存の曲名、歌手の名前をスタイル文に書かない。
 
@@ -31,7 +32,7 @@ No intro, no ad-libs, no count-in. The rap starts on the very first beat: the ch
 2テイクそれぞれを `audio-listen` で聴かせる。質問は英語で、次の形にする。
 
 ```
-This is a Japanese baseball lineup rap. Rate: (1) does the rap start immediately with no instrumental intro, (2) how clearly are the Japanese words and player names pronounced, (3) is the flow steady and on beat, (4) are any lyric lines skipped, repeated or garbled, (5) does it end cleanly. End with a JSON block with fields intro_seconds, clarity_1to10, flow_1to10, skipped_or_garbled_lines, clean_ending (true/false), overall_1to10.
+This is a Japanese baseball lineup rap. Rate: (1) does the voice start immediately with no instrumental intro, (2) how clearly are the Japanese words and player names pronounced, (3) is the flow steady and on beat, (4) are any lyric lines skipped, repeated or garbled, (5) does the hook come back with the same words and is it catchy enough to replay, (6) does the song end cleanly on the final hook with no long outro. End with a JSON block with fields intro_seconds, clarity_1to10, flow_1to10, skipped_or_garbled_lines, hook_returns (count), hook_catchy_1to10, clean_ending (true/false), outro_seconds, overall_1to10.
 ```
 
 ### 合格の基準
@@ -39,17 +40,20 @@ This is a Japanese baseball lineup rap. Rate: (1) does the rap start immediately
 |---|---|
 | 歌詞の抜け | 選手の名前の行が1つも抜けていない(13人全員) |
 | 聞き取りやすさ | 10点中7点以上 |
-| 前奏 | 6秒以内 |
-| 終わり方 | 最後の行のあと、すぐ終わる(長い後奏、途中で切れる、は不合格) |
+| 前奏 | 2秒以内が合格。2〜6秒は、動画の道具で切れば使える(ほかが良ければ合格)。6秒を超えるものは不合格 |
+| サビ | 歌詞どおりの回数(4回)戻ってくる。毎回同じ言葉。耳に残る(10点中7点以上) |
+| 終わり方 | 最後のサビと締めの1行で、きっぱり終わる。後奏は3秒以内(長い後奏、フェードアウト、途中で切れる、は不合格) |
 | 長さ | 1分45秒〜2分30秒 |
-| 繰り返し | 行の繰り返しは2か所まで(名前の行が二重になるのは不合格) |
+| 繰り返し | サビ以外の行の繰り返しは2か所まで(名前の行が二重になるのは不合格) |
 
 - 採点の結果(点数と、気になった点)を `episode.json` の `suno.qa` に1行で書く。
 - 採点はAIが聴いた結果で、外れることがある。**名前の読み間違い**は、歌詞の時刻合わせ(下)の結果と見比べて確かめる。大事な所は依頼者にも聴いてもらう。
 - どちらも不合格なら、原因を見て直す。
   - 行が抜ける → 歌詞を減らす(1人3行を2行に)。
   - 名前を読み間違える → ひらがなの区切りを変える。長音や促音を書き足す。
-  - 前奏が長い → スタイル文の先頭の「No intro」を残したまま、歌詞の1行目の指示を強くする。
+  - 前奏が長い → 2〜6秒なら、動画の道具で切る。それ以上なら、歌詞の1行目の指示(`[Hook: starts instantly on beat one …]`)を強くして作り直す。
+  - サビが戻ってこない、言葉が変わる → 歌詞の `[Hook]` の下に、サビの2行を毎回書いてあるかを確かめる(「同上」と省かない)。
+  - 後奏が長い → スタイル文の最後の「hard stop」を残し、歌詞の最後に `[End]` を足す。
 
 ## 歌詞の時刻合わせ
 

@@ -105,6 +105,8 @@ python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
 - 画像があれば `live`(左に打順表、右に動く映像と打者の表示)になる。`--layout broadcast` は全画面、`panel` は画像なし。
 - 2560x1440で書き出す(`--height 1080` や `2160` も選べる)。
 - 先に一部だけ確かめる:`--start 20 --length 8`。
+- **前奏は自動で切れる。** 歌詞の時刻(`alignment.json`)があれば、最初の歌い出しの0.3秒前から始まる(`--lead 0.3`。`--lead -1` で切らない)。切った秒数は `timing.json` の `intro_cut` に出る。
+- **締めの画面は、題の画面に戻る**(`outro` を書かなければ)。「コメントで教えてください」のような呼びかけは出さない。
 - 出力:`video.mp4`、`thumbnail.jpg`、`lyrics.ass`、`timing.json`。
 - 能力の項目は `episode.json` の `ab_show` で選ぶ(例:巧打・長打・走力)。`ab_trajectory: false` で弾道を出さない。
 - タイトルと締めの絵は、等分に切り替わり、ゆっくり寄る・引く・横に動く(打った瞬間の揺れとフラッシュは、選手のカットだけ)。
