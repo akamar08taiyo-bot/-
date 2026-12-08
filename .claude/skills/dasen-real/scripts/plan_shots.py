@@ -54,13 +54,34 @@ FACES = ["late 20s, short black hair, clean-shaven, sharp jawline", "early 30s, 
          "mid 20s, round face, short cropped hair, focused eyes", "mid 30s, weathered tan skin, strong brow, short beard",
          "late 20s, narrow eyes, high cheekbones, clean-shaven", "early 30s, square face, short hair, slight sunburn",
          "mid 20s, slim face, sweat on the forehead, determined look", "late 30s, veteran, crow's feet, steady gaze"]
-SHOW = False     # main() で episode.json の "faces" から決める
+# 顔を「半分だけ」見せる: 構図は show と同じで、顔はつばの影に入れる。名前の横に別人の顔がはっきり出る違和感を減らす
+FACE_SHADE = ("the face is only partly visible: it stays in the shadow of the helmet or cap brim, turned slightly away "
+              "from the camera, never looking into the lens and never the focus of the picture. He is a fictional "
+              "professional athlete invented for this picture and must not resemble any real player, celebrity or "
+              "real person.")
+SHADE_WORDS = [("face in sharp focus under the helmet brim, eyes fixed on the pitcher",
+                "face in the shadow of the helmet brim, turned toward the pitcher"),
+               ("calm determined face lit by the floodlights", "face in the shadow of the helmet brim"),
+               ("eyes locked on the ball, jaw set, ", "face shaded by the helmet brim, "),
+               ("eyes staring at the target over his glove, face in sharp focus under the cap brim",
+                "face shaded by the cap brim above his glove"),
+               ("roaring with his", "with his"), ("face full of emotion", "head tilted back, face half in shadow")]
+SHOW = False     # main() で episode.json の "faces" から決める(show と shade は、顔が入る構図を使う)
+SHADE = False
 
 INFIELD, OUTFIELD = ("二", "三", "遊", "一"), ("中", "左", "右")
 
 
 def face_of(s, i=0):
-    return f" Fictional face: {s.get('visual', {}).get('face', FACES[i % len(FACES)])}." if SHOW else ""
+    if not SHOW or SHADE:      # 顔を出さない・影に入れる回は、顔立ちを書かない
+        return ""
+    # 顔立ちは、本人の特徴(髪・ひげ・目・年齢)から作らない。決まった候補から順に割り当てる
+    return f" Fictional face: {s.get('visual', {}).get('face', FACES[i % len(FACES)])}."
+
+
+def origin_of(s):
+    """外国出身の選手の枠: 日本人ではない架空の選手、とだけ書く(本人の髪・ひげ・肌・年齢などは書かない)。"""
+    return " He is a fictional foreign-born player (not Japanese)." if SHOW and s.get("visual", {}).get("foreign") else ""
 
 
 def hand_of(s):
@@ -75,14 +96,15 @@ def batter_card(s, i=0):
             f"{'right' if L else 'left'} ear, black batting gloves, natural-wood bat. He bats from the "
             f"{'first' if L else 'third'}-base side of home plate with his {'right' if L else 'left'} shoulder toward "
             f"the pitcher; on the bat handle his {'right' if L else 'left'} hand is the lower hand, next to the knob."
-            + face_of(s, i))
+            + origin_of(s) + face_of(s, i))
 
 
 def pitcher_card(s, i=0):
     L = hand_of(s) == "L"
     return (f"Player card (keep identical in every picture of this player): {'left' if L else 'right'}-handed pitcher, "
             f"{s.get('visual', {}).get('build', 'athletic')} build, plain cap (no helmet), leather glove on his "
-            f"{'right' if L else 'left'} hand, throws with his {'left' if L else 'right'} arm." + face_of(s, i))
+            f"{'right' if L else 'left'} hand, throws with his {'left' if L else 'right'} arm."
+            + origin_of(s) + face_of(s, i))
 
 
 def batter_shots(s, n, i=0):
@@ -195,16 +217,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
     ap.add_argument("--shots", type=int, default=3, choices=[1, 2, 3, 4], help="1人あたりのカット数")
-    ap.add_argument("--faces", choices=["show", "hide"],
-                    help="show=架空の顔を出す(本人には似せない) / hide=顔を出さない。省略時は episode.json の faces、無ければ show")
+    ap.add_argument("--faces", choices=["show", "shade", "hide"],
+                    help="show=架空の顔を出す(本人には似せない) / shade=顔はつばの影に入れる / hide=顔を出さない。"
+                         "省略時は episode.json の faces、無ければ show")
     a = ap.parse_args()
     ep = json.load(open(a.episode, encoding="utf-8"))
     ep_dir = os.path.dirname(os.path.abspath(a.episode))
-    global SHOW
-    SHOW = (a.faces or ep.get("faces", "show")) == "show"
+    global SHOW, SHADE
+    faces = a.faces or ep.get("faces", "show")
+    SHOW, SHADE = faces in ("show", "shade"), faces == "shade"
     soccer = ep.get("sport") == "soccer"
     uniform = ep.get("uniform", "plain white uniform with dark trim")
-    style = (STYLE_SOCCER if soccer else STYLE_BASEBALL).format(uniform=uniform, face_rule=FACE_SHOW if SHOW else FACE_HIDE)
+    style = (STYLE_SOCCER if soccer else STYLE_BASEBALL).format(uniform=uniform, face_rule=FACE_SHADE if SHADE else FACE_SHOW if SHOW else FACE_HIDE)
 
     old = {}
     sj = os.path.join(ep_dir, "shots.json")
@@ -217,7 +241,23 @@ def main():
                   prompt=("View from behind home plate just after a hit: one small white baseball flying high into "
                           "the black night sky above the floodlit field, the batter seen from behind at the bottom "
                           "edge of the frame in his follow-through, face not visible, the whole crowd rising to its "
-                          "feet. Wider framing than the other pictures, the stadium lights flaring."))]
+                          "feet. Wider framing than the other pictures, the stadium lights flaring.")),
+             # タイトルの2枚目。1枚を長く見せない(前奏とサビの間に切り替える)
+             dict(id="00_2", slot=0, name="タイトル", role="総立ちの観客と球場",
+                  prompt=("Wide view from high behind home plate a moment later: the whole floodlit field, players "
+                          "as small figures, the packed crowd on its feet. No face readable. Deep focus for this "
+                          "picture only."))]
+    if soccer:      # サッカーの回は、設定画とタイトルの絵もサッカーにする(野球の絵を混ぜない)
+        shots[0]["prompt"] = ("Reference sheet for consistency: one anonymous player in the plain kit standing on the "
+                              "pitch, seen from behind, full body, arms relaxed. Even stadium light, plain blurred "
+                              "background.")
+        shots[1].update(role="シュートが飛ぶ(動画の最初の絵)", prompt=(
+            "View from behind the goal just after a shot: one football flying toward the top corner of the net, the "
+            "goalkeeper at full stretch, the shooter small in the background, face not readable, the whole crowd "
+            "rising to its feet. Wider framing than the other pictures, the stadium lights flaring."))
+        shots[2].update(role="総立ちの観客とピッチ", prompt=(
+            "Wide view from high in the stand a moment later: the whole floodlit pitch, players as small figures, "
+            "the packed crowd on its feet. No face readable. Deep focus for this picture only."))
     for i, s in enumerate(ep["slots"], 1):
         if soccer:
             cuts = soccer_shots(s, a.shots)
@@ -228,6 +268,9 @@ def main():
         for j, (role, prompt) in enumerate(cuts):
             sid = f"{i:02d}" + ("" if j == 0 else f"_{j + 1}")
             u = s.get("visual", {}).get("uniform")
+            if SHADE:      # 顔をはっきり見せる言い回しを、つばの影に入れる言い回しに替える
+                for w_show, w_shade in SHADE_WORDS:
+                    prompt = prompt.replace(w_show, w_shade)
             x = dict(id=sid, slot=i, name=f"{s['label']} {s['name']}", role=role, prompt=prompt)
             if u:          # この選手だけ別のユニフォーム。全体の設定画は付けない
                 x["prompt"] += f"\nThis player's uniform instead of the team uniform: {u}."

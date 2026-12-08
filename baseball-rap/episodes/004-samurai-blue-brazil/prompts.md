@@ -13,12 +13,17 @@ Constraints: the face is visible, natural and in sharp focus, but it is the face
 
 ## ref.png  設定画 / 全カットに参照として付ける
 ```
-Reference sheet for consistency: one anonymous player in the team uniform standing on the infield dirt, seen from behind, full body, arms relaxed, helmet on. Even stadium light, plain blurred background.
+Reference sheet for consistency: one anonymous player in the plain kit standing on the pitch, seen from behind, full body, arms relaxed. Even stadium light, plain blurred background.
 ```
 
-## 00.png  タイトル / 打球が飛ぶ(動画の最初の絵)
+## 00.png  タイトル / シュートが飛ぶ(動画の最初の絵)
 ```
-View from behind home plate just after a hit: one small white baseball flying high into the black night sky above the floodlit field, the batter seen from behind at the bottom edge of the frame in his follow-through, face not visible, the whole crowd rising to its feet. Wider framing than the other pictures, the stadium lights flaring.
+View from behind the goal just after a shot: one football flying toward the top corner of the net, the goalkeeper at full stretch, the shooter small in the background, face not readable, the whole crowd rising to its feet. Wider framing than the other pictures, the stadium lights flaring.
+```
+
+## 00_2.png  タイトル / 総立ちの観客とピッチ
+```
+Wide view from high in the stand a moment later: the whole floodlit pitch, players as small figures, the packed crowd on its feet. No face readable. Deep focus for this picture only.
 ```
 
 ## 01.png  GK 鈴木彩艶 / プレー

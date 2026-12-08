@@ -21,6 +21,11 @@ Reference sheet for consistency: one anonymous player in the team uniform standi
 View from behind home plate just after a hit: one small white baseball flying high into the black night sky above the floodlit field, the batter seen from behind at the bottom edge of the frame in his follow-through, face not visible, the whole crowd rising to its feet. Wider framing than the other pictures, the stadium lights flaring.
 ```
 
+## 00_2.png  タイトル / 総立ちの観客と球場
+```
+Wide view from high behind home plate a moment later: the whole floodlit field, players as small figures, the packed crowd on its feet. No face readable. Deep focus for this picture only.
+```
+
 ## 01.png  1番 大島洋平 / 構え
 ```
 Player card (keep identical in every picture of this player): left-handed batter, lean build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.

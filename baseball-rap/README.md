@@ -54,6 +54,7 @@ baseball-rap/
   plan_shots.py     カット設計(episode.json → shots.json、prompts.md)
   gen_images.py     画像の生成(Codex)・取り込み・自動検品・合否の記録
   render_spirits.py 動画の書き出し(打順表+動く映像、2560x1440)
+  make_thumbnail.py 打順表型のサムネイル(4番だけ「???」、名前の右に決め手の数字)
   render_video.py   共通の部品と、文字だけの簡単な版
 ```
 
@@ -63,7 +64,7 @@ baseball-rap/
 S=.claude/skills/dasen-real/scripts
 E=baseball-rap/episodes/<id>
 
-python3 $S/plan_shots.py $E/episode.json --shots 3          # カット設計
+python3 $S/plan_shots.py $E/episode.json --shots 3          # カット設計(--faces show / shade / hide)
 python3 $S/gen_images.py gen $E --max 5                     # 自宅PCのCodexで画像を作る
 python3 $S/gen_images.py ingest $E --from <フォルダ>         # ChatGPTなどで作った画像を取り込む
 python3 $S/gen_images.py check $E                           # 自動検品と一覧シート
@@ -71,6 +72,7 @@ python3 $S/gen_images.py approve $E --only 01,01_2,01_3     # 目視で合格
 python3 $S/gen_images.py reject  $E --only 04_2 --reason "バットが2本"
 python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
     --lyrics $E/lyrics.txt --alignment $E/alignment.json --out baseball-rap/out/<id>
+python3 $S/make_thumbnail.py $E/episode.json --out baseball-rap/out/<id>/thumbnail.jpg   # 打順表型のサムネ
 ```
 
 ## 守ること
@@ -97,7 +99,7 @@ python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
 | 002 | 2000年以降生まれ最強打線 | 同上 |
 | 003 | 井口ジャパン 応援歌ラップ | 同上 |
 | 004 | サッカー日本代表 応援歌ラップ | 同上 |
-| 005 | 1995年以降 巧打の最強打線 | 会議まで。依頼者のGO待ち |
+| 005 | 1995年以降 巧打の最強打線 | 会議まで(議事録は `episodes/005-kouda-since-1995/kaigi.md`)。依頼者のGO待ち。曲・画像・動画はまだ作っていない |
 
 001〜003の今の下書きは、一部の選手の能力カードで、成績の3行目が枠の下で切れている(001は10人、002は4人、003は2人。004は該当なし)。道具は修正済み。公開する前に、動画を作り直す。
 

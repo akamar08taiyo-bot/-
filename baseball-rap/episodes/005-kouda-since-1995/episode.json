@@ -1,0 +1,441 @@
+{
+  "id": "005-kouda-since-1995",
+  "status": "会議の下書き 第2版(依頼者のGO待ち。曲と画像はまだ作っていない)",
+  "series": "最強打線ラップ",
+  "title": "1995年以降 巧打の最強打線 1-9+α【全員が首位打者】異論は認める",
+  "short_title": "1995年以降\n巧打の最強打線",
+  "title_sub": "1995年以降の首位打者から、守備位置ごとに1人/決め手は打率と安打数",
+  "team_color": "#0F3D2E",
+  "accent_color": "#E9C46A",
+  "thumbnail": {
+    "top": "1995年以降",
+    "main": "巧打の\n最強打線",
+    "sub": "打者10人 全員が首位打者"
+  },
+  "layout": "live",
+  "faces": "show",
+  "uniform": "plain off-white jersey and pants with deep-green trim, deep-green helmet and cap",
+  "hide_until_turn": [
+    "4番",
+    "代打"
+  ],
+  "outro": [
+    "あなたの巧打の最強打線は?",
+    "外野の3人、あなたなら誰?",
+    "コメントで教えてください。異論は認めます。"
+  ],
+  "suno": {
+    "clip_ids": [],
+    "selected": "",
+    "qa": "",
+    "made_on": "",
+    "plan": ""
+  },
+  "slots": [
+    {
+      "cue": "一番",
+      "label": "1番",
+      "pos": "左",
+      "pos_full": "レフト",
+      "name": "青木宣親",
+      "stats": [
+        "首位打者 3回(2005・2007・2010)",
+        "2010年 打率.358・209安打",
+        "シーズン200安打を2度(2005・2010)"
+      ],
+      "ab": [
+        2,
+        95,
+        60,
+        80,
+        68,
+        76,
+        72
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "compact lean",
+        "feat": "流し打ち"
+      },
+      "thumb": ".358"
+    },
+    {
+      "cue": "二番",
+      "label": "2番",
+      "pos": "遊",
+      "pos_full": "ショート",
+      "name": "坂本勇人",
+      "stats": [
+        "2016年 首位打者 .344",
+        "セの遊撃手で初の首位打者",
+        "右打者最年少で通算2000安打"
+      ],
+      "ab": [
+        3,
+        88,
+        78,
+        70,
+        78,
+        86,
+        80
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall athletic",
+        "feat": "好守備"
+      },
+      "thumb": ".344"
+    },
+    {
+      "cue": "三番",
+      "label": "3番",
+      "pos": "右",
+      "pos_full": "ライト",
+      "name": "イチロー",
+      "stats": [
+        "1995〜2000年 首位打者(94年から7年連続)",
+        "2000年 打率.387",
+        "1995年 179安打で最多安打"
+      ],
+      "ab": [
+        3,
+        99,
+        72,
+        95,
+        95,
+        92,
+        88
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "slim wiry",
+        "feat": "全力疾走"
+      },
+      "thumb": ".387"
+    },
+    {
+      "cue": "四番",
+      "label": "4番",
+      "pos": "二",
+      "pos_full": "セカンド",
+      "name": "ロバート・ローズ",
+      "stats": [
+        "1999年 首位打者 .369・192安打",
+        "1999年 153打点(シーズン歴代2位)",
+        "1999年 打点王・最多安打"
+      ],
+      "ab": [
+        3,
+        93,
+        86,
+        50,
+        70,
+        68,
+        70
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "solid broad-shouldered",
+        "feat": "鋭い打球",
+        "foreign": true
+      },
+      "thumb": ".369"
+    },
+    {
+      "cue": "五番",
+      "label": "5番",
+      "pos": "一",
+      "pos_full": "ファースト",
+      "name": "内川聖一",
+      "stats": [
+        "2008年 打率.378(右打者の歴代最高)",
+        "2011年 パの首位打者 .338",
+        "セ・パ両リーグで首位打者"
+      ],
+      "ab": [
+        3,
+        96,
+        70,
+        62,
+        55,
+        55,
+        60
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "athletic",
+        "feat": "流し打ち"
+      },
+      "thumb": ".378"
+    },
+    {
+      "cue": "六番",
+      "label": "6番",
+      "pos": "指",
+      "pos_full": "指名打者",
+      "name": "近藤健介",
+      "stats": [
+        "2024年 首位打者 .314・MVP",
+        "最高出塁率 5回",
+        "2017年 打率.413(231打席・規定打席未満)"
+      ],
+      "ab": [
+        3,
+        94,
+        78,
+        58,
+        62,
+        58,
+        62
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "compact solid",
+        "feat": "鋭い打球"
+      },
+      "thumb": ".314"
+    },
+    {
+      "cue": "七番",
+      "label": "7番",
+      "pos": "三",
+      "pos_full": "サード",
+      "name": "宮﨑敏郎",
+      "stats": [
+        "首位打者 2回(2017・2023)",
+        "2017年 打率.323",
+        "2023年 打率.326"
+      ],
+      "ab": [
+        3,
+        90,
+        72,
+        45,
+        62,
+        70,
+        72
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "stocky",
+        "feat": "流し打ち"
+      },
+      "thumb": ".326"
+    },
+    {
+      "cue": "八番",
+      "label": "8番",
+      "pos": "捕",
+      "pos_full": "キャッチャー",
+      "name": "阿部慎之助",
+      "stats": [
+        "2012年 首位打者 .340",
+        "2012年 最高出塁率 .429",
+        "2012年 打点王(104打点)・MVP"
+      ],
+      "ab": [
+        4,
+        88,
+        88,
+        45,
+        80,
+        72,
+        75
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "big solid",
+        "feat": "本塁打"
+      },
+      "thumb": ".340"
+    },
+    {
+      "cue": "九番",
+      "label": "9番",
+      "pos": "中",
+      "pos_full": "センター",
+      "name": "秋山翔吾",
+      "stats": [
+        "2015年 216安打(シーズン最多記録)",
+        "2015年 打率.359",
+        "2017年 首位打者 .322"
+      ],
+      "ab": [
+        2,
+        92,
+        66,
+        82,
+        78,
+        88,
+        80
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "lean athletic",
+        "feat": "好守備"
+      },
+      "thumb": "216安打"
+    },
+    {
+      "cue": "代打",
+      "label": "代打",
+      "pos": "",
+      "pos_full": "",
+      "name": "川端慎吾",
+      "stats": [
+        "2015年 首位打者 .336・195安打",
+        "2021年 代打で30安打(歴代2位)",
+        "2021年 日本シリーズ第6戦 代打で決勝打"
+      ],
+      "ab": [
+        3,
+        90,
+        60,
+        55,
+        60,
+        60,
+        62
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "lean athletic",
+        "feat": "鋭い打球"
+      }
+    },
+    {
+      "cue": "先発",
+      "label": "先発",
+      "pos": "",
+      "pos_full": "",
+      "name": "上原浩治",
+      "stats": [
+        "1999年 新人で20勝4敗",
+        "最多勝・最優秀防御率・最多奪三振・最高勝率",
+        "1999年 沢村賞・新人王"
+      ],
+      "pit": [
+        148,
+        95,
+        85
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall lean"
+      }
+    },
+    {
+      "cue": "中継ぎ",
+      "label": "中継ぎ",
+      "pos": "",
+      "pos_full": "",
+      "name": "宮西尚生",
+      "stats": [
+        "通算424ホールド(日本記録)",
+        "2024年8月 400ホールドに到達",
+        "※2026年終了時点"
+      ],
+      "pit": [
+        146,
+        82,
+        50
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "tall lean"
+      }
+    },
+    {
+      "cue": "抑え",
+      "label": "抑え",
+      "pos": "",
+      "pos_full": "",
+      "name": "佐々木主浩",
+      "stats": [
+        "1998年 45セーブ",
+        "1998年 防御率0.64",
+        "1998年 セ・リーグMVP"
+      ],
+      "pit": [
+        154,
+        80,
+        45
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall broad"
+      }
+    }
+  ],
+  "youtube": {
+    "description": "1995年以降のNPBで首位打者を獲った打者だけで組んだ、巧打の最強打線をラップで紹介します。守備位置ごとに1人。決め手は打率と安打数です。4番と代打は、動画の中で発表します。\n\nあなたの巧打の最強打線はコメントで教えてください。とくに外野の3人は意見が分かれるはず。異論は認めます。\n\n\n\n【オーダー】\n1番 左 青木宣親\n2番 遊 坂本勇人\n3番 右 イチロー\n4番 二 ???(動画で発表)\n5番 一 内川聖一\n6番 指 近藤健介\n7番 三 宮﨑敏郎\n8番 捕 阿部慎之助\n9番 中 秋山翔吾\n代打 ???(動画で発表)\n先発 上原浩治\n中継ぎ 宮西尚生\n抑え 佐々木主浩\n惜しくも次点(打者):柳田悠岐、吉田正尚、福留孝介、マートン、西岡剛、小笠原道大、鈴木尚典、今岡誠、森友哉\n惜しくも次点(投手):高津臣吾 ほか\n\n【選んだ基準】\n・対象は1995年〜2026年のNPBの成績です(それより前の成績、MLBでの成績は数えていません)。\n・打者は、この期間に首位打者を獲った選手から選びました。投手は、この期間の記録とタイトルで選びました。\n・守備位置は、その選手が首位打者を獲った年などに守った位置をもとに、打線として組めるように置いています。\n\nこの動画は個人制作の非公式ファン動画です。NPB・各球団・選手・ゲーム会社とは関係ありません。\n・人選、歌詞、構成は制作者が作りました。音楽はAI(Suno)で制作しています。\n・映像はAI生成のイメージです。登場する人物は架空で、実在の選手・試合・中継映像ではありません。\n・打順と能力値は制作者の独自評価です。\n・成績は2026年シーズン終了時点。出典:NPB公式サイトほか。誤りはコメントでお知らせください。\n\n#最強打線 #巧打者 #首位打者 #プロ野球 #野球ラップ",
+    "tags": [
+      "最強打線",
+      "巧打者",
+      "首位打者",
+      "プロ野球",
+      "野球",
+      "野球ラップ",
+      "1-9",
+      "イチロー",
+      "青木宣親",
+      "内川聖一",
+      "近藤健介",
+      "坂本勇人",
+      "秋山翔吾",
+      "AI音楽",
+      "異論は認める"
+    ],
+    "category_id": 17,
+    "draft_id": ""
+  },
+  "sources": [
+    "https://number.bunshun.jp/articles/-/863094",
+    "https://www.tokyo-sports.co.jp/list/baseball/professional/leading_hitter",
+    "https://npb.jp/award/2016/cl.html",
+    "https://www.daily.co.jp/baseball/2020/11/08/0013849180.shtml",
+    "https://www.baseballchannel.jp/npb/294296/5/",
+    "https://npb.jp/bis/players/11913885.html",
+    "https://www.baseballchannel.jp/npb/137872/5/",
+    "https://number.bunshun.jp/articles/-/853434",
+    "https://www.baseballchannel.jp/npb/89329",
+    "https://npb.jp/bis/2008/stats/lb_avg_c.html",
+    "https://npb.jp/award/2008/voting_bt9.html",
+    "https://number.bunshun.jp/articles/-/829643",
+    "https://baseballking.jp/ns/709028/",
+    "https://npb.jp/bis/players/51455137.html",
+    "https://npb.jp/award/2012/cl.html",
+    "https://www.baseballchannel.jp/npb/11078",
+    "https://npb.jp/bis/players/21323869.html",
+    "https://www.baseballchannel.jp/npb/144924/",
+    "https://baseballking.jp/ns/145467/",
+    "https://baseballking.jp/ns/711445/",
+    "https://www.baseball-reference.com/bullpen/1998_Central_League_Most_Valuable_Player_Award",
+    "https://www.baseballchannel.jp/npb/124264/5/",
+    "https://npb.jp/bis/2015/stats/lb_h_c.html",
+    "https://www.baseballchannel.jp/npb/10907",
+    "https://baseballking.jp/ns/301319/",
+    "https://number.bunshun.jp/articles/-/850360",
+    "https://npb.jp/news/detail/20240730_01.html"
+  ],
+  "ability_note": "能力値は制作者の独自評価(公式データではありません)",
+  "title_candidates": [
+    "1995年以降 巧打の最強打線 1-9+α【全員が首位打者】異論は認める",
+    "首位打者だけで組んだ最強打線 1-9+α【1995年以降】異論は認める",
+    "1995年以降 巧打の最強打線 1-9+α 4番は誰だ?【野球ラップ】"
+  ],
+  "ab_show": [
+    [
+      "巧打",
+      1
+    ],
+    [
+      "長打",
+      2
+    ],
+    [
+      "走力",
+      3
+    ]
+  ],
+  "ab_trajectory": false
+}

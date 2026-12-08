@@ -58,9 +58,10 @@ python3 $S/plan_shots.py $E/episode.json --shots 3
 ```
 - `shots.json`(道具が読む一覧)と `prompts.md`(人が読む。ChatGPTに貼るときに使う)ができる。
 - 1人3カットが基本。`--shots 4` で「手元」(打者)、「ミット」(投手)が増える。
-- ファイル名は `NN.png`、`NN_2.png`、`NN_3.png`(NNは打順の並び順。`00`=タイトル、`ref`=設定画)。
+- ファイル名は `NN.png`、`NN_2.png`、`NN_3.png`(NNは打順の並び順。`00` と `00_2`=タイトルの2枚、`ref`=設定画)。
 - 見せ場は能力値で決まる(パワー85以上→本塁打、走力78以上→全力疾走、守備力85以上→好守備、それ以外→鋭い打球)。選手ごとに変えたいときは `visual.feat` に `本塁打`/`全力疾走`/`好守備`/`流し打ち`/`鋭い打球` のどれかを書く。型に無い場面は `visual.action` に英語の1文で書く。
-- 顔は `episode.json` の `"faces"`(`show`=架空の顔を出す、`hide`=出さない)。`--faces` で上書きできる。
+- 顔は `episode.json` の `"faces"`(`show`=架空の顔をはっきり出す、`shade`=つばの影に入れて半分だけ見せる、`hide`=出さない)。`--faces` で上書きできる。迷う回は、1人分を `show` と `shade` の両方で作り、依頼者に見比べてもらう。
+- **`visual.face` に、本人の特徴(髪、ひげ、目、年齢、肌)を写さない。** 省けば、決まった候補から順に割り当てる。外国出身の選手は `visual.foreign: true` とだけ書く。
 - 作り直すと、合格済み(approved)の状態は引き継がれる。
 
 ### STEP 2：画像を作る
@@ -105,7 +106,15 @@ python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
 - 2560x1440で書き出す(`--height 1080` や `2160` も選べる)。
 - 先に一部だけ確かめる:`--start 20 --length 8`。
 - 出力:`video.mp4`、`thumbnail.jpg`、`lyrics.ass`、`timing.json`。
+- 能力の項目は `episode.json` の `ab_show` で選ぶ(例:巧打・長打・走力)。`ab_trajectory: false` で弾道を出さない。
+- タイトルと締めの絵は、等分に切り替わり、ゆっくり寄る・引く・横に動く(打った瞬間の揺れとフラッシュは、選手のカットだけ)。
 - 動きと仕上げの値、変え方は `references/real.md`。
+
+サムネイル(打順表型)は、別の道具で作る。
+```
+python3 $S/make_thumbnail.py $E/episode.json --out baseball-rap/out/<id>/thumbnail.jpg
+```
+文字の決め方は `dasen-rap/references/publish.md`。
 
 ### STEP 6:動画の検品(別の担当)
 書き出した動画から、打順が替わる所・打った瞬間・最初と最後のコマを取り出して見る。項目は `references/qa.md` の「動画」の節。
@@ -114,16 +123,20 @@ python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
 
 | 項目 | 例 | 意味 |
 |---|---|---|
-| `faces` | `"show"` | 架空の顔を出す。`"hide"` は顔を出さない構図 |
+| `faces` | `"show"` | 架空の顔を出す。`"shade"` は顔をつばの影に入れる。`"hide"` は顔を出さない構図 |
 | `uniform` | `"plain white jersey with navy trim, navy helmet and cap"` | 全員のユニフォーム(色だけ、英語) |
 | `slots[].visual.hand` | `"L"` / `"R"` | 打席(投手は投げる手) |
 | `slots[].visual.build` | `"lean"` | 体格 |
-| `slots[].visual.face` | `"early 30s, light stubble"` | 架空の顔立ち(省くと自動で割り当て) |
+| `slots[].visual.face` | `"early 30s, light stubble"` | 架空の顔立ち(省くと自動で割り当て。**本人の特徴を写さない**) |
+| `slots[].visual.foreign` | `true` | 外国出身の選手の枠。「日本人ではない架空の選手」とだけ入る |
 | `slots[].visual.feat` | `"流し打ち"` | 見せ場の型を選ぶ(本塁打/全力疾走/好守備/流し打ち/鋭い打球)。省くと能力値から決まる |
 | `slots[].visual.action` | 英語の1文 | 見せ場のカットを自分で書く(投手は最後のカット) |
 | `slots[].visual.uniform` | 英語 | その選手だけ別のユニフォーム |
 | `layout` | `"live"` | レイアウト |
 | `hide_until_turn` | `["4番","代打"]` | その打順が来るまで、打順表の名前を「???」にする |
+| `ab_show` | `[["巧打",1],["長打",2],["走力",3]]` | 画面に出す能力の項目(名前と、`ab` の何番目か)。省くと6項目 |
+| `ab_trajectory` | `false` | 弾道を出さない |
+| `slots[].thumb` | `".387"` | サムネの打順表で、名前の右に出す数字 |
 | `grade` | `{"grain": 4.0}` | 仕上げの値の上書き |
 | `ai_note` | 文字列 | 画面の注記の文(消さない。変えるだけ) |
 
@@ -137,12 +150,15 @@ python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
 
 | 項目 | 状況 |
 |---|---|
-| カット設計(plan_shots.py) | 001〜004で実行し、shots.json と prompts.md ができることを確認。見せ場の指定(feat、action)も確認 |
+| カット設計(plan_shots.py) | 001〜005で実行し、shots.json と prompts.md ができることを確認。見せ場の指定(feat、action)、顔の3つの設定(show、shade、hide)の文の出方も確認 |
 | 画像の取り込み・自動検品・一覧シート・合否の記録 | 試験用の画像で確認(検査の中身は上の5つだけ) |
 | **Codexでの実際の画像生成** | **未検証**(クラウドにCodexが無い。自宅PCで初回に確かめる) |
 | 設定画を参照に付けて、同じ選手が揃うか | 未検証 |
 | プロンプトで実際に写真らしい絵が出るか、架空の顔が自然に出るか | 未検証(実物の画像をまだ1枚も作っていない) |
 | 動画の書き出し(live、複数カット、名前を伏せる、注記、1440p) | 試験用の画像と動画で確認 |
+| 能力の項目を選ぶ(ab_show)、タイトルの絵を2枚にする | 005のデータと試験用の画像で、コマを取り出して確認 |
+| 打順表型のサムネ(make_thumbnail.py、決め手の数字つき) | 001と005のデータで作り、見て確認 |
+| 顔を影に入れる設定(shade)で、実際にどう写るか | 未検証(プロンプトの文が切り替わることだけ確認) |
 | 本物の画像を使った完成動画 | 未作成 |
 | 目視検品を別の担当で回す流れ | 手順は決めた。実物では未実施 |
 | 効果音(打球の音)を曲に重ねる | 未実装 |

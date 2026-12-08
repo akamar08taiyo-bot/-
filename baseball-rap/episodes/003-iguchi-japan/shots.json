@@ -26,6 +26,16 @@
    "attempts": 0
   },
   {
+   "id": "00_2",
+   "slot": 0,
+   "name": "タイトル",
+   "role": "総立ちの観客と球場",
+   "prompt": "Wide view from high behind home plate a moment later: the whole floodlit field, players as small figures, the packed crowd on its feet. No face readable. Deep focus for this picture only.",
+   "file": "images/00_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
    "id": "01",
    "slot": 1,
    "name": "先発 髙橋宏斗",

@@ -43,6 +43,16 @@ LIST_BOX = (30, 140, 500, 940)       # 打順表
 PANEL_BOX = (520, 140, 1890, 940)    # 選手パネル(映像の枠)
 PW, PH = PANEL_BOX[2] - PANEL_BOX[0], PANEL_BOX[3] - PANEL_BOX[1]
 BAT_LABELS = ["ミート", "パワー", "走力", "肩力", "守備力", "捕球"]
+# 回ごとの能力の見せ方(Renderer が episode.json から入れる)
+#   "ab_show": [["巧打", 1], ["長打", 2], ["走力", 3]]  表示する項目と、ab の何番目かを選ぶ(名前も付け替えられる)
+#   "ab_trajectory": false                              「弾道」を出さない
+AB = {"show": None, "traj": True}
+
+
+def bat_items(ab):
+    if AB["show"]:
+        return [(lab, ab[i]) for lab, i in AB["show"]]
+    return list(zip(BAT_LABELS, ab[1:]))
 PIT_LABELS = ["球速", "コントロール", "スタミナ"]
 RANK_COLORS = {"S": (255, 196, 0), "A": (255, 84, 120), "B": (255, 146, 48), "C": (236, 206, 40),
                "D": (110, 204, 96), "E": (72, 170, 232), "F": (150, 150, 172), "G": (110, 110, 124)}
@@ -174,7 +184,7 @@ def card_slot(ep, s):
         shadow_text(d, (hx, 70), s["pos_full"], font(58), (255, 255, 255, 255))
     gauges = []
     ab, pit = s.get("ab"), s.get("pit")
-    if ab:
+    if ab and AB["traj"]:
         d.text((PW - 44, 84), str(ab[0]), font=font(80), fill=(255, 255, 255), anchor="rm")
         d.text((PW - 104, 84), "弾道", font=font(40, False), fill=accent, anchor="rm")
     nf = fit_font(d, s["name"], PW - 90, 140)
@@ -196,9 +206,12 @@ def card_slot(ep, s):
             d.text((cx + 214, cy + 2), f"{shown}km/h", font=font(62), fill=(255, 255, 255), anchor="lm")
 
     if ab:
-        for i, (lab, v) in enumerate(zip(BAT_LABELS, ab[1:])):
+        items = bat_items(ab)
+        for i, (lab, v) in enumerate(items):
             cell(i, lab, v, v, rank(v))
-        sy, sf = 646, font(33, False)      # 3行目が枠の下で切れないよう、36→33・行間も詰める
+        rows = (len(items) + 1) // 2
+        # 成績は3行とも枠に収める。ゲージが3段のときは字を小さく、行間も詰める
+        sy, sf = 370 + rows * 92, font(33 if rows >= 3 else 42, False)
     elif pit:
         cell(0, "球速", 0, pit[0], None)
         cell(1, "コントロール", pit[1], pit[1], rank(pit[1]))
@@ -209,7 +222,7 @@ def card_slot(ep, s):
     if ab or pit:
         d.text((PW - 28, PH - 24), ep.get("ability_note_short", "※能力値は制作者の独自評価"), font=font(22, False),
                fill=(205, 205, 215), anchor="rm")
-    step = sf.size + (12 if ab else 16)
+    step = sf.size + (12 if ab and len(bat_items(ab)) > 4 else 16)
     for k, st in enumerate(s["stats"][:3]):
         y = sy + k * step
         d.rectangle([46, y + 8, 58, y + sf.size], fill=accent + (255,))
@@ -382,9 +395,11 @@ SHOT_PLAN = {
 class Media:
     """1枠ぶんの映像。カットを順に流す。frame(tt) は tt が増える順に呼ぶ。"""
 
-    def __init__(self, paths, size, seglen, idx, grade):
+    def __init__(self, paths, size, seglen, idx, grade, plain=False):
         n = len(paths)
         weights, moves = SHOT_PLAN.get(n, ([1 / n] * n, ["push", "crash", "pan_r", "pull", "pan_l", "push"][:n]))
+        if plain:        # タイトルと締め: 等分に切り替え、寄る→引く→横に振る(打った瞬間の衝撃は入れない)
+            weights, moves = [1 / n] * n, ["push", "pull", "pan_r", "pan_l", "push", "pull"][:n]
         if idx % 2 and n == 1:
             moves = ["pan_r"]
         self.moves = moves
@@ -479,7 +494,7 @@ def make_hud(ep, s, maxw=PW - 48):
     lab = s["label"] + (" " + s["pos"] if s.get("pos") else "")
     lf = font(50)
     lw = int(d.textlength(lab, font=lf) + 44)
-    extra = f"弾道 {ab[0]}" if ab else (s.get("pos_full") or "")
+    extra = f"弾道 {ab[0]}" if ab and AB["traj"] else (s.get("pos_full") or "")
     ef = font(36, False)
     ew = int(d.textlength(extra, font=ef) + 40) if extra else 0
     nf = fit_font(d, s["name"], maxw - lw - ew - 70, 72)
@@ -490,7 +505,7 @@ def make_hud(ep, s, maxw=PW - 48):
     width, y, gauges = top_w, 104, []
     cells = []
     if ab:
-        cells = list(zip(BAT_LABELS, ab[1:]))
+        cells = bat_items(ab)
     elif pit:
         cells = [("球速", None), ("コントロール", pit[1]), ("スタミナ", pit[2])]
     for i, (name, v) in enumerate(cells):
@@ -508,7 +523,7 @@ def make_hud(ep, s, maxw=PW - 48):
         width = max(width, x + 380)
     if cells:
         y += ((len(cells) + 2) // 3) * 58 + 10
-    nst = 2 if cells else 3
+    nst = 2 if len(cells) > 3 else 3        # ゲージが1段なら、成績を3行出せる
     for st in s["stats"][:nst]:
         f = fit_font(d, "▶ " + st, maxw - 50, 34, False)
         d.text((24, y + 22), "▶ " + st, font=f, fill=(255, 255, 255), anchor="lm")
@@ -546,7 +561,7 @@ def chip_row(d, x, y, s, accent):
     ab, pit = s.get("ab"), s.get("pit")
     items = []
     if ab:
-        items = [(lab, v) for lab, v in zip(BAT_LABELS, ab[1:])]
+        items = bat_items(ab)
     elif pit:
         items = [("球速", None), ("コントロール", pit[1]), ("スタミナ", pit[2])]
     if not items:
@@ -579,7 +594,7 @@ def make_batter_bar(ep, s):
     nf = fit_font(d, s["name"], 760, 78)
     nw = d.textlength(s["name"], font=nf)
     right = lw + nw + 80
-    extra = f"弾道 {s['ab'][0]}" if s.get("ab") else (s.get("pos_full") or "")
+    extra = f"弾道 {s['ab'][0]}" if s.get("ab") and AB["traj"] else (s.get("pos_full") or "")
     if extra:
         right += d.textlength(extra, font=font(40, False)) + 40
     d.text((lw + 36, 46), s["name"], font=nf, fill=(255, 255, 255), anchor="lm")
@@ -660,6 +675,7 @@ def draw_gauges(region, gauges, ox, prog, oy=0):
 class Renderer:
     def __init__(self, ep, ep_dir, seg, layout="auto"):
         self.ep, self.seg = ep, seg
+        AB.update(show=ep.get("ab_show"), traj=ep.get("ab_trajectory", True))
         self.n = n = len(ep["slots"])
         self.accent = hex_rgb(ep["accent_color"])
         self.stripes, self.sweep = make_stripes(), make_sweep()
@@ -684,7 +700,8 @@ class Renderer:
         self.broadcast = layout == "broadcast"
         size = (W, H) if self.broadcast else (PW, PH)
         grade = dict(GRADE, **ep.get("grade", {}))
-        self.media = [Media(p, size, seg[k + 1] - seg[k], k, grade) if p else None for k, p in enumerate(paths)]
+        self.media = [Media(p, size, seg[k + 1] - seg[k], k, grade, plain=k in (0, n + 1)) if p else None
+                      for k, p in enumerate(paths)]
         self.shot_count = sum(len(p) for p in paths[1:n + 1])
         self._grain, self._gi = [], 0
         if grade.get("grain", 0) > 0 and any(paths):
