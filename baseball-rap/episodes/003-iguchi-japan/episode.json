@@ -34,7 +34,16 @@
       "stats": [
         "6回まで二塁を踏ませない",
         "最速157キロ"
-      ]
+      ],
+      "pit": [
+        157,
+        75,
+        74
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall athletic"
+      }
     },
     {
       "label": "捕手",
@@ -45,7 +54,20 @@
       "stats": [
         "宏斗の剛速球を受け止めた",
         "決勝でチャンスメイク"
-      ]
+      ],
+      "ab": [
+        2,
+        65,
+        58,
+        45,
+        70,
+        68,
+        65
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "solid"
+      }
     },
     {
       "label": "1番",
@@ -57,7 +79,20 @@
         "日本シリーズMVP",
         "アジアでも4戦連発",
         "決勝で3ラン"
-      ]
+      ],
+      "ab": [
+        4,
+        70,
+        84,
+        50,
+        60,
+        55,
+        55
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "big muscular"
+      }
     },
     {
       "label": "二塁",
@@ -69,7 +104,20 @@
         "日本シリーズでも優秀選手",
         "決勝でチャンスメイク"
       ],
-      "watermark": "二"
+      "watermark": "二",
+      "ab": [
+        2,
+        66,
+        45,
+        75,
+        62,
+        70,
+        68
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "compact"
+      }
     },
     {
       "label": "三塁",
@@ -80,7 +128,20 @@
       "stats": [
         "オーストラリア戦で初アーチ"
       ],
-      "watermark": "三"
+      "watermark": "三",
+      "ab": [
+        3,
+        72,
+        70,
+        60,
+        66,
+        60,
+        60
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "athletic"
+      }
     },
     {
       "label": "2番",
@@ -92,7 +153,20 @@
         "韓国戦で2打席連発",
         "決勝も打って大会MVP",
         "賞金300万円"
-      ]
+      ],
+      "ab": [
+        2,
+        78,
+        60,
+        66,
+        76,
+        86,
+        82
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "lean"
+      }
     },
     {
       "label": "左翼",
@@ -104,7 +178,20 @@
         "バントでつなぐ",
         "四球も選ぶ"
       ],
-      "watermark": "左"
+      "watermark": "左",
+      "ab": [
+        2,
+        72,
+        62,
+        64,
+        60,
+        58,
+        58
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "athletic"
+      }
     },
     {
       "label": "中堅",
@@ -115,7 +202,20 @@
       "stats": [
         "それいけ しんや!"
       ],
-      "watermark": "中"
+      "watermark": "中",
+      "ab": [
+        2,
+        62,
+        60,
+        80,
+        70,
+        74,
+        68
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "lean"
+      }
     },
     {
       "label": "3番",
@@ -125,7 +225,20 @@
       "cue_text": "ライト 三番",
       "stats": [
         "フルカウントから先制ソロ"
-      ]
+      ],
+      "ab": [
+        3,
+        74,
+        75,
+        62,
+        70,
+        62,
+        60
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "athletic"
+      }
     },
     {
       "label": "4番",
@@ -135,7 +248,20 @@
       "cue_text": "指名打者 四番",
       "stats": [
         "オーストラリア戦でもタイムリー"
-      ]
+      ],
+      "ab": [
+        4,
+        66,
+        85,
+        45,
+        60,
+        50,
+        55
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "big muscular"
+      }
     }
   ],
   "youtube": {
@@ -156,5 +282,7 @@
       "西川史礁"
     ],
     "category_id": 17
-  }
+  },
+  "ability_note": "能力値はゲーム風の独自評価(公式データではありません)",
+  "uniform": "Japan national team style white uniform with thin navy pinstripes and gold trim, navy helmet"
 }

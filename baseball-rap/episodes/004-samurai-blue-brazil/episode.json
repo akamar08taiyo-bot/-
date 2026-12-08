@@ -33,7 +33,10 @@
       "stats": [
         "ワールドカップの悔しさを胸に"
       ],
-      "cue_text": "ゴールキーパー"
+      "cue_text": "ゴールキーパー",
+      "visual": {
+        "action": "goalkeeper in a lime green goalkeeper kit diving to make a save, ball near his gloves"
+      }
     },
     {
       "label": "右SB",
@@ -44,7 +47,10 @@
         "抜け出して低いクロス"
       ],
       "cue_text": "右 サイドバック",
-      "watermark": "右"
+      "watermark": "右",
+      "visual": {
+        "action": "right back sprinting down the right flank and whipping in a low cross"
+      }
     },
     {
       "label": "CB",
@@ -54,7 +60,10 @@
       "stats": [
         "一歩も引かずに前へ"
       ],
-      "cue_text": "センターバック"
+      "cue_text": "センターバック",
+      "visual": {
+        "action": "center back winning a header in a crowded penalty box"
+      }
     },
     {
       "label": "CB",
@@ -64,7 +73,10 @@
       "stats": [
         "1年ぶりの代表ピッチ"
       ],
-      "cue_text": "相棒は"
+      "cue_text": "相棒は",
+      "visual": {
+        "action": "center back calmly stepping forward with the ball at his feet"
+      }
     },
     {
       "label": "左SB",
@@ -75,7 +87,10 @@
         "左足で後ろから組み立てる"
       ],
       "cue_text": "左 サイドバック",
-      "watermark": "左"
+      "watermark": "左",
+      "visual": {
+        "action": "left back passing with his left foot from deep, looking upfield"
+      }
     },
     {
       "label": "ボランチ",
@@ -86,7 +101,10 @@
         "青い中盤を支配"
       ],
       "cue_text": "ボランチ",
-      "watermark": "6"
+      "watermark": "6",
+      "visual": {
+        "action": "defensive midfielder controlling the ball in midfield, scanning the pitch"
+      }
     },
     {
       "label": "ボランチ",
@@ -97,7 +115,10 @@
         "大地を揺らす縦パス"
       ],
       "cue_text": "相方",
-      "watermark": "8"
+      "watermark": "8",
+      "visual": {
+        "action": "midfielder hitting a vertical through pass, body leaning forward"
+      }
     },
     {
       "label": "右",
@@ -108,7 +129,10 @@
         "キャプテンマーク",
         "走り切る"
       ],
-      "cue_text": "右は キャプテン"
+      "cue_text": "右は キャプテン",
+      "visual": {
+        "action": "captain with an armband running hard on the right wing"
+      }
     },
     {
       "label": "トップ下",
@@ -119,7 +143,10 @@
         "切り返して左でニアを撃ち抜く"
       ],
       "cue_text": "トップ下",
-      "watermark": "10"
+      "watermark": "10",
+      "visual": {
+        "action": "left-footed attacking midfielder cutting inside and shooting at the near post"
+      }
     },
     {
       "label": "左",
@@ -129,7 +156,10 @@
       "stats": [
         "ブラジルから2度目のゴール"
       ],
-      "cue_text": "左は なかむら"
+      "cue_text": "左は なかむら",
+      "visual": {
+        "action": "left winger celebrating a goal with arms wide open in front of the fans"
+      }
     },
     {
       "label": "1トップ",
@@ -140,7 +170,10 @@
         "前から追い回す快速"
       ],
       "cue_text": "ワントップ",
-      "watermark": "9"
+      "watermark": "9",
+      "visual": {
+        "action": "striker in full sprint pressing a defender in a yellow kit"
+      }
     },
     {
       "label": "途中出場",
@@ -152,7 +185,10 @@
         "ビニシウスの2発で追いつかれても"
       ],
       "cue_text": "一気に",
-      "watermark": "IN"
+      "watermark": "IN",
+      "visual": {
+        "action": "four substitutes in tracksuits stepping onto the pitch at the touchline, fourth official holding a board without numbers"
+      }
     },
     {
       "label": "決勝弾",
@@ -165,7 +201,10 @@
         "締めは板倉・鈴木淳之介・佐野"
       ],
       "cue_text": "ロスタイム",
-      "watermark": "3"
+      "watermark": "3",
+      "visual": {
+        "action": "player sliding on his knees celebrating a stoppage-time winning goal, teammates rushing in, crowd exploding"
+      }
     }
   ],
   "youtube": {
@@ -187,5 +226,7 @@
       "堂安律"
     ],
     "category_id": 17
-  }
+  },
+  "sport": "soccer",
+  "uniform": "royal blue national team kit with white details"
 }

@@ -28,7 +28,21 @@
         "21世紀生まれ初の最多安打",
         "最多安打 2度",
         "ゴールデングラブ"
-      ]
+      ],
+      "ab": [
+        2,
+        82,
+        45,
+        80,
+        85,
+        80,
+        70
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "lean",
+        "uniform": "white home uniform with royal blue trim, blue helmet"
+      }
     },
     {
       "label": "2番",
@@ -38,7 +52,21 @@
       "stats": [
         "両リーグ最多 163安打",
         "ショートでゴールデングラブ"
-      ]
+      ],
+      "ab": [
+        2,
+        78,
+        48,
+        60,
+        70,
+        78,
+        75
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "compact",
+        "uniform": "white home uniform with navy and green trim, navy helmet"
+      }
     },
     {
       "label": "3番",
@@ -49,7 +77,21 @@
         "35本塁打",
         "ベストナイン・ゴールデングラブ",
         "猛虎の3番"
-      ]
+      ],
+      "ab": [
+        3,
+        74,
+        82,
+        62,
+        78,
+        70,
+        65
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "athletic",
+        "uniform": "white home uniform with thin black pinstripes and yellow trim, black helmet"
+      }
     },
     {
       "label": "4番",
@@ -60,7 +102,21 @@
         "56本塁打で三冠王",
         "5打席連続本塁打",
         "メジャーでも35発"
-      ]
+      ],
+      "ab": [
+        4,
+        80,
+        98,
+        52,
+        65,
+        55,
+        50
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "huge muscular",
+        "uniform": "white home uniform with navy and green trim, navy helmet"
+      }
     },
     {
       "label": "5番",
@@ -70,7 +126,21 @@
       "stats": [
         "38本塁打",
         "次は40本"
-      ]
+      ],
+      "ab": [
+        4,
+        66,
+        85,
+        45,
+        60,
+        50,
+        55
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "big muscular",
+        "uniform": "white home uniform with black pinstripes, black helmet"
+      }
     },
     {
       "label": "6番",
@@ -81,7 +151,21 @@
         "強肩でゴールデングラブ",
         "26歳で通算100本",
         "球宴で掲示板直撃"
-      ]
+      ],
+      "ab": [
+        4,
+        62,
+        86,
+        66,
+        95,
+        72,
+        60
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall muscular",
+        "uniform": "white home uniform with navy and light blue trim, navy helmet"
+      }
     },
     {
       "label": "7番",
@@ -91,7 +175,21 @@
       "stats": [
         "パ・リーグ新人王",
         "青学大からドラフト1位"
-      ]
+      ],
+      "ab": [
+        3,
+        74,
+        75,
+        62,
+        70,
+        60,
+        60
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "athletic",
+        "uniform": "white home uniform with black pinstripes, black helmet"
+      }
     },
     {
       "label": "8番",
@@ -101,7 +199,21 @@
       "stats": [
         "源田の連続受賞を止めて初ゴールデングラブ",
         "3連覇のショート"
-      ]
+      ],
+      "ab": [
+        3,
+        64,
+        66,
+        58,
+        88,
+        80,
+        70
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall athletic",
+        "uniform": "white home uniform with navy and gold trim, navy helmet"
+      }
     },
     {
       "label": "9番",
@@ -111,7 +223,21 @@
       "stats": [
         "18歳で完全試合をリード",
         "ギネス世界記録(最年少バッテリー)"
-      ]
+      ],
+      "ab": [
+        2,
+        50,
+        52,
+        35,
+        75,
+        72,
+        70
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "solid",
+        "uniform": "white home uniform with black pinstripes, black helmet"
+      }
     },
     {
       "label": "先発",
@@ -121,7 +247,17 @@
       "stats": [
         "完全試合"
       ],
-      "cue_text": "マウンドに"
+      "cue_text": "マウンドに",
+      "pit": [
+        165,
+        72,
+        65
+      ],
+      "visual": {
+        "hand": "R",
+        "build": "tall slim",
+        "uniform": "white uniform with royal blue trim"
+      }
     },
     {
       "label": "代打",
@@ -131,7 +267,21 @@
       "stats": [
         "一振りで逆転"
       ],
-      "cue_text": "代打 まえがわ"
+      "cue_text": "代打 まえがわ",
+      "ab": [
+        3,
+        72,
+        70,
+        55,
+        55,
+        50,
+        50
+      ],
+      "visual": {
+        "hand": "L",
+        "build": "solid",
+        "uniform": "white home uniform with thin black pinstripes and yellow trim, black helmet"
+      }
     }
   ],
   "youtube": {
@@ -152,5 +302,6 @@
       "異論は認める"
     ],
     "category_id": 17
-  }
+  },
+  "ability_note": "能力値はゲーム風の独自評価(公式データではありません)"
 }
