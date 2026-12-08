@@ -90,6 +90,8 @@ def find_times(text, times, cues):
 
 
 def slot_cue(slot):
+    if slot.get("cue_text"):
+        return slot["cue_text"]
     lab = slot["label"]
     if lab.endswith("番"):
         return KANSUJI[lab[:-1]] + "番" + slot["pos_full"]
@@ -147,10 +149,14 @@ def lineup_board(img, ep, current=None):
         d.text((x0, y + rh / 2), s["label"], font=f_lab, fill=sub, anchor="lm")
         if s["pos"]:
             d.text((x0 + 130, y + rh / 2), s["pos"], font=f_lab, fill=col, anchor="mm")
-        d.text((x0 + 175, y + rh / 2), s["name"], font=f_name, fill=col, anchor="lm")
+        d.text((x0 + 175, y + rh / 2), s["name"], font=fit_font(d, s["name"], x1 - x0 - 180, 36),
+               fill=col, anchor="lm")
 
 
-def badge(img, ep, text="異論は認める"):
+def badge(img, ep, text=None):
+    text = ep.get("badge", "異論は認める") if text is None else text
+    if not text:
+        return
     d = ImageDraw.Draw(img)
     f = font(44)
     w = d.textlength(text, font=f)
@@ -165,7 +171,7 @@ def card_slot(ep, i):
     accent = hex_rgb(ep["accent_color"])
     img = background(ep)
     # 大きな透かし打順(半透明レイヤーを重ねる)
-    wm = s["label"].replace("番", "")
+    wm = s.get("watermark", s["label"].replace("番", ""))
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(layer).text((1270, 560), wm, font=font(620), fill=(255, 255, 255, 12), anchor="rm")
     img = Image.alpha_composite(img, layer)
@@ -190,16 +196,18 @@ def card_title(ep, outro=False):
     d = ImageDraw.Draw(img)
     badge(img, ep)
     if outro:
-        text_shadow(d, (70, 260), "あなたの最強打線は?", font(120), (255, 255, 255), off=7)
-        text_shadow(d, (70, 440), "コメントで教えてください", font(80), accent)
-        text_shadow(d, (70, 600), "異論は認めます。", font(80), (255, 255, 255))
+        o = ep.get("outro", ["あなたの最強打線は?", "コメントで教えてください", "異論は認めます。"])
+        text_shadow(d, (70, 260), o[0], fit_font(d, o[0], 1200, 120), (255, 255, 255), off=7)
+        text_shadow(d, (70, 440), o[1], fit_font(d, o[1], 1200, 80), accent)
+        text_shadow(d, (70, 600), o[2], fit_font(d, o[2], 1200, 80), (255, 255, 255))
     else:
         y = 230
         for line in ep["short_title"].split("\n"):
             f = fit_font(d, line, 1180, 170)
             text_shadow(d, (60, y), line, f, (255, 255, 255), off=8)
             y += 200
-        text_shadow(d, (70, y + 40), "1番〜9番+代打・先発・中継ぎ・抑え", font(56, False), accent, off=3)
+        sub = ep.get("title_sub", "1番〜9番+代打・先発・中継ぎ・抑え")
+        text_shadow(d, (70, y + 40), sub, fit_font(d, sub, 1200, 56, False), accent, off=3)
     lineup_board(img, ep)
     return img.convert("RGB")
 
@@ -209,8 +217,9 @@ def thumbnail(ep, path):
     img = background(ep).resize((1280, 720))
     d = ImageDraw.Draw(img)
     t = ep["thumbnail"]
-    d.rounded_rectangle([40, 36, 520, 130], radius=18, fill=(200, 20, 30))
-    d.text((280, 83), t["top"], font=font(60), fill=(255, 255, 255), anchor="mm")
+    tw = d.textlength(t["top"], font=font(60))
+    d.rounded_rectangle([40, 36, 100 + tw, 130], radius=18, fill=(200, 20, 30))
+    d.text((70 + tw / 2, 83), t["top"], font=font(60), fill=(255, 255, 255), anchor="mm")
     y = 170
     for i, line in enumerate(t["main"].split("\n")):
         f = fit_font(d, line, 1200, 150)
@@ -284,6 +293,8 @@ def main():
     # 区切り: タイトル(0秒) → 各打者 → 締め
     cues = [slot_cue(s) for s in ep["slots"]] + [ep.get("outro_cue", lines[-2])]
     starts = find_times(text, times, cues)
+    if "outro_at" in ep:  # 締めカードの時刻を秒で直接指定
+        starts[-1] = float(ep["outro_at"])
     seg = [0.0] + starts
     for k in range(1, len(seg)):  # 見つからない区切りは前後から補う
         if seg[k] is None or seg[k] <= seg[k - 1]:
