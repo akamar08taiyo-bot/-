@@ -1,96 +1,112 @@
 {
  "1": {
-  "kanji": "能義",
-  "yomi": "のぎ",
+  "yomi": "のぎ・ゆうすけ",
   "role": "商社マン",
-  "image": "assets/cast/01.png"
+  "image": "assets/cast/01.png",
+  "name": "乃木憂助",
+  "old_ateji": "能義"
  },
  "2": {
-  "kanji": "乃佐喜",
-  "yomi": "のざき",
+  "yomi": "のざき・まもる",
   "role": "公安の刑事",
-  "image": "assets/cast/02.png"
+  "image": "assets/cast/02.png",
+  "name": "野崎守",
+  "old_ateji": "乃佐喜"
  },
  "3": {
-  "kanji": "香流",
-  "yomi": "かおる",
-  "role": "女医",
-  "image": "assets/cast/03.png"
+  "yomi": "ゆずき・かおる",
+  "role": "医師",
+  "image": "assets/cast/03.png",
+  "name": "柚木薫",
+  "old_ateji": "香流"
  },
  "4": {
-  "kanji": "銅鑼夢",
-  "yomi": "どらむ",
+  "yomi": "",
   "role": "相棒",
-  "image": "assets/cast/04.png"
+  "image": "assets/cast/04.png",
+  "name": "ドラム",
+  "old_ateji": "銅鑼夢"
  },
  "5": {
-  "kanji": "若美音",
-  "yomi": "じゃみいん",
+  "yomi": "",
   "role": "少女",
-  "image": "assets/cast/05.png"
+  "image": "assets/cast/05.png",
+  "name": "ジャミーン",
+  "old_ateji": "若美音"
  },
  "6": {
-  "kanji": "野虎流",
-  "yomi": "のこる",
+  "yomi": "",
   "role": "若き幹部",
-  "image": "assets/cast/06.png"
+  "image": "assets/cast/06.png",
+  "name": "ノコル",
+  "old_ateji": "野虎流"
  },
  "7": {
-  "kanji": "辺輝",
-  "yomi": "べき",
+  "yomi": "本名 乃木卓",
   "role": "指導者",
-  "image": "assets/cast/07.png"
+  "image": "assets/cast/07.png",
+  "name": "ノゴーン・ベキ",
+  "old_ateji": "辺輝"
  },
  "8": {
-  "kanji": "九炉守",
-  "yomi": "くろす",
+  "yomi": "くろす・しゅん",
   "role": "別班の後輩",
-  "image": "assets/cast/08.png"
+  "image": "assets/cast/08.png",
+  "name": "黒須駿",
+  "old_ateji": "九炉守"
  },
  "9": {
-  "kanji": "陳義守",
-  "yomi": "ちんぎす",
+  "yomi": "",
   "role": "異国の警官",
-  "image": "assets/cast/09.png"
+  "image": "assets/cast/09.png",
+  "name": "チンギス",
+  "old_ateji": "陳義守"
  },
  "10": {
-  "kanji": "逢多",
-  "yomi": "おおた",
-  "role": "電算係",
-  "image": "assets/cast/10.png"
+  "yomi": "おおた・りほ",
+  "role": "財務部・ハッカー",
+  "image": "assets/cast/10.png",
+  "name": "太田梨歩",
+  "old_ateji": "逢多"
  },
  "11": {
-  "kanji": "志麗",
-  "yomi": "しれい",
+  "yomi": "さくらい・さとみ",
   "role": "司令",
-  "image": "assets/cast/11.png"
+  "image": "assets/cast/11.png",
+  "name": "櫻井里美",
+  "old_ateji": "志麗"
  },
  "12": {
-  "kanji": "千夢",
-  "yomi": "せんむ",
+  "yomi": "ながの・としひこ",
   "role": "専務",
-  "image": "assets/cast/12.png"
+  "image": "assets/cast/12.png",
+  "name": "長野利彦",
+  "old_ateji": "千夢"
  },
  "13": {
-  "kanji": "邪魔元",
-  "yomi": "やまもと",
-  "role": "同僚",
-  "image": "assets/cast/13.png"
+  "yomi": "やまもと・たくみ",
+  "role": "同期",
+  "image": "assets/cast/13.png",
+  "name": "山本巧",
+  "old_ateji": "邪魔元"
  },
  "14": {
-  "kanji": "馬虎良可",
-  "yomi": "ばとらか",
+  "yomi": "",
   "role": "側近",
-  "image": "assets/cast/14.png"
+  "image": "assets/cast/14.png",
+  "name": "バトラカ",
+  "old_ateji": "馬虎良可"
  },
  "15": {
-  "kanji": "真情",
-  "yomi": "しんじょう",
-  "role": "若手刑事",
-  "image": "assets/cast/15.png"
+  "yomi": "しんじょう・こうたろう",
+  "role": "公安",
+  "image": "assets/cast/15.png",
+  "name": "新庄浩太郎",
+  "old_ateji": "真情"
  },
  "alter_ego": {
   "kanji": "絵風",
-  "yomi": "えふ"
+  "yomi": "えふ",
+  "role": null
  }
 }

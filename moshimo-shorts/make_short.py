@@ -81,10 +81,19 @@ def card(sh,t):
             x0=(90+430*ci) if two else 190
             for k,(l,r) in enumerate(col):
                 y=(IH-step*n)/2+step*k+step/2
-                d.text((x0,y),l,font=F(46 if two else 64,TF),fill=(245,245,245),anchor='lm')
-                rs=30 if two else 48
-                while not two and d.textlength(r,font=F(rs))>IH-110-(x0+370) and rs>28: rs-=2
-                d.text((x0+(200 if two else 370),y),r,font=F(rs),fill=(225,225,225),anchor='lm')
+                if two:
+                    # 二段組: 正式名称(長い名前もある)の下に、小さく読み・本名を置く
+                    ns=46
+                    while d.textlength(l,font=F(ns,TF))>400 and ns>30: ns-=2
+                    d.text((x0,y-(14 if r else 0)),l,font=F(ns,TF),fill=(245,245,245),anchor='lm')
+                    if r: d.text((x0+4,y+28),r,font=F(26),fill=(215,215,215),anchor='lm')
+                    continue
+                ns=64
+                while d.textlength(l,font=F(ns,TF))>350 and ns>36: ns-=2
+                d.text((x0,y),l,font=F(ns,TF),fill=(245,245,245),anchor='lm')
+                rs=48
+                while d.textlength(r,font=F(rs))>IH-110-(x0+370) and rs>28: rs-=2
+                d.text((x0+370,y),r,font=F(rs),fill=(225,225,225),anchor='lm')
         d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
