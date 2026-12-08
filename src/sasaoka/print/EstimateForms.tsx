@@ -159,6 +159,9 @@ export function YukuhashiForm({
   const pages = paginate(withCareLines(sheetLines(job, s, 'yukuhashi', sheet), job, s, per), per);
   const totals = totalRows(estimateTotals(job, s));
   const d = reiwa(date);
+  // 介護保険被保険者番号の欄：番号を入れてあるときだけ出す（ユーザーの指示「全く入力してないときは、もうその欄自体が見えない状態に」2026-12-08。
+  // 番号は申請書・理由書・介護保険証の読み取りで入る）。入力の画面の1ページ目だけは、ここでも打てるように空でも出す
+  const showNo = (pi: number) => job.insuredNo.trim() !== '' || (editable && pi === 0);
   const issuer = issuerLines(job, s);
   const issuerW = YK.H + YK.I + YK.J + YK.K + YK.L + YK.M;
   const name = job.customer.trim();
@@ -207,27 +210,30 @@ export function YukuhashiForm({
                   <td colSpan={4} />
                 </tr>
                 <tr style={{height: '7.67mm'}}>
-                  <td colSpan={3} className="bb" style={{fontSize: '12pt'}}>
+                  <td colSpan={3} className={showNo(pi) ? 'bb' : undefined} style={{fontSize: '12pt'}}>
                     {/* 番号は打った長さのまま入るので、欄に入るか測る（.fitbox。はみ出しを出さない決まり 2026-11-03）。
                         打つ所は（　）の中だけ（ユーザーの報告「介護保険番号の（）内が入力できない」2026-11-04。前は欄全体が打つ所で、押すと「介護保険…」の
                         頭にカーソルが出て、打つと見出しが消え、かっこの中に打てないように見えた）。画面では、空でも押しやすい幅（7字分）にしてまん中に。
                         画面で空のときは印刷用の空白（全角10字）を入れない（押しやすい幅と重なって欄からはみ出した）。幅のない字（\u200b）で高さだけ持たせる */}
-                    {/* 被保険者番号も、どのページにも（2026-12-08）。打つ所は1ページ目だけ */}
-                    <span className="fitbox">
-                      介護保険被保険者番号（
-                      <span {...ed(editable && pi === 0, 'job:insuredNo')} className={editable && pi === 0 ? 'inline-block min-w-[7em] text-center' : undefined}>
-                        {job.insuredNo.trim() || (editable && pi === 0 ? '\u200b' : '　　　　　　　　　　')}
+                    {/* 被保険者番号も、どのページにも（2026-12-08）。打つ所は1ページ目だけ。
+                        番号を入れていないときは、見出しも下の線も出さない（showNo。入力の画面の1ページ目だけは、打てるように出す） */}
+                    {showNo(pi) && (
+                      <span className="fitbox">
+                        介護保険被保険者番号（
+                        <span {...ed(editable && pi === 0, 'job:insuredNo')} className={editable && pi === 0 ? 'inline-block min-w-[7em] text-center' : undefined}>
+                          {job.insuredNo.trim() || '\u200b'}
+                        </span>
+                        ）
                       </span>
-                      ）
-                    </span>
+                    )}
                   </td>
                   <td colSpan={4} />
                 </tr>
                 <tr style={{height: '7.67mm'}}>
-                  <td className="bt bb" style={fitted('工事場所（住所）', YK.A, 7.67, 12).style}>
+                  <td className={showNo(pi) ? 'bt bb' : 'bb'} style={fitted('工事場所（住所）', YK.A, 7.67, 12).style}>
                     {fitted('工事場所（住所）', YK.A, 7.67, 12).body}
                   </td>
-                  <td colSpan={2} className="bt bb" style={fitted(job.address, YK.B + YK.C, 7.67, 11).style} {...ed(editable, 'job:address')}>
+                  <td colSpan={2} className={showNo(pi) ? 'bt bb' : 'bb'} style={fitted(job.address, YK.B + YK.C, 7.67, 11).style} {...ed(editable, 'job:address')}>
                     {fitted(job.address, YK.B + YK.C, 7.67, 11).body}
                   </td>
                   <td colSpan={10} />

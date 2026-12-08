@@ -127,11 +127,14 @@ function yukuhashiSheet(job: Job, s: Settings, date: string): XSheet {
     const nm = fit(name, YK.A + YK.B, 7.67, 18);
     b.put(r3, 0, nm.v, {...nm.st, h: 'center'}, edges('bb', false), 1, 2);
     b.put(r3, 2, '様邸　住宅改修', {size: 12});
-    b.put(r4, 0, `介護保険被保険者番号（${job.insuredNo.trim() || '　　　　　　　　　　'}）`, {size: 12, shrink: true}, edges('bb', false), 1, 3);
+    // 被保険者番号は、入れてあるときだけ（入れていなければ見出しも線も書かない。印刷と同じ。2026-12-08）
+    const no = job.insuredNo.trim();
+    // （入れていないときはマスの結合もしない。結合すると、上の名前の下線が結合の幅いっぱいに描かれる表計算ソフトがある）
+    if (no) b.put(r4, 0, `介護保険被保険者番号（${no}）`, {size: 12, shrink: true}, edges('bb', false), 1, 3);
     const label = fit('工事場所（住所）', YK.A, 7.67, 12);
-    b.put(r5, 0, label.v, label.st, edges('bt bb', false));
+    b.put(r5, 0, label.v, label.st, edges(no ? 'bt bb' : 'bb', false));
     const address = fit(job.address, YK.B + YK.C, 7.67, 11);
-    b.put(r5, 1, address.v, address.st, edges('bt bb', false), 1, 2);
+    b.put(r5, 1, address.v, address.st, edges(no ? 'bt bb' : 'bb', false), 1, 2);
     b.row(5.03);
 
     const [h1, h2] = [b.row(10.53), b.row(5.03)];

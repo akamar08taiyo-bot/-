@@ -242,6 +242,12 @@ test('Excel：1ページ18行に入らなければ、印刷と同じところで
   assert.equal(x.text('A56'), x.text('A4'));
   assert.equal(x.text('H54'), x.text('H2'));
   assert.match(String(x.text('H54')), /施工業者名/);
+  // 被保険者番号を入れていないときは、その欄（見出しと下の線）を書かない（ユーザーの指示「全く入力してないときは、もうその欄自体が見えない状態に」2026-12-08）
+  const y = open(estimateXlsx({...j, insuredNo: ''}, S, '2026-10-20').bytes);
+  for (const ref of ['A4', 'A30', 'A56']) assert.equal(y.text(ref), undefined, ref);
+  assert.ok(!y.sheet.includes('介護保険被保険者番号'));
+  assert.equal(y.text('H28'), x.text('H2')); // 会社名などはそのまま
+  assert.equal(y.text('B5'), x.text('B5'));
   assert.equal(x.text('B35'), '③廊下');
   assert.equal(x.text('C75'), '小計');
   assert.equal(x.cells.get('G75')?.f, 'SUM(G9:G26,G35:G52,G61:G74)');
