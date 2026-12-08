@@ -34,6 +34,7 @@ import {
   styleIdOf,
   wrapText,
   writeCells,
+  shrinkCell,
 } from './xlsxEdit.ts';
 import type {CellValue, Files, Mark} from './xlsxEdit.ts';
 import {telWithHyphens} from './tel.ts';
@@ -228,6 +229,7 @@ export type SheetWrite = {
   same?: string[][]; // 明細の行の欄の文字の大きさ・配置を、最初の欄にそろえる（原本は行ごとにちがう）
   fit?: string[]; // 入りきらなければ文字を小さくする欄
   fitWidth?: string[]; // 折り返さない1行の欄で、行が字の大きさぎりぎりに低いもの：幅に入らないときだけ小さくする
+  shrink?: string[]; // 「縮小して全体を表示する」にする欄（字の大きさは原本のまま、入らないときだけ Excel が縮める）
   fitIn?: [string, string][]; // 折り返さない1行の欄で、右の空いた欄へはみ出して書くもの：はみ出してよい範囲（委任状の委任者の住所＝下線の端まで）に入る大きさにする
   oneLine?: string[]; // 名前の欄（種目及び商品名・製造事業者名及び販売事業者名）：1つの名前が2行に折り返さないよう、どの行も幅に入る大きさにする
   sizes?: [string, number][]; // 文字の大きさ（pt）を変える欄（委任状の保険給付額）
@@ -430,11 +432,13 @@ function yukuhashiClaim(v: ShinseiValues): SheetWrite {
       ...(benefit ? ([[c.benefit, benefit], [c.self, Math.max(0, total - benefit)], [c.total, total]] as [string, CellValue][]) : []),
     ],
     formats: benefit ? [c.benefit, c.self, c.total].map((ref): [string, {numFmt: number}] => [ref, {numFmt: 3}]) : [],
-    // 宛名の「行橋市長　工　藤　政　宏　様」（市の原本の字。A5:O5）も欄より1割ほど長く、両はしが切れるので、入る大きさに
-    fitWidth: [c.sellerRep, c.staff, 'A5'],
-    // 事業所名・住所の欄（T8:AF8・T9:AF9）は印刷の範囲（A:AE）より1列広いので、印刷される所（AE まで）に入る大きさに。
-    // 請求内容（I21）は結合していない欄で、下線（I21:AD21）まで右へはみ出して書く
-    fitIn: [[c.seller, 'T8:AE8'], [c.sellerAddress, 'T9:AE9'], [c.content, 'I21:AD21']],
+    fitWidth: [c.sellerRep, c.staff],
+    // 宛名の「行橋市長　工　藤　政　宏　様」（市の原本の字。A5:O5）・事業所名・住所（T8:AE8・T9:AE9。原本は印刷の範囲より1列広い T8:AF8 だったので AE までに）は、
+    // 字の大きさは原本のまま「縮小して全体を表示する」（入らないときだけ Excel が縮める。住宅改修の請求書と同じ。前は決めた大きさに小さくしていた。
+    // ユーザーの指示「文字の大きさの変更などは行わない」2026-12-08）
+    shrink: ['A5', c.seller, c.sellerAddress],
+    // 請求内容（I21）は結合していない欄で、下線（I21:AD21）まで右へはみ出して書く（入らないときだけ小さく）
+    fitIn: [[c.content, 'I21:AD21']],
   };
 }
 
@@ -1263,6 +1267,7 @@ export function fillShinseiFiles(files: Files, form: ShinseiForm, v: ShinseiValu
   for (const w of sheets) for (const refs of w.same ?? []) sameStyle(files, w.sheet, refs);
   for (const w of sheets) for (const ref of w.fit ?? []) fitCell(files, w.sheet, ref);
   for (const w of sheets) for (const ref of w.fitWidth ?? []) fitCell(files, w.sheet, ref, true);
+  for (const w of sheets) for (const ref of w.shrink ?? []) shrinkCell(files, w.sheet, ref);
   for (const w of sheets) for (const [ref, range] of w.fitIn ?? []) fitCellIn(files, w.sheet, ref, range);
   // 名前の欄：種目及び商品名（1行目が種目）の長い商品名は、区切りの良い所で2行に（fitNameCell）。製造事業者名の欄は1行のまま（2026-10-26 の指示）
   const isLabel = (lines: string[]) => CATEGORIES.some((c) => lines[0].startsWith(c.name));

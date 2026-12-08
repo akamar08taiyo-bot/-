@@ -355,6 +355,21 @@ function alignmentOf(files: Files, xml: string, ref: string): string {
   return /<alignment\b[^>]*?(?:\/>|>[\s\S]*?<\/alignment>)/.exec(xf)?.[0] ?? '';
 }
 
+/**
+ * 欄を「縮小して全体を表示する」にする（字の大きさは原本のまま。入らないときだけ Excel・プレビューが縮める。折り返しはしない）。
+ * 原本の字の大きさを決めて小さくしない（ユーザーの指示「文字の大きさの変更などは行わない」「絶対原本の形を一番に最優先」2026-12-08）
+ */
+export function shrinkCell(files: Files, sheet: string, ref: string): void {
+  const path = sheetPath(files, sheet);
+  const xml = strFromU8(files[path]);
+  const found = cellRe(ref).exec(xml);
+  if (!found) return;
+  const now = alignmentOf(files, xml, ref);
+  const attrs = (now ? (/<alignment\b([^>]*?)\s*\/?>/.exec(now)?.[1] ?? '') : '').replace(/\s(?:shrinkToFit|wrapText)="[^"]*"/g, '');
+  const alignment = `<alignment${attrs} shrinkToFit="1"/>`;
+  files[path] = strToU8(setStyle(xml, ref, String(variantStyle(files, numOf(attrOf(found[1], 's'), 0), {alignment}))));
+}
+
 /** 欄の書式（s）を替える（欄があるときだけ） */
 export function setStyle(xml: string, ref: string, style: string): string {
   const found = cellRe(ref).exec(xml);
@@ -434,7 +449,10 @@ export function fitSize(lines: string[], w: number, h: number, base: number, wra
     const inner = Math.max(1, w - 6);
     const tooWide = !wrap && lines.some((l) => emOf(l) * px > inner);
     const rows = lines.reduce((n, l) => n + (wrap ? Math.max(1, Math.ceil((emOf(l) * px) / inner)) : 1), 0);
-    if (!tooWide && rows * px * LINE_K <= h - 4) return pt;
+    // 1行なら高さでは縮めない（原本がその欄・その行の高さに決めた字の大きさのまま。幅だけを見る）。2行から：Excel は1行目に字の 1.2 倍、
+    // 次の行から 1.25 倍ほど使う（前は1行でも 1.25 倍＋4画素を求めていて、原本の字の大きさ（11pt）の欄に書いた短いフリガナ・電話番号まで縮めていた。
+    // ユーザーの指示「文字の大きさの変更などは行わない」「絶対原本の形を一番に最優先」2026-12-08）
+    if (!tooWide && (rows === 1 || px * 1.2 + (rows - 1) * px * LINE_K <= h + 0.5)) return pt;
   }
   return minPt;
 }

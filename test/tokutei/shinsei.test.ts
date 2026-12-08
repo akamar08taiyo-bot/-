@@ -160,7 +160,13 @@ test('行橋市：請求書（委任。市の 16392.xlsx）は設定の営業所
     return emOf(text) * ((pt * 4) / 3) <= rangeBox(sheetLayout(strFromU8(f[sheetPath(f, YUKU_CLAIM.sheet)])), range).w - 6;
   };
   assert.equal(cellBox(f, YUKU_CLAIM.sheet, YUKU_CLAIM.content).style.size, cellBox(template('yukuhashi'), YUKU_CLAIM.sheet, YUKU_CLAIM.content).style.size);
-  for (const [ref, range] of [[YUKU_CLAIM.content, 'I21:AD21'], [YUKU_CLAIM.seller, 'T8:AE8'], [YUKU_CLAIM.sellerAddress, 'T9:AE9'], ['A5', 'A5:O5']]) assert.ok(fits(ref, range), ref);
+  assert.ok(fits(YUKU_CLAIM.content, 'I21:AD21'));
+  // 宛名（市の原本の字）・事業所名・住所は字の大きさを原本のまま「縮小して全体を表示する」（入らないときだけ Excel が縮める。2026-12-08）
+  for (const ref of ['A5', YUKU_CLAIM.seller, YUKU_CLAIM.sellerAddress]) {
+    assert.equal(cellBox(f, YUKU_CLAIM.sheet, ref).style.size, cellBox(template('yukuhashi'), YUKU_CLAIM.sheet, ref).style.size, ref);
+    assert.equal(cellBox(f, YUKU_CLAIM.sheet, ref).style.shrink, true, ref);
+  }
+  assert.match(strFromU8(f[sheetPath(f, YUKU_CLAIM.sheet)]), /<mergeCell ref="T8:AE8"\/>/); // 印刷の範囲（AE まで）の中に
   assert.match(strFromU8(f['xl/workbook.xml']), /name="委任状"[^>]*\/><sheet name="請求書"/); // 委任状のうしろ
   // 償還払い・負担割合を選んでいないときは金額を書かない
   for (const over of [{payMethod: '償還払い' as const}, {burdenRatio: null}]) {
