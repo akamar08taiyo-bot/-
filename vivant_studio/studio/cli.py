@@ -8,6 +8,7 @@
   python -m studio.cli search --speaker 柚木 --keyword 医者
   python -m studio.cli analyze-bgm FILE             盛り上がり位置の推定
   python -m studio.cli render episodes/kaoru        音響→映像→検品を一括（--final で仮素材禁止 / --draft で半解像度）
+  python -m studio.cli images episodes/kaoru --render 画像を自動生成（ChatGPTログインのCodex・追加課金なし）→動画化
   python -m studio.cli ref-hash 参考動画.mp4         参考動画のフレームを登録（同一素材の使用をQCで検出）
 """
 from __future__ import annotations
@@ -94,6 +95,19 @@ def cmd_render(a):
     return 0 if rep["verdict"]["preview_ok"] else 1
 
 
+def cmd_images(a):
+    from . import imagegen
+    ep = ROOT / a.episode
+    rep = imagegen.generate_all(ep, set(a.only.split(",")) if a.only else None)
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+    if rep.get("stopped"):
+        return 2
+    if a.render and not rep["failed"]:
+        a.final = False
+        a.draft = False
+        return cmd_render(a)
+
+
 def cmd_refhash(a):
     """参考動画を1秒1枚でハッシュ化し、同一素材の使用をQCで自動検出できるようにする."""
     import subprocess
@@ -126,6 +140,9 @@ def main(argv=None):
     s = sp.add_parser("render"); s.add_argument("episode"); s.add_argument("--final", action="store_true")
     s.add_argument("--draft", action="store_true", help="半解像度で高速プレビュー")
     s.set_defaults(f=cmd_render)
+    s = sp.add_parser("images", help="ChatGPTログインのCodexで全カット画像を生成→検品→取り込み")
+    s.add_argument("episode"); s.add_argument("--only"); s.add_argument("--render", action="store_true")
+    s.set_defaults(f=cmd_images)
     s = sp.add_parser("ref-hash"); s.add_argument("video"); s.set_defaults(f=cmd_refhash)
     a = p.parse_args(argv)
     sys.exit(a.f(a) or 0)
