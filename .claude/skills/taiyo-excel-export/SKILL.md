@@ -89,3 +89,8 @@ python3 $S/side-by-side.py <出力>/見積_pdf-1.png <出力>/見積_xlsx-1.png 
 - 画像を入れるとき（販売受注簿作成ツールの `ws.picture`）：oneCellAnchor の `from` のずれ（colOff・rowOff）は、そのセルの幅・高さより小さくする（列・行を歩いて、置く所のセルを決める）。JPEG は透明を持てないので、canvas で白を塗ってから描く。`[Content_Types].xml` に `Default Extension="jpeg"` を足す。validate.py で drawing も検査できる。
 - 別ウィンドウ（blob の URL）で開く帳票は、受注簿の画面（opener）の関数でその窓の `document` を読み、**その窓で**保存する（`downloadXlsx(bytes, name, doc)`。PDF の `__taiyoPdfLibs` と同じ形）。Playwright では `popup.waitForEvent('download')` で受ける。
 - LibreOffice は列の幅を代わりの字体で計算するので、細かい位置（半字ほど）は Excel と違うことがある。合否は計算・結合・ページ数・明らかな切れで決め、細かいずれは原本や印刷の位置と数値で比べる。
+- 長い名前の欄を「折り返して全体を表示」にすると、Excel は字体の幅で好きな所（「特別養護／老人ホーム」）で折り返す。画面や LibreOffice で1行に見えても、会社の Excel では2行になる。
+  → 折り返しにしない。2行にするなら、行ごとに欄を分けて「縮小して全体を表示」にする（御見積書の部品の宛名）か、改行（`\n`）を自分で入れて、入る字の大きさを計算で決める
+  （見積・提案書作成の `kaiteiClientFit`）。分ける所は語の区切りだけ（決まりは taiyo-portal スキルの「仕上げの見直し…」）。（2026-12-08）
+- つづきのページの空の行を減らすときは、行の高さを変えずに `hidden="1"` にする（行の高さ・列の幅を変えると、1枚目と2枚目で表の見た目が変わる）。
+  隠した行にあった下の太い線は、最後の行だけ見せて残す。（2026-12-08）
