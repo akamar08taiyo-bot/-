@@ -197,11 +197,11 @@ def tag_sprite(name, basis="", kind="plus", size=46, icon=""):
     plus=強み(金の帯) / minus=弱点(黄と黒の「使用上の注意」ラベル) / gold=その人の決め手(大きな金の札)
     下の段に、根拠の数字を小さく添える。"""
     if kind == "gold":
-        size = int(size * 1.22)
+        size = int(size * 1.12)
     minus = kind == "minus"
     fill = CAUTION if minus else GOLD
     f_name = text_sprite(("※" if minus else "") + name, "dela" if not minus else "black", size, INK)
-    f_basis = text_sprite(basis, "black", int(size * 0.62), PAPER) if basis else None
+    f_basis = text_sprite(basis, "black", int(size * 0.66), PAPER) if basis else None
     chip = int(size * 1.3)
     pad = int(size * 0.42)
     slant = 0 if minus else int(size * 0.36)
@@ -209,8 +209,8 @@ def tag_sprite(name, basis="", kind="plus", size=46, icon=""):
     w = chip + f_name.width + pad * 2
     if f_basis is not None:
         w = max(w, f_basis.width + pad * 2 + slant)
-    h = int(size * 1.52)
-    bh = int(size * 0.98) if basis else 0
+    h = int(size * 1.42)
+    bh = int(size * 1.0) if basis else 0
     m = 16
     img = Image.new("RGBA", (w + slant + m * 2 + 12, h + bh + stripe * 2 + m * 2 + 14), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -238,11 +238,7 @@ def tag_sprite(name, basis="", kind="plus", size=46, icon=""):
                            (min(x1, x + stripe * 2), ya), (min(x1, max(x0, x + stripe)), ya + stripe)], fill=INK + (255,))
                 x += stripe * 2
     else:                                                                  # 上のつや
-        d.polygon(para(x0, y0, x1, y0 + int(h * 0.30)), fill=(255, 255, 255, 70))
-        if kind == "gold":
-            for k in range(3):
-                xa = x0 + w * (0.25 + 0.28 * k)
-                d.polygon([(xa + slant, y0), (xa + slant + 26, y0), (xa + 26 - 10, y1), (xa - 10, y1)], fill=(255, 255, 255, 70))
+        d.polygon(para(x0, y0, x1, y0 + int(h * 0.30)), fill=mix(fill, (255, 255, 255), 0.38) + (255,))
     # 左のしるし
     cx, cy = x0 + slant * 0.7 + chip * 0.5, y0 + stripe + h / 2
     r = int(size * 0.52)
@@ -276,8 +272,9 @@ def leader(frame, p0, p1, color=PAPER, alpha=1.0):
 class Stage:
     """球場の絵を色ごとに作っておき、コマごとに光と客席のきらめきを足す。"""
 
-    def __init__(self, seed=7):
+    def __init__(self, seed=7, dirt_y=800):
         self.cache = {}
+        self.dirt_y = dirt_y              # 土(足もと)が始まる高さ
         self.rnd = random.Random(seed)
         self.sparks = [(self.rnd.randint(0, W), self.rnd.randint(250, 520), self.rnd.random() * 10, self.rnd.random())
                        for _ in range(220)]
@@ -328,8 +325,9 @@ class Stage:
                 p.append((vx + (xx - vx) * 2.0, H + 500))
             d.polygon(p, fill=g2)
         # 土(足もと)
-        d.ellipse([W * 0.5 - 1250, 905, W * 0.5 + 1250, 1500], fill=(176, 122, 82))
-        d.ellipse([W * 0.5 - 1250, 905, W * 0.5 + 1250, 1500], outline=(238, 230, 214), width=7)
+        dy = self.dirt_y
+        d.ellipse([W * 0.5 - 1250, dy, W * 0.5 + 1250, dy + 600], fill=(176, 122, 82))
+        d.ellipse([W * 0.5 - 1250, dy, W * 0.5 + 1250, dy + 600], outline=(238, 230, 214), width=7)
         # 照明塔
         glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         gd = ImageDraw.Draw(glow)

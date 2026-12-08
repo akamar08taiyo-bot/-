@@ -12,7 +12,7 @@
     "main": "巧打の\n最強打線",
     "sub": "打者10人 全員が首位打者"
   },
-  "layout": "live",
+  "layout": "chara",
   "faces": "show",
   "uniform": "plain off-white jersey and pants with deep-green trim, deep-green helmet and cap",
   "hide_until_turn": [
@@ -38,21 +38,87 @@
         "2010年 打率.358・209安打",
         "シーズン200安打を2度(2005・2010)"
       ],
-      "ab": [
-        2,
-        95,
-        60,
-        80,
-        68,
-        76,
-        72
-      ],
       "visual": {
         "hand": "L",
         "build": "compact lean",
         "feat": "流し打ち"
       },
-      "thumb": ".358"
+      "color": "#1B2A5C",
+      "accent": "#D7263D",
+      "key": ".358",
+      "chara": {
+        "role": "batter",
+        "hand": "L",
+        "look": {
+          "helmet": "#1B2A5C",
+          "trim": "#1B2A5C",
+          "under": "#1B2A5C",
+          "socks": "#1B2A5C",
+          "number": "23",
+          "stripe": "#D7263D",
+          "build": "lean",
+          "height": 0.96
+        },
+        "form": {
+          "crouch": 0.75,
+          "hands": "low",
+          "bat_angle": 118,
+          "kick": 0.35,
+          "width": 1.05,
+          "finish": "run"
+        }
+      },
+      "params": {
+        "巧打": 96,
+        "長打": 62,
+        "走力": 86,
+        "守備": 84,
+        "選球眼": 82
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "首位打者 3回(05・07・10年)",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "俊足",
+          "basis": "2006年 41盗塁で盗塁王",
+          "part": "foot"
+        },
+        {
+          "kind": "minus",
+          "name": "一発は控えめ",
+          "basis": "2005年 本塁打3本",
+          "part": "shoulder"
+        },
+        {
+          "kind": "plus",
+          "name": "選球眼",
+          "basis": "2007年 出塁率.434",
+          "part": "eye"
+        },
+        {
+          "kind": "plus",
+          "name": "守備職人",
+          "basis": "ゴールデングラブ 6年連続",
+          "part": "glove"
+        },
+        {
+          "kind": "minus",
+          "name": "盗塁失敗もあり",
+          "basis": "2006年 盗塁死12",
+          "part": "footB"
+        },
+        {
+          "kind": "gold",
+          "name": "安打製造機",
+          "basis": "シーズン200安打を2度",
+          "part": "hand"
+        }
+      ]
     },
     {
       "cue": "二番",
@@ -65,21 +131,90 @@
         "セの遊撃手で初の首位打者",
         "右打者最年少で通算2000安打"
       ],
-      "ab": [
-        3,
-        88,
-        78,
-        70,
-        78,
-        86,
-        80
-      ],
       "visual": {
         "hand": "R",
         "build": "tall athletic",
         "feat": "好守備"
       },
-      "thumb": ".344"
+      "color": "#9A4A14",
+      "accent": "#F26B21",
+      "key": ".344",
+      "chara": {
+        "role": "batter",
+        "hand": "R",
+        "look": {
+          "helmet": "#1A1A1A",
+          "trim": "#F26B21",
+          "under": "#1A1A1A",
+          "socks": "#1A1A1A",
+          "number": "6",
+          "build": "lean",
+          "height": 1.05
+        },
+        "form": {
+          "crouch": 0.25,
+          "hands": "high",
+          "bat_angle": 100,
+          "kick": 0.95
+        }
+      },
+      "params": {
+        "巧打": 91,
+        "長打": 80,
+        "走力": 70,
+        "守備": 80,
+        "選球眼": 86
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "2016年 打率.344",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "パワーヒッター",
+          "basis": "2019年 40本塁打",
+          "part": "shoulder"
+        },
+        {
+          "kind": "minus",
+          "name": "エラーは多め",
+          "basis": "2009年 19失策",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "選球眼",
+          "basis": "2016年 出塁率.433",
+          "part": "eye"
+        },
+        {
+          "kind": "plus",
+          "name": "守備職人",
+          "basis": "2016年 ゴールデングラブ",
+          "part": "glove"
+        },
+        {
+          "kind": "minus",
+          "name": "三振も増える",
+          "basis": "2019年 123三振",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "内角打ち",
+          "basis": "ひじを抜いてさばく",
+          "part": "elbow"
+        },
+        {
+          "kind": "gold",
+          "name": "遊撃手で首位打者",
+          "basis": "セ・リーグで初めて",
+          "part": "chest"
+        }
+      ]
     },
     {
       "cue": "三番",
@@ -92,21 +227,93 @@
         "2000年 打率.387",
         "1995年 179安打で最多安打"
       ],
-      "ab": [
-        3,
-        99,
-        72,
-        95,
-        95,
-        92,
-        88
-      ],
       "visual": {
         "hand": "L",
         "build": "slim wiry",
         "feat": "全力疾走"
       },
-      "thumb": ".387"
+      "color": "#1E3A8A",
+      "accent": "#E8B923",
+      "key": ".387",
+      "chara": {
+        "role": "batter",
+        "hand": "L",
+        "look": {
+          "helmet": "#16234F",
+          "trim": "#16234F",
+          "under": "#16234F",
+          "socks": "#16234F",
+          "number": "51",
+          "build": "slim",
+          "socks_style": "high",
+          "bat": "#1B1B22"
+        },
+        "form": {
+          "load": "pendulum",
+          "routine": "point",
+          "hands": "mid",
+          "kick": 0.8,
+          "finish": "run",
+          "crouch": 0.2
+        }
+      },
+      "params": {
+        "巧打": 99,
+        "長打": 74,
+        "走力": 92,
+        "守備": 94,
+        "選球眼": 84
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "7年連続 首位打者",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "俊足",
+          "basis": "1995年 49盗塁で盗塁王",
+          "part": "foot"
+        },
+        {
+          "kind": "minus",
+          "name": "四球は控えめ",
+          "basis": "1998年 43四球",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "三振しない",
+          "basis": "216打席 連続無三振",
+          "part": "eye"
+        },
+        {
+          "kind": "plus",
+          "name": "強肩と好守",
+          "basis": "ゴールデングラブ 7年連続",
+          "part": "glove"
+        },
+        {
+          "kind": "plus",
+          "name": "チャンスに強い",
+          "basis": "1995年 80打点で打点王",
+          "part": "hand"
+        },
+        {
+          "kind": "minus",
+          "name": "盗塁は年々へる",
+          "basis": "49(95年)→12(99年)",
+          "part": "footB"
+        },
+        {
+          "kind": "gold",
+          "name": "振り子打法",
+          "basis": "右足を振って踏み出す",
+          "part": "knee"
+        }
+      ]
     },
     {
       "cue": "四番",
@@ -119,22 +326,92 @@
         "1999年 153打点(シーズン歴代2位)",
         "1999年 打点王・最多安打"
       ],
-      "ab": [
-        3,
-        93,
-        86,
-        50,
-        70,
-        68,
-        70
-      ],
       "visual": {
         "hand": "R",
         "build": "solid broad-shouldered",
         "feat": "鋭い打球",
         "foreign": true
       },
-      "thumb": ".369"
+      "color": "#1C4FA0",
+      "accent": "#8FB8FF",
+      "key": ".369",
+      "chara": {
+        "role": "batter",
+        "hand": "R",
+        "look": {
+          "helmet": "#1C4FA0",
+          "trim": "#1C4FA0",
+          "under": "#1C4FA0",
+          "socks": "#1C4FA0",
+          "number": "23",
+          "stripe": "#1C4FA0",
+          "build": "solid",
+          "hair": "#5A3A22"
+        },
+        "form": {
+          "crouch": 0.3,
+          "hands": "mid",
+          "bat_angle": 105,
+          "kick": 0.4
+        }
+      },
+      "params": {
+        "巧打": 94,
+        "長打": 90,
+        "走力": 38,
+        "守備": 68,
+        "選球眼": 76
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "1999年 打率.369",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "パワーヒッター",
+          "basis": "1999年 37本塁打",
+          "part": "shoulder"
+        },
+        {
+          "kind": "minus",
+          "name": "併殺打は多め",
+          "basis": "1998年 25併殺打",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "チャンスに強い",
+          "basis": "153打点は歴代2位",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "固め打ち",
+          "basis": "サイクル安打 3回",
+          "part": "elbow"
+        },
+        {
+          "kind": "minus",
+          "name": "足は使わない",
+          "basis": "1999年 3盗塁",
+          "part": "foot"
+        },
+        {
+          "kind": "plus",
+          "name": "選球眼",
+          "basis": "1999年 出塁率.439",
+          "part": "eye"
+        },
+        {
+          "kind": "gold",
+          "name": "1試合10打点",
+          "basis": "1999年7月22日",
+          "part": "chest"
+        }
+      ]
     },
     {
       "cue": "五番",
@@ -147,21 +424,91 @@
         "2011年 パの首位打者 .338",
         "セ・パ両リーグで首位打者"
       ],
-      "ab": [
-        3,
-        96,
-        70,
-        62,
-        55,
-        55,
-        60
-      ],
       "visual": {
         "hand": "R",
         "build": "athletic",
         "feat": "流し打ち"
       },
-      "thumb": ".378"
+      "color": "#1D4ED8",
+      "accent": "#8FB8FF",
+      "key": ".378",
+      "chara": {
+        "role": "batter",
+        "hand": "R",
+        "look": {
+          "helmet": "#1C4FA0",
+          "trim": "#1C4FA0",
+          "under": "#1C4FA0",
+          "socks": "#1C4FA0",
+          "number": "2",
+          "stripe": "#1C4FA0",
+          "build": "normal",
+          "height": 1.04
+        },
+        "form": {
+          "crouch": 0.2,
+          "hands": "high",
+          "bat_angle": 112,
+          "kick": 0.5
+        }
+      },
+      "params": {
+        "巧打": 97,
+        "長打": 66,
+        "走力": 52,
+        "守備": 62,
+        "選球眼": 58
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "2008年 打率.378",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "広角打法",
+          "basis": "2008年 189安打で最多",
+          "part": "elbow"
+        },
+        {
+          "kind": "minus",
+          "name": "四球は少なめ",
+          "basis": "2008年 31四球",
+          "part": "eye"
+        },
+        {
+          "kind": "plus",
+          "name": "チャンスに強い",
+          "basis": "2008年 得点圏打率.449",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "三振が少ない",
+          "basis": "2008年 49三振",
+          "part": "hip"
+        },
+        {
+          "kind": "minus",
+          "name": "併殺打は多め",
+          "basis": "2016年 27併殺打",
+          "part": "foot"
+        },
+        {
+          "kind": "plus",
+          "name": "短期決戦の鬼",
+          "basis": "2014年 日本シリーズMVP",
+          "part": "shoulder"
+        },
+        {
+          "kind": "gold",
+          "name": "両リーグ首位打者",
+          "basis": "セ2008年・パ2011年",
+          "part": "chest"
+        }
+      ]
     },
     {
       "cue": "六番",
@@ -174,21 +521,85 @@
         "最高出塁率 5回",
         "2017年 打率.413(231打席・規定打席未満)"
       ],
-      "ab": [
-        3,
-        94,
-        78,
-        58,
-        62,
-        58,
-        62
-      ],
       "visual": {
         "hand": "L",
         "build": "compact solid",
         "feat": "鋭い打球"
       },
-      "thumb": ".314"
+      "color": "#8A6A08",
+      "accent": "#F5C500",
+      "key": ".314",
+      "chara": {
+        "role": "batter",
+        "hand": "L",
+        "look": {
+          "helmet": "#1C1C1C",
+          "trim": "#F5C500",
+          "under": "#1C1C1C",
+          "socks": "#1C1C1C",
+          "number": "3",
+          "build": "solid",
+          "height": 0.93
+        },
+        "form": {
+          "width": 1.25,
+          "crouch": 0.7,
+          "hands": "low",
+          "bat_angle": 115,
+          "kick": 0.25
+        }
+      },
+      "params": {
+        "巧打": 92,
+        "長打": 80,
+        "走力": 60,
+        "守備": 66,
+        "選球眼": 98
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "2024年 打率.314",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "パワーヒッター",
+          "basis": "2023年 26本で本塁打王",
+          "part": "shoulder"
+        },
+        {
+          "kind": "minus",
+          "name": "三振も多め",
+          "basis": "2023年 117三振",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "チャンスに強い",
+          "basis": "2023年 87打点で打点王",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "4割に迫る",
+          "basis": "2017年 .413(規定未満)",
+          "part": "elbow"
+        },
+        {
+          "kind": "minus",
+          "name": "足は使わない",
+          "basis": "2023年 3盗塁",
+          "part": "foot"
+        },
+        {
+          "kind": "gold",
+          "name": "選球眼",
+          "basis": "最高出塁率 5回",
+          "part": "eye"
+        }
+      ]
     },
     {
       "cue": "七番",
@@ -201,21 +612,85 @@
         "2017年 打率.323",
         "2023年 打率.326"
       ],
-      "ab": [
-        3,
-        90,
-        72,
-        45,
-        62,
-        70,
-        72
-      ],
       "visual": {
         "hand": "R",
         "build": "stocky",
         "feat": "流し打ち"
       },
-      "thumb": ".326"
+      "color": "#0B5FB5",
+      "accent": "#7CC4FF",
+      "key": ".326",
+      "chara": {
+        "role": "batter",
+        "hand": "R",
+        "look": {
+          "helmet": "#0B5FB5",
+          "trim": "#0B5FB5",
+          "under": "#0B5FB5",
+          "socks": "#0B5FB5",
+          "number": "51",
+          "build": "stocky",
+          "height": 0.93
+        },
+        "form": {
+          "width": 0.5,
+          "crouch": 0.15,
+          "hands": "low",
+          "bat_angle": 82,
+          "kick": 1.0
+        }
+      },
+      "params": {
+        "巧打": 93,
+        "長打": 76,
+        "走力": 30,
+        "守備": 76,
+        "選球眼": 66
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "首位打者 2回(17・23年)",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "三振が少ない",
+          "basis": "4年連続 リーグ最少三振",
+          "part": "eye"
+        },
+        {
+          "kind": "minus",
+          "name": "併殺打は多め",
+          "basis": "2017年 23併殺打",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "パワーヒッター",
+          "basis": "2018年 28本塁打",
+          "part": "shoulder"
+        },
+        {
+          "kind": "plus",
+          "name": "守備職人",
+          "basis": "ゴールデングラブ 2回",
+          "part": "glove"
+        },
+        {
+          "kind": "minus",
+          "name": "盗塁はしない",
+          "basis": "2017年 盗塁0",
+          "part": "footB"
+        },
+        {
+          "kind": "gold",
+          "name": "ぶれない軸足",
+          "basis": "極端にせまいスタンス",
+          "part": "foot"
+        }
+      ]
     },
     {
       "cue": "八番",
@@ -228,21 +703,90 @@
         "2012年 最高出塁率 .429",
         "2012年 打点王(104打点)・MVP"
       ],
-      "ab": [
-        4,
-        88,
-        88,
-        45,
-        80,
-        72,
-        75
-      ],
       "visual": {
         "hand": "L",
         "build": "big solid",
         "feat": "本塁打"
       },
-      "thumb": ".340"
+      "color": "#9A4A14",
+      "accent": "#F26B21",
+      "key": ".340",
+      "chara": {
+        "role": "batter",
+        "hand": "L",
+        "look": {
+          "helmet": "#1A1A1A",
+          "trim": "#F26B21",
+          "under": "#1A1A1A",
+          "socks": "#1A1A1A",
+          "number": "10",
+          "build": "big"
+        },
+        "form": {
+          "hands": "high",
+          "bat_angle": 84,
+          "kick": 0.55,
+          "crouch": 0.25,
+          "width": 1.1
+        }
+      },
+      "params": {
+        "巧打": 91,
+        "長打": 90,
+        "走力": 30,
+        "守備": 76,
+        "選球眼": 86
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "2012年 打率.340",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "パワーヒッター",
+          "basis": "2010年 44本塁打",
+          "part": "shoulder"
+        },
+        {
+          "kind": "minus",
+          "name": "盗塁はしない",
+          "basis": "2012年 盗塁0",
+          "part": "foot"
+        },
+        {
+          "kind": "plus",
+          "name": "チャンスに強い",
+          "basis": "2012年 104打点で打点王",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "選球眼",
+          "basis": "2012年 出塁率.429",
+          "part": "eye"
+        },
+        {
+          "kind": "minus",
+          "name": "三塁打は少なめ",
+          "basis": "2012年 三塁打1",
+          "part": "footB"
+        },
+        {
+          "kind": "plus",
+          "name": "ツイスト打法",
+          "basis": "腰を逆へひねって打つ",
+          "part": "hip"
+        },
+        {
+          "kind": "gold",
+          "name": "打てる捕手",
+          "basis": "捕手で首位打者とMVP",
+          "part": "chest"
+        }
+      ]
     },
     {
       "cue": "九番",
@@ -255,21 +799,91 @@
         "2015年 打率.359",
         "2017年 首位打者 .322"
       ],
-      "ab": [
-        2,
-        92,
-        66,
-        82,
-        78,
-        88,
-        80
-      ],
       "visual": {
         "hand": "L",
         "build": "lean athletic",
         "feat": "好守備"
       },
-      "thumb": "216安打"
+      "color": "#0F2B6B",
+      "accent": "#5AA7E0",
+      "key": "216",
+      "chara": {
+        "role": "batter",
+        "hand": "L",
+        "look": {
+          "helmet": "#14244D",
+          "trim": "#14244D",
+          "under": "#14244D",
+          "socks": "#14244D",
+          "number": "55",
+          "build": "lean",
+          "height": 1.03
+        },
+        "form": {
+          "hands": "low",
+          "bat_angle": 140,
+          "kick": 0.45,
+          "routine": "shoulder",
+          "crouch": 0.35
+        }
+      },
+      "params": {
+        "巧打": 97,
+        "長打": 70,
+        "走力": 76,
+        "守備": 88,
+        "選球眼": 78
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "2015年 打率.359",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "広角打法",
+          "basis": "3方向へ約70本ずつ",
+          "part": "elbow"
+        },
+        {
+          "kind": "minus",
+          "name": "盗塁失敗もあり",
+          "basis": "2015年 17盗塁・17盗塁死",
+          "part": "footB"
+        },
+        {
+          "kind": "plus",
+          "name": "連続試合安打",
+          "basis": "2015年 31試合連続",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "鉄人",
+          "basis": "739試合 連続フルイニング",
+          "part": "chest"
+        },
+        {
+          "kind": "minus",
+          "name": "三振も増える",
+          "basis": "2019年 108三振",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "守備職人",
+          "basis": "ゴールデングラブ 7回",
+          "part": "glove"
+        },
+        {
+          "kind": "gold",
+          "name": "安打製造機",
+          "basis": "216安打 シーズン最多",
+          "part": "shoulder"
+        }
+      ]
     },
     {
       "cue": "代打",
@@ -282,20 +896,85 @@
         "2021年 代打で30安打(歴代2位)",
         "2021年 日本シリーズ第6戦 代打で決勝打"
       ],
-      "ab": [
-        3,
-        90,
-        60,
-        55,
-        60,
-        60,
-        62
-      ],
       "visual": {
         "hand": "L",
         "build": "lean athletic",
         "feat": "鋭い打球"
-      }
+      },
+      "color": "#7A1F2B",
+      "accent": "#D7263D",
+      "key": "30",
+      "chara": {
+        "role": "batter",
+        "hand": "L",
+        "look": {
+          "helmet": "#1B2A5C",
+          "trim": "#D7263D",
+          "under": "#1B2A5C",
+          "socks": "#1B2A5C",
+          "number": "5",
+          "stripe": "#D7263D",
+          "build": "lean",
+          "height": 1.04
+        },
+        "form": {
+          "hands": "mid",
+          "bat_angle": 108,
+          "kick": 0.5,
+          "crouch": 0.3
+        }
+      },
+      "params": {
+        "巧打": 95,
+        "長打": 50,
+        "走力": 50,
+        "守備": 72,
+        "選球眼": 68
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "アベレージヒッター",
+          "basis": "2015年 打率.336",
+          "part": "bat"
+        },
+        {
+          "kind": "plus",
+          "name": "安打製造機",
+          "basis": "2015年 195安打で最多",
+          "part": "hand"
+        },
+        {
+          "kind": "minus",
+          "name": "長打は控えめ",
+          "basis": "2015年 本塁打8本",
+          "part": "shoulder"
+        },
+        {
+          "kind": "plus",
+          "name": "ファウルで粘る",
+          "basis": "追い込まれても食らいつく",
+          "part": "eye"
+        },
+        {
+          "kind": "plus",
+          "name": "勝負強い",
+          "basis": "2021年 日本一を決めた一打",
+          "part": "chest"
+        },
+        {
+          "kind": "minus",
+          "name": "足は使わない",
+          "basis": "2015年 4盗塁",
+          "part": "foot"
+        },
+        {
+          "kind": "gold",
+          "name": "代打の神様",
+          "basis": "2021年 代打で30安打",
+          "part": "elbow"
+        }
+      ]
     },
     {
       "cue": "先発",
@@ -308,15 +987,83 @@
         "最多勝・最優秀防御率・最多奪三振・最高勝率",
         "1999年 沢村賞・新人王"
       ],
-      "pit": [
-        148,
-        95,
-        85
-      ],
       "visual": {
         "hand": "R",
         "build": "tall lean"
-      }
+      },
+      "color": "#9A4A14",
+      "accent": "#F26B21",
+      "key": "20勝",
+      "chara": {
+        "role": "pitcher",
+        "hand": "R",
+        "look": {
+          "helmet": "#1A1A1A",
+          "trim": "#F26B21",
+          "under": "#1A1A1A",
+          "socks": "#1A1A1A",
+          "number": "19",
+          "build": "lean",
+          "height": 1.05
+        },
+        "form": {
+          "slot": "three",
+          "lift": 0.6,
+          "tempo": 0.72,
+          "guts": true
+        }
+      },
+      "params": {
+        "制球": 97,
+        "奪三振": 88,
+        "スタミナ": 90,
+        "変化球": 86,
+        "安定感": 92
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "制球力",
+          "basis": "197回2/3で四球24",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "奪三振",
+          "basis": "1999年 179奪三振",
+          "part": "elbow"
+        },
+        {
+          "kind": "minus",
+          "name": "完封は少なめ",
+          "basis": "1999年 12完投で完封1",
+          "part": "hip"
+        },
+        {
+          "kind": "plus",
+          "name": "完投能力",
+          "basis": "1999年 12完投",
+          "part": "chest"
+        },
+        {
+          "kind": "plus",
+          "name": "連勝",
+          "basis": "1999年 15連勝",
+          "part": "shoulder"
+        },
+        {
+          "kind": "plus",
+          "name": "テンポが速い",
+          "basis": "投げる間が短い",
+          "part": "foot"
+        },
+        {
+          "kind": "gold",
+          "name": "雑草魂",
+          "basis": "新人で20勝・投手4冠",
+          "part": "eye"
+        }
+      ]
     },
     {
       "cue": "中継ぎ",
@@ -329,15 +1076,75 @@
         "2024年8月 400ホールドに到達",
         "※2026年終了時点"
       ],
-      "pit": [
-        146,
-        82,
-        50
-      ],
       "visual": {
         "hand": "L",
         "build": "tall lean"
-      }
+      },
+      "color": "#0369A1",
+      "accent": "#C9A227",
+      "key": "424",
+      "chara": {
+        "role": "pitcher",
+        "hand": "L",
+        "look": {
+          "helmet": "#0F4C8A",
+          "trim": "#C9A227",
+          "under": "#0F4C8A",
+          "socks": "#0F4C8A",
+          "number": "25",
+          "build": "lean"
+        },
+        "form": {
+          "slot": "side",
+          "lift": 0.55,
+          "tempo": 1.0
+        }
+      },
+      "params": {
+        "制球": 80,
+        "奪三振": 76,
+        "スタミナ": 45,
+        "変化球": 86,
+        "安定感": 90
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "鉄腕",
+          "basis": "14年連続 50試合登板",
+          "part": "shoulder"
+        },
+        {
+          "kind": "plus",
+          "name": "スライダー",
+          "basis": "投球のほぼ半分",
+          "part": "hand"
+        },
+        {
+          "kind": "minus",
+          "name": "先発はしません",
+          "basis": "908試合 すべて救援",
+          "part": "foot"
+        },
+        {
+          "kind": "plus",
+          "name": "安定感",
+          "basis": "通算防御率 2.54",
+          "part": "chest"
+        },
+        {
+          "kind": "minus",
+          "name": "球種は少なめ",
+          "basis": "直球とスライダーが中心",
+          "part": "elbow"
+        },
+        {
+          "kind": "gold",
+          "name": "ホールド日本記録",
+          "basis": "通算424ホールド",
+          "part": "eye"
+        }
+      ]
     },
     {
       "cue": "抑え",
@@ -350,15 +1157,78 @@
         "1998年 防御率0.64",
         "1998年 セ・リーグMVP"
       ],
-      "pit": [
-        154,
-        80,
-        45
-      ],
       "visual": {
         "hand": "R",
         "build": "tall broad"
-      }
+      },
+      "color": "#1C4FA0",
+      "accent": "#8FB8FF",
+      "key": "0.64",
+      "chara": {
+        "role": "pitcher",
+        "hand": "R",
+        "look": {
+          "helmet": "#1C4FA0",
+          "trim": "#1C4FA0",
+          "under": "#1C4FA0",
+          "socks": "#1C4FA0",
+          "number": "22",
+          "stripe": "#1C4FA0",
+          "build": "big",
+          "height": 1.08
+        },
+        "form": {
+          "slot": "over",
+          "lift": 0.8,
+          "tempo": 1.1,
+          "guts": true
+        }
+      },
+      "params": {
+        "制球": 84,
+        "奪三振": 99,
+        "スタミナ": 30,
+        "変化球": 99,
+        "安定感": 99
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "フォーク",
+          "basis": "4種類を投げ分けた",
+          "part": "hand"
+        },
+        {
+          "kind": "plus",
+          "name": "奪三振",
+          "basis": "1998年 56回で78奪三振",
+          "part": "elbow"
+        },
+        {
+          "kind": "minus",
+          "name": "出番は終盤だけ",
+          "basis": "51試合で56回",
+          "part": "foot"
+        },
+        {
+          "kind": "plus",
+          "name": "一発を浴びない",
+          "basis": "1998年 被本塁打1",
+          "part": "chest"
+        },
+        {
+          "kind": "minus",
+          "name": "球種は少なめ",
+          "basis": "ほぼ直球とフォーク",
+          "part": "hip"
+        },
+        {
+          "kind": "gold",
+          "name": "大魔神",
+          "basis": "45セーブ・防御率0.64",
+          "part": "shoulder"
+        }
+      ]
     }
   ],
   "youtube": {
@@ -418,20 +1288,5 @@
     "首位打者だけで組んだ最強打線 1-9+α【1995年以降】異論は認める",
     "1995年以降 巧打の最強打線 1-9+α 4番は誰だ?【野球ラップ】"
   ],
-  "ab_show": [
-    [
-      "巧打",
-      1
-    ],
-    [
-      "長打",
-      2
-    ],
-    [
-      "走力",
-      3
-    ]
-  ],
-  "ab_trajectory": false,
   "outro_cue": "首位打者 だけで 組んだ オーダー"
 }
