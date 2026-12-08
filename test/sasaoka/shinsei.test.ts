@@ -2025,6 +2025,18 @@ test('みやこ町の委任状（受領委任払い用）：受任者（事業�
   assert.equal(txt(p, 'V39'), '福岡県京都郡みやこ町見本1-2');
   assert.doesNotMatch(p, /山田 太郎/); // 委任者の氏名は自署
   assert.equal(stxt(files, p, 'A1'), '様式第６号（第９条関係）');
+  assert.equal(stxt(files, p, 'B3'), '委　　任　　状');
+  assert.match(p, /<mergeCell ref="B3:AP3"\/>/);
+  const preview = shinseiPreview(unzipSync(MIYAKO), SHINSEI.miyako!, v).find((page) => page.sheet === '委任状');
+  assert.ok(preview);
+  const title = preview.texts.find((text) => text.ref === 'B3');
+  assert.ok(title);
+  assert.equal(title.align, 'center');
+  const horizontal = preview.lines.filter((line) => line.y1 === line.y2 && line.y1 > title.y + title.h);
+  const top = horizontal.filter((line) => line.y1 === Math.min(...horizontal.map((edge) => edge.y1)));
+  assert.ok(top.length > 0);
+  const tableCenter = (Math.min(...top.map((line) => line.x1)) + Math.max(...top.map((line) => line.x2))) / 2;
+  assert.ok(Math.abs(title.x + title.w / 2 - tableCenter) < 1);
   assert.equal(SHINSEI.miyako!.sheets.findIndex((x) => x.sheet === '委任状'), SHINSEI.miyako!.sheets.findIndex((x) => x.sheet === '住宅改修内訳明細書') + 1);
 });
 
