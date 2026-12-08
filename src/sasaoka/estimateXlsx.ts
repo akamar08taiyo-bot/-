@@ -122,11 +122,12 @@ function yukuhashiSheet(job: Job, s: Settings, date: string): XSheet {
     const title = b.row(10.05);
     b.put(title, 0, `①　${FORM_INFO.yukuhashi.title}`, {size: 24, h: 'center'}, {}, 1, 13);
     const [r2, r3, r4, r5] = [b.row(5.82), b.row(7.67), b.row(7.67), b.row(7.67)];
-    b.put(r2, 7, pi === 0 ? issuer.join('\n') : null, {size: issuerPt, h: 'left', v: 'bottom', wrap: true}, {}, 4, 6);
+    // 住所・施工業者名など・被保険者番号は、どのページにも（ユーザーの指示「1枚目には、会社名などがかいてあるのに、2枚目には書いていない」2026-12-08）
+    b.put(r2, 7, issuer.join('\n'), {size: issuerPt, h: 'left', v: 'bottom', wrap: true}, {}, 4, 6);
     const nm = fit(name, YK.A + YK.B, 7.67, 18);
     b.put(r3, 0, nm.v, {...nm.st, h: 'center'}, edges('bb', false), 1, 2);
     b.put(r3, 2, '様邸　住宅改修', {size: 12});
-    b.put(r4, 0, pi === 0 ? `介護保険被保険者番号（${job.insuredNo.trim() || '　　　　　　　　　　'}）` : null, {size: 12, shrink: true}, edges('bb', false), 1, 3);
+    b.put(r4, 0, `介護保険被保険者番号（${job.insuredNo.trim() || '　　　　　　　　　　'}）`, {size: 12, shrink: true}, edges('bb', false), 1, 3);
     const label = fit('工事場所（住所）', YK.A, 7.67, 12);
     b.put(r5, 0, label.v, label.st, edges('bt bb', false));
     const address = fit(job.address, YK.B + YK.C, 7.67, 11);

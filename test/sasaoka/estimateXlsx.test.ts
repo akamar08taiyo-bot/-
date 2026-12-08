@@ -236,8 +236,12 @@ test('Excel：1ページ18行に入らなければ、印刷と同じところで
   // 1ページ目に6行、廊下の16行は2ページ目、合計は入らないので3ページ目（印刷の見積書と同じ）
   assert.ok(x.sheet.includes('<rowBreaks count="2" manualBreakCount="2"><brk id="26" max="16383" man="1"/><brk id="52" max="16383" man="1"/></rowBreaks>'));
   assert.equal(x.text('A27'), '①　工事費見積書兼工事費内訳書'); // どのページにも見出し
-  assert.equal(x.text('A30'), undefined); // 被保険者番号・施工業者は1ページ目だけ
-  assert.equal(x.text('H28'), undefined);
+  // 被保険者番号・施工業者（住所・会社名・代表者・担当者）は、どのページにも（ユーザーの指示「1枚目には、会社名などがかいてあるのに、2枚目には書いていない」2026-12-08）
+  assert.equal(x.text('A30'), x.text('A4'));
+  assert.equal(x.text('H28'), x.text('H2'));
+  assert.equal(x.text('A56'), x.text('A4'));
+  assert.equal(x.text('H54'), x.text('H2'));
+  assert.match(String(x.text('H54')), /施工業者名/);
   assert.equal(x.text('B35'), '③廊下');
   assert.equal(x.text('C75'), '小計');
   assert.equal(x.cells.get('G75')?.f, 'SUM(G9:G26,G35:G52,G61:G74)');

@@ -187,15 +187,16 @@ export function YukuhashiForm({
                 <tr style={{height: '5.82mm'}}>
                   <td colSpan={7} />
                   <td colSpan={6} rowSpan={4} className="yk-issuer">
-                    {pi === 0 &&
-                      issuer.map((l) => {
-                        const f = fitText(l, issuerW, 5, 11);
-                        return (
-                          <div key={l} style={fitCss(f)}>
-                            {fitBody(f)}
-                          </div>
-                        );
-                      })}
+                    {/* 住所・施工業者名・代表者名・担当者は、どのページにも（ユーザーの指示「1枚目には、会社名などがかいてあるのに、2枚目には書いていない」2026-12-08。
+                        前は1ページ目だけ） */}
+                    {issuer.map((l) => {
+                      const f = fitText(l, issuerW, 5, 11);
+                      return (
+                        <div key={l} style={fitCss(f)}>
+                          {fitBody(f)}
+                        </div>
+                      );
+                    })}
                   </td>
                 </tr>
                 <tr style={{height: '7.67mm'}}>
@@ -211,15 +212,14 @@ export function YukuhashiForm({
                         打つ所は（　）の中だけ（ユーザーの報告「介護保険番号の（）内が入力できない」2026-11-04。前は欄全体が打つ所で、押すと「介護保険…」の
                         頭にカーソルが出て、打つと見出しが消え、かっこの中に打てないように見えた）。画面では、空でも押しやすい幅（7字分）にしてまん中に。
                         画面で空のときは印刷用の空白（全角10字）を入れない（押しやすい幅と重なって欄からはみ出した）。幅のない字（\u200b）で高さだけ持たせる */}
-                    {pi === 0 && (
-                      <span className="fitbox">
-                        介護保険被保険者番号（
-                        <span {...ed(editable, 'job:insuredNo')} className={editable ? 'inline-block min-w-[7em] text-center' : undefined}>
-                          {job.insuredNo.trim() || (editable ? '\u200b' : '　　　　　　　　　　')}
-                        </span>
-                        ）
+                    {/* 被保険者番号も、どのページにも（2026-12-08）。打つ所は1ページ目だけ */}
+                    <span className="fitbox">
+                      介護保険被保険者番号（
+                      <span {...ed(editable && pi === 0, 'job:insuredNo')} className={editable && pi === 0 ? 'inline-block min-w-[7em] text-center' : undefined}>
+                        {job.insuredNo.trim() || (editable && pi === 0 ? '\u200b' : '　　　　　　　　　　')}
                       </span>
-                    )}
+                      ）
+                    </span>
                   </td>
                   <td colSpan={4} />
                 </tr>
