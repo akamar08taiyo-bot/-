@@ -257,6 +257,21 @@ function nameCuts(text: string): number[] {
   return [...cuts].sort((a, b) => a - b);
 }
 
+/**
+ * 長い名前（法人名＋施設名など）を2行に分けるなら、どこで分けるか（自然な区切りのうち、2行の長さがいちばん近い所）。
+ * 名前の中の空白があればそこ、なければ nameCuts（法人名のあと・支社などのあと・名前の前に付く施設の種類の語の前）。分けてよい所がなければ null。
+ * 御見積書の部品を使うほかの帳票（提案書・価格改定のご案内）の宛名も、同じ決まりで分けられるように出している
+ */
+export function nameSplit(name: string): [string, string] | null {
+  const text = name.trim();
+  const cuts: [string, string][] = [];
+  for (const m of text.matchAll(/[\s　]+/g)) if (m.index > 0 && m.index + m[0].length < text.length) cuts.push([text.slice(0, m.index), text.slice(m.index + m[0].length)]);
+  if (!cuts.length) for (const at of nameCuts(text)) cuts.push([text.slice(0, at), text.slice(at)]);
+  if (!cuts.length) return null;
+  const size = ([a, b]: [string, string]) => Math.max(nameEm(a), nameEm(b));
+  return cuts.reduce((x, c) => (size(c) < size(x) ? c : x));
+}
+
 /** 字の幅の見積もり（全角＝1、半角＝0.6。字の大きさの何倍か） */
 const nameEm = (text: string) => [...text].reduce((n, ch) => n + (/[\u0020-\u007e\uff61-\uff9f]/.test(ch) ? 0.6 : 1), 0);
 

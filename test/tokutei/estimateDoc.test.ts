@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {strFromU8, unzipSync} from 'fflate';
-import {CONT_SPARE_ROWS, contBlock, docLayout, docTotals, estimateDocXlsx, itemTax, NAME_PT, NAME_TWO_PT, nameLines, TITLE_PT} from '../../src/tokutei/estimateDoc.ts';
+import {CONT_SPARE_ROWS, contBlock, docLayout, docTotals, estimateDocXlsx, itemTax, NAME_PT, NAME_TWO_PT, nameLines, nameSplit, TITLE_PT} from '../../src/tokutei/estimateDoc.ts';
 import type {EstimateDoc, EstimateItem} from '../../src/tokutei/estimateDoc.ts';
 import {attrOf, cellFormula, cellRe, cellStyle, readCell, sheetLayout, styleParts} from '../../src/tokutei/xlsxEdit.ts';
 import type {Files} from '../../src/tokutei/xlsxEdit.ts';
@@ -234,6 +234,11 @@ test('長い宛名の決まり（ユーザーの指示「変な区切りで2行�
   assert.deepEqual(lines('社会福祉法人見本福祉会　特別養護老人ホーム見本園'), ['　社会福祉法人見本福祉会', '　特別養護老人ホーム見本園　御中']);
   // 分けてよい所のない長い名前は、語の途中で分けずに1行のまま（縮めて入れる）
   assert.deepEqual(lines('グループホーム見本の家見本二番館見本三番館別館'), ['　グループホーム見本の家見本二番館見本三番館別館　御中']);
+  // ほかの帳票（提案書・価格改定）の宛名に使う区切り：自然な区切りだけ（なければ null＝分けない）
+  assert.deepEqual(nameSplit('社会福祉法人見本福祉会特別養護老人ホーム見本園'), ['社会福祉法人見本福祉会', '特別養護老人ホーム見本園']);
+  assert.deepEqual(nameSplit('介護付き有料老人ホーム　見本の家'), ['介護付き有料老人ホーム', '見本の家']);
+  assert.equal(nameSplit('グループホーム見本の家見本二番館見本三番館別館'), null);
+  assert.equal(nameSplit('見本記念病院附属見本クリニック'), null);
   // 2行は同じ大きさ（長いほうの行に合わせて2行いっしょに小さく）。敬称だけの行は作らない
   const long = nameLines('医療法人見本会見本記念病院附属見本クリニック在宅医療部', '御中', NAME_W);
   assert.ok(long.pt < NAME_TWO_PT && long.pt >= 8);

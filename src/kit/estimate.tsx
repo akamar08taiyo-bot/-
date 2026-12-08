@@ -11,11 +11,12 @@
 //   TaiyoEstimate.openPrint(doc, {title: 'ファイル名', fileName: 'ファイル名.xlsx'})  // 印刷の画面（🖨 印刷する・📗 Excelで保存・閉じる）
 //   TaiyoEstimate.saveXlsx(doc, 'ファイル名.xlsx')                                   // Excel を保存
 //   TaiyoEstimate.xlsx(doc) → Uint8Array、TaiyoEstimate.pagesHtml(doc) → 紙の HTML、TaiyoEstimate.totals(doc) → 合計
+//   TaiyoEstimate.nameSplit('社会福祉法人見本会特別養護老人ホーム見本園') → ['社会福祉法人見本会', '特別養護老人ホーム見本園']（長い宛名の自然な区切り。なければ null）
 
 import {unzipSync} from 'fflate';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {ShinseiPages} from '../tokutei/components/ShinseiPreview.tsx';
-import {docLayout, docOverflow, docTotals, estimateCapacity, estimateDocPreview, estimateDocXlsx, NOTE_ROWS} from '../tokutei/estimateDoc.ts';
+import {docLayout, docOverflow, docTotals, estimateCapacity, estimateDocPreview, estimateDocXlsx, nameSplit as splitName, NOTE_ROWS} from '../tokutei/estimateDoc.ts';
 import type {EstimateDoc, EstimateItem, EstimateRate, EstimateTax} from '../tokutei/estimateDoc.ts';
 import {centerTexts, fitTexts, refitOnFonts, strutFonts} from '../tokutei/print/fitTexts.ts';
 import mitsumori from '../tokutei/print/mitsumori.xltx?inline';
@@ -108,6 +109,8 @@ export const noteOverflow = (doc: Partial<EstimateDoc>) => {
 };
 /** 品名が3行の明細の、入る数の目安 */
 export const capacity = (maxPages = 3) => estimateCapacity(maxPages);
+/** 長い宛名を2行に分けるならどこか（自然な区切りだけ。なければ null）。提案書など、部品の外の帳票の宛名にも同じ決まりを使うため */
+export const nameSplit = (name: string): [string, string] | null => splitName(String(name ?? ''));
 
 const MM = 96 / 25.4;
 /** 原本の印刷の余白（左 17mm・右 10mm・上 14mm・下 8mm）の内側（特定福祉用具の PrintView と同じ） */
