@@ -906,8 +906,8 @@ def main():
 
     cues = [slot_cue(s) for s in ep["slots"]] + [ep.get("outro_cue", lines[-2])]
     starts = find_times(text, times, cues)
-    if "outro_at" in ep:
-        starts[-1] = float(ep["outro_at"])
+    if "outro_at" in ep:              # 元の音声での秒。前奏を切った分だけ前へずらす
+        starts[-1] = max(0.0, float(ep["outro_at"]) - cut)
     seg = [0.0] + starts
     for k in range(1, len(seg)):
         if seg[k] is None or seg[k] <= seg[k - 1]:
