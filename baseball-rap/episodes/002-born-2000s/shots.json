@@ -1,0 +1,458 @@
+{
+ "episode": "002-born-2000s",
+ "style": "Photorealistic real photograph, professional sports wire photo of a night baseball game in a packed stadium. Full-frame camera, 400mm f/2.8 telephoto, 1/2000s, ISO 3200; compressed perspective, shallow depth of field, crowd as soft out-of-focus bokeh. Hard white LED stadium floodlights from high above, natural color, slight sensor noise, no HDR look. Real fabric weave, dirt-stained pants, scuffed helmet, pine tar on the bat. 16:9 landscape, largest available size.\nTeam uniform for every player: plain white uniform with dark trim.\nConstraints: the face is visible, natural and in sharp focus, but it is the face of a fictional professional athlete invented for this picture (Japanese unless the player card says otherwise): he must not resemble any real player, celebrity or real person. Completely plain uniform, helmet and cap: no letters, no numbers, no logos, no patches. Plain dark-green outfield wall, no advertising boards, no scoreboard, no on-screen graphics, no text, no watermark. Exactly one bat and exactly one baseball where they appear. Anatomically correct hands.",
+ "refs": [
+  "images/ref.png"
+ ],
+ "shots": [
+  {
+   "id": "ref",
+   "slot": -1,
+   "name": "設定画",
+   "role": "全カットに参照として付ける",
+   "prompt": "Reference sheet for consistency: one anonymous player in the team uniform standing on the infield dirt, seen from behind, full body, arms relaxed, helmet on. Even stadium light, plain blurred background.",
+   "file": "images/ref.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "00",
+   "slot": 0,
+   "name": "タイトル",
+   "role": "打球が飛ぶ(動画の最初の絵)",
+   "prompt": "View from behind home plate just after a hit: one small white baseball flying high into the black night sky above the floodlit field, the batter seen from behind at the bottom edge of the frame in his follow-through, face not visible, the whole crowd rising to its feet. Wider framing than the other pictures, the stadium lights flaring.",
+   "file": "images/00.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01",
+   "slot": 1,
+   "name": "1番 岡林勇希",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, lean build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.\nView from the third-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his left shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with royal blue trim, blue helmet.",
+   "no_ref": true,
+   "file": "images/01.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01_2",
+   "slot": 1,
+   "name": "1番 岡林勇希",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, lean build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.\nTelephoto view from the third-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with royal blue trim, blue helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/01.png"
+   ],
+   "file": "images/01_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01_3",
+   "slot": 1,
+   "name": "1番 岡林勇希",
+   "role": "全力疾走",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, lean build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.\nLow side view: the batter has just hit the ball and explodes out of the batter's box, sprinting toward first base, dirt kicking up behind his cleats, head down so the face is hidden.\nThis player's uniform instead of the team uniform: white home uniform with royal blue trim, blue helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/01.png"
+   ],
+   "file": "images/01_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02",
+   "slot": 2,
+   "name": "2番 長岡秀樹",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, compact build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: mid 20s, round face, short cropped hair, focused eyes.\nView from the third-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his left shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with navy and green trim, navy helmet.",
+   "no_ref": true,
+   "file": "images/02.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02_2",
+   "slot": 2,
+   "name": "2番 長岡秀樹",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, compact build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: mid 20s, round face, short cropped hair, focused eyes.\nTelephoto view from the third-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with navy and green trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/02.png"
+   ],
+   "file": "images/02_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02_3",
+   "slot": 2,
+   "name": "2番 長岡秀樹",
+   "role": "鋭い打球",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, compact build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: mid 20s, round face, short cropped hair, focused eyes.\nView from behind home plate: the batter seen from behind finishing his swing as one baseball shoots on a low line toward the outfield gap, blurred infielders turning to chase.\nThis player's uniform instead of the team uniform: white home uniform with navy and green trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/02.png"
+   ],
+   "file": "images/02_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03",
+   "slot": 3,
+   "name": "3番 森下翔太",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: mid 30s, weathered tan skin, strong brow, short beard.\nView from the first-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his right shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with thin black pinstripes and yellow trim, black helmet.",
+   "no_ref": true,
+   "file": "images/03.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03_2",
+   "slot": 3,
+   "name": "3番 森下翔太",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: mid 30s, weathered tan skin, strong brow, short beard.\nTelephoto view from the first-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with thin black pinstripes and yellow trim, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/03.png"
+   ],
+   "file": "images/03_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03_3",
+   "slot": 3,
+   "name": "3番 森下翔太",
+   "role": "鋭い打球",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: mid 30s, weathered tan skin, strong brow, short beard.\nView from behind home plate: the batter seen from behind finishing his swing as one baseball shoots on a low line toward the outfield gap, blurred infielders turning to chase.\nThis player's uniform instead of the team uniform: white home uniform with thin black pinstripes and yellow trim, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/03.png"
+   ],
+   "file": "images/03_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04",
+   "slot": 4,
+   "name": "4番 村上宗隆",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, huge muscular build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: late 20s, narrow eyes, high cheekbones, clean-shaven.\nView from the third-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his left shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with navy and green trim, navy helmet.",
+   "no_ref": true,
+   "file": "images/04.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04_2",
+   "slot": 4,
+   "name": "4番 村上宗隆",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, huge muscular build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: late 20s, narrow eyes, high cheekbones, clean-shaven.\nTelephoto view from the third-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with navy and green trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/04.png"
+   ],
+   "file": "images/04_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04_3",
+   "slot": 4,
+   "name": "4番 村上宗隆",
+   "role": "本塁打",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, huge muscular build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: late 20s, narrow eyes, high cheekbones, clean-shaven.\nLow angle from behind home plate: the batter seen from behind in a full follow-through, bat finishing over his right shoulder, one small white baseball flying high against the black night sky and floodlight glare, blurred crowd rising to its feet.\nThis player's uniform instead of the team uniform: white home uniform with navy and green trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/04.png"
+   ],
+   "file": "images/04_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05",
+   "slot": 5,
+   "name": "5番 山口航輝",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, big muscular build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: early 30s, square face, short hair, slight sunburn.\nView from the first-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his right shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "file": "images/05.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05_2",
+   "slot": 5,
+   "name": "5番 山口航輝",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, big muscular build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: early 30s, square face, short hair, slight sunburn.\nTelephoto view from the first-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/05.png"
+   ],
+   "file": "images/05_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05_3",
+   "slot": 5,
+   "name": "5番 山口航輝",
+   "role": "本塁打",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, big muscular build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: early 30s, square face, short hair, slight sunburn.\nLow angle from behind home plate: the batter seen from behind in a full follow-through, bat finishing over his left shoulder, one small white baseball flying high against the black night sky and floodlight glare, blurred crowd rising to its feet.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/05.png"
+   ],
+   "file": "images/05_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06",
+   "slot": 6,
+   "name": "6番 万波中正",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, tall muscular build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: mid 20s, slim face, sweat on the forehead, determined look.\nView from the first-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his right shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with navy and light blue trim, navy helmet.",
+   "no_ref": true,
+   "file": "images/06.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06_2",
+   "slot": 6,
+   "name": "6番 万波中正",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, tall muscular build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: mid 20s, slim face, sweat on the forehead, determined look.\nTelephoto view from the first-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with navy and light blue trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/06.png"
+   ],
+   "file": "images/06_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06_3",
+   "slot": 6,
+   "name": "6番 万波中正",
+   "role": "本塁打",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, tall muscular build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: mid 20s, slim face, sweat on the forehead, determined look.\nLow angle from behind home plate: the batter seen from behind in a full follow-through, bat finishing over his left shoulder, one small white baseball flying high against the black night sky and floodlight glare, blurred crowd rising to its feet.\nThis player's uniform instead of the team uniform: white home uniform with navy and light blue trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/06.png"
+   ],
+   "file": "images/06_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07",
+   "slot": 7,
+   "name": "7番 西川史礁",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: late 30s, veteran, crow's feet, steady gaze.\nView from the first-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his right shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "file": "images/07.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07_2",
+   "slot": 7,
+   "name": "7番 西川史礁",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: late 30s, veteran, crow's feet, steady gaze.\nTelephoto view from the first-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/07.png"
+   ],
+   "file": "images/07_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07_3",
+   "slot": 7,
+   "name": "7番 西川史礁",
+   "role": "鋭い打球",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: late 30s, veteran, crow's feet, steady gaze.\nView from behind home plate: the batter seen from behind finishing his swing as one baseball shoots on a low line toward the outfield gap, blurred infielders turning to chase.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/07.png"
+   ],
+   "file": "images/07_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08",
+   "slot": 8,
+   "name": "8番 紅林弘太郎",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, tall athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: late 20s, short black hair, clean-shaven, sharp jawline.\nView from the first-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his right shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with navy and gold trim, navy helmet.",
+   "no_ref": true,
+   "file": "images/08.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08_2",
+   "slot": 8,
+   "name": "8番 紅林弘太郎",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, tall athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: late 20s, short black hair, clean-shaven, sharp jawline.\nTelephoto view from the first-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with navy and gold trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/08.png"
+   ],
+   "file": "images/08_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08_3",
+   "slot": 8,
+   "name": "8番 紅林弘太郎",
+   "role": "鋭い打球",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, tall athletic build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: late 20s, short black hair, clean-shaven, sharp jawline.\nView from behind home plate: the batter seen from behind finishing his swing as one baseball shoots on a low line toward the outfield gap, blurred infielders turning to chase.\nThis player's uniform instead of the team uniform: white home uniform with navy and gold trim, navy helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/08.png"
+   ],
+   "file": "images/08_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09",
+   "slot": 9,
+   "name": "9番 松川虎生",
+   "role": "構え",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, solid build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.\nView from the first-base side at chest height: the batter in his stance, face in sharp focus under the helmet brim, eyes fixed on the pitcher, bat upright above his right shoulder, both hands on the handle. Catcher and umpire crouched behind home plate, out of focus.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "file": "images/09.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09_2",
+   "slot": 9,
+   "name": "9番 松川虎生",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, solid build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.\nTelephoto view from the first-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/09.png"
+   ],
+   "file": "images/09_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09_3",
+   "slot": 9,
+   "name": "9番 松川虎生",
+   "role": "鋭い打球",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed batter, solid build, helmet with a single ear flap on the left ear, black batting gloves, natural-wood bat. He bats from the third-base side of home plate with his left shoulder toward the pitcher; on the bat handle his left hand is the lower hand, next to the knob. Fictional face: early 30s, light stubble, thick eyebrows, calm eyes.\nView from behind home plate: the batter seen from behind finishing his swing as one baseball shoots on a low line toward the outfield gap, blurred infielders turning to chase.\nThis player's uniform instead of the team uniform: white home uniform with black pinstripes, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/09.png"
+   ],
+   "file": "images/09_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10",
+   "slot": 10,
+   "name": "先発 佐々木朗希",
+   "role": "振りかぶる",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed pitcher, tall slim build, plain cap (no helmet), leather glove on his left hand, throws with his right arm. Fictional face: mid 20s, round face, short cropped hair, focused eyes.\nTelephoto view from behind home plate, over the blurred catcher's shoulder: the starting pitcher on the mound at the top of his leg lift, left knee raised to the belt, eyes staring at the target over his glove, face in sharp focus under the cap brim.\nThis player's uniform instead of the team uniform: white uniform with royal blue trim.",
+   "no_ref": true,
+   "file": "images/10.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10_2",
+   "slot": 10,
+   "name": "先発 佐々木朗希",
+   "role": "リリース",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed pitcher, tall slim build, plain cap (no helmet), leather glove on his left hand, throws with his right arm. Fictional face: mid 20s, round face, short cropped hair, focused eyes.\nLow rear three-quarter view: the pitcher at the release point, long stride, left foot planted, right arm fully extended forward, one baseball just leaving his right fingertips, dirt flying from the mound. 1/4000s, frozen perfectly sharp.\nThis player's uniform instead of the team uniform: white uniform with royal blue trim.",
+   "no_ref": true,
+   "refs": [
+    "images/10.png"
+   ],
+   "file": "images/10_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10_3",
+   "slot": 10,
+   "name": "先発 佐々木朗希",
+   "role": "奪三振",
+   "prompt": "Player card (keep identical in every picture of this player): right-handed pitcher, tall slim build, plain cap (no helmet), leather glove on his left hand, throws with his right arm. Fictional face: mid 20s, round face, short cropped hair, focused eyes.\nFront low-angle view: the pitcher steps off the mound roaring with his right fist clenched in a fist pump, face full of emotion, floodlight flare behind.\nThis player's uniform instead of the team uniform: white uniform with royal blue trim.",
+   "no_ref": true,
+   "refs": [
+    "images/10.png"
+   ],
+   "file": "images/10_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11",
+   "slot": 11,
+   "name": "代打 前川右京",
+   "role": "登場",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, solid build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: mid 30s, weathered tan skin, strong brow, short beard.\nFront low-angle view: the batter walks from the dugout toward home plate as a pinch hitter, bat resting on his shoulder, calm determined face lit by the floodlights, blurred teammates and crowd behind him.\nThis player's uniform instead of the team uniform: white home uniform with thin black pinstripes and yellow trim, black helmet.",
+   "no_ref": true,
+   "file": "images/11.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11_2",
+   "slot": 11,
+   "name": "代打 前川右京",
+   "role": "打った瞬間",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, solid build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: mid 30s, weathered tan skin, strong brow, short beard.\nTelephoto view from the third-base side, framed from helmet to knees: the moment of contact, eyes locked on the ball, jaw set, arms extended, the bat barrel meeting one baseball out in front of home plate, dirt spraying from the cleats, slight motion blur only at the bat tip.\nThis player's uniform instead of the team uniform: white home uniform with thin black pinstripes and yellow trim, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/11.png"
+   ],
+   "file": "images/11_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11_3",
+   "slot": 11,
+   "name": "代打 前川右京",
+   "role": "鋭い打球",
+   "prompt": "Player card (keep identical in every picture of this player): left-handed batter, solid build, helmet with a single ear flap on the right ear, black batting gloves, natural-wood bat. He bats from the first-base side of home plate with his right shoulder toward the pitcher; on the bat handle his right hand is the lower hand, next to the knob. Fictional face: mid 30s, weathered tan skin, strong brow, short beard.\nView from behind home plate: the batter seen from behind finishing his swing as one baseball shoots on a low line toward the outfield gap, blurred infielders turning to chase.\nThis player's uniform instead of the team uniform: white home uniform with thin black pinstripes and yellow trim, black helmet.",
+   "no_ref": true,
+   "refs": [
+    "images/11.png"
+   ],
+   "file": "images/11_3.png",
+   "status": "pending",
+   "attempts": 0
+  }
+ ]
+}

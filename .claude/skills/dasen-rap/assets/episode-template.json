@@ -1,0 +1,65 @@
+{
+  "id": "000-name",
+  "series": "最強打線ラップ",
+  "title": "<テーマ>最強打線 1-9+α【ラップ】異論は認める",
+  "short_title": "<テーマ>\n最強打線",
+  "title_sub": "<選んだ基準を1行で>",
+  "team_color": "#10243F",
+  "accent_color": "#E9C46A",
+  "thumbnail": {
+    "top": "異論は認める",
+    "main": "<テーマ>\n最強打線",
+    "sub": "<一言>"
+  },
+  "layout": "live",
+  "faces": "show",
+  "uniform": "plain white jersey and pants with charcoal trim, charcoal helmet and cap",
+  "hide_until_turn": ["4番", "代打"],
+  "suno": {
+    "clip_ids": [],
+    "selected": "",
+    "qa": "",
+    "made_on": "",
+    "plan": ""
+  },
+  "slots": [
+    {
+      "cue": "一番",
+      "label": "1番",
+      "pos": "中",
+      "pos_full": "センター",
+      "name": "<名前>",
+      "stats": ["<確認済みの事実1>", "<確認済みの事実2>"],
+      "ab": [2, 80, 60, 70, 65, 70, 65],
+      "visual": {"hand": "L", "build": "lean"}
+    },
+    {
+      "cue": "代打",
+      "label": "代打",
+      "pos": "",
+      "pos_full": "",
+      "name": "<名前>",
+      "stats": ["<確認済みの事実1>", "<確認済みの事実2>"],
+      "ab": [2, 80, 60, 55, 55, 55, 55],
+      "visual": {"hand": "L", "build": "compact"}
+    },
+    {
+      "cue": "先発",
+      "label": "先発",
+      "pos": "",
+      "pos_full": "",
+      "name": "<名前>",
+      "stats": ["<確認済みの事実1>", "<確認済みの事実2>"],
+      "pit": [150, 80, 80],
+      "visual": {"hand": "R", "build": "tall lean"}
+    }
+  ],
+  "youtube": {
+    "description": "",
+    "tags": [],
+    "category_id": 17,
+    "draft_id": ""
+  },
+  "sources": [],
+  "ability_note": "能力値は制作者の独自評価(公式データではありません)"
+}

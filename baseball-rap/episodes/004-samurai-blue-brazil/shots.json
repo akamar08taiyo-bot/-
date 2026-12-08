@@ -1,0 +1,497 @@
+{
+ "episode": "004-samurai-blue-brazil",
+ "style": "Photorealistic real photograph, professional sports wire photo of a night football match in a packed stadium. Full-frame camera, 400mm f/2.8 telephoto, 1/2000s; compressed perspective, shallow depth of field, crowd as soft out-of-focus bokeh. Hard white floodlights, natural color, slight sensor noise, no HDR look. Real fabric weave, grass stains, wet turf. 16:9 landscape, largest available size.\nKit for every player: royal blue national team kit with white details.\nConstraints: the face is visible, natural and in sharp focus, but it is the face of a fictional professional athlete invented for this picture (Japanese unless the player card says otherwise): he must not resemble any real player, celebrity or real person. Completely plain kit: no crests, no sponsor names, no letters, no numbers. No advertising boards, no scoreboard, no on-screen graphics, no text, no watermark. Exactly one ball. Anatomically correct hands and legs.",
+ "refs": [
+  "images/ref.png"
+ ],
+ "shots": [
+  {
+   "id": "ref",
+   "slot": -1,
+   "name": "設定画",
+   "role": "全カットに参照として付ける",
+   "prompt": "Reference sheet for consistency: one anonymous player in the team uniform standing on the infield dirt, seen from behind, full body, arms relaxed, helmet on. Even stadium light, plain blurred background.",
+   "file": "images/ref.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "00",
+   "slot": 0,
+   "name": "タイトル",
+   "role": "打球が飛ぶ(動画の最初の絵)",
+   "prompt": "View from behind home plate just after a hit: one small white baseball flying high into the black night sky above the floodlit field, the batter seen from behind at the bottom edge of the frame in his follow-through, face not visible, the whole crowd rising to its feet. Wider framing than the other pictures, the stadium lights flaring.",
+   "file": "images/00.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01",
+   "slot": 1,
+   "name": "GK 鈴木彩艶",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: goalkeeper in a lime green goalkeeper kit diving to make a save, ball near his gloves.",
+   "file": "images/01.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01_2",
+   "slot": 1,
+   "name": "GK 鈴木彩艶",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/01.png"
+   ],
+   "file": "images/01_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01_3",
+   "slot": 1,
+   "name": "GK 鈴木彩艶",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/01.png"
+   ],
+   "file": "images/01_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02",
+   "slot": 2,
+   "name": "右SB 中野就斗",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: right back sprinting down the right flank and whipping in a low cross.",
+   "file": "images/02.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02_2",
+   "slot": 2,
+   "name": "右SB 中野就斗",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/02.png"
+   ],
+   "file": "images/02_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02_3",
+   "slot": 2,
+   "name": "右SB 中野就斗",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/02.png"
+   ],
+   "file": "images/02_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03",
+   "slot": 3,
+   "name": "CB 瀬古歩夢",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: center back winning a header in a crowded penalty box.",
+   "file": "images/03.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03_2",
+   "slot": 3,
+   "name": "CB 瀬古歩夢",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/03.png"
+   ],
+   "file": "images/03_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03_3",
+   "slot": 3,
+   "name": "CB 瀬古歩夢",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/03.png"
+   ],
+   "file": "images/03_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04",
+   "slot": 4,
+   "name": "CB 町田浩樹",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: center back calmly stepping forward with the ball at his feet.",
+   "file": "images/04.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04_2",
+   "slot": 4,
+   "name": "CB 町田浩樹",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/04.png"
+   ],
+   "file": "images/04_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04_3",
+   "slot": 4,
+   "name": "CB 町田浩樹",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/04.png"
+   ],
+   "file": "images/04_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05",
+   "slot": 5,
+   "name": "左SB 伊藤洋輝",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: left back passing with his left foot from deep, looking upfield.",
+   "file": "images/05.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05_2",
+   "slot": 5,
+   "name": "左SB 伊藤洋輝",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/05.png"
+   ],
+   "file": "images/05_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05_3",
+   "slot": 5,
+   "name": "左SB 伊藤洋輝",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/05.png"
+   ],
+   "file": "images/05_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06",
+   "slot": 6,
+   "name": "ボランチ 田中碧",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: defensive midfielder controlling the ball in midfield, scanning the pitch.",
+   "file": "images/06.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06_2",
+   "slot": 6,
+   "name": "ボランチ 田中碧",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/06.png"
+   ],
+   "file": "images/06_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06_3",
+   "slot": 6,
+   "name": "ボランチ 田中碧",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/06.png"
+   ],
+   "file": "images/06_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07",
+   "slot": 7,
+   "name": "ボランチ 鎌田大地",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: midfielder hitting a vertical through pass, body leaning forward.",
+   "file": "images/07.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07_2",
+   "slot": 7,
+   "name": "ボランチ 鎌田大地",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/07.png"
+   ],
+   "file": "images/07_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07_3",
+   "slot": 7,
+   "name": "ボランチ 鎌田大地",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/07.png"
+   ],
+   "file": "images/07_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08",
+   "slot": 8,
+   "name": "右 堂安律",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: captain with an armband running hard on the right wing.",
+   "file": "images/08.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08_2",
+   "slot": 8,
+   "name": "右 堂安律",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/08.png"
+   ],
+   "file": "images/08_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08_3",
+   "slot": 8,
+   "name": "右 堂安律",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/08.png"
+   ],
+   "file": "images/08_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09",
+   "slot": 9,
+   "name": "トップ下 久保建英",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: left-footed attacking midfielder cutting inside and shooting at the near post.",
+   "file": "images/09.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09_2",
+   "slot": 9,
+   "name": "トップ下 久保建英",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/09.png"
+   ],
+   "file": "images/09_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09_3",
+   "slot": 9,
+   "name": "トップ下 久保建英",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/09.png"
+   ],
+   "file": "images/09_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10",
+   "slot": 10,
+   "name": "左 中村敬斗",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: left winger celebrating a goal with arms wide open in front of the fans.",
+   "file": "images/10.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10_2",
+   "slot": 10,
+   "name": "左 中村敬斗",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/10.png"
+   ],
+   "file": "images/10_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10_3",
+   "slot": 10,
+   "name": "左 中村敬斗",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/10.png"
+   ],
+   "file": "images/10_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11",
+   "slot": 11,
+   "name": "1トップ 前田大然",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: striker in full sprint pressing a defender in a yellow kit.",
+   "file": "images/11.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11_2",
+   "slot": 11,
+   "name": "1トップ 前田大然",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/11.png"
+   ],
+   "file": "images/11_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11_3",
+   "slot": 11,
+   "name": "1トップ 前田大然",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/11.png"
+   ],
+   "file": "images/11_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "12",
+   "slot": 12,
+   "name": "途中出場 伊東・坂元・南野・小川",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: four substitutes in tracksuits stepping onto the pitch at the touchline, fourth official holding a board without numbers.",
+   "file": "images/12.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "12_2",
+   "slot": 12,
+   "name": "途中出場 伊東・坂元・南野・小川",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/12.png"
+   ],
+   "file": "images/12_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "12_3",
+   "slot": 12,
+   "name": "途中出場 伊東・坂元・南野・小川",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/12.png"
+   ],
+   "file": "images/12_3.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "13",
+   "slot": 13,
+   "name": "決勝弾 坂元達裕",
+   "role": "プレー",
+   "prompt": "A player in the plain kit: player sliding on his knees celebrating a stoppage-time winning goal, teammates rushing in, crowd exploding.",
+   "file": "images/13.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "13_2",
+   "slot": 13,
+   "name": "決勝弾 坂元達裕",
+   "role": "決定的瞬間",
+   "prompt": "Tight low-angle crop from chest to boots, head out of frame: the decisive instant of that same play, boot or goalkeeper glove meeting the ball, blades of grass and water droplets frozen in the air.",
+   "refs": [
+    "images/13.png"
+   ],
+   "file": "images/13_2.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "13_3",
+   "slot": 13,
+   "name": "決勝弾 坂元達裕",
+   "role": "歓喜",
+   "prompt": "The same player running toward the camera with arms spread wide and a roar of joy, blurred stand full of supporters in blue behind him, floodlight flare.",
+   "refs": [
+    "images/13.png"
+   ],
+   "file": "images/13_3.png",
+   "status": "pending",
+   "attempts": 0
+  }
+ ]
+}

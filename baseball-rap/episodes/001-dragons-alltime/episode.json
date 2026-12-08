@@ -351,7 +351,9 @@
       "山本昌",
       "異論は認める"
     ],
-    "category_id": 17
+    "category_id": 17,
+    "draft_id": "94ba4b0d-537c-404f-a9e5-ceff9000e04a",
+    "status": "下書き(未公開)"
   },
   "sources": [
     "https://npb.jp/news/detail/20230829_01.html",
@@ -364,5 +366,9 @@
     "https://www.baseballchannel.jp/npb/116853/2/"
   ],
   "ability_note": "能力値はゲーム風の独自評価(公式データではありません)",
-  "uniform": "white home uniform with royal blue pinstripes and blue trim, royal blue helmet"
+  "uniform": "plain white jersey and pants with royal-blue trim, royal-blue helmet and cap",
+  "hide_until_turn": [
+    "4番",
+    "代打"
+  ]
 }

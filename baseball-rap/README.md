@@ -1,97 +1,104 @@
-# 【異論は認める】最強打線ラップ 制作ワークフロー
+# 最強打線ラップ 制作の仕組み
 
-約2分の野球ラップ動画を、毎回同じ手順で作るための仕組みです。
-1本の曲で 1番〜9番、代打、先発、中継ぎ、抑えの13人を紹介します。
+約2分の野球ラップ動画を、毎回同じ手順と品質で作るための仕組みです。1本で、1番〜9番、代打、先発、中継ぎ、抑えの13人を紹介します。
 
-## 9つの部署と担当
+手順は3つのスキルに分けてあります(`.claude/skills/`)。
 
-| # | 部署 | やること | 使うもの / 成果物 |
-|---|------|----------|-------------------|
-| 1 | 企画 | テーマを決める(球団歴代、平成、令和、無冠、ロマン など)。タイトルは「【異論は認める】〇〇最強打線 …」の形 | `episodes/NNN-xxx/episode.json` の `title` / `short_title` |
-| 2 | リサーチ | 候補選手を集めて、13枠のオーダーを組む。見ている人がコメントしたくなる「ちょっと議論になる人選」を1〜2人入れる | `episode.json` の `slots` |
-| 3 | ファクトチェック | 各選手の成績3行を公開資料で確認し、出典URLを残す | `episode.json` の `sources` |
-| 4 | 作詞 | 下の型に沿って書く。選手名はひらがなで書く(読み間違い防止) | `lyrics.txt` |
-| 5 | 音楽制作 | Sunoで生成(1回で2テイク)。スタイル文は下に記載 | Suno の clip id → `episode.json` の `suno.clip_ids` |
-| 6 | 品質管理 | 2テイクを `audio-listen` で採点する。抜け、噛み、イントロの長さ、終わり方を見る。良い方を選ぶ。歌詞の時刻を `audio-lyrics-alignment` で取る | `suno.selected`, `alignment.json` |
-| 7 | 映像制作 | 打順カード、オーダー表、歌詞字幕つきの1920x1080動画を自動で作る | `tools/render_video.py` → `video.mp4` |
-| 8 | サムネ・メタデータ | サムネイル(自動生成)、説明文、タグ、カテゴリ | `thumbnail.jpg`, `episode.json` の `youtube` |
-| 9 | 投稿・分析 | vidIQ 経由で YouTube に下書きを作る。確認してから公開する。公開後は再生数とコメントを次の企画に回す | vidIQ `video_upload` → `social_post_draft_create` → `social_post_publish` |
+| スキル | 役目 | いつ使う |
+|---|---|---|
+| `dasen-kaigi` | 制作前会議。11の担当で、テーマ・人選・つかみ・映像・権利を決め、議事録とGO判定を出す | 作り始める前に必ず |
+| `dasen-rap` | 全体の進行。回のデータ、作詞、Sunoで曲、採点、サムネ・概要欄、YouTubeの下書き、公開、振り返り | GOのあと |
+| `dasen-real` | リアルな映像。カット設計、画像の生成と検品、動画の書き出し | 映像の工程 |
 
-## 歌詞の型
+## 流れ
 
 ```
-[Chorus]   4行(テーマ紹介。曲の頭からいきなりラップ)
-[Verse 1]  1〜4番(各3行:「N番 守備 なまえ」+ 成績2行)
-[Verse 2]  5〜8番
-[Verse 3]  9番、代打、先発、中継ぎ、抑え
-[Outro]    2行(最後は「異論は 認める コメントで 待ってる」)
+会議(dasen-kaigi)→ GO ─┐                              依頼者の確認①
+  回のデータ → 作詞 → 曲(Suno)→ 採点・時刻合わせ
+  → 映像(dasen-real:カット設計 → 画像 → 検品 → 動画)
+  → サムネ・概要欄 → 完成の検品 → YouTubeの下書き ─┐   依頼者の確認②
+  → 公開 → 振り返り
 ```
 
-- 打者の行頭は必ず「〇番 守備位置」にします。動画のカードはこの言葉の歌われた時刻で切り替わります。
-- 投手は「代打」「先発」「中継ぎ」「抑え(は)」で始めます。
-- 数字は漢数字で書きます(例:「四十七本 百四十四 打点」)。
+## 部署
 
-## Suno スタイル文(テンプレート)
+| # | 部署 | 成果物 |
+|---|---|---|
+| 1 | 企画部 | テーマ、選出基準 |
+| 2 | リサーチ部 | 13枠の案、次点、議論枠 |
+| 3 | ファクトチェック部 | 確認済みの事実、出典 |
+| 4 | 作詞部 | `lyrics.txt` |
+| 5 | 音楽制作部 | Sunoの曲 |
+| 6 | 品質管理部 | 曲の採点、`alignment.json`、画像と動画の検品 |
+| 7 | 映像制作部 | 画像、`video.mp4` |
+| 8 | サムネ・メタデータ部 | `thumbnail.jpg`、タイトル、概要欄 |
+| 9 | 投稿・分析部 | YouTubeの下書き、公開、振り返り |
+| 10 | 法務・権利担当 | 判定、表示文 |
+| 11 | 視聴者代表(反対役) | 指摘と対策 |
+
+## フォルダ
 
 ```
-No intro, no ad-libs, no count-in. The rap starts on the very first beat: the chorus itself is fast rap, not sung. Japanese fast rap at 140 BPM, steady clear flow locked to the beat, fast but never rushed, no mumbling or slurring, deep low-pitched male rapper with crisp articulation, every Japanese syllable easy to understand, a short breath at the end of each line, simple tight rhymes, lead vocal loud, upfront and dry, sparse beat that leaves space for the voice, punchy drums, deep 808 bass kept under the vocal, occasional stadium trumpet stabs and a roaring {チームカラー}-clad crowd only between lines, the rap starts immediately on the first beat, no instrumental intro, no build-up, total length about 2 minutes, no repeated choruses, the song ends right after the last line
+baseball-rap/
+  kaigi/000-series-kickoff.md    シリーズ全体の決めごと
+  episodes/<番号>-<名前>/
+    kaigi.md        その回の議事録
+    episode.json    打線、成績、能力値、色、タイトル、概要欄
+    lyrics.txt      歌詞
+    alignment.json  歌詞の時刻
+    shots.json      カットの一覧と状態
+    prompts.md      画像のプロンプト(人が読む用)
+    images/         合格した画像
+  out/<id>/         完成した動画(リポジトリには入れない)
+.claude/skills/dasen-real/scripts/
+  plan_shots.py     カット設計(episode.json → shots.json、prompts.md)
+  gen_images.py     画像の生成(Codex)・取り込み・自動検品・合否の記録
+  render_spirits.py 動画の書き出し(打順表+動く映像、2560x1440)
+  render_video.py   共通の部品と、文字だけの簡単な版
 ```
 
-## 1本を作る手順
+## よく使う命令
 
-1. `episodes/NNN-テーマ/` を作り、`episode.json` と `lyrics.txt` を001にならって書く(部署1〜4)。
-2. Suno で生成する(部署5)。clip id を `episode.json` に記録する。
-3. `audio-listen` で採点して1本選ぶ。`audio-lyrics-alignment` の結果を `alignment.json` に保存する(部署6)。
-4. Suno から mp3 を取得する(ダウンロードクレジットを1つ使う)。
-5. 動画を作る(部署7・8):
-   ```
-   python3 tools/render_video.py \
-     --episode episodes/NNN/episode.json \
-     --audio song.mp3 \
-     --lyrics episodes/NNN/lyrics.txt \
-     --alignment episodes/NNN/alignment.json \
-     --out out/NNN
-   ```
-   出力:`video.mp4`, `thumbnail.jpg`, `preview_card.png`, `lyrics.ass`, `timing.json`
-6. 投稿する(部署9):アップロード → 下書き(公開範囲を決める)→ 内容を確認 → 公開。
+```
+S=.claude/skills/dasen-real/scripts
+E=baseball-rap/episodes/<id>
 
-## ゲーム風・中継風の動画(render_spirits.py)
+python3 $S/plan_shots.py $E/episode.json --shots 3          # カット設計
+python3 $S/gen_images.py gen $E --max 5                     # 自宅PCのCodexで画像を作る
+python3 $S/gen_images.py ingest $E --from <フォルダ>         # ChatGPTなどで作った画像を取り込む
+python3 $S/gen_images.py check $E                           # 自動検品と一覧シート
+python3 $S/gen_images.py approve $E --only 01,01_2,01_3     # 目視で合格
+python3 $S/gen_images.py reject  $E --only 04_2 --reason "バットが2本"
+python3 $S/render_spirits.py --episode $E/episode.json --audio <曲> \
+    --lyrics $E/lyrics.txt --alignment $E/alignment.json --out baseball-rap/out/<id>
+```
 
-`tools/render_spirits.py` は、野球ゲームのスタメン発表画面をイメージした独自デザインで動画を作ります。打順の切り替わりは自然な流れで動きます。
+## 守ること
 
-- **画像なし(オーダー画面モード)**
-  - 左に打順表を出し、ハイライトが打順に合わせて滑らかに移動します。
-  - 右の選手パネルはスライドで入れ替わり、能力ゲージ(ミート・パワー・走力・肩力・守備力・捕球、S〜G)が伸びます。
-- **画像あり(中継モード)**
-  - `episodes/<id>/images/01.jpg 02.jpg …`(打順の並び順)があると自動でこちらになります。00.jpg はタイトル背景で、無くても構いません。
-  - リアルな写真の上に、テレビ中継風の打者バー(打順・名前・能力・実績)と「Next」(次の2人)を重ねます。
-  - 写真はゆっくりパンし、選手が替わるときはクロスフェードで切り替わります。
-
-能力値は `episode.json` の各 slot に書きます。これはゲーム風の独自評価で、公式データではありません。
-- 野手 `"ab": [弾道, ミート, パワー, 走力, 肩力, 守備力, 捕球]`
-- 投手 `"pit": [球速, コントロール, スタミナ]`
-
-### リアル画像の作り方(映像制作部)
-
-1. 画像プロンプト一覧を作ります。もとになるのは各 slot の `visual`(左打ち・右打ち、体格)と、エピソードの `uniform`(ユニフォームの色)です。
-   ```
-   python3 tools/make_image_prompts.py episodes/<id>/episode.json > episodes/<id>/image_prompts.md
-   ```
-2. Codex / ChatGPT などで1枚ずつ生成し、`images/NN.jpg` として保存します。
-3. `render_spirits.py` で動画を作ります。
-
-**ルール**
-- 実在選手の顔は描きません。顔は後ろ向き・ヘルメット・影で見えないようにします。
-- 球団ロゴ、文字、背番号、ゲームのロゴやHUDは入れません。
-- 写真の上に重ねるHUD(中継風の表示)は、すべて独自デザインです。
+- 会議でGOが出るまで、曲も画像も作らない。
+- YouTubeへの公開は、依頼者が完成した動画を見て「公開して」と言ってから。
+- 追加課金なし(有料クレジットを買わない。従量課金のAPIを使わない)。
+- 成績は、確認できたものだけを使う。
+- 実在の選手の写真を使わない。AIの画像は架空の人物にし、実在の選手に似せない。
+- 画像に、球団ロゴ・文字・背番号・ゲームの画面を入れない。題・サムネ・タグに「プロスピ」「公式」と書かない。
+- 画面に「AI生成イメージ・人物は架空」の注記を常に出す。YouTubeのAI開示は「はい」にする。
 
 ## 必要な環境
 
-- Python 3 + Pillow、ffmpeg(libass 入り)
+- Python 3、Pillow、ffmpeg(libass入り)
 - フォント:Noto Sans CJK JP(`apt-get install fonts-noto-cjk`)
+- 画像の生成:Codex CLI(ChatGPTログイン)またはChatGPT。クラウドのセッションにはCodexが無いので、自宅PCで動かす。
 
-## 注意
+## 今の状況(2026-12-08)
 
-- 説明文には「AI生成音楽(Suno)」と明記する。
-- 成績は公開資料で確認する。誤りの指摘をコメントでもらえるよう、説明文に一文入れておく。
-- 選手の写真は使わない(肖像権)。カードは文字とチームカラーだけで作る。
+| 回 | テーマ | 状況 |
+|---|---|---|
+| 001 | 中日ドラゴンズ歴代最強打線 | 能力カード版の動画あり。YouTubeは下書き(未公開) |
+| 002 | 2000年以降生まれ最強打線 | 同上 |
+| 003 | 井口ジャパン 応援歌ラップ | 同上 |
+| 004 | サッカー日本代表 応援歌ラップ | 同上 |
+| 005 | 1995年以降 巧打の最強打線 | 会議まで。依頼者のGO待ち |
+
+001〜003の今の下書きは、一部の選手の能力カードで、成績の3行目が枠の下で切れている(001は10人、002は4人、003は2人。004は該当なし)。道具は修正済み。公開する前に、動画を作り直す。
+
+本物の画像を使ったリアル映像版は、まだ1本も完成していない(Codexでの画像生成が未検証)。

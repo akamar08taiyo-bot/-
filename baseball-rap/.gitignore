@@ -2,3 +2,9 @@ __pycache__/
 out/
 *.mp3
 *.mp4
+*.m4a
+# 画像づくりの作業用フォルダ(合格した画像は images/ に入る)
+episodes/*/incoming/
+episodes/*/rejected/
+episodes/*/check/
+episodes/*/logs/
