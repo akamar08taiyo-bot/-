@@ -9,7 +9,7 @@ NOTE=f"""※非公式ファンメイドです。TBS・番組公式とは関係�
 登場人物:{CAST}"""
 CH_DESC="""もしも、あの『VIVANT』(ヴィヴァン)が「昭和三十三年の白黒テレビ」で放送されていたら?
 
-連続テレビ劇場「美伴徒」は、VIVANTの名場面・総集編・予告を、昭和の白黒テレビドラマふうに作り直すショート動画のチャンネルです。
+連続テレビ劇場「VIVANT」は、ドラマ・映画『VIVANT』の名場面・総集編・予告を、昭和の白黒テレビドラマふうに作り直すショート動画のチャンネルです。
 
 ■ 登場人物は原作どおりの名前で登場
 乃木憂助/野崎守/柚木薫/ドラム/ジャミーン/ノコル/ノゴーン・ベキ/黒須駿/チンギス ほか
@@ -23,12 +23,16 @@ CH_DESC="""もしも、あの『VIVANT』(ヴィヴァン)が「昭和三十三�
 新作ショートを毎日 朝7時と夜7時に公開します。
 
 あなたの推しは誰ですか? 昭和化してほしい場面はコメントで教えてください。"""
+CH_NAME='連続テレビ劇場 VIVANT'
+CH_KW='VIVANT ヴィヴァン ビバント vivant 連続テレビ劇場 "VIVANT 総集編" "VIVANT 考察" "映画VIVANT" 別班 日曜劇場 もしもシリーズ 昭和レトロ 白黒テレビ ドラマ パロディ AI映像 ショート'
+PL1_NAME='VIVANT 昭和三十三年版|連続テレビ劇場(全話)'
+PL1_DESC='もし『VIVANT』が昭和三十三年の白黒テレビで放送されていたら? 連続テレビ劇場「VIVANT」の全ショートを公開順に。※非公式ファンメイド/映像はAIで作った架空の人物です。'
 # もう一つのチャンネルへのリンク。URLが決まったら OTHER_URL に入れて実行し直す(空のあいだは説明に入らない)
 OTHER_LABEL="▼ もう一つのチャンネルはこちら"
 OTHER_URL="https://www.youtube.com/@duskandmellow"
 LINK=f"\n\n{OTHER_LABEL}\n{OTHER_URL}" if OTHER_URL else ""
 BASE="VIVANT,ヴィヴァン,ビバント,vivant"
-STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,美伴徒,AI映像,パロディ"
+STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,連続テレビ劇場,AI映像,パロディ"
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)
 CTA="▶ 毎日 朝7時と夜7時に新作ショート。チャンネル登録で、VIVANTの名場面を昭和の白黒テレビで振り返れます。"
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)  ※並びは作った順。投稿順は make_upload_sets.py の ORDER
@@ -103,7 +107,7 @@ n=[0]
 def box(label,text,where=''):
     n[0]+=1;i=n[0]; rows=min(14,max(1,text.count('\n')+1+len(text)//30))
     return f'<div class="f"><div class="l"><b>{label}</b><span>{where}</span><button onclick="cp({i},this)">コピー</button></div><textarea id="t{i}" rows="{rows}" readonly onclick="this.select()">{html.escape(text)}</textarea></div>'
-h=['''<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美伴徒 YouTube登録シート</title>
+h=['''<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>連続テレビ劇場 VIVANT YouTube登録シート</title>
 <style>body{font-family:sans-serif;max-width:760px;margin:0 auto;padding:14px;background:#f6f4ef;color:#222;line-height:1.6}
 h1{font-size:22px}h2{font-size:18px;margin-top:34px;border-left:6px solid #222;padding-left:10px}
 .f{background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin:10px 0}
@@ -111,13 +115,13 @@ h1{font-size:22px}h2{font-size:18px;margin-top:34px;border-left:6px solid #222;p
 button{font-size:15px;padding:6px 16px;border-radius:6px;border:1px solid #222;background:#222;color:#fff}button.ok{background:#1a7f37;border-color:#1a7f37}
 textarea{width:100%;box-sizing:border-box;margin-top:8px;font-size:15px;border:1px solid #ddd;border-radius:6px;padding:8px;background:#fafafa;resize:vertical}
 ol,ul{padding-left:22px}li{margin:4px 0}.note{background:#fff8d6;border:1px solid #e3cf6a;border-radius:8px;padding:10px;font-size:14px}.warn{background:#ffe3e3;border:1px solid #d66;border-radius:8px;padding:10px;font-size:14px}</style>
-<h1>連続テレビ劇場 美伴徒 ― YouTube登録シート</h1>
+<h1>連続テレビ劇場 VIVANT ― YouTube登録シート</h1>
 <p>「コピー」を押して、YouTubeの同じ名前の欄に貼るだけです。コピーできないときは枠の中を押すと全部選ばれます。</p>
 <div class="warn"><b>投稿の前に必ず確認</b>:チャンネルが2つあります。YouTubeアプリ右下の自分のアイコンが「ドラムとチンギスの丸画像」、ハンドルが <b>@vivant-re</b> になっていることを見てから「＋」を押してください。違っていたらアイコン →「アカウントを切り替える」。</div>
 <h2>A. チャンネルの設定(最初に1回)</h2>''']
-h+=[box('名前','連続テレビ劇場 美伴徒','カスタマイズ → 基本情報 → 名前'),box('ハンドル','@vivant-re','取得済み'),
+h+=[box('名前',CH_NAME,'カスタマイズ → 基本情報 → 名前'),box('ハンドル','@vivant-re','取得済み'),
 box('チャンネルの説明',CH_DESC,'カスタマイズ → 基本情報 → 説明'),
-box('チャンネルのキーワード(チャンネル自体のタグ)','VIVANT ヴィヴァン ビバント vivant 美伴徒 連続テレビ劇場 "VIVANT 総集編" "VIVANT 考察" "映画VIVANT" 別班 日曜劇場 もしもシリーズ 昭和レトロ 白黒テレビ ドラマ パロディ AI映像 ショート','ブラウザで studio.youtube.com → 設定 → チャンネル → 基本情報 → キーワード'),
+box('チャンネルのキーワード(チャンネル自体のタグ)',CH_KW,'ブラウザで studio.youtube.com → 設定 → チャンネル → 基本情報 → キーワード'),
 '<ul><li>丸画像: <code>channel/icon_800.png</code>(ドラムとチンギス)</li><li>バナー: <code>channel/banner_2560x1440.jpg</code>(集合写真)</li><li>設定 → チャンネル → 詳細設定 →「いいえ、子ども向けではありません」/居住国「日本」</li></ul>',
 '<h2>B. 全部の動画に共通</h2>',
 box('固定コメント','あなたの推しは誰? 次に昭和化してほしいVIVANTの場面をコメントで教えてください。','公開後、自分でコメントして「固定」'),
@@ -137,8 +141,8 @@ for vi,(name,file,song,title,desc,hashtags,tags) in enumerate(VIDS):
     h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}\n{CTA}{link}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
 h+=['<h2>D. ホームタブと再生リスト</h2>',
 '<div class="note">スマホの「[ホーム]タブ」オン、「おすすめ」オンのままでOK。並びを決めたいときはブラウザで studio.youtube.com →「カスタマイズ」→「ホームタブ」→「セクションを追加」で、ショート動画 → 再生リスト① → 再生リスト③ の順に足します。</div>',
-box('再生リスト①の名前','VIVANT 昭和三十三年版|連続テレビ劇場 美伴徒(全話)'),
-box('再生リスト①の説明','もし『VIVANT』が昭和三十三年の白黒テレビで放送されていたら? 連続テレビ劇場「美伴徒」の全ショートを公開順に。※非公式ファンメイド/映像はAIで作った架空の人物です。','全部の動画を入れる'),
+box('再生リスト①の名前',PL1_NAME),
+box('再生リスト①の説明',PL1_DESC,'全部の動画を入れる'),
 box('再生リスト②の名前','VIVANT 総集編・まとめ(昭和版)'),
 box('再生リスト②の説明','『VIVANT』第1期を、昭和の連続テレビ劇場ふうに短くまとめた総集編です。※非公式ファンメイド','③と⑤を入れる'),
 box('再生リスト③の名前','VIVANT 予告篇(昭和版)'),

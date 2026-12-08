@@ -18,6 +18,17 @@ cfg=json.load(open(sys.argv[1])); name=os.path.splitext(os.path.basename(sys.arg
 BW=cfg.get('style')=='bw'; TL=cfg['timeline']
 TF=JP
 if BW: JP='assets/fonts/YujiSyuku-Regular.ttf'; TF='assets/fonts/YujiBoku-Regular.ttf'  # 昭和の活字ふう字幕と、筆文字の題字
+import re
+def runs(s,base):
+    # 筆文字の英字は崩れて読みにくいので、題字の「VIVANT」など英数字だけ昭和の活字ふう(JP)で書く
+    if base==JP or not re.search('[A-Za-z0-9]',s): return [(s,base)]
+    return [(p,JP if re.fullmatch('[A-Za-z0-9]+',p) else base) for p in re.split('([A-Za-z0-9]+)',s) if p]
+def mlen(d,s,size,base): return sum(d.textlength(p,font=F(size,f)) for p,f in runs(s,base))
+def mtext(d,xy,s,size,base,anchor='mm',**kw):
+    rs=runs(s,base)
+    if len(rs)==1: d.text(xy,s,font=F(size,rs[0][1]),anchor=anchor,**kw); return
+    x=xy[0]-mlen(d,s,size,base)/2 if anchor[0]=='m' else xy[0]
+    for p,f in rs: d.text((x,xy[1]),p,font=F(size,f),anchor='l'+anchor[1],**kw); x+=d.textlength(p,font=F(size,f))
 if cfg.get('beat'):
     # 曲の拍に場面の切り替えを合わせる: 切り替え時刻を拍の位置に寄せ、全体の長さは total に固定
     B=cfg['beat']; per=60/B['bpm']; off=B['offset']; tot=B.get('total',sum(x['dur'] for x in TL))
@@ -55,7 +66,7 @@ def chrome(fr,full=True,cover=False):
         ts=46
         while d.textlength(top[1],font=F(ts))>W-60 and ts>34: ts-=2
         d.text((W/2,262),note,font=F(24,GOTH),fill=(160,160,160),anchor='mm')
-        d.text((W/2,305),top[0],font=F(50,TF),fill='white',anchor='mm')
+        mtext(d,(W/2,305),top[0],50,TF,fill='white',anchor='mm')
         d.text((W/2,358),top[1],font=F(ts),fill=(255,225,110),anchor='mm'); return
     d.text((W/2,1860),note,font=F(28,GOTH),fill=(160,160,160),anchor='mm')
     d.text((W/2,150),top[0],font=F(64),fill='white',anchor='mm',stroke_width=2,stroke_fill='white')
@@ -102,8 +113,8 @@ def card(sh,t):
     if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
     if b:
         bs=sh.get('size',170)
-        while d.textlength(b,font=F(bs,TF))>IH-260 and bs>40: bs-=4   # 枠からはみ出さない大きさに
-        d.text((IH/2+jx,540+jy),b,font=F(bs,TF),fill=col,anchor='mm',stroke_width=max(1,bs//(70 if BW else 40)),stroke_fill=col)
+        while mlen(d,b,bs,TF)>IH-260 and bs>40: bs-=4   # 枠からはみ出さない大きさに
+        mtext(d,(IH/2+jx,540+jy),b,bs,TF,fill=col,anchor='mm',stroke_width=max(1,bs//(70 if BW else 40)),stroke_fill=col)
     if c: d.text((IH/2+jx,760+jy),c,font=F(60),fill=(225,225,225),anchor='mm')
     if BW: d.rectangle((90,110,IH-90,IH-110),outline=(200,200,200),width=5)
     return g
@@ -163,8 +174,10 @@ def frame(i):
             # 冒頭の決め絵(ショートのサムネになる最初の1秒)。フェードなしで題字を最初のコマから出す
             cv=sh['cover']+['','','']
             for yy in range(560,IH): d.line((0,yy,IH,yy),fill=(0,0,0,min(215,int((yy-560)*0.62))))
-            d.text((IH/2,690),cv[0],font=F(66,TF),fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
-            d.text((IH/2,840),cv[1],font=F(240,TF),fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
+            mtext(d,(IH/2,690),cv[0],66,TF,fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
+            cs=240
+            while mlen(d,cv[1],cs,TF)>IH-150 and cs>100: cs-=4
+            mtext(d,(IH/2,840),cv[1],cs,TF,fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
             if cv[2]: d.text((IH/2,985),cv[2],font=F(58),fill=(255,225,110,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
         elif lt<0.3: d.rectangle((0,0,IH,hh),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))

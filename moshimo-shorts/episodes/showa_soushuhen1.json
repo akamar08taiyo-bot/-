@@ -1,11 +1,11 @@
 {
  "style": "bw",
  "top": [
-  "連続テレビ劇場 美伴徒",
+  "連続テレビ劇場 VIVANT",
   "昭和33年に『VIVANT』が放送されていたら?"
  ],
  "logo": {
-  "big": "美伴徒",
+  "big": "VIVANT",
   "sub": "総集編・第一部",
   "sub_size": 96
  },
@@ -14,7 +14,7 @@
    "img": "assets/cast/group.png",
    "cover": [
     "連続テレビ劇場",
-    "美伴徒",
+    "VIVANT",
     "総集編 第一部"
    ],
    "dur": 1.0,

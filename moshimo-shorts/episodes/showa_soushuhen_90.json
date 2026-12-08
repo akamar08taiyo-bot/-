@@ -1,11 +1,11 @@
 {
  "style": "bw",
  "top": [
-  "連続テレビ劇場 美伴徒",
+  "連続テレビ劇場 VIVANT",
   "昭和33年に『VIVANT』が放送されていたら?"
  ],
  "logo": {
-  "big": "美伴徒",
+  "big": "VIVANT",
   "sub": "総集編",
   "sub_size": 110
  },
@@ -14,7 +14,7 @@
    "img": "assets/cast/group.png",
    "cover": [
     "連続テレビ劇場",
-    "美伴徒",
+    "VIVANT",
     "九十秒で全話"
    ],
    "dur": 1.0,
@@ -287,7 +287,7 @@
   },
   {
    "img": "assets/cast/group.png",
-   "cap": "美伴徒 総出演",
+   "cap": "VIVANT 総出演",
    "dur": 2.0,
    "z0": 1.8,
    "z1": 1.95,

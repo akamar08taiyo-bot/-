@@ -1,9 +1,9 @@
 ---
 name: youtube-seo
-description: 投稿SEO部。美伴徒チャンネル(@vivant-re)にショート動画を投稿する前に、タイトル・説明・ハッシュタグ・タグ・再生リスト・固定コメントを検索に強い形で用意し、登録シートに反映して検品する。動画を投稿する・投稿文を作る・タグを直すときに使う。
+description: 投稿SEO部。連続テレビ劇場 VIVANT チャンネル(@vivant-re)にショート動画を投稿する前に、タイトル・説明・ハッシュタグ・タグ・再生リスト・固定コメントを検索に強い形で用意し、登録シートに反映して検品する。動画を投稿する・投稿文を作る・タグを直すときに使う。
 ---
 
-# 投稿SEO部(美伴徒 @vivant-re)
+# 投稿SEO部(連続テレビ劇場 VIVANT @vivant-re)
 
 動画1本ごとに、下の順で用意して `moshimo-shorts/make_sheet.py` の VIDS に書き、`python3 make_sheet.py` で登録シート(`youtube_touroku.html`)を作り直す。
 
