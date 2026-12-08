@@ -24,6 +24,8 @@ import {
   formLabel,
   officeInsurer,
   estimateName,
+  FORM_INFO,
+  trimBlankTail,
 } from '../../src/sasaoka/estimateForms.ts';
 import {isBlankRow} from '../../src/sasaoka/calc.ts';
 import {manualRow} from '../../src/sasaoka/rows.ts';
@@ -298,6 +300,23 @@ test('空白の行：何も入っていない部材の行（見積書の「＋�
   const lines = formLines({places: [place('玄関', [mat('手すり', 9000), blank, mat('ブラケット', 2100)])]}, S, 'yukuhashi');
   assert.deepEqual(lines.map((l) => [l.text, l.blank, l.amount]), [['手すり', false, 7200], ['', true, 0], ['ブラケット', false, 1680]]);
   assert.deepEqual(lineNote(lines[1], 'yukuhashi', 2500), []);
+});
+
+test('印刷・Excel：明細の終わりに残った空白の行は数えない（合計だけの2ページ目を出さない。2026-12-08）。あいだの空白の行・箇所のはじめの行は残す', () => {
+  const blank = () => manualRow('material', {qty: 1});
+  const per = FORM_INFO.yukuhashi.perPage;
+  const items = Array.from({length: 7}, (_, i) => mat(`部材${i + 1}`, 1000));
+  const lines = formLines({places: [place('玄関', [...items.slice(0, 3), blank(), ...items.slice(3), ...Array.from({length: 9}, blank)])]}, S, 'yukuhashi');
+  assert.equal(lines.length, 17);
+  assert.equal(paginate(lines, per).length, 2); // そのままだと合計が2ページ目に送られる
+  const cut = trimBlankTail(lines);
+  assert.equal(cut.length, 8); // 7行＋あいだの空白の1行
+  assert.equal(cut[3].blank, true);
+  assert.equal(paginate(cut, per).length, 1);
+  // 空白の行だけの箇所は、はじめの行（箇所の名前が出る）を残す
+  const two = trimBlankTail(formLines({places: [place('玄関', items), place('トイレ', [blank(), blank()])]}, S, 'yukuhashi'));
+  assert.deepEqual(two.slice(7).map((l) => [l.placeName, l.first]), [['トイレ', true]]);
+  assert.equal(trimBlankTail(cut), cut); // 切るものがなければそのまま
 });
 
 test('令和の年月日', () => {

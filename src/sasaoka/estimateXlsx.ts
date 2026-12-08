@@ -6,7 +6,7 @@
 import {estimateTotals, rounddown, roundYen} from './calc.ts';
 import {CARE_RED_XLSX, withCareLines} from './careLines.ts';
 import type {EstimateSums, EstimateTotals} from './calc.ts';
-import {circled, FORM_INFO, formLines, jobForm, KINDS, lineNote, paginate, reiwa, TOTAL_ROWS} from './estimateForms.ts';
+import {circled, FORM_INFO, formLines, jobForm, KINDS, lineNote, paginate, reiwa, TOTAL_ROWS, trimBlankTail} from './estimateForms.ts';
 import type {FormLine} from './estimateForms.ts';
 import {fitLines, fitName, fitText} from './print/fit.ts';
 import type {Fit} from './print/fit.ts';
@@ -108,7 +108,7 @@ function manualTargetOverhead(job: Job, t: EstimateTotals): boolean {
 function yukuhashiSheet(job: Job, s: Settings, date: string): XSheet {
   const b = new SheetBuilder();
   const per = FORM_INFO.yukuhashi.perPage;
-  const pages = paginate(withCareLines(formLines(job, s, 'yukuhashi'), job, s, per), per);
+  const pages = paginate(withCareLines(trimBlankTail(formLines(job, s, 'yukuhashi')), job, s, per), per);
   const t = estimateTotals(job, s);
   const totals = totalRows(t);
   const name = job.customer.trim();
@@ -250,7 +250,7 @@ function ykLine(l: FormLine, r: number, put: Put) {
 function kouikiSheet(job: Job, s: Settings): XSheet {
   const b = new SheetBuilder();
   const per = FORM_INFO.kouiki.perPage;
-  const pages = paginate(withCareLines(formLines(job, s, 'kouiki'), job, s, per), per);
+  const pages = paginate(withCareLines(trimBlankTail(formLines(job, s, 'kouiki')), job, s, per), per);
   const t = estimateTotals(job, s);
   const totals = totalRows(t);
   const tax = pct(s.taxRate);

@@ -18,7 +18,7 @@ import {useEffect, useLayoutEffect, useRef} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {estimateTotals} from '../calc.ts';
 import {CARE_RED, withCareLines} from '../careLines.ts';
-import {canImportOitaEstimate, circled, FORM_INFO, formLines, jobInsurer, KINDS, lineNote, paginate, reiwa, sheetNewLine, TOTAL_ROWS} from '../estimateForms.ts';
+import {canImportOitaEstimate, circled, FORM_INFO, formLines, jobInsurer, KINDS, lineNote, paginate, reiwa, sheetNewLine, TOTAL_ROWS, trimBlankTail} from '../estimateForms.ts';
 import type {FormLine} from '../estimateForms.ts';
 import type {Job, Settings} from '../types.ts';
 import {num, yen} from '../util.ts';
@@ -136,7 +136,7 @@ const copiedAttr = (sheet: SheetOpts | null | undefined, l: FormLine) => (sheet?
 
 /** 書式の明細の行（sheet なら金額のない施工費の行と、打ち込める空いた行も） */
 function sheetLines(job: Job, s: Settings, form: 'yukuhashi' | 'kouiki', sheet: SheetOpts | null | undefined) {
-  if (!sheet) return formLines(job, s, form);
+  if (!sheet) return trimBlankTail(formLines(job, s, form)); // 印刷：終わりの空白の行は数えない（合計だけの2ページ目を出さない）
   const lines = formLines(job, s, form, {all: true});
   return [...lines, sheetNewLine(job, lines, form, sheet.mark, canImportOitaEstimate(s.officeName, jobInsurer(job)))];
 }
