@@ -2622,10 +2622,13 @@ function wrapKinds(files: Files, sheet: ShinseiSheet, v: ShinseiValues): void {
   const styleOf = (ref: string) => /\ss="(\d+)"/.exec(cellRe(ref).exec(xml)?.[1] ?? '')?.[1];
   const works = styleOf(first.works);
   const places = styleOf(first.places);
+  // 2行以上（同じ種類の箇所が2つ以上）の行だけ①の行の書式にする。1行の行は原本の書式のまま（前は1行でも①の行の小さい字・左寄せにして、
+  // 「③トイレ　便器の取替」が原本の 11pt から小さくなっていた。「絶対原本の形を一番に最優先」2026-12-08）
   rest.forEach((k, i) => {
     const kind = v.kinds[i + 1];
-    if (works && kind?.works.length) xml = setStyle(xml, k.works, works);
-    if (places && kind?.places) xml = setStyle(xml, k.places, places);
+    if (!kind || kind.works.length < 2) return;
+    if (works) xml = setStyle(xml, k.works, works);
+    if (places && kind.places) xml = setStyle(xml, k.places, places);
   });
   files[path] = strToU8(xml);
 }
@@ -2644,19 +2647,23 @@ const emOf = (s: string) => [...s].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch
  * 入らなければ 0.5pt ずつ小さくする（欄の幅より長い行は、折り返した行数で数える）。いちばん小さくて minPt
  * （4.5pt：内訳明細書の改修の種類の行＝2行分の高さに、同じ種類の12箇所が入る大きさ。見積書の印刷の小さい文字と同じ）
  */
-export function fitLinesSize(lines: string[], w: number, h: number, base: number, minPt = 4.5, oneRow = false): number {
+export function fitLinesSize(lines: string[], w: number, h: number, base: number, minPt = 4.5, oneRow = false, cell = false): number {
   // oneRow：1行ずつ折り返さずに入る大きさ（折り返した行数が行の数と同じ）
   for (let pt = base; pt > minPt; pt -= 0.5) {
-    const rows = wrapRows(lines, w, h, pt);
+    const rows = wrapRows(lines, w, h, pt, cell);
     if (rows > 0 && (!oneRow || rows === lines.length)) return pt;
   }
   return minPt;
 }
 
 /** 幅 w・高さ h（画素）の折り返しの欄に、lines を pt の大きさで入れたときの行数（入らなければ 0） */
-function wrapRows(lines: string[], w: number, h: number, pt: number): number {
+function wrapRows(lines: string[], w: number, h: number, pt: number, cell = false): number {
   const px = (pt * 4) / 3;
   const rows = lines.reduce((n, l) => n + Math.max(1, Math.ceil((emOf(l) * px) / Math.max(1, w - 6))), 0);
+  // 欄（cell）：Excel は字の高さの 1.2 倍ほどの行に1行を出す（11pt の字は標準の 13.5pt の行に入る）。前は1行でも 1.25 倍＋4画素を求めていて、
+  // 原本の字の大きさ（11pt）の欄に書いた字まで 9pt ほどに縮めていた（ユーザーの指示「文字の大きさの変更などは行わない」「原本の形を最優先」2026-12-08）
+  // 1行なら高さでは縮めない（原本がその欄・その行の高さに決めた字の大きさのまま。幅だけを見る）
+  if (cell) return rows === 1 || px * 1.2 + (rows - 1) * px * LINE_K <= h + 0.5 ? rows : 0;
   return rows * px * LINE_K <= h - 4 ? rows : 0;
 }
 
@@ -2731,7 +2738,7 @@ function fitCell(files: Files, path: string, ref: string, lines: string[], oneRo
   const box = rangeBox(sheetLayout(xml), ref);
   const st = cellStyle(files, xml, ref);
   // grow：原本の字より大きくしてよい大きさ（入るいちばん大きな字。改修の内容が1箇所のとき）
-  const pt = fitLinesSize(lines, box.w, box.h, Math.max(st.size, grow), 4.5, oneRow);
+  const pt = fitLinesSize(lines, box.w, box.h, Math.max(st.size, grow), 4.5, oneRow, true);
   if (pt === st.size) return;
   files[path] = strToU8(setStyle(xml, ref, String(sizedStyle(files, numOf(attrOf(found[1], 's'), 0), pt))));
 }
@@ -2805,7 +2812,8 @@ function fitLines(files: Files, sheet: ShinseiSheet, v: ShinseiValues): void {
   if (sheet.legend?.cell) targets.push([sheet.legend.cell, v.works, true]);
   sheet.kinds?.forEach((k, i) => {
     targets.push([k.works, v.kinds[i]?.works ?? [], true]);
-    if (v.kinds[i]?.places) targets.push([k.places, [v.kinds[i].places], false]);
+    // ②からの1行の行は原本の書式（折り返さない1行）のまま：箇所の名前も1行に入る大きさに
+    if (v.kinds[i]?.places) targets.push([k.places, [v.kinds[i].places], i > 0 && (v.kinds[i]?.works.length ?? 0) < 2]);
   });
   if (!targets.some(([, lines]) => lines.length > 0)) return;
   // 式でこのシートの欄を出している欄（苅田町の事後申請書の改修の内容＝事前申請書!J14）：シート → [番地, 出している欄]
@@ -2909,8 +2917,14 @@ function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text
   const box = rangeBox(lay, merge ? `${colName(merge[0])}${merge[1]}:${colName(merge[2])}${merge[3]}` : ref);
   const lines = text.split('\n');
   if (st.wrap || st.horizontal === 'distributed' || st.horizontal === 'justify') {
+    // 原本の字体の幅で、どの行も折り返さずに欄の幅に入り、行の数が高さに入るなら、原本の大きさのまま（短い日付「11」・電話番号など。
+    // はみ出さない側に大きめに数える emOf だけで見ると、入る字まで縮めていた。「文字の大きさの変更などは行わない」2026-12-08）
+    const px0 = (st.size * 4) / 3;
+    const prop = /[ＰP]/.test(st.font);
+    const fitsAsIs = lines.every((l) => [...l].reduce((n, ch) => n + charWidth(ch, prop), 0) * px0 + 4 <= box.w) && (lines.length === 1 || px0 * 1.2 + (lines.length - 1) * px0 * LINE_K <= box.h + 0.5);
+    if (fitsAsIs) return null;
     // 折り返す欄でも、折り返さない欄（oneLine）に決めた2行以上の文字は、どの行も欄の幅で折れない大きさに（写真貼付用紙の施工業者名「太陽シルバーサービス㈱／行橋営業所」）
-    const pt = fitLinesSize(lines, box.w, box.h, st.size, 4.5, oneLine && lines.length > 1);
+    const pt = fitLinesSize(lines, box.w, box.h, st.size, 4.5, oneLine && lines.length > 1, true);
     return pt < st.size ? sizedStyle(files, s, pt) : null;
   }
   // 1行の欄（折り返さない欄の改行は、Excel もプレビューも1行につなげて出す）。結合していない欄は、となりの空いた欄へはみ出せる。
@@ -2943,16 +2957,8 @@ function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text
   // 原本の字体なら入る：ほかの字体（原本の字体のない端末）でも入るように、はみ出さない欄は「縮小して全体を表示する」だけ（入れば Excel は縮めない）、
   // はみ出せる欄は少しだけ小さく
   if (need <= avail) return safe + CELL_PAD <= avail ? null : avail === box.w ? alignedStyle(files, s, {shrinkToFit: '1'}) : spillSize();
-  // 1行で入る大きさ（原本の字体の幅で）
-  const small = (st.size * (avail - CELL_PAD)) / (need - CELL_PAD);
-  // 折り返し：はみ出さない欄（結合した欄など）で、1行だと3/4より小さくなり、2行以上入る高さがあって、字が1.2倍以上大きくなるときだけ
-  if (!oneLine && avail === box.w && small < st.size * 0.75) {
-    const pt = fitLinesSize(lines, box.w, box.h, st.size);
-    if (wrapRows(lines, box.w, box.h, pt) > 1 && pt >= small * 1.2) {
-      const wrapped = alignedStyle(files, s, {wrapText: '1', shrinkToFit: null});
-      return pt < st.size ? sizedStyle(files, wrapped, pt) : wrapped;
-    }
-  }
+  // 入らない長い文字：原本で1行の欄は1行のまま（折り返しを足さない）、入る大きさまでだけ縮める（ユーザーの指示「勝手な改行…は行わないようにする」
+  // 「絶対原本の形を一番に最優先」2026-12-08。前は1行だと3/4より小さくなるとき、勝手に折り返して2行にしていた）
   return avail === box.w ? alignedStyle(files, s, {shrinkToFit: '1'}) : spillSize();
 }
 

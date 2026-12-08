@@ -122,7 +122,7 @@ test('理由書の現地確認日・④：申請書と同じく見積書に出�
   assert.deepEqual(['AL48', 'AL50', 'AL52'].map((r) => v.cells[r]), ['②浴室', '①トイレ', '③物置']);
 });
 
-test('理由書の長い氏名・住所・④の箇所も欄の中に全部見せる（氏名・住所は1行のまま縮める。④は2行入るので折り返す）', () => {
+test('理由書の長い氏名・住所・④の箇所も欄の中に全部見せる（原本で1行の欄は1行のまま、入る大きさまで縮める）', () => {
   const longPlace = '勝手口（屋外・コンクリートスロープ新設）';
   const j = job({customer: '見本長谷川原　美千代子', address: '福岡県行橋市大字流末1234番地56　見本マンション行橋駅前東館1203号室', places: [place(longPlace, [mat('手すり')]), place('トイレ', [mat('L型手すり')])]});
   const {files} = sheetOf(fillShinsei(RIYU, RIYU_MAP, riyuValues(j, RATES, '2026-10-22')));
@@ -133,7 +133,9 @@ test('理由書の長い氏名・住所・④の箇所も欄の中に全部見�
   assert.match(xfOf('C6'), /shrinkToFit="1"/); // 氏名（C6:J7）は2行入る高さでも折り返さない
   assert.doesNotMatch(xfOf('C6'), /wrapText="1"/);
   assert.match(xfOf('C9'), /shrinkToFit="1"/); // 住所（C9:P9。1行の高さ）
-  assert.match(xfOf('AL48'), /wrapText="1"/); // ④の①勝手口（AL48:AO49。2行の高さ）
+  // ④の①勝手口（AL48:AO49）：原本で1行の欄なので折り返さず、入る大きさまで縮める（「勝手な改行…は行わない」2026-12-08）
+  assert.match(xfOf('AL48'), /shrinkToFit="1"/);
+  assert.doesNotMatch(xfOf('AL48'), /wrapText="1"/);
   assert.doesNotMatch(xfOf('AL50'), /wrapText="1"|shrinkToFit="1"/); // 入る「②トイレ」は原本のまま
 });
 
