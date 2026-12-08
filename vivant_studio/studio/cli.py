@@ -98,7 +98,7 @@ def cmd_render(a):
 def cmd_images(a):
     from . import imagegen
     ep = ROOT / a.episode
-    rep = imagegen.generate_all(ep, set(a.only.split(",")) if a.only else None)
+    rep = imagegen.generate_all(ep, set(a.only.split(",")) if a.only else None, a.wait_on_limit)
     print(json.dumps(rep, ensure_ascii=False, indent=1))
     if rep.get("stopped"):
         return 2
@@ -142,6 +142,7 @@ def main(argv=None):
     s.set_defaults(f=cmd_render)
     s = sp.add_parser("images", help="ChatGPTログインのCodexで全カット画像を生成→検品→取り込み")
     s.add_argument("episode"); s.add_argument("--only"); s.add_argument("--render", action="store_true")
+    s.add_argument("--wait-on-limit", action="store_true", help="利用上限なら解除後に自動で再開（最大3回）")
     s.set_defaults(f=cmd_images)
     s = sp.add_parser("ref-hash"); s.add_argument("video"); s.set_defaults(f=cmd_refhash)
     a = p.parse_args(argv)
