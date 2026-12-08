@@ -249,7 +249,7 @@ test('3ページまで（ユーザーの指示「ページは3ページまでい
   assert.equal(fitScale(xml), 81);
 });
 
-test('2ページ（25点）：つづきに題名・番号・日付・宛名と明細。合計の式は2ページ目も足す。手動の改ページ・印刷の範囲・倍率', () => {
+test('2ページ（25点）：つづきに題名・番号・日付と明細（宛名は1ページ目だけ）。合計の式は2ページ目も足す。手動の改ページ・印刷の範囲・倍率', () => {
   const v = sale({items: many(25)});
   const f = unzipSync(fillEstimate(template(), v, S));
   const xml = strFromU8(f['xl/worksheets/sheet1.xml']);
@@ -258,7 +258,11 @@ test('2ページ（25点）：つづきに題名・番号・日付・宛名と�
   assert.equal(readCell(f, SH, `D${top}`), '御　見　積　書');
   assert.equal(readCell(f, SH, `I${top + 3}`), '№　20261022-1');
   assert.equal(readCell(f, SH, `I${top + 4}`), '46317');
-  assert.equal(readCell(f, SH, `A${top + 5}`), '　見本 花子　様');
+  // 宛名は1ページ目だけ（ユーザーの指示 2026-12-08）。見積日の下は空の1行（原本の7行目と同じ高さ）で、その次が見出し
+  assert.equal(readCell(f, SH, 'A6'), '　見本 花子　様');
+  assert.equal(readCell(f, SH, `A${top + 5}`), '');
+  assert.equal(head, top + 6);
+  assert.ok(!xml.slice(xml.indexOf(`<row r="${top}"`)).includes('見本 花子'));
   assert.equal(readCell(f, SH, `A${head}`), '品名');
   assert.equal(readCell(f, SH, 'A4'), '1／2');
   assert.equal(readCell(f, SH, `A${top + 3}`), '2／2（明細のつづき）');
@@ -310,11 +314,12 @@ test('3ページ（70点）：3ページ目まで書く。プレビューも3枚
   assert.equal(pages.length, 3);
   const text = (i: number) => pages[i].texts.map((x) => x.runs.map((r) => r.text).join('')).join('\n');
   assert.ok(text(0).includes('見本の商品 20') && !text(0).includes('見本の商品 21'));
-  assert.ok(text(1).includes('見本の商品 21') && text(1).includes('2／3（明細のつづき）') && text(1).includes('御　見　積　書') && text(1).includes('見本 花子　様'));
+  assert.ok(text(1).includes('見本の商品 21') && text(1).includes('2／3（明細のつづき）') && text(1).includes('御　見　積　書') && !text(1).includes('見本 花子　様'));
+  assert.ok(text(0).includes('見本 花子　様')); // 宛名は1ページ目だけ
   assert.ok(text(2).includes('見本の商品 70'));
   assert.equal(pages[0].shapes.filter((x) => x.kind === 'rect' && !x.text).length, 2);
   assert.equal(pages[1].shapes.length, 0);
-  assert.deepEqual([...new Set(pages[2].fields.map((x) => x.field))].sort(), ['customer', 'estimateDate', 'items', 'quoteNo', 'selfPay']); // 担当は1ページ目の会社の欄だけ。自己負担額は3ページ目の最後の商品の下
+  assert.deepEqual([...new Set(pages[2].fields.map((x) => x.field))].sort(), ['estimateDate', 'items', 'quoteNo', 'selfPay']); // 宛名・担当は1ページ目の会社の欄だけ。自己負担額は3ページ目の最後の商品の下
   assert.ok(pages[1].height <= pages[0].height);
 });
 

@@ -20,11 +20,23 @@ const TEMPLATE_ITEM_ROWS = Array.from({length: 20}, (_, i) => 23 + i);
 export const LAST_COL = 11;
 /** 1ページ目の終わり（原本の印刷の範囲 A1:K62） */
 export const PAGE1_LAST = 62;
-/** 2ページ目からに写す、1ページ目の頭の行（題名・見積番号・見積日・宛名）と明細の見出しの行 */
-const HEAD_ROWS = [1, 2, 3, 4, 5, 6, 7];
+/**
+ * 2ページ目からに写す、1ページ目の頭の行（題名・見積番号・見積日）と明細の見出しの行。
+ * 宛名（6〜7行目）は1ページ目だけ（ユーザーの指示「御中と書いてある部分が1枚目と2枚目に一緒に載っていますが、これも1枚目だけで大丈夫」2026-12-08。前は 1〜7行目を写していた）
+ */
+const HEAD_ROWS = [1, 2, 3, 4, 5];
+/** 見積日と明細の見出しの間にあける1行（原本の7行目と同じ高さの空の行。宛名をやめたあと、見積日の下の線と表の上の線がくっつかないように） */
+const HEAD_GAP_ROW = 7;
+/** 2ページ目からの頭の行の数（写す行＋あける1行） */
+const CONT_HEAD = HEAD_ROWS.length + 1;
 const ITEM_HEAD_ROW = 22;
-/** 2ページ目からの明細の行の数（1ページ目と同じ高さに入るだけ） */
+/** 2ページ目からの明細の行の数（1ページ目と同じ高さに入るだけ。宛名のあったころの数のまま＝いっぱいのページは前と同じ所で次のページへ） */
 export const CONT_ROWS = 41;
+/**
+ * 最後のページ（2ページ目から）で、書いた最後の行の下に見せる空の行の数（ユーザーの指示「2枚目に至った場合には、必要な分、プラス2、3行ぐらい余裕を持たせてもいい。
+ * それ以外の下の部分は不要」2026-12-08）。いちばん下の1行はページの最後の行（原本の太い罫線の行）
+ */
+export const CONT_SPARE_ROWS = 3;
 /** 販売見積書のページの数の上限（ユーザーの指示「ページは3ページまでいけるようにする」2026-10-25）。ほかのアプリは EstimateDoc.maxPages */
 export const MAX_PAGES = 3;
 /** 商品と商品の間の空けた行の数（3商品まで） */
@@ -40,8 +52,8 @@ export const estimateCapacity = (maxPages = MAX_PAGES) => fullItemsIn(ESTIMATE_R
 
 /** n ページ目（2〜）の行：上の行・見出しの行・明細の行 */
 export function contBlock(page: number): {top: number; head: number; rows: number[]} {
-  const top = PAGE1_LAST + 1 + (page - 2) * (HEAD_ROWS.length + 1 + CONT_ROWS);
-  const head = top + HEAD_ROWS.length;
+  const top = PAGE1_LAST + 1 + (page - 2) * (CONT_HEAD + 1 + CONT_ROWS);
+  const head = top + CONT_HEAD;
   return {top, head, rows: Array.from({length: CONT_ROWS}, (_, i) => head + 1 + i)};
 }
 /** 商品の行（前から：1ページ目の20行 → 2ページ目 → …） */
@@ -192,6 +204,63 @@ export const TITLE_PT = 26;
 /** 宛名（A6）の字の大きさ（pt）。原本は 16pt */
 export const NAME_PT = 20;
 
+/** 宛名を1行で書くときの字の大きさの下限（pt）。これより小さくしないと入らない長い宛名は2行にする */
+export const NAME_MIN_PT = 12;
+/** 宛名を2行で書くときの字の大きさ（pt。6行目・7行目の高さ 15pt に1行ずつ入る大きさ） */
+export const NAME_TWO_PT = 12;
+/** 宛名の欄（A〜E の5列）の字を書ける幅（pt）の、字の幅の見積もりにかける余裕（字体の置きかわる端末でも1行に入るように） */
+const NAME_FIT = 0.95;
+/**
+ * 宛名を2行に分けてよい所（この語の前）。法人名と施設名の境目・施設の種類の語の前だけで分け、語の途中では分けない。
+ * 長い語から先に調べる（「特別養護老人ホーム」の中の「養護老人ホーム」「老人ホーム」では分けない）
+ */
+const NAME_BREAK_WORDS = [
+  '介護付き有料老人ホーム', '介護付有料老人ホーム', '住宅型有料老人ホーム', 'サービス付き高齢者向け住宅', '地域密着型特別養護老人ホーム', '特別養護老人ホーム', '介護老人保健施設', '介護老人福祉施設',
+  '養護老人ホーム', '軽費老人ホーム', '有料老人ホーム', '老人保健施設', '介護医療院', 'グループホーム', 'ケアハウス', '小規模多機能型居宅介護', '小規模多機能ホーム', '看護小規模多機能型居宅介護',
+  'デイサービスセンター', 'デイケアセンター', 'デイサービス', 'デイケア', 'ショートステイ', '通所リハビリテーション', '通所介護', '訪問看護ステーション', '訪問介護事業所', 'ヘルパーステーション',
+  '居宅介護支援事業所', '居宅介護支援センター', 'ケアプランセンター', '地域包括支援センター', '在宅介護支援センター', '障害者支援施設', '障がい者支援施設', '障害福祉サービス事業所', '就労継続支援',
+  '総合病院', 'リハビリテーション病院', '病院', 'クリニック', '診療所', '医院', '薬局', '保育園', '保育所', 'こども園', '幼稚園',
+].sort((a, b) => b.length - a.length);
+
+/** 字の幅の見積もり（全角＝1、半角＝0.6。字の大きさの何倍か） */
+const nameEm = (text: string) => [...text].reduce((n, ch) => n + (/[\u0020-\u007e\uff61-\uff9f]/.test(ch) ? 0.6 : 1), 0);
+
+/**
+ * 宛名の行（ユーザーの指示「施設名が長くなった場合・2行になった場合に、変な区切りで2行にしたりは絶対しない。施設名が長くなった場合のルールにする」2026-12-08）。決まり：
+ * 1. 1行に入るなら1行（字は NAME_PT。入らなければ NAME_MIN_PT まで小さくして1行）。
+ * 2. それでも入らない長い宛名は2行。分ける所は、(a) アプリが渡した行の区切り（宛先の1行目・2行目＝改行）、(b) 名前の中の空白、(c) 施設の種類の語（NAME_BREAK_WORDS）の前 だけ。
+ *    2行の長さがいちばん近くなる所で分ける。語の途中では分けない（分けてよい所がなければ、1行のまま字を小さくする）。
+ * 3. 敬称（御中・様）は最後の行の終わり。敬称だけの行は作らない。
+ * 4. どの行も折り返さない（Excel でも「縮小して全体を表示」で、1行は1行のまま小さくなる）。
+ * widthPt は宛名の欄の幅（pt）。答えは行（頭に全角のすき間）と、2行のときの字の大きさ
+ */
+export function nameLines(name: string, honorific: string, widthPt: number): {lines: string[]; pt: number} {
+  const parts = name.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const one = `　${parts.join('　') || '　'.repeat(8)}　${honorific}`;
+  const fits = (text: string, pt: number) => nameEm(text) * pt <= widthPt * NAME_FIT;
+  if (!parts.length || fits(one, NAME_MIN_PT)) return {lines: [one], pt: NAME_PT};
+  // 分けてよい所（前の行・後ろの行の組）
+  const cuts: [string, string][] = [];
+  if (parts.length > 1) for (let k = 1; k < parts.length; k++) cuts.push([parts.slice(0, k).join('　'), parts.slice(k).join('　')]);
+  else {
+    const text = parts[0];
+    for (const m of text.matchAll(/[\s　]+/g)) if (m.index > 0 && m.index + m[0].length < text.length) cuts.push([text.slice(0, m.index), text.slice(m.index + m[0].length)]);
+    if (!cuts.length) {
+      const taken: [number, number][] = []; // 見つけた語の範囲（中にある短い語では分けない）
+      for (const w of NAME_BREAK_WORDS)
+        for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) {
+          if (taken.some(([a, b]) => at >= a && at < b)) continue;
+          taken.push([at, at + w.length]);
+          if (at > 0) cuts.push([text.slice(0, at), text.slice(at)]);
+        }
+    }
+  }
+  if (!cuts.length) return {lines: [one], pt: NAME_PT};
+  const size = ([a, b]: [string, string]) => Math.max(nameEm(`　${a}`), nameEm(`　${b}　${honorific}`));
+  const [a, b] = cuts.reduce((best, c) => (size(c) < size(best) ? c : best));
+  return {lines: [`　${a}`, `　${b}　${honorific}`], pt: NAME_TWO_PT};
+}
+
 /** 見積書の明細の割り付け */
 export const docLayout = (doc: EstimateDoc): EstimateLayout =>
   layoutEntries(
@@ -282,10 +351,26 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
   const put = (ref: string, v: CellValue) => {
     xml = setCell(xml, ref, v);
   };
-  // 宛名は左に詰めず、全角のすき間1つあける。名前が空なら名前の所は空けておく（手で書けるように）
-  put('A6', `　${doc.name.trim() || '　'.repeat(8)}　${doc.honorific ?? '様'}`);
-  // 宛名の字は原本（16pt）より2段大きく（長い名前は原本どおり縮めて入れる）。2ページ目からの宛名は、ここで書いたあとの写しなので同じ大きさ
-  xml = setStyle(xml, 'A6', String(sizeStyle(files, numOf(attrOf(cellRe('A6').exec(xml)?.[1] ?? '', 's'), 0), NAME_PT)));
+  // 宛名は左に詰めず、全角のすき間1つあける。名前が空なら名前の所は空けておく（手で書けるように）。長い宛名の決まりは nameLines
+  const nameLay = sheetLayout(xml);
+  const nameW = ([1, 2, 3, 4, 5].reduce((n, c) => n + nameLay.colW(c), 0) * 72) / 96 - 4;
+  const nm = nameLines(doc.name, doc.honorific ?? '様', nameW);
+  const nameStyle = numOf(attrOf(cellRe('A6').exec(xml)?.[1] ?? '', 's'), 0);
+  put('A6', nm.lines[0]);
+  if (nm.lines.length === 1) {
+    // 宛名の字は原本（16pt）より2段大きく（長い名前は原本どおり縮めて入れる）。宛名は1ページ目だけ
+    xml = setStyle(xml, 'A6', String(sizeStyle(files, nameStyle, NAME_PT)));
+  } else {
+    // 2行：6行目と7行目に1行ずつ（結合 A6:E7 を A6:E6・A7:E7 に分ける）。折り返しにはしない（Excel が字体のちがいで変な所で折り返さないように、
+    // どちらの行も「縮小して全体を表示」の1行）。7行目は原本の下線（下の罫線）を残す
+    const two = sizeStyle(files, nameStyle, nm.pt);
+    xml = setStyle(xml, 'A6', String(two));
+    xml = setCell(xml, 'A7', nm.lines[1], String(edgeStyle(files, two, {bottom: 'thin'})));
+    if (xml.includes('<mergeCell ref="A6:E7"/>')) {
+      xml = xml.replace('<mergeCell ref="A6:E7"/>', '<mergeCell ref="A6:E6"/><mergeCell ref="A7:E7"/>');
+      xml = xml.replace(/<mergeCells count="(\d+)">/, (_, n: string) => `<mergeCells count="${Number(n) + 1}">`);
+    }
+  }
   put('I4', `№　${doc.quoteNo.trim()}`);
   // 見積日が空なら空欄に（原本に残っていた日付を出さない）
   put('I5', excelDate(doc.date) || '');
@@ -308,7 +393,7 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
     const st = /\ss="(\d+)"/.exec(cellRe(`${c}${ESTIMATE_ROWS[0]}`).exec(xml)?.[1] ?? '')?.[1];
     if (st) for (const r of ESTIMATE_ROWS.slice(1, -1)) xml = setStyle(xml, `${c}${r}`, st);
   }
-  // 2ページ目から（明細のつづき）を足す（1ページ目の頭の行は、宛名・番号・日付を書いたあとの写し）
+  // 2ページ目から（明細のつづき）を足す（1ページ目の頭の行は、番号・日付を書いたあとの写し）
   const lay = docLayout(doc);
   const pages = lay.pages;
   const below = doc.below ?? {lines: [], red: -1};
@@ -317,12 +402,15 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
   // 1ページ目の明細は、使った行の次の1行まで見せて、その下の行は隠す
   const shown = shownRowsOnPage1(lay, below.lines.length);
   for (const r of ESTIMATE_ROWS.slice(shown)) xml = hideRow(xml, r);
-  // 最後のページ（2ページ目から）も、使った行の次の1行まで見せて、その下の空の行は隠す（ユーザーの指示「2枚目は全ての行を表示するのではなく、必要な分だけ表示する」2026-12-08）。
-  // 1ページ目と同じ数え方で、見せる最後の1行はページの最後の行（原本の太い罫線の行）にして、表の下の太い線は残す
+  // 最後のページ（2ページ目から）は、書いた行と、その下の空の行を CONT_SPARE_ROWS 行だけ見せて、残りの空の行は隠す
+  // （ユーザーの指示「2枚目は必要な分だけ。プラス2、3行ぐらい余裕を持たせてもいい。それ以外の下の部分は不要」2026-12-08）。
+  // 見せる最後の1行はページの最後の行（原本の太い罫線の行）にして、表の下の太い線は残す。行の高さ・列の幅は変えない（隠すだけ）。
+  // 途中のページ（3ページのうちの2ページ目など）はいっぱいなので隠さない
   if (pages > 1) {
-    const used = lay.below >= 0 ? lay.below + below.lines.length : lay.areaEnd + 1; // 使った行の次（itemRows の番号）
+    const lastItem = lay.items.at(-1);
+    const written = lay.below >= 0 ? lay.below + below.lines.length - 1 : lastItem ? lastItem.start + lastItem.rows - 1 : -1; // 書いた最後の行（itemRows の番号）
     const last = pageStart(pages) + CONT_ROWS - 1;
-    for (let k = Math.max(used, pageStart(pages)); k < last; k++) xml = hideRow(xml, rows[k]);
+    for (let k = Math.max(written + CONT_SPARE_ROWS, pageStart(pages)); k < last; k++) xml = hideRow(xml, rows[k]);
     // つづきのページの表の下の太い線：原本は数量〜備考（F〜K）の下の線を次の行（43行目）の上の線で引いているので、
     // 写した最後の行には下の線がなかった。品名の欄（A〜E）と同じ太さの線を下に引く
     for (let p = 2; p <= pages; p++) {
@@ -330,6 +418,13 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
       for (const c of ['F', 'G', 'H', 'I', 'J', 'K']) {
         const m = cellRe(`${c}${r}`).exec(xml);
         if (m) xml = setStyle(xml, `${c}${r}`, String(edgeStyle(files, numOf(attrOf(m[1], 's'), 0), {bottom: 'medium'})));
+      }
+      // つづきのページの表の上の太い線：原本は見出しの品名〜単価（A〜H）の上の線を、上の行（21行目の御見積合計の枠）の下の線で引いているので、
+      // 写した見出しには上の線がなかった（宛名を写していたころは宛名の下線で半分かくれていた）。金額〜備考（I〜K）と同じ太さの線を上に引く
+      const h = contBlock(p).head;
+      for (const c of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
+        const m = cellRe(`${c}${h}`).exec(xml);
+        if (m) xml = setStyle(xml, `${c}${h}`, String(edgeStyle(files, numOf(attrOf(m[1], 's'), 0), {top: 'medium'})));
       }
     }
   }
@@ -510,7 +605,7 @@ function blankItemRow(template: string, r: number, last: boolean): string {
   return `${head.replace(new RegExp(`r="${src}"`), `r="${r}"`)}${cells.join('')}</row>`;
 }
 
-/** 2ページ目から（明細のつづき）を足す：頭の行（1〜7行目の写し）・見出し（22行目の写し）・明細の行。結合・入力の規則・改ページ・印刷の倍率も */
+/** 2ページ目から（明細のつづき）を足す：頭の行（1〜5行目の写し。宛名は写さない）・あける1行・見出し（22行目の写し）・明細の行。結合・入力の規則・改ページ・印刷の倍率も */
 function addContinuation(xml: string, tpl: string, pages: number): string {
   // 原本の63行目より下（空の行）は消す
   xml = xml.replace(/<row r="(\d+)"(?=[\s/>])[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g, (m, r: string) => (Number(r) > PAGE1_LAST ? '' : m));
@@ -523,9 +618,12 @@ function addContinuation(xml: string, tpl: string, pages: number): string {
       const row = rowRe(r).exec(xml)?.[0];
       if (row) add += copyRow(row, r, top + k);
     }
+    // 見積日と見出しの間の空の行（原本の7行目の高さだけ写す。欄・罫線は写さない）
+    const gapHead = /^<row\b[^>]*?(?=\/?>)/.exec(rowRe(HEAD_GAP_ROW).exec(tpl)?.[0] ?? '')?.[0] ?? `<row r="${HEAD_GAP_ROW}"`;
+    add += `${gapHead.replace(new RegExp(`r="${HEAD_GAP_ROW}"`), `r="${top + HEAD_ROWS.length}"`)}/>`;
     add += copyRow(rowRe(ITEM_HEAD_ROW).exec(tpl)?.[0] ?? '', ITEM_HEAD_ROW, head);
     rows.forEach((r, i) => (add += blankItemRow(tpl, r, i === rows.length - 1)));
-    merges.push(`D${top}:I${top + 1}`, `I${top + 3}:K${top + 3}`, `I${top + 4}:K${top + 4}`, `A${top + 5}:E${top + 6}`, `A${head}:E${head}`, ...rows.map((r) => `A${r}:E${r}`));
+    merges.push(`D${top}:I${top + 1}`, `I${top + 3}:K${top + 3}`, `I${top + 4}:K${top + 4}`, `A${head}:E${head}`, ...rows.map((r) => `A${r}:E${r}`));
     valid.push(`J${rows[0]}:J${rows.at(-1)}`);
   }
   xml = xml.replace('</sheetData>', `${add}</sheetData>`);

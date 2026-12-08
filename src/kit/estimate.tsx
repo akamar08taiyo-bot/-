@@ -17,7 +17,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {ShinseiPages} from '../tokutei/components/ShinseiPreview.tsx';
 import {docLayout, docOverflow, docTotals, estimateCapacity, estimateDocPreview, estimateDocXlsx, NOTE_ROWS} from '../tokutei/estimateDoc.ts';
 import type {EstimateDoc, EstimateItem, EstimateRate, EstimateTax} from '../tokutei/estimateDoc.ts';
-import {fitTexts, refitOnFonts} from '../tokutei/print/fitTexts.ts';
+import {centerTexts, fitTexts, refitOnFonts, strutFonts} from '../tokutei/print/fitTexts.ts';
 import mitsumori from '../tokutei/print/mitsumori.xltx?inline';
 import type {Files} from '../tokutei/xlsxEdit.ts';
 import css from './estimate.css?inline';
@@ -145,8 +145,14 @@ export function pagesHtml(doc: Partial<EstimateDoc>): string {
 
 /** 字の幅を測って欄に収める（描いたあと・字体を読み終えたあと） */
 export function fit(root: ParentNode): () => void {
-  fitTexts(root);
-  return refitOnFonts(() => fitTexts(root));
+  // 収めたあと、上下中央の欄の字を欄のまん中に（字体によって字が行の箱の上寄り・下寄りにあるので。centerTexts）
+  const run = () => {
+    strutFonts(root);
+    fitTexts(root);
+    centerTexts(root);
+  };
+  run();
+  return refitOnFonts(run);
 }
 
 /** el の中に御見積書の紙を描く（画面のプレビュー用。大きさは el の zoom などで） */
@@ -205,9 +211,11 @@ export async function pdf(doc: Partial<EstimateDoc>, fileName: string, libs: Pdf
   document.head.appendChild(fixImg);
   document.body.append(box, veil);
   try {
+    strutFonts(box);
     fitTexts(box);
     await document.fonts?.ready;
     fitTexts(box);
+    centerTexts(box);
     // html2canvas は SVG を絵にするとき、<g> の線の色・太さを中の線に受け継がない（二重線＝題の下の線が消えた）・SVG の枠の外を切る（紙のいちばん下の線が消えた）ので、
     // 絵にする写しだけ、線に色・太さを書き、SVG の枠を少し広げる（印刷の紙はそのまま）
     for (const g of Array.from(box.querySelectorAll<SVGGElement>('svg g[stroke]')))
