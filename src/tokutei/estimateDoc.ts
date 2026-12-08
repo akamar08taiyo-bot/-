@@ -317,6 +317,22 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
   // 1ページ目の明細は、使った行の次の1行まで見せて、その下の行は隠す
   const shown = shownRowsOnPage1(lay, below.lines.length);
   for (const r of ESTIMATE_ROWS.slice(shown)) xml = hideRow(xml, r);
+  // 最後のページ（2ページ目から）も、使った行の次の1行まで見せて、その下の空の行は隠す（ユーザーの指示「2枚目は全ての行を表示するのではなく、必要な分だけ表示する」2026-12-08）。
+  // 1ページ目と同じ数え方で、見せる最後の1行はページの最後の行（原本の太い罫線の行）にして、表の下の太い線は残す
+  if (pages > 1) {
+    const used = lay.below >= 0 ? lay.below + below.lines.length : lay.areaEnd + 1; // 使った行の次（itemRows の番号）
+    const last = pageStart(pages) + CONT_ROWS - 1;
+    for (let k = Math.max(used, pageStart(pages)); k < last; k++) xml = hideRow(xml, rows[k]);
+    // つづきのページの表の下の太い線：原本は数量〜備考（F〜K）の下の線を次の行（43行目）の上の線で引いているので、
+    // 写した最後の行には下の線がなかった。品名の欄（A〜E）と同じ太さの線を下に引く
+    for (let p = 2; p <= pages; p++) {
+      const r = contBlock(p).rows.at(-1)!;
+      for (const c of ['F', 'G', 'H', 'I', 'J', 'K']) {
+        const m = cellRe(`${c}${r}`).exec(xml);
+        if (m) xml = setStyle(xml, `${c}${r}`, String(edgeStyle(files, numOf(attrOf(m[1], 's'), 0), {bottom: 'medium'})));
+      }
+    }
+  }
   // 明細の金額の欄は、どの行もふつうの式にする（隠した行も）
   const amountStyle = /\ss="(\d+)"/.exec(cellRe('I26').exec(xml)?.[1] ?? '')?.[1];
   const amountF = (r: number) => (doc.roundAmount ? `IF(F${r}*H${r},ROUND(F${r}*H${r},0),"")` : `IF(F${r}*H${r},F${r}*H${r},"")`);
@@ -461,6 +477,8 @@ export function fillEstimateDocFiles(files: Files, doc: EstimateDoc): void {
   files[path] = strToU8(xml);
   // 題の「御　見　積　書」は少し大きく（原本は 22pt。D1:I2 の結合に入る大きさ）
   sizeCell(files, ESTIMATE_SHEET, 'D1', TITLE_PT);
+  // 2ページ目からの題も1ページ目と同じ大きさに（写した行は原本の 22pt のままで、1枚目と2枚目の字が違って見えた。ユーザーの指示「1枚目に合わせる」2026-12-08）
+  for (let p = 2; p <= pages; p++) sizeCell(files, ESTIMATE_SHEET, `D${contBlock(p).top}`, TITLE_PT);
   if (pages > 1) setPrintArea(files, pages);
   dropCalcChain(files);
 }
