@@ -569,6 +569,25 @@ await page.screenshot({path: path.join(outDir, 'mark-04c-quad.png')});
   assert.equal((await svgOf(4, 'polyline')).fill, '#734A2B');
   assert.equal((await svgOf(4, 'polyline')).stroke, '#734A2B', '枠線も塗りつぶしの色');
   await page.screenshot({path: path.join(outDir, 'mark-04c2-quad-brown.png')});
+  // 茶色をさらに増やす・「自由な色」でどんな色でも（ユーザーの指示「ベースプレートの色を増やす。茶色。無限に色を変更できるようにする」2026-12-08）
+  for (const name of ['こげ茶', '明るい茶', '薄い茶', 'ベージュ', '栗色', '赤茶', '黄土色', '灰色がかった茶', 'うすい木の色'])
+    assert.equal(await dlg.getByRole('button', {name: `塗りつぶし ${name}`, exact: true}).count(), 1, name);
+  await dlg.getByRole('button', {name: '塗りつぶし 赤茶', exact: true}).click();
+  assert.equal((await svgOf(4, 'polyline')).fill, '#8A4B2A');
+  await dlg.getByRole('button', {name: '戻る', exact: true}).click();
+  // 自由な色：色を選ぶ窓で選んだ色で塗る。選んでいるあいだに色を動かしても、覚える色は最後の1つ。覚えた色は線の色・文字の色の並びにも出る
+  const free = dlg.getByLabel('塗りつぶし 自由な色', {exact: true});
+  await free.click({force: true}).catch(() => {});
+  await free.fill('#6b4f3a');
+  await free.fill('#7b5c44');
+  assert.equal((await svgOf(4, 'polyline')).fill, '#7B5C44');
+  assert.equal(await dlg.getByRole('button', {name: '塗りつぶし 自分で作った色 #7B5C44', exact: true}).getAttribute('aria-pressed'), 'true');
+  assert.equal(await dlg.getByRole('button', {name: '塗りつぶし 自分で作った色 #6B4F3A', exact: true}).count(), 0, '途中の色は覚えない');
+  assert.equal(await dlg.getByRole('button', {name: '線の色 自分で作った色 #7B5C44', exact: true}).count(), 1);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('taiyo-jutaku-mark-custom-colors-v1'))), ['7B5C44']);
+  await page.screenshot({path: path.join(outDir, 'mark-04c2b-free-color.png')});
+  await dlg.getByRole('button', {name: '戻る', exact: true}).click(); // 色を動かした分は、戻るの1回分
+  assert.equal((await svgOf(4, 'polyline')).fill, '#734A2B');
   // 戻るで塗る前に（あとの「戻る」で四角を消す確かめのため、戻る・進むの並びを増やさない）
   await dlg.getByRole('button', {name: '戻る', exact: true}).click();
   assert.equal((await svgOf(4, 'polyline')).fill, 'none');
@@ -1254,13 +1273,18 @@ for (const [name, vp, touch] of [
     await d2.getByRole('button', {name: '線の色を選ぶ'}).tap();
     const colors = d2.getByRole('group', {name: '線の色', exact: true}).getByRole('button');
     await colors.first().waitFor();
-    assert.equal(await colors.count(), 16); // 茶色の濃さちがい4色を足した（2026-12-06）
+    assert.equal(await colors.count(), 21); // 茶色の濃さちがい4色（2026-12-06）と、さらに5色（2026-12-08）
+    {
+      // 「自由な色」もスマホの幅におさまる
+      const r = await d2.getByRole('group', {name: '線の色', exact: true}).getByLabel('線の色 自由な色', {exact: true}).boundingBox();
+      assert.ok(r && r.x >= 0 && r.x + r.width <= vp.width, `自由な色が画面からはみ出す ${JSON.stringify(r)}`);
+    }
     for (const b of await colors.all()) {
       const r = await b.boundingBox();
       assert.ok(r.x >= 0 && r.x + r.width <= vp.width, `色が画面からはみ出す ${JSON.stringify(r)}`);
     }
     await p2.screenshot({path: path.join(outDir, `mark-05c-${name}-colors.png`), clip: {x: 0, y: 0, width: vp.width, height: 420}});
-    await d2.getByRole('button', {name: '線の色 赤'}).tap();
+    await d2.getByRole('button', {name: '線の色 赤', exact: true}).tap();
     await d2.getByRole('group', {name: '線の色', exact: true}).waitFor({state: 'hidden', timeout: 5000}); // 選ぶと閉じる（パソコン用の欄は隠れている）
     await p2.waitForFunction(() => document.querySelector('[role="dialog"] [data-photo-stage] [data-mark] line')?.getAttribute('stroke') === '#FF0000', null, {timeout: 5000});
     await d2.getByRole('button', {name: '線の太さを選ぶ'}).tap();

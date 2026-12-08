@@ -168,6 +168,12 @@ const PANEL_COLORS: [string, string][] = [
   ['96643A', '明るい茶'],
   ['BF9366', '薄い茶'],
   ['E0C29A', 'ベージュ'],
+  // さらに茶色を増やす（ユーザーの指示「ベースプレートの色を増やす。茶色。」2026-12-08。赤みのある木・黄みのある木・灰色がかった板）
+  ['5E3A22', '栗色'],
+  ['8A4B2A', '赤茶'],
+  ['A97C42', '黄土色'],
+  ['8C6E55', '灰色がかった茶'],
+  ['C9A27A', 'うすい木の色'],
   ['FF0000', '赤'],
   ['FFC000', 'オレンジ'],
   ['92D050', '薄い緑'],
@@ -179,6 +185,44 @@ const PANEL_COLORS: [string, string][] = [
   ['808080', '灰色'],
   ['000000', '黒'],
 ];
+
+/**
+ * 自分で作った色（書式の欄の「自由な色」で選んだ色。この端末に 12 色まで覚え、線の色・塗りつぶし・文字の色の並びの後ろに出す）。
+ * ユーザーの指示「無限に色を変更できるようにする」2026-12-08（ベースプレートの色を写真の木の色に合わせたい。決まった色だけでは足りない）
+ */
+const CUSTOM_COLOR_KEY = 'taiyo-jutaku-mark-custom-colors-v1';
+const CUSTOM_COLOR_MAX = 12;
+const isHex = (v: unknown): v is string => typeof v === 'string' && /^[0-9A-F]{6}$/.test(v);
+function loadCustomColors(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CUSTOM_COLOR_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter(isHex).slice(0, CUSTOM_COLOR_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 「自由な色」：押すと端末の色を選ぶ窓（どんな色でも）が開く。label なのでスマホの書式の欄は閉じない（色を選びながら写真を見られる） */
+function FreeColor({label, value, disabled, onStart, onPick}: {label: string; value: string; disabled?: boolean; onStart: () => void; onPick: (hex: string) => void}) {
+  return (
+    <label
+      title="自由な色（どんな色でも選べます）"
+      className={`relative flex h-8 shrink-0 touch-manipulation items-center gap-1 rounded border border-slate-300 bg-white px-1.5 text-[13px] text-slate-700 ${disabled ? 'pointer-events-none opacity-35' : 'cursor-pointer hover:bg-slate-50'}`}
+    >
+      <span className="h-5 w-5 rounded-full border border-slate-300" style={{background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)'}} />
+      自由な色
+      <input
+        type="color"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        aria-label={label}
+        disabled={disabled}
+        value={`#${isHex(value) ? value : '000000'}`}
+        onClick={onStart}
+        onChange={(e) => onPick(e.target.value.slice(1).toUpperCase())}
+      />
+    </label>
+  );
+}
 
 /** 書式の欄のひとまとまり（見出しと中身） */
 function PanelSection({label, children, wrap}: {label: string; children: ReactNode; wrap?: boolean}) {
@@ -632,6 +676,28 @@ export function PhotoMarkEditor({
   const [phonePanel, setPhonePanel] = useState<'line' | 'width' | 'more' | null>(null); // スマホの書式の欄で開いているもの（線の色・線の太さ・その他） // 消しゴムの丸（なぞっている所・マウスの所。紙の画素）
   // 塗りつぶし・枠線・文字の色のボタンの下の色（最後に選んだ色。ボタンを押すとその色に。Excel と同じ）
   const [recent, setRecent] = useState(() => ({fill: styles.shape.fill || 'FFFFFF', line: styles[toolStyleKey(startTool)].line || styles.shape.line || SHAPE_STYLE.line, color: styles.text.color}));
+  // 自分で作った色（「自由な色」で選んだ色）。選んでいるあいだ（窓を開いてから閉じるまで）は先頭の1色を入れ替える（途中の色で並びをうめない）
+  const [customColors, setCustomColors] = useState(loadCustomColors);
+  const pickingCustom = useRef(false);
+  const customStep = useRef<PhotoMark[] | null>(null); // 「自由な色」で最後に作った図形の並び（そのあと何も変えていなければ、続きの色は同じ1回分）
+  const addCustomColor = (hex: string) => {
+    if (!isHex(hex)) return;
+    const continuing = pickingCustom.current;
+    pickingCustom.current = true;
+    setCustomColors((list) => {
+      const out = [hex, ...(continuing ? list.slice(1) : list).filter((c) => c !== hex)].slice(0, CUSTOM_COLOR_MAX);
+      try {
+        localStorage.setItem(CUSTOM_COLOR_KEY, JSON.stringify(out));
+      } catch {
+        // 覚えられなくても色は変えられる
+      }
+      return out;
+    });
+  };
+  const startCustom = () => {
+    pickingCustom.current = false;
+  };
+  const panelColors: [string, string][] = [...PANEL_COLORS, ...customColors.filter((c) => !PANEL_COLORS.some(([h]) => h === c)).map((c): [string, string] => [c, `自分で作った色 #${c}`])];
   const shown = draft ?? marks;
   const latest = useRef({marks, editing});
   latest.current = {marks, editing};
@@ -708,7 +774,7 @@ export function PhotoMarkEditor({
     return m.line ? patch : {...patch, line: recent.line || SHAPE_STYLE.line};
   };
   /** 書式を直す（選んだ図形と、これから描く図形に） */
-  const restyle = (patch: Partial<MarkStyle>, target: StyleKey | 'auto' = 'auto') => {
+  const restyle = (patch: Partial<MarkStyle>, target: StyleKey | 'auto' = 'auto', free = false) => {
     const ids = new Set(sel);
     if (ids.size) {
       const next = marks.map((m) => {
@@ -717,7 +783,14 @@ export function PhotoMarkEditor({
         const n = {...m, ...(canFill(m) ? fillLine(m, patch) : forLine)} as PhotoMark;
         return n.kind === 'text' && (patch.size !== undefined || patch.bold !== undefined || patch.font !== undefined) ? fitText(n) : n;
       });
-      commit(next);
+      // 「自由な色」の窓で色を動かしているあいだは、戻るの1回分にまとめる（色を動かすたびに戻るの回数を増やさない）
+      if (free && pickingCustom.current && customStep.current === latest.current.marks) {
+        future.current = [];
+        setMarks(next);
+        latest.current.marks = next;
+        onChange(next);
+      } else commit(next);
+      customStep.current = free ? next : null;
     }
     // 覚える書式：選んだ図形の種類の書式。選んでいなければ、描いている道具の書式（ペンなら黄色のペンの色・太さが変わる）
     const kinds: Set<StyleKey> = ids.size
@@ -2339,7 +2412,7 @@ export function PhotoMarkEditor({
       </button>
     </>
   );
-  const lineColorButtons = PANEL_COLORS.map(([hex, name]) => (
+  const lineColorButtons = panelColors.map(([hex, name]) => (
     <button
       key={hex}
       type="button"
@@ -2354,6 +2427,19 @@ export function PhotoMarkEditor({
       style={{background: `#${hex}`}}
     />
   ));
+  const freeLine = (
+    <FreeColor
+      key="free"
+      label="線の色 自由な色"
+      value={lineValue}
+      onStart={startCustom}
+      onPick={(hex) => {
+        restyle({line: hex}, 'shape', true);
+        setRecent((r) => ({...r, line: hex}));
+        addCustomColor(hex);
+      }}
+    />
+  );
   const lineWidthButtons = LINE_WIDTHS.map((w) => (
     <button
       key={w}
@@ -2388,7 +2474,7 @@ export function PhotoMarkEditor({
       </button>
     );
   });
-  const fillButtons = [['', 'なし'] as [string, string], ...PANEL_COLORS].map(([hex, name]) => (
+  const fillButtons = [['', 'なし'] as [string, string], ...panelColors].map(([hex, name]) => (
     <button
       key={hex || 'none'}
       type="button"
@@ -2423,8 +2509,35 @@ export function PhotoMarkEditor({
       style={{backgroundImage: `url(${textureUrl(t.id)})`, backgroundSize: '64px 64px'}}
     />
   );
+  const freeFill = (
+    <FreeColor
+      key="free"
+      label="塗りつぶし 自由な色"
+      value={fillValue}
+      disabled={fillDisabled}
+      onStart={startCustom}
+      onPick={(hex) => {
+        restyle({fill: hex, tex: undefined}, 'shape', true);
+        setRecent((r) => ({...r, fill: hex}));
+        addCustomColor(hex);
+      }}
+    />
+  );
+  const freeText = (
+    <FreeColor
+      key="free"
+      label="文字の色 自由な色"
+      value={fontColor}
+      onStart={startCustom}
+      onPick={(hex) => {
+        restyle({color: hex}, 'text', true);
+        setRecent((r) => ({...r, color: hex}));
+        addCustomColor(hex);
+      }}
+    />
+  );
   const textureButtons = TEXTURES.map((t) => textureButton(t, 'h-8 w-8'));
-  const textColorButtons = PANEL_COLORS.map(([hex, name]) => (
+  const textColorButtons = panelColors.map(([hex, name]) => (
     <button
       key={hex}
       type="button"
@@ -2667,12 +2780,21 @@ export function PhotoMarkEditor({
         <aside aria-label="書式" className="flex shrink-0 gap-x-5 gap-y-4 border-slate-200 bg-white px-3 py-2 text-slate-700 max-md:flex-col max-md:border-b md:w-64 md:flex-col md:overflow-auto md:border-r">
           {/* 広い画面：まとまりごとに全部の色・太さを並べる */}
           <div className="contents max-md:hidden">
-            <PanelSection label="線の色">{lineColorButtons}</PanelSection>
+            <PanelSection label="線の色">
+              {lineColorButtons}
+              {freeLine}
+            </PanelSection>
             <PanelSection label="線の太さ">{lineWidthButtons}</PanelSection>
             <PanelSection label="線の種類">{dashButtons}</PanelSection>
-            <PanelSection label="塗りつぶし">{fillButtons}</PanelSection>
+            <PanelSection label="塗りつぶし">
+              {fillButtons}
+              {freeFill}
+            </PanelSection>
             <PanelSection label="テクスチャ">{textureButtons}</PanelSection>
-            <PanelSection label="文字の色">{textColorButtons}</PanelSection>
+            <PanelSection label="文字の色">
+              {textColorButtons}
+              {freeText}
+            </PanelSection>
           </div>
           {/* スマホ：今の色・太さのボタンを1段に（横に動かさなくても見える。ユーザーの指示「携帯版 色と太さに関しては、閉じた状態でもいいので、
               横にスクロールせずにも表示される位置に」2026-10-29）。押すと、その下に全部の色・太さが折り返して開く（選ぶと閉じる） */}
@@ -2695,7 +2817,12 @@ export function PhotoMarkEditor({
             </div>
             {phonePanel && (
               <div role="group" aria-label={{line: '線の色', width: '線の太さ', more: '線の種類・塗りつぶし・文字の色'}[phonePanel]} className="mt-2 space-y-2" onClick={(e) => (e.target as HTMLElement).closest('button') && setPhonePanel(null)}>
-                {phonePanel === 'line' && <div className="flex flex-wrap gap-1.5">{lineColorButtons}</div>}
+                {phonePanel === 'line' && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {lineColorButtons}
+                    {freeLine}
+                  </div>
+                )}
                 {phonePanel === 'width' && <div className="flex flex-wrap gap-1.5">{lineWidthButtons}</div>}
                 {phonePanel === 'more' && (
                   <>
@@ -2704,12 +2831,14 @@ export function PhotoMarkEditor({
                     </PanelSection>
                     <PanelSection label="塗りつぶし" wrap>
                       {fillButtons}
+                      {freeFill}
                     </PanelSection>
                     <PanelSection label="テクスチャ" wrap>
                       {textureButtons}
                     </PanelSection>
                     <PanelSection label="文字の色" wrap>
                       {textColorButtons}
+                      {freeText}
                     </PanelSection>
                   </>
                 )}
