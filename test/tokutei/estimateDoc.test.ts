@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {strFromU8, unzipSync} from 'fflate';
-import {contBlock, docLayout, docTotals, estimateDocXlsx, itemTax} from '../../src/tokutei/estimateDoc.ts';
+import {CONT_SPARE_ROWS, contBlock, docLayout, docTotals, estimateDocXlsx, itemTax, NAME_PT, NAME_TWO_PT, nameLines, TITLE_PT} from '../../src/tokutei/estimateDoc.ts';
 import type {EstimateDoc, EstimateItem} from '../../src/tokutei/estimateDoc.ts';
-import {cellFormula, readCell} from '../../src/tokutei/xlsxEdit.ts';
+import {attrOf, cellFormula, cellRe, cellStyle, readCell, sheetLayout, styleParts} from '../../src/tokutei/xlsxEdit.ts';
 import type {Files} from '../../src/tokutei/xlsxEdit.ts';
 
 const template = (): Files => unzipSync(new Uint8Array(readFileSync(new URL('../../src/tokutei/print/mitsumori.xltx', import.meta.url))));
@@ -193,4 +193,112 @@ test('金額・消費税を決めて渡された行（販売受注簿で打っ�
   // 決めていない見積書は今までどおり式
   const g = fill(doc({tax: 'lineFloor'}));
   assert.match(cellFormula(g, SH, 'E47') ?? '', /SUMPRODUCT/);
+});
+
+// ---- 2026-12-08 の直し（ユーザーの指示）：2ページ目の見た目・長い宛名・見出しの上下のまん中 ----
+const sheetOf = (f: Files) => strFromU8(f['xl/worksheets/sheet1.xml']);
+const rowTag = (xml: string, r: number) => new RegExp(`<row r="${r}"(?=[\\s/>])[^>]*>`).exec(xml)?.[0] ?? '';
+const hiddenRow = (xml: string, r: number) => attrOf(rowTag(xml, r), 'hidden') === '1';
+/** 欄の書式の罫線（上・下の線の種類） */
+const edges = (f: Files, xml: string, ref: string) => {
+  const styles = strFromU8(f['xl/styles.xml']);
+  const xf = styleParts(f).xfs[Number(attrOf(cellRe(ref).exec(xml)?.[1] ?? '', 's') ?? 0)];
+  const border = [...(/<borders[^>]*>([\s\S]*?)<\/borders>/.exec(styles)?.[1] ?? '').matchAll(/<border\b[^>]*?(?:\/>|>[\s\S]*?<\/border>)/g)][Number(attrOf(xf, 'borderId') ?? 0)]?.[0] ?? '';
+  const edge = (name: string) => attrOf(new RegExp(`<${name}\\b[^>]*>`).exec(border)?.[0] ?? '', 'style') ?? '';
+  return {top: edge('top'), bottom: edge('bottom')};
+};
+/** 宛名の欄（A〜E）の字を書ける幅（pt。estimateDoc.ts と同じ出し方） */
+const NAME_W = (() => {
+  const lay = sheetLayout(sheetOf(template()));
+  return ([1, 2, 3, 4, 5].reduce((n, c) => n + lay.colW(c), 0) * 72) / 96 - 4;
+})();
+
+test('長い宛名の決まり（ユーザーの指示「変な区切りで2行にしたりとか絶対しない」2026-12-08）：入るなら1行。2行は、渡された改行・空白・法人名のあと・施設の種類の語の前 だけ', () => {
+  const lines = (name: string) => nameLines(name, '御中', NAME_W).lines;
+  // 1行に入る名前は1行（字は大きいまま。長めなら縮めて1行）
+  assert.deepEqual(nameLines('見本園', '御中', NAME_W), {lines: ['　見本園　御中'], pt: NAME_PT});
+  assert.deepEqual(lines('特別養護老人ホーム見本鳳寿園'), ['　特別養護老人ホーム見本鳳寿園　御中']);
+  // 2つの欄（1行目・2行目）に分けて入れた名前も、1行に入るなら1行（間は全角のすき間）
+  assert.deepEqual(lines('特別養護老人ホーム\n見本鳳寿園'), ['　特別養護老人ホーム　見本鳳寿園　御中']);
+  // 法人名＋施設名：法人名のあと（＝施設の種類の語の前）で2行。敬称は2行目の終わり
+  assert.deepEqual(nameLines('社会福祉法人見本福祉会特別養護老人ホーム見本園', '御中', NAME_W), {lines: ['　社会福祉法人見本福祉会', '　特別養護老人ホーム見本園　御中'], pt: NAME_TWO_PT});
+  assert.deepEqual(lines('医療法人社団見本会介護老人保健施設見本の里'), ['　医療法人社団見本会', '　介護老人保健施設見本の里　御中']);
+  assert.deepEqual(lines('見本市立特別養護老人ホーム見本荘デイサービスセンター'), ['　見本市立特別養護老人ホーム見本荘', '　デイサービスセンター　御中']);
+  // 名前の後ろに付く語（病院・クリニック）の前では分けない（「…附属見本／クリニック…」にしない）。法人名のあとで分ける
+  assert.deepEqual(lines('医療法人見本会見本記念病院附属見本クリニック在宅医療部'), ['　医療法人見本会', '　見本記念病院附属見本クリニック在宅医療部　御中']);
+  // 会社：支社・営業所のあと、後株の会社名のあと。頭の「株式会社」のあとでは分けない
+  assert.deepEqual(lines('株式会社見本コーポレーション九州支社福岡営業所購買課'), ['　株式会社見本コーポレーション九州支社', '　福岡営業所購買課　御中']);
+  assert.deepEqual(lines('見本商事株式会社見本ロジスティクスセンター物流管理グループ'), ['　見本商事株式会社', '　見本ロジスティクスセンター物流管理グループ　御中']);
+  // アプリが渡した改行（宛先の1行目・2行目）・名前の中の空白は、そこで分ける（ほかの所では分けない）
+  assert.deepEqual(lines('社会福祉法人見本会特別養護老人ホーム\n見本園デイサービスセンター'), ['　社会福祉法人見本会特別養護老人ホーム', '　見本園デイサービスセンター　御中']);
+  assert.deepEqual(lines('社会福祉法人見本福祉会　特別養護老人ホーム見本園'), ['　社会福祉法人見本福祉会', '　特別養護老人ホーム見本園　御中']);
+  // 分けてよい所のない長い名前は、語の途中で分けずに1行のまま（縮めて入れる）
+  assert.deepEqual(lines('グループホーム見本の家見本二番館見本三番館別館'), ['　グループホーム見本の家見本二番館見本三番館別館　御中']);
+  // 2行は同じ大きさ（長いほうの行に合わせて2行いっしょに小さく）。敬称だけの行は作らない
+  const long = nameLines('医療法人見本会見本記念病院附属見本クリニック在宅医療部', '御中', NAME_W);
+  assert.ok(long.pt < NAME_TWO_PT && long.pt >= 8);
+  for (const n of ['社会福祉法人見本福祉会特別養護老人ホーム見本園', '見本商事株式会社見本ロジスティクスセンター物流管理グループ']) assert.ok(!/^[\s　]*御中$/.test(lines(n).at(-1) ?? ''));
+});
+
+test('長い宛名の Excel：2行は6行目・7行目に1行ずつ（折り返しにしない・同じ字の大きさ・下線は2行目の下・行の高さは原本のまま）', () => {
+  const tpl = sheetOf(template());
+  const f = fill(doc({name: '社会福祉法人見本福祉会特別養護老人ホーム見本園'}));
+  const xml = sheetOf(f);
+  assert.equal(readCell(f, SH, 'A6'), '　社会福祉法人見本福祉会');
+  assert.equal(readCell(f, SH, 'A7'), '　特別養護老人ホーム見本園　御中');
+  assert.ok(!xml.includes('<mergeCell ref="A6:E7"/>'));
+  assert.ok(xml.includes('<mergeCell ref="A6:E6"/>') && xml.includes('<mergeCell ref="A7:E7"/>'));
+  assert.equal(Number(/<mergeCells count="(\d+)">/.exec(xml)?.[1]), [...xml.matchAll(/<mergeCell ref=/g)].length);
+  const [a, b] = ['A6', 'A7'].map((r) => cellStyle(f, xml, r));
+  assert.deepEqual([a.size, b.size, a.wrap, b.wrap, a.shrink, b.shrink, a.vertical, b.vertical], [NAME_TWO_PT, NAME_TWO_PT, false, false, true, true, 'center', 'center']);
+  assert.equal(a.font, b.font);
+  assert.equal(edges(f, xml, 'A7').bottom, 'thin');
+  assert.equal(edges(f, xml, 'A6').bottom, '');
+  for (const r of [6, 7]) assert.equal(attrOf(rowTag(xml, r), 'ht'), attrOf(rowTag(tpl, r), 'ht'));
+  // 1行の宛名は原本の結合（A6:E7）のまま
+  const one = sheetOf(fill(doc()));
+  assert.ok(one.includes('<mergeCell ref="A6:E7"/>') && !one.includes('<mergeCell ref="A6:E6"/>'));
+  assert.equal(cellStyle(fill(doc()), one, 'A6').size, NAME_PT);
+});
+
+test('2ページ目（ユーザーの指示 2026-12-08）：題は1枚目と同じ大きさ・宛名なし・空の行は書いた行の下に3行だけ・行の高さと列の幅は1枚目と同じ・見出しの上に線', () => {
+  const tpl = sheetOf(template());
+  const d = doc({name: '特別養護老人ホーム見本園', items: many(23)}); // 1行の品が 20＋3
+  const f = fill(d);
+  const xml = sheetOf(f);
+  const {top, head, rows} = contBlock(2);
+  // 題は1枚目と同じ字の大きさ・同じ行の高さ
+  assert.equal(cellStyle(f, xml, `D${top}`).size, TITLE_PT);
+  assert.equal(cellStyle(f, xml, 'D1').size, TITLE_PT);
+  for (const k of [0, 1, 2, 3, 4]) assert.equal(attrOf(rowTag(xml, top + k), 'ht'), attrOf(rowTag(tpl, 1 + k), 'ht'), `${top + k}行目の高さ`);
+  // 宛名は1枚目だけ（2枚目は、見積日の下に原本の7行目と同じ高さの空の1行）
+  assert.equal(readCell(f, SH, 'A6'), '　特別養護老人ホーム見本園　御中');
+  assert.ok(!xml.slice(xml.indexOf(`<row r="${top}"`)).includes('見本園'));
+  assert.equal(attrOf(rowTag(xml, top + 5), 'ht'), attrOf(rowTag(tpl, 7), 'ht'));
+  assert.ok(!xml.includes(`<mergeCell ref="A${top + 5}:E${top + 6}"/>`));
+  // 見出しの行：1枚目と同じ高さ・同じ字。上下はまん中。上の線は A〜K の全部に太い線（1枚目は上の合計の欄の線があるので、2枚目は自分で引く）
+  assert.equal(attrOf(rowTag(xml, head), 'ht'), attrOf(rowTag(tpl, 22), 'ht'));
+  for (const c of ['A', 'F', 'G', 'H', 'I', 'J', 'K']) {
+    assert.equal(readCell(f, SH, `${c}${head}`), readCell(f, SH, `${c}22`));
+    assert.equal(cellStyle(f, xml, `${c}${head}`).vertical, 'center');
+    assert.equal(cellStyle(f, xml, `${c}22`).vertical, 'center');
+    assert.equal(cellStyle(f, xml, `${c}${head}`).size, cellStyle(f, xml, `${c}22`).size);
+  }
+  for (const c of 'ABCDEFGHIJK') assert.equal(edges(f, xml, `${c}${head}`).top, 'medium', `${c}${head} の上の線`);
+  // 明細の行：書いた3行＋空の3行だけ見せる。残りは隠す（いちばん下の行は表の下の太い線のために見せる）。高さは1枚目の明細の行と同じ
+  const shown = rows.filter((r) => !hiddenRow(xml, r));
+  assert.deepEqual(shown, [...rows.slice(0, 3 + CONT_SPARE_ROWS - 1), rows.at(-1)]);
+  assert.equal(shown.length, 3 + CONT_SPARE_ROWS);
+  for (const r of rows) assert.equal(attrOf(rowTag(xml, r), 'ht'), attrOf(rowTag(tpl, 23), 'ht'), `${r}行目の高さ`);
+  for (const c of 'FGHIJK') assert.equal(edges(f, xml, `${c}${rows.at(-1)}`).bottom, 'medium');
+  // 列の幅は原本のまま（1枚目も2枚目も同じ列）。1枚目の行は隠さない
+  assert.equal(/<cols>[\s\S]*?<\/cols>/.exec(xml)?.[0], /<cols>[\s\S]*?<\/cols>/.exec(tpl)?.[0]);
+  for (let r = 1; r <= 62; r++) assert.equal(hiddenRow(xml, r), hiddenRow(tpl, r), `${r}行目`);
+  // 2枚目がいっぱいのときは隠さない。3枚のときは、まん中のページは隠さず、最後のページだけ
+  const full = sheetOf(fill(doc({items: many(20 + 41)})));
+  assert.ok(rows.every((r) => !hiddenRow(full, r)));
+  const three = sheetOf(fill(doc({items: many(20 + 41 + 2)})));
+  assert.ok(rows.every((r) => !hiddenRow(three, r)));
+  const r3 = contBlock(3).rows;
+  assert.deepEqual(r3.filter((r) => !hiddenRow(three, r)), [...r3.slice(0, 2 + CONT_SPARE_ROWS - 1), r3.at(-1)]);
 });

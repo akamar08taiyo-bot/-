@@ -206,21 +206,56 @@ export const NAME_PT = 20;
 
 /** 宛名を1行で書くときの字の大きさの下限（pt）。これより小さくしないと入らない長い宛名は2行にする */
 export const NAME_MIN_PT = 12;
-/** 宛名を2行で書くときの字の大きさ（pt。6行目・7行目の高さ 15pt に1行ずつ入る大きさ） */
+/** 宛名を2行で書くときの字の大きさ（pt。6行目・7行目の高さ 15pt に1行ずつ入る大きさ）。長い行があるときは2行とも同じ大きさで小さくする（下限 NAME_TWO_MIN_PT） */
 export const NAME_TWO_PT = 12;
+export const NAME_TWO_MIN_PT = 8;
 /** 宛名の欄（A〜E の5列）の字を書ける幅（pt）の、字の幅の見積もりにかける余裕（字体の置きかわる端末でも1行に入るように） */
 const NAME_FIT = 0.95;
+/** 法人の種類の語（宛名の頭。この語のあとの「…会」「…団」までが法人名） */
+const NAME_HOUJIN = [
+  '地方独立行政法人', '特定非営利活動法人', '独立行政法人', '社会福祉法人', '社会医療法人', '特定医療法人', '医療法人社団', '医療法人財団', '医療法人',
+  '一般社団法人', '一般財団法人', '公益社団法人', '公益財団法人', 'NPO法人', 'ＮＰＯ法人', '学校法人', '宗教法人',
+];
 /**
- * 宛名を2行に分けてよい所（この語の前）。法人名と施設名の境目・施設の種類の語の前だけで分け、語の途中では分けない。
- * 長い語から先に調べる（「特別養護老人ホーム」の中の「養護老人ホーム」「老人ホーム」では分けない）
+ * 施設の種類の語のうち、名前の前に付くもの（「特別養護老人ホーム○○園」）。この語の前で分けてよい（前が法人名・会社名・ほかの施設名で終わっているときだけ）。
+ * 名前の後ろに付く語（「○○病院」「○○クリニック」「○○薬局」）は入れない（「○○」と「クリニック」の間で分けてしまうので）。
+ * 長い語から先に調べる（「特別養護老人ホーム」の中の「養護老人ホーム」では分けない）
  */
-const NAME_BREAK_WORDS = [
+const NAME_FACILITY = [
   '介護付き有料老人ホーム', '介護付有料老人ホーム', '住宅型有料老人ホーム', 'サービス付き高齢者向け住宅', '地域密着型特別養護老人ホーム', '特別養護老人ホーム', '介護老人保健施設', '介護老人福祉施設',
-  '養護老人ホーム', '軽費老人ホーム', '有料老人ホーム', '老人保健施設', '介護医療院', 'グループホーム', 'ケアハウス', '小規模多機能型居宅介護', '小規模多機能ホーム', '看護小規模多機能型居宅介護',
-  'デイサービスセンター', 'デイケアセンター', 'デイサービス', 'デイケア', 'ショートステイ', '通所リハビリテーション', '通所介護', '訪問看護ステーション', '訪問介護事業所', 'ヘルパーステーション',
-  '居宅介護支援事業所', '居宅介護支援センター', 'ケアプランセンター', '地域包括支援センター', '在宅介護支援センター', '障害者支援施設', '障がい者支援施設', '障害福祉サービス事業所', '就労継続支援',
-  '総合病院', 'リハビリテーション病院', '病院', 'クリニック', '診療所', '医院', '薬局', '保育園', '保育所', 'こども園', '幼稚園',
+  '養護老人ホーム', '軽費老人ホーム', '有料老人ホーム', '老人保健施設', '介護医療院', 'グループホーム', 'ケアハウス', '看護小規模多機能型居宅介護', '小規模多機能型居宅介護', '小規模多機能ホーム',
+  'デイサービスセンター', 'デイケアセンター', 'デイサービス', 'デイケア', 'ショートステイ', '通所リハビリテーション', '訪問看護ステーション', 'ヘルパーステーション',
+  '居宅介護支援事業所', '居宅介護支援センター', 'ケアプランセンター', '地域包括支援センター', '在宅介護支援センター', '障害者支援施設', '障がい者支援施設', '障害福祉サービス事業所',
 ].sort((a, b) => b.length - a.length);
+/** 会社の中の大きな区切りの語（この語のあとで分けてよい。「…九州支社／福岡営業所…」「…福岡営業所／購買課」） */
+const NAME_UNIT_END = ['事業本部', '事業部', '営業所', '支社', '支店', '本社', '本店', '本部'];
+/** 会社の種類の語（名前のあとに付いているとき＝後株 は、この語のあとで分けてよい。「見本商事株式会社／見本センター…」。頭に付いているときは分けない） */
+const NAME_COMPANY = ['株式会社', '有限会社', '合同会社', '合資会社', '合名会社'];
+/** 施設の種類の語の前で分けてよい、前の部分の終わり方（法人名・会社名・自治体名） */
+const NAME_UNIT_TAIL = /(?:会|団|法人|株式会社|有限会社|合同会社|組合|公社|[都道府県市区町村]|[都道府県市区町村]立)$/;
+
+/** 1つの名前（空白なし）の、2行に分けてよい所（前から何字目のあとか）。語の途中は入れない */
+function nameCuts(text: string): number[] {
+  const cuts = new Set<number>();
+  // 法人名の終わり（「社会福祉法人○○会」のあと）
+  const h = NAME_HOUJIN.find((w) => text.startsWith(w));
+  if (h) {
+    const at = [...text].findIndex((ch, i) => i > h.length && (ch === '会' || ch === '団'));
+    if (at > 0 && at + 1 < text.length) cuts.add(at + 1);
+  }
+  // 会社名のあと（後株）・会社の中の大きな区切りのあと
+  for (const w of [...NAME_COMPANY, ...NAME_UNIT_END]) for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) if (at > 0 && at + w.length < text.length) cuts.add(at + w.length);
+  // 施設の種類の語の前（前が法人名・会社名・ほかの施設名で終わっているときだけ）
+  const taken: [number, number][] = []; // 見つけた語の範囲（中にある短い語では分けない）
+  for (const w of NAME_FACILITY)
+    for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) if (!taken.some(([a, b]) => at >= a && at < b)) taken.push([at, at + w.length]);
+  for (const [at] of taken) {
+    if (at === 0) continue;
+    const before = text.slice(0, at);
+    if (NAME_UNIT_TAIL.test(before) || cuts.has(at) || taken.some(([, b]) => b <= at)) cuts.add(at);
+  }
+  return [...cuts].sort((a, b) => a - b);
+}
 
 /** 字の幅の見積もり（全角＝1、半角＝0.6。字の大きさの何倍か） */
 const nameEm = (text: string) => [...text].reduce((n, ch) => n + (/[\u0020-\u007e\uff61-\uff9f]/.test(ch) ? 0.6 : 1), 0);
@@ -228,11 +263,13 @@ const nameEm = (text: string) => [...text].reduce((n, ch) => n + (/[\u0020-\u007
 /**
  * 宛名の行（ユーザーの指示「施設名が長くなった場合・2行になった場合に、変な区切りで2行にしたりは絶対しない。施設名が長くなった場合のルールにする」2026-12-08）。決まり：
  * 1. 1行に入るなら1行（字は NAME_PT。入らなければ NAME_MIN_PT まで小さくして1行）。
- * 2. それでも入らない長い宛名は2行。分ける所は、(a) アプリが渡した行の区切り（宛先の1行目・2行目＝改行）、(b) 名前の中の空白、(c) 施設の種類の語（NAME_BREAK_WORDS）の前 だけ。
+ * 2. それでも入らない長い宛名は2行。分ける所は、(a) アプリが渡した行の区切り（宛先の1行目・2行目＝改行）、(b) 名前の中の空白、
+ *    (c) 法人名のあと・会社の支社などのあと・名前の前に付く施設の種類の語の前（nameCuts） だけ。(a) があれば (a)、なければ (b)、なければ (c)。
  *    2行の長さがいちばん近くなる所で分ける。語の途中では分けない（分けてよい所がなければ、1行のまま字を小さくする）。
  * 3. 敬称（御中・様）は最後の行の終わり。敬称だけの行は作らない。
  * 4. どの行も折り返さない（Excel でも「縮小して全体を表示」で、1行は1行のまま小さくなる）。
- * widthPt は宛名の欄の幅（pt）。答えは行（頭に全角のすき間）と、2行のときの字の大きさ
+ * 5. 2行のときは2行とも同じ大きさ（NAME_TWO_PT。長いほうの行が入らなければ、2行いっしょに小さくする）。
+ * widthPt は宛名の欄の幅（pt）。答えは行（頭に全角のすき間）と、字の大きさ（1行なら NAME_PT、2行ならその大きさ）
  */
 export function nameLines(name: string, honorific: string, widthPt: number): {lines: string[]; pt: number} {
   const parts = name.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
@@ -245,20 +282,14 @@ export function nameLines(name: string, honorific: string, widthPt: number): {li
   else {
     const text = parts[0];
     for (const m of text.matchAll(/[\s　]+/g)) if (m.index > 0 && m.index + m[0].length < text.length) cuts.push([text.slice(0, m.index), text.slice(m.index + m[0].length)]);
-    if (!cuts.length) {
-      const taken: [number, number][] = []; // 見つけた語の範囲（中にある短い語では分けない）
-      for (const w of NAME_BREAK_WORDS)
-        for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) {
-          if (taken.some(([a, b]) => at >= a && at < b)) continue;
-          taken.push([at, at + w.length]);
-          if (at > 0) cuts.push([text.slice(0, at), text.slice(at)]);
-        }
-    }
+    if (!cuts.length) for (const at of nameCuts(text)) cuts.push([text.slice(0, at), text.slice(at)]);
   }
   if (!cuts.length) return {lines: [one], pt: NAME_PT};
   const size = ([a, b]: [string, string]) => Math.max(nameEm(`　${a}`), nameEm(`　${b}　${honorific}`));
-  const [a, b] = cuts.reduce((best, c) => (size(c) < size(best) ? c : best));
-  return {lines: [`　${a}`, `　${b}　${honorific}`], pt: NAME_TWO_PT};
+  const best = cuts.reduce((x, c) => (size(c) < size(x) ? c : x));
+  // 2行とも同じ大きさ（長いほうの行が入る大きさ。0.5pt きざみ）
+  const pt = Math.max(NAME_TWO_MIN_PT, Math.min(NAME_TWO_PT, Math.floor(((widthPt * NAME_FIT) / size(best)) * 2) / 2));
+  return {lines: [`　${best[0]}`, `　${best[1]}　${honorific}`], pt};
 }
 
 /** 見積書の明細の割り付け */
