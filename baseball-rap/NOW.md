@@ -27,7 +27,8 @@
 - [ ] **自宅PCの接続待ち**(依頼者の操作)。つながったら下の「画像の作り方」へ。12-09 に2回見たが、まだ一覧に出ていない
 - [ ] 見本(基準の絵+3人ぶん)→ 依頼者に絵柄と似せ方を見てもらう → 残りを量産 → 目視検品
 - [ ] 本番の絵で動画を書き出す → 別担当の目視検品 → 依頼者に見せる
-- [ ] 曲の音声ファイル(Sunoのダウンロードクレジット。残り5。**依頼者に聞いてから**。または依頼者がダウンロード)
+- [x] 曲の音声ファイル: 12-09 に依頼者の了解を受けて、テイクDの mp3 を取った(ダウンロードクレジット1使用。**残り4**)。置き場所 `baseball-rap/out/005/005_takeD.mp3`(Gitに入れない。**このリポジトリは公開設定**なので、曲を入れると公開される)。同じファイルを依頼者に渡してある。消えていたら、取り直さずに依頼者からもらう
+- [x] 音つきの試作(仮の絵)を書き出して依頼者に送った(12-09)。`baseball-rap/out/005/005_shisaku_oto_tsuki.mp4`。音は0.3秒で歌い出し、100.58秒で切れて無音0.5秒、を音量の数字で確認
 - [x] 概要欄をショート用に書き直し(打順の一覧と呼びかけを外した)。表紙は作らない(ショートのサムネは動画の中のコマから選ぶ)
 - [x] スキル3つ(dasen-kaigi / dasen-rap / dasen-real)・README・000の議事録(1b)を新方針に直した
 - [x] 数字の再確認(12-09): 近藤「最高出塁率 5度」=合っている(2026年に5度目)、宮西「424ホールド・908登板」=合っている。NPB公式ページの検索結果の要約で確認(`episode.json` の `fact_recheck`)。公開前に、依頼者か別の方法でページ本文を1回見る
@@ -67,6 +68,7 @@ python3 render_shorts.py --episode-dir $E [--audio 曲.mp3] --out <出力先の�
 SP=<一時フォルダ>; cp -r $E $SP/ep                                   # 本番のフォルダでやらない
 python3 sprite.py mock $SP/ep && python3 gen_images.py gen $SP/ep --plan sprites.json --engine mock --from $SP/ep/sprites_mock
 python3 render_shorts.py --episode-dir $SP/ep --out $SP/full --crf 22 --jobs 4 --allow-pending   # 約75秒でできた
+# 音つき: --audio baseball-rap/out/005/005_takeD.mp3 を足す(軽い版は --height 1280 --crf 24)
 ```
 
 試験用の仮の絵: `python3 sprite.py mock <コピーしたフォルダ>` → `gen_images.py gen <同> --plan sprites.json --engine mock --from <同>/sprites_mock`
@@ -94,6 +96,7 @@ python3 render_chara.py --episode $E/episode.json --lyrics $E/lyrics.txt \
 - 試作(仮の絵・音なし)を見ての感想(画面の流れ、演出)
 - 曲(テイクD)を聴いてもらう: https://suno.com/song/45b54411-9780-47b4-9372-e57bf5ee420f (動画では100.58秒で切る)
 
-- Suno のダウンロードクレジット(残り5)を使うかどうか
+- Suno のダウンロードクレジット(残り4)を、これ以上使うかどうか(使う前に必ず聞く)
+- 音つきの試作を聴いての感想(名前の読み、終わり方)
 - 001・002 の曲を新しい構成で作り直すかどうか
 - YouTube の下書きの差し替えと公開
