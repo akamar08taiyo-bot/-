@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {estimateTotals, jobTotals} from '../../src/sasaoka/calc.ts';
-import {formLines, offEstimate, photoNumbers, sheetNewLine} from '../../src/sasaoka/estimateForms.ts';
+import {formLines, NO_SHINSEI, offEstimate, photoNumbers, sheetNewLine} from '../../src/sasaoka/estimateForms.ts';
 import {placeFromDims, withBrackets} from '../../src/sasaoka/cutLink.ts';
 import {laborRow, manualRow, materialRow, newPlace, setLaborCount} from '../../src/sasaoka/rows.ts';
 import {
   applySheet,
   bindShinseiPlace,
   blankEstimate,
+  blankShinseiForm,
   clearedSheet,
   deleteLine,
   describeKey,
@@ -678,6 +679,30 @@ test('工事見積書の白紙に戻す：明細・諸経費を消す。お客�
   assert.deepEqual(blank.places.map((p) => [p.name, p.rows.length, offEstimate(p)]), [['玄関', 0, true]]);
   assert.equal(estimateTotals(blank, S).all.total, 0);
   assert.equal(blankEstimate(job).places.length, 0); // 名前も申請書の内容もない箇所は消す
+});
+
+test('住宅改修申請書の白紙に戻す：申請書に書いた中身（寸法・写真・日付・改修費用・平面図の枠の図）を消す。お客様の情報と見積書の明細は残す', () => {
+  // ユーザーの指示「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」（2026-12-09）
+  const {job} = type({...emptyJob(), customer: '見本の方', staff: '久保', address: '福岡県行橋市中央1丁目', insurer: 'yukuhashi'}, [['new:text', '木の手すり 35φ 4m', rail]]);
+  const est = {...job.places[0], name: '玄関', dims: {l: '800', h: '750'}, plateLength: '900', shinseiText: '見本の文', photos: {before: 'ph-1'}, photoDates: {before: '2026-12-01'}, photoNote: '見本'};
+  const onlyShinsei: Place = {...newPlace('浴室', []), estimateOff: true, dims: {l: '600'}, photos: {before: 'ph-2'}};
+  const full: Job = {
+    ...job,
+    places: [est, onlyShinsei],
+    shinsei: {...NO_SHINSEI, kana: 'ミホンノカタ', care: '要支援1', burden: '1', start: '2026-12-10', end: '2026-12-20', cost: 100000},
+    planPhoto: 'ph-plan',
+    planMarks: [],
+    riyu: {body: '見本の身体状況'} as unknown as Job['riyu'],
+    imported: [{kind: 'shinsei', file: '見本.xlsx', hash: 'h1', total: null, tax: null, rows: false, at: 1}, {kind: 'estimate', file: '見本2.xlsx', hash: 'h2', total: null, tax: null, rows: true, at: 1}],
+  };
+  const blank = blankShinseiForm(full);
+  assert.deepEqual([blank.customer, blank.address, blank.staff, blank.insurer, blank.shinsei?.kana, blank.shinsei?.care, blank.shinsei?.burden], ['見本の方', '福岡県行橋市中央1丁目', '久保', 'yukuhashi', 'ミホンノカタ', '要支援1', '1']);
+  assert.deepEqual([blank.shinsei?.start, blank.shinsei?.end, blank.shinsei?.cost], ['', '', null]);
+  assert.deepEqual(blank.places.map((p) => [p.name, p.rows.length, p.dims, p.photos, p.plateLength, p.shinseiText, p.photoNote]), [['玄関', est.rows.length, undefined, undefined, undefined, undefined, undefined]]);
+  assert.equal(estimateTotals(blank, S).all.total, estimateTotals(full, S).all.total); // 見積書の明細はそのまま
+  assert.equal('planPhoto' in blank || 'planMarks' in blank, false);
+  assert.equal(blank.riyu?.body, '見本の身体状況'); // 理由書は残す
+  assert.deepEqual(blank.imported?.map((d) => d.kind), ['estimate']); // 申請書の目印だけ外す（同じ申請書をもう一度取り込める）
 });
 
 // ユーザーの指摘「施工費を入力したら、勝手に②になってしまった」（2026-10-25）：①廊下の部材（手すり・ベースプレート・ブラケット）のあとに入れる施工費は、

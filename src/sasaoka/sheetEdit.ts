@@ -891,6 +891,27 @@ export function blankEstimate(job: Job): Job {
   return {...job, places, overhead: null, overheadTarget: null, order: null};
 }
 
+/**
+ * 住宅改修申請書の「白紙に戻す」（ユーザーの指示「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」2026-12-09）：申請書に書いた中身を消す
+ * ＝改修の箇所の寸法・ベースプレート・そのほかの文・写真（撮影日・向き・書き込み・並べた写真）、着工予定日・完了予定日、手で入れた改修費用、
+ * 申請書の平面図の枠に入れた図とその書き込み。見積書に出ていない申請書だけの箇所は消す（見積書の箇所は名前・明細ごと残る）。
+ * お客様の情報（氏名・フリガナ・番号・生年月日・性別・住所・電話・要介護・認定期間・負担割合・所有者・残額など）と見積書の明細はそのまま
+ * （工事見積書・特定福祉用具の「白紙に戻す」と同じ考え方）。平面図のタブの図（madori）・理由書も残す。
+ * 前に取り込んだ申請書の目印も外す（消したあと、同じ申請書をもう一度取り込めるように）
+ */
+export function blankShinseiForm(job: Job): Job {
+  const places = job.places
+    .filter((p) => !offEstimate(p))
+    .map(({dims: _d, plateLength: _pl, shinseiText: _t, shinseiLine: _l, photos: _p, photoDates: _pd, photoEdits: _pe, photoNote: _pn, photoMarks: _pm, photoTiles: _ptl, ...p}) => p);
+  const {planPhoto: _plan, planMarks: _marks, planOff: _off, ...rest} = job;
+  return {
+    ...rest,
+    places,
+    shinsei: {...NO_SHINSEI, ...job.shinsei, start: '', end: '', cost: null},
+    imported: job.imported?.filter((d) => d.kind !== 'shinsei'),
+  };
+}
+
 /** 申請書に出すもののある箇所（改修場所の名前か、申請書のタブで入れた内容がある） */
 const keepsShinsei = (p: Place) => !!p.name.trim() || hasShinseiData(p);
 

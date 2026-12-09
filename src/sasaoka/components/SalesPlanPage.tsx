@@ -36,6 +36,7 @@ export function SalesPlanPage({
   setMonth,
   onOpenJob,
   onPrint,
+  lead,
 }: {
   data: AppData;
   update: Update;
@@ -43,6 +44,7 @@ export function SalesPlanPage({
   setMonth: (m: string) => void;
   onOpenJob: (id: string, view: 'estimate' | 'hanbai' | 'shinsei') => void;
   onPrint: (r: PrintRequest) => void;
+  lead?: ReactNode; // 上の段の初めに置くボタン（メインの画面として出すときの ← 戻る・＋ 新規作成・取り込む）
 }) {
   const toast = useToast();
   const [tokutei, setTokutei] = useState(readStored);
@@ -163,6 +165,7 @@ export function SalesPlanPage({
       {/* 上の段：月・次月に回す（左）／印刷・受注残（まん中。ユーザーの指示「位置を少し中央にずらす」2026-10-28。前は右の端）。工務店請求書の上の段と同じ grid */}
       <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[minmax(max-content,1fr)_auto_1fr] lg:gap-x-6">
         <div className="flex flex-wrap items-center gap-2">
+          {lead}
           <div className="flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-1 shadow-sm">
             <button type="button" className="rounded-md px-3 py-1.5 text-lg font-bold text-slate-600 hover:bg-slate-100" onClick={() => setMonth(addMonths(month, -1))} aria-label="前の月">
               ◀
@@ -192,7 +195,7 @@ export function SalesPlanPage({
             target="_blank"
             rel="noreferrer"
             title="受注残・進捗管理を開きます。お知らせの「転記」を押すと、新規案件登録にお客様名・居宅名・金額が入ります"
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-[#3f5f8a] bg-[#4d6f9e] px-6 py-2.5 text-lg font-bold text-white shadow-sm hover:bg-[#3f5f8a]"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-[#1b47b8] bg-[#2259d8] px-6 py-2.5 text-lg font-bold text-white shadow-sm hover:bg-[#1b47b8]"
           >
             📋 受注残に転記する
           </a>
@@ -229,13 +232,16 @@ export function SalesPlanPage({
  */
 type Tone = 'jutaku' | 'tokutei' | 'all';
 const TONES: Record<Tone, {card: string; badge: string; head: string; title: string}> = {
-  // 色みはそのままで、少し落ち着いた色（ユーザーの指示「全体的な色はいいが、少し落ち着いた色にする」2026-12-09。前は orange-500・sky-600・teal-700 のあざやかな色）
-  jutaku: {card: 'border-[#e5cdb8] border-l-8 border-l-[#c07a45] bg-[#fbf7f2]', badge: 'bg-[#c07a45] text-white', head: 'bg-[#fbf7f2] border-[#ecdccb]', title: 'text-[#87502a]'},
-  tokutei: {card: 'border-[#c3d3e0] border-l-8 border-l-[#4f7fa3] bg-[#f4f7fa]', badge: 'bg-[#4f7fa3] text-white', head: 'bg-[#f4f7fa] border-[#d5e0e9]', title: 'text-[#335770]'},
-  all: {card: 'border-[#bdd3cf] border-l-8 border-l-[#44796f] bg-white', badge: 'bg-[#44796f] text-white', head: 'bg-[#f3f8f7] border-slate-200', title: 'text-[#2d5a52]'},
+  // もとの色（orange-500・sky-600・teal-700）より、ほんの少しだけ暗い色（ユーザーの指示「全体的な色はいいが、少し落ち着いた色にする」→
+  // 「もう少しだけ色合いを明るくする」→「色合いはもともとの色よりもほんの少しだけ、暗くする程度」2026-12-09）。札の地・枠・字はもとのまま
+  jutaku: {card: 'border-orange-300 border-l-8 border-l-[#ec6a12] bg-orange-50/60', badge: 'bg-[#ec6a12] text-white', head: 'bg-orange-50 border-orange-200', title: 'text-orange-800'},
+  tokutei: {card: 'border-sky-300 border-l-8 border-l-[#0479b6] bg-sky-50/60', badge: 'bg-[#0479b6] text-white', head: 'bg-sky-50 border-sky-200', title: 'text-sky-800'},
+  all: {card: 'border-teal-300 border-l-8 border-l-[#0e6b64] bg-white', badge: 'bg-[#0e6b64] text-white', head: 'bg-teal-50 border-slate-200', title: 'text-[#115e59]'},
 };
 
-/** 仕入金額の欄（税抜・任意）と利益率。欄から離れる・Enter で入れる。空にすると消える */
+/**
+ * 仕入金額の欄（税込・任意。ユーザーの指示「仕入れ（税込）にする」2026-12-09。前は税抜）と利益率（税込の売上から）。欄から離れる・Enter で入れる。空にすると消える
+ */
 function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: number | undefined) => void}) {
   const shown = row.cost ? yen(row.cost) : '';
   const [text, setText] = useState(shown);
@@ -246,12 +252,12 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
     if (next !== row.cost) onCost(row, next);
     else setText(shown);
   };
-  const rate = profitRate(row.amount, row.cost);
+  const rate = profitRate(row.total, row.cost);
   return (
-    // iPad の横（1000px ほど）でもボタンが次の行に落ちないように、xl 未満は「仕入」「円」の字を出さず（欄に薄い字で「仕入」）、利益率は欄の下に小さく
+    // iPad の横（1000px ほど）でもボタンが次の行に落ちないように、xl 未満は「仕入（税込）」「円」の字を出さず（欄に薄い字で「仕入(税込)」）、利益率は欄の下に小さく
     <div className="flex flex-col items-end whitespace-nowrap text-sm xl:flex-row xl:items-center xl:gap-1.5">
       <label className="flex items-center gap-1 text-slate-600">
-        <span className="hidden xl:inline">仕入</span>
+        <span className="hidden xl:inline">仕入（税込）</span>
         <input
           type="text"
           inputMode="numeric"
@@ -261,15 +267,15 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
-          placeholder="仕入"
-          title="仕入金額（税抜・任意）。入れると利益率が出ます"
+          placeholder="仕入(税込)"
+          title="仕入金額（税込・任意）。入れると利益率が出ます"
           aria-label={`${row.name}の仕入金額`}
-          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-xs xl:h-8 xl:w-24"
+          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] xl:placeholder:text-xs xl:h-8 xl:w-24"
         />
         <span className="hidden xl:inline">円</span>
       </label>
       {rate !== null && (
-        <span className={`text-xs font-bold leading-tight tabular-nums xl:text-sm ${rate < 0 ? 'text-red-700' : 'text-slate-800'}`} title="利益率（税抜の売上から）" aria-label={`${row.name}の利益率`}>
+        <span className={`text-xs font-bold leading-tight tabular-nums xl:text-sm ${rate < 0 ? 'text-red-700' : 'text-slate-800'}`} title="利益率（税込の売上と税込の仕入から）" aria-label={`${row.name}の利益率`}>
           利益率 
           {rate.toFixed(1)}%
         </span>
@@ -358,7 +364,7 @@ function PlanList({
                     （ユーザーの指示「特福 みたいなアイコンのような漢字でわかるようにする」2026-12-09。前は「特定福祉用具あり」と長く書いていた） */}
                 {r.both && (
                   <span
-                    className={`ml-2 inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-xs font-bold leading-none text-white ${r.kind === 'jutaku' ? 'bg-[#4f7fa3]' : 'bg-[#c07a45]'}`}
+                    className={`ml-2 inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-xs font-bold leading-none text-white ${r.kind === 'jutaku' ? 'bg-[#0479b6]' : 'bg-[#ec6a12]'}`}
                     title={r.kind === 'jutaku' ? '特定福祉用具もあります' : '住宅改修もあります'}
                     aria-label={r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}
                   >

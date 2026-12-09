@@ -46,6 +46,7 @@ import {ShinseiPrint} from './ShinseiPrint.tsx';
 import {estimateDateOf} from '../print/docMeta.ts';
 import {CardFill} from '../components/CardReader.tsx';
 import {JobHeader, JobTitle} from './JobHeader.tsx';
+import {blankShinseiForm} from '../sheetEdit.ts';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 import {telWithHyphens} from '../tel.ts';
 import {DEMO} from '../demo/flag.ts';
@@ -372,7 +373,7 @@ export function ShinseiEditor({
   };
   // 申請書の印刷（ShinseiPrint.tsx。プレビューと同じページを A4 に）
   const [printing, setPrinting] = useState(false);
-  // 白紙に戻すは外した（ユーザーの指示「削除（白紙に戻すは不要）」2026-10-28。前は 2026-10-26 から上の段の右にあった）
+  // 白紙に戻すは 2026-10-28 にいったん外し（ユーザーの指示「削除（白紙に戻すは不要）」）、2026-12-09 に上の段の after に戻した（「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」）
 
   // Enter で次の欄へ（日本語の変換中は動かさない）
   const nextOnEnter = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -613,6 +614,18 @@ export function ShinseiEditor({
                 🛒 発注書を作成
               </Btn>
             )}
+            {/* 白紙に戻す（ユーザーの指示「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」2026-12-09。工事見積書のタブと同じく発注書を作成のすぐ右）：
+                申請書に書いた中身（箇所の寸法・写真・着工／完了予定日・改修費用・平面図の枠の図）を消す。お客様の情報と見積書の明細は残す（sheetEdit.ts の blankShinseiForm） */}
+            <Btn
+              color="white"
+              onClick={() => {
+                if (!confirm('申請書の改修の箇所の寸法・写真、着工予定日・完了予定日、改修費用、平面図の枠の図を消して、白紙に戻します。お客様の情報と見積書の明細は残ります。よろしいですか？')) return;
+                setJob((j) => blankShinseiForm(j));
+                toast('申請書を白紙に戻しました');
+              }}
+            >
+              白紙に戻す
+            </Btn>
             {setupUsed && <Btn color="white" onClick={() => setEditingSetup(true)}>{setupNeeded ? '共通情報を初回登録' : '共通情報を変更'}</Btn>}
           </>
         }

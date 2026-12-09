@@ -9,7 +9,7 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {navItem, openMore} from './more.mjs';
+import {navItem, openMore, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -130,7 +130,7 @@ await nav.getByRole('button', {name: /^☰ メニュー/}).waitFor();
 
 // ---------------- 上の帯：見積もり・申請書を作成する（様邸を開いていないとき）と ☰ メニュー（6つの画面）・大きさ・選んでいる画面・切り替えても動かない
 const menuNames = await nav.getByRole('menu', {name: 'メニュー', includeHidden: true}).getByRole('button', {includeHidden: true}).evaluateAll((els) => els.map((e) => e.textContent.trim().replace(/\d+$/, '')));
-assert.deepEqual(menuNames, ['📝 見積もり・申請書を作成する', '📈 売上見込みを確認する', '🧾 工務店請求書を確認する', '📦 部材・施工費マスタ', '⚙ 設定', '🗑 ゴミ箱']);
+assert.deepEqual(menuNames, ['📝 見積もり・申請書を作成する', '📈 売上見込みを確認する', '🧾 工務店請求書を確認する', '📦 部材・施工費マスタ', '⚙ 設定', '🗑 ゴミ箱', '📋 見積書の一覧（探す・請求書を作る）']);
 const homeTab = nav.getByRole('button', {name: '📝 見積もり・申請書を作成する'}).filter({visible: true});
 const homeBox = await homeTab.boundingBox();
 assert.ok(homeBox.height >= 48, `タブが小さい: ${JSON.stringify(homeBox)}`);
@@ -153,7 +153,7 @@ assert.equal(await inv.locator('tbody tr', {hasText: '見本'}).count(), 4);
 
 // ---------------- 一覧の行の「削除」→ ゴミ箱へ
 assert.match(await page.locator('main').innerText(), /全部で 4件/);
-await page.getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await oldList(page);
 const rows = page.locator('main tbody tr');
 const row = (name) => page.getByRole('row', {name: new RegExp(name)});
 await row('見本一様邸').waitFor();
@@ -172,7 +172,7 @@ assert.ok(look.font >= 16 && look.button >= 14 && look.gap >= 4, JSON.stringify(
 assert.equal((await row('見本一様邸').locator('td').first().innerText()).trim(), '住改');
 // 「← 戻る」で見積もりの入口（新規作成・一覧から作成）へ（ユーザーの指示「戻るボタンを設置。（新規作成と一覧のページ）」2026-10-27）
 await page.getByRole('button', {name: '← 戻る', exact: true}).click();
-await page.getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await oldList(page);
 await row('見本一様邸').waitFor();
 // 確かめでキャンセルしたら消さない
 answer = false;
@@ -328,7 +328,7 @@ await page.reload();
 await page.getByText('ゴミ箱は空です').waitFor();
 await (await tabBtn('📝 見積もり・申請書を作成する')).click();
 assert.match(await page.locator('main').innerText(), /全部で 2件/);
-await page.getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await oldList(page);
 await row('見本四様邸').waitFor();
 assert.deepEqual((await rows.allInnerTexts()).map((t) => /見本./.exec(t)?.[0]).sort(), ['見本二', '見本四']);
 log('読み直しても（ゴミ箱は空・一覧は2件）OK');
@@ -372,7 +372,7 @@ for (const name of ['🧾 工務店請求書を確認する', '📈 売上見込
   await noOverflow(sp, `スマホ ${name}`);
 }
 await sp.screenshot({path: path.join(outDir, 'trash-04-tabs-390.png'), clip: {x: 0, y: 0, width: 390, height: 300}});
-await sp.getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await oldList(sp);
 await noOverflow(sp, 'スマホ 一覧');
 await sp.screenshot({path: path.join(outDir, 'trash-05-list-390.png')});
 for (const n of ['見本二', '見本三']) {

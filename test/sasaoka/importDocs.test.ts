@@ -8,7 +8,7 @@ import {estimateTotals} from '../../src/sasaoka/calc.ts';
 import {DEFAULT_LABOR, defaultSettings} from '../../src/sasaoka/defaults.ts';
 import {NO_SHINSEI, offEstimate, photoNumbers} from '../../src/sasaoka/estimateForms.ts';
 import {estimateXlsx} from '../../src/sasaoka/estimateXlsx.ts';
-import {applyImport, cleanName, dateOf, importIntoJob, placeFromShinsei, planImport, readDoc, readEstimateToImport, replaceEstimate, surnameOf} from '../../src/sasaoka/importDocs.ts';
+import {applyImport, cleanName, dateOf, importIntoJob, placeFromShinsei, planImport, readDoc, readEstimateToImport, replaceEstimate, replaceRiyu, surnameOf} from '../../src/sasaoka/importDocs.ts';
 import type {ReadDoc} from '../../src/sasaoka/importDocs.ts';
 import {NO_RIYU, RIYU_MAP, riyuValues} from '../../src/sasaoka/riyu.ts';
 import {laborRow, manualRow, newPlace} from '../../src/sasaoka/rows.ts';
@@ -198,6 +198,33 @@ test('理由書を読むと、お客様・作成者・身体状況などの文',
   // 何も書いていない理由書は、原本の文字を読まない
   const empty = read(fillShinsei(tmpl('riyu'), RIYU_MAP, riyuValues(sample({customer: '見本 三郎', insuredNo: '', address: ''}), S, '2026-10-22')), 'e.xlsx');
   assert.deepEqual(empty.riyu, {});
+});
+
+test('理由書のタブの「理由書を取り込む」：ファイルに書いてある項目は上書き、ファイルで空の項目・お客様の情報は今のまま', () => {
+  // ユーザーの指示「理由書を取り込むボタンも設置する」（2026-12-09）
+  const fileJob = sample({
+    shinsei: {...NO_SHINSEI, reasonOffice: '見本居宅介護支援事業所', reasonName: '見本 次郎'},
+    riyu: {...NO_RIYU, body: '右片麻痺がある。', madeDate: '2026-10-20', acts: {...NO_RIYU.acts, toilet: {...NO_RIYU.acts.toilet, trouble: '便器からの立ち上がりが難しい。'}}},
+  });
+  const d = read(fillShinsei(tmpl('riyu'), RIYU_MAP, riyuValues(fileJob, S, '2026-10-22')), 'r.xlsx');
+  const now: Job = {
+    ...sample({customer: '見本 花子', address: '福岡県行橋市見本町1-1'}),
+    shinsei: {...NO_SHINSEI, kana: 'ミホン　ハナコ', reasonOffice: '前の事業所', reasonName: '前の人'},
+    riyu: {
+      ...NO_RIYU,
+      body: '前の身体状況',
+      care: '前の介護状況',
+      housing: '持ち家',
+      acts: {...NO_RIYU.acts, toilet: {...NO_RIYU.acts.toilet, trouble: '前の困難', items: [1]}, bath: {...NO_RIYU.acts.bath, trouble: '前の浴室'}},
+    },
+    imported: [{kind: 'riyu', file: 'r.xlsx', hash: d.hash, total: null, tax: null, rows: false, at: 1}],
+  };
+  const out = replaceRiyu(now, d, S, 9);
+  assert.deepEqual([out.riyu?.body, out.riyu?.madeDate, out.riyu?.acts.toilet.trouble], ['右片麻痺がある。', '2026-10-20', '便器からの立ち上がりが難しい。']); // 上書き
+  assert.deepEqual([out.riyu?.care, out.riyu?.housing, out.riyu?.acts.bath.trouble, out.riyu?.acts.toilet.items], ['前の介護状況', '持ち家', '前の浴室', [1]]); // ファイルで空の項目は今のまま
+  assert.deepEqual([out.shinsei?.reasonOffice, out.shinsei?.reasonName], ['見本居宅介護支援事業所', '見本 次郎']); // 作成者はファイルの人
+  assert.deepEqual([out.customer, out.address, out.shinsei?.kana], ['見本 花子', '福岡県行橋市見本町1-1', 'ミホン　ハナコ']); // お客様の情報は今のまま
+  assert.equal(out.imported?.filter((x) => x.hash === d.hash).length, 1); // 同じファイルの目印は1つ
 });
 
 test('名字でまとめる：同じ名字は1つの様邸（名前がちがえば名字だけ）、同じ名字の様邸があればそこへ、同じファイルは2回入れない', () => {

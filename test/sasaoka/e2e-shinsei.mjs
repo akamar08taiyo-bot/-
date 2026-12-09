@@ -18,7 +18,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
 import {excelSave} from './e2eDocs.mjs';
-import {cellAt, moreItems, navItem} from './more.mjs';
+import {cellAt, moreItems, navItem, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 // 広域連合の写真貼付用紙（写真番号ごとに2枚。原本の並び）
@@ -1551,7 +1551,7 @@ assert.deepEqual(['I5', 'N11', 'N12'].map((r) => text(myTop, r)), ['見本 次�
 assert.match(myTop, /<c r="I23" s="\d+"><v>80000<\/v><\/c>/);
 assert.equal(text(onlyMy.sheets.get('住宅改修内訳明細書'), 'K14'), '①浴室　手すりの取り付け　L=600mm');
 await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
-await page.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await oldList(page);
 const listRow = page.getByRole('row', {name: /見本 次郎/});
 await listRow.waitFor();
 assert.doesNotMatch(await listRow.innerText(), /分に入れる/); // 見積書のない申請書は笹岡工務店の請求書に入れない
@@ -1579,9 +1579,9 @@ const centerButtons = await page.getByRole('group', {name: '保存・印刷'}).g
 assert.deepEqual(centerButtons.map((t) => t.trim()), ['📗 Excelで保存', '🖨 申請書を印刷']);
 // 「その他 ▼」の中：メールで送付、削除はいちばん最後（ユーザーの指示「…メールで送付…それから最後に、削除」2026-11-02・「プルダウンにする」2026-11-03）
 // 2026-12-09 から「その他 ▼」と削除はなく、メールで送付・発注書を作成をいつも出す（ユーザーの指示「赤枠の部分を常時表示する。その他はなくす」）
-assert.deepEqual(await moreItems(page), ['✉ メールで送付', '🛒 発注書を作成']);
+// 白紙に戻すは 2026-12-09 に戻した（ユーザーの指示「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」。工事見積書のタブと同じく発注書を作成のすぐ右）
+assert.deepEqual(await moreItems(page), ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']);
 assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0);
-assert.equal(await page.getByRole('button', {name: '📄 白紙に戻す'}).count(), 0);
 assert.ok((await offCenter('📗 Excelで保存')) < 2);
 await page.screenshot({path: path.join(outDir, '81d-header-shinsei-buttons.png'), clip: {x: 0, y: 0, width: 1366, height: 240}});
 // 🖨 申請書を印刷：プレビューと同じページを A4 に。初めは1枚目だけ印刷し、チェックで足せる。紙（PDF）の枚数で確かめる

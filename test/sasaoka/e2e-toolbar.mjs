@@ -43,7 +43,7 @@ await page.waitForTimeout(800);
 // 理由書のタブは「その他 ▼」（メールで送付・削除）のまま
 const TOKU = ['🖨 カタログを印刷', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す'];
 const TABS = [
-  {tab: '📝 住宅改修申請書', book: '申請書', always: ['✉ メールで送付', '🛒 発注書を作成']},
+  {tab: '📝 住宅改修申請書', book: '申請書', always: ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']},
   {tab: '📋 工事見積書', book: '見積書', always: ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']},
   {tab: '🛁 特定福祉用具申請書', book: '申請書', always: TOKU, tokutei: true},
   {tab: '🏷 販売見積書', book: '見積書', always: TOKU, tokutei: true},

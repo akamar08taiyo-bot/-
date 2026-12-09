@@ -11,7 +11,7 @@ const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fakeCloud, MEMBER, useFakeFirebase} from './fakeFirebase.mjs';
-import {navItem} from './more.mjs';
+import {navItem, oldList} from './more.mjs';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const [site, outDir] = process.argv.slice(2);
@@ -53,8 +53,7 @@ const goTab = async (p, name) => {
 /** 見積もり・申請書を作成するの「📋 見積書の一覧を開く」 */
 async function openList(p) {
   await goTab(p, '📝 見積もり・申請書を作成する');
-  const open = p.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'});
-  if (await open.count()) await open.click();
+  await oldList(p); // メインの一覧は売上見込みの画面（2026-12-09）。表の一覧はメニューから
 }
 
 /** 同期が始まるのを待つ（同期をやめていた端末なら、設定のタブの「☁ 同期を始める」を押す） */

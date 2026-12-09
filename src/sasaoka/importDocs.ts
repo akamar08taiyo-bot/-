@@ -984,3 +984,32 @@ export function importIntoJob(target: Job, docs: ReadDoc[], name: string, month:
   const rest = docs.filter((d) => d !== est);
   return rest.length ? applyImport(base, rest, name, month, s, now) : base;
 }
+
+/**
+ * 理由書のタブの「理由書を取り込む」（ユーザーの指示「理由書を取り込むボタンも設置する」2026-12-09）：理由書の Excel を、開いている様邸の理由書に入れる。
+ * ファイルに書いてある理由書の項目（現地確認日・作成日・作成者の事業所／氏名／資格／連絡先・身体状況・介護状況・どう変えたいか・
+ * 活動ごとの困難な状況と改修の方針）は、ファイルの内容に置きかえる（上書き。工事見積書の「見積もりを取り込む」と同じく、取り込んだものが入る）。
+ * ファイルで空の項目は今のまま（消さない）。お客様名・住所・番号・生年月日・要介護など申請書と同じ欄は、空いた所だけ埋める（applyImport と同じ）。
+ * 前に同じファイルを取り込んだ目印は外してから入れる（目印が2つにならないように。この様邸には何度でも取り込める）
+ */
+export function replaceRiyu(baseJob: Job, d: ReadDoc, s: EstimateSettings, now = Date.now()): Job {
+  const cur = baseJob.riyu ?? NO_RIYU;
+  const r = d.riyu ?? {};
+  const acts = {...cur.acts};
+  for (const [k, v] of Object.entries(r.acts ?? {})) {
+    const key = k as keyof RiyuInfo['acts'];
+    if (v.trouble?.trim()) acts[key] = {...acts[key], trouble: v.trouble};
+    if (v.policy?.trim()) acts[key] = {...acts[key], policy: v.policy};
+  }
+  const {acts: _acts, ...fields} = r;
+  const written = Object.fromEntries(Object.entries(fields).filter(([, v]) => (typeof v === 'string' ? v.trim() !== '' : v != null))) as Partial<RiyuInfo>;
+  // 作成者の事業所・氏名は申請書と同じ欄（ShinseiInfo）。理由書を書いた人なので、ファイルにあれば置きかえる
+  const author = filledInfo({reasonOffice: d.info.reasonOffice, reasonName: d.info.reasonName});
+  const job: Job = {
+    ...baseJob,
+    riyu: {...cur, ...written, acts},
+    shinsei: {...NO_SHINSEI, ...baseJob.shinsei, ...author},
+    imported: baseJob.imported?.filter((x) => x.hash !== d.hash),
+  };
+  return applyImport(job, [{...d, riyu: null}], d.name, baseJob.month, s, now);
+}

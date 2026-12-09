@@ -6,7 +6,10 @@
 import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
 import type {KeyboardEvent, ReactNode} from 'react';
 import {jobName} from '../calc.ts';
-import {Btn, TextInput, useToast} from '../components/ui.tsx';
+import {Btn, DropArea, Modal, TextInput, useToast} from '../components/ui.tsx';
+import {useSideDrop} from '../components/CardReader.tsx';
+import {compactName, readDoc, replaceRiyu} from '../importDocs.ts';
+import type {ReadDoc} from '../importDocs.ts';
 import {circled, eraOf, INSURER_INFO, jobInsurer, KINDS, MARK_INFO, NO_SHINSEI} from '../estimateForms.ts';
 import {ageAt, birthIso, RIYU_ACTS, RIYU_EQUIPMENT, RIYU_MAP, RIYU_PURPOSES, riyuFileName, riyuOf, riyuShown, riyuValues} from '../riyu.ts';
 import {insuredBoxes, padInsuredNo, workItems} from '../shinsei.ts';
@@ -425,6 +428,8 @@ export function RiyuEditor({
           （ユーザーの指示「理由書作成のときも同様になくす」2026-10-27。申請書・特定福祉用具・販売見積書のタブにはある） */}
       <JobHeader
         onBack={onBack}
+        // 理由書を取り込む（ユーザーの指示「理由書を取り込むボタンも設置する」2026-12-09）：広い画面は左の余白の大きな欄、狭い画面はこの段の右の端（RiyuImport）
+        extra={<RiyuImport job={job} data={data} update={update} />}
         title={<JobTitle name={job.customer.trim() ? jobName(job) : '新しい理由書'} badge={insurer ? INSURER_INFO[insurer].name : undefined} />}
         primary={
           <>
@@ -470,5 +475,115 @@ export function RiyuEditor({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 理由書のタブの「📄 理由書を取り込む」（ユーザーの指示「理由書を取り込むボタンも設置する」2026-12-09）：理由書の Excel（.xlsx）をドロップ・押して選ぶと、
+ * 確かめの窓を出してから、開いている様邸の理由書に入れる（importDocs.ts の replaceRiyu。ファイルに書いてある項目は上書き、空の項目は今のまま）。
+ * 置き場所は介護保険証の欄（CardReader.tsx の CardFill）と同じ：広い画面は左の余白の縦長の大きな欄、狭い画面は上の段の右の端の小さな欄
+ */
+function RiyuImport({job, data, update}: {job: Job; data: AppData; update: Update}) {
+  const toast = useToast();
+  const side = useSideDrop();
+  const input = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const [got, setGot] = useState<ReadDoc | null>(null);
+  const s = data.settings;
+  const read = async (files: File[]) => {
+    if (reading || got || !files.length) return;
+    if (files.length !== 1 || !/\.xlsx$/i.test(files[0].name)) {
+      toast('理由書のExcelファイル（.xlsx）を1つ選んでください。', 'error');
+      return;
+    }
+    const f = files[0];
+    setReading(true);
+    try {
+      const d = readDoc(new Uint8Array(await f.arrayBuffer()), f.name, s, f.lastModified, s.officeName.trim());
+      if (d?.kind === 'riyu' && d.riyu) setGot(d);
+      else toast(d ? `${f.name} は理由書ではありません（${d.kind === 'estimate' ? '見積書' : '申請書'}は、それぞれのタブか一覧の「取り込む」から入れてください）。` : `${f.name} を理由書として読み取れませんでした。`, 'error');
+    } catch {
+      toast('理由書を読み取れませんでした。', 'error');
+    } finally {
+      setReading(false);
+    }
+  };
+  const apply = () => {
+    if (!got) return;
+    const d = got;
+    update('jobs', (jobs) => jobs.map((j) => (j.id === job.id && !j.trashedAt ? replaceRiyu(j, d, s) : j)));
+    setGot(null);
+    toast('理由書を取り込みました');
+  };
+  const label = reading ? '読み込み中…' : '理由書を取り込む';
+  const elsewhere = got ? data.jobs.find((j) => j.id !== job.id && !j.trashedAt && j.imported?.some((x) => x.hash === got.hash)) : undefined;
+  return (
+    <>
+      {side ? (
+        <div className="no-print fixed top-[120px] z-10 flex flex-col gap-2" style={{width: 'min(260px, calc((100vw - 1600px) / 2 - 20px))', left: 'max(8px, calc((100vw - 1600px) / 2 - min(260px, calc((100vw - 1600px) / 2 - 20px)) - 4px))'}}>
+          <DropArea
+            name="理由書を取り込む"
+            big
+            disabled={reading}
+            onFiles={(f) => void read(f)}
+            onPick={() => input.current?.click()}
+            className="flex h-[min(62vh,640px)] w-full flex-col items-center justify-center gap-3 !px-2"
+            label={
+              <>
+                <span className="block text-5xl" aria-hidden>
+                  📄
+                </span>
+                {/* 狭い欄でも「理由書を／取り込む」の切れ目で折り返す（「取り／込む」にしない） */}
+                <span className="mt-2 block text-lg leading-snug [word-break:keep-all]">{reading ? label : <>理由書を<wbr />取り込む</>}</span>
+              </>
+            }
+            hint={
+              <span className="[word-break:keep-all]">
+                Excelを<wbr />ここに<wbr />ドロップ
+                <br />
+                押して<wbr />ファイルを<wbr />選択
+                <br />
+                （.xlsx）
+              </span>
+            }
+          />
+        </div>
+      ) : (
+        <DropArea name="理由書を取り込む" disabled={reading} onFiles={(f) => void read(f)} onPick={() => input.current?.click()} className="!px-2" label={<span className="text-xs">📄 {label}</span>} hint="Excelをドロップ・押して選ぶ" />
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept=".xlsx"
+        hidden
+        onChange={(e) => {
+          const files = Array.from(e.currentTarget.files ?? []);
+          e.currentTarget.value = '';
+          void read(files);
+        }}
+      />
+      {got && (
+        <Modal
+          title="理由書を取り込む"
+          onClose={() => setGot(null)}
+          footer={
+            <>
+              <Btn color="white" onClick={() => setGot(null)}>キャンセル</Btn>
+              <Btn color="emerald" onClick={apply}>この理由書に取り込む</Btn>
+            </>
+          }
+        >
+          <div className="space-y-2 text-sm text-slate-800">
+            <p className="break-all font-bold">{got.file}</p>
+            <p>{got.name ? `${got.name}様の理由書` : '理由書'}{got.riyu?.madeDate ? `　作成日 ${got.riyu.madeDate.replace(/-/g, '/')}` : ''}</p>
+            <p className="font-bold text-amber-800">ファイルに書いてある項目（身体状況・介護状況・活動ごとの困難な状況と改修の方針・現地確認日・作成日・作成者など）は、ファイルの内容に置きかえます（上書き）。ファイルで空の項目は今のまま残ります。</p>
+            {job.customer.trim() && got.name && compactName(job.customer) !== compactName(got.name) && (
+              <p className="font-bold text-amber-800">ファイルのお客様名は、現在の「{job.customer}」と異なります。取り込み先を確認してください。</p>
+            )}
+            {elsewhere && <p>このファイルは「{jobName(elsewhere)}」にも取り込んであります（この様邸にも取り込めます）。</p>}
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }

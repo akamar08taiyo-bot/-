@@ -6,7 +6,7 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {navItem, newFromList} from './more.mjs';
+import {navItem, newFromList, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -76,6 +76,7 @@ await est
   .getByRole('button', {name: '← 一覧へ戻る'})
   .click()
   .catch(() => {}); // 見積書を開いたまま読み直したとき
+await oldList(est);
 await est.getByRole('cell', {name: /同時 一郎/}).waitFor();
 await shi.reload();
 await shi.getByRole('heading', {level: 1, name: '（サンプル）山田様邸'}).waitFor();
@@ -106,7 +107,7 @@ await quiet.addInitScript(() => {
   delete window.BroadcastChannel;
 });
 await quiet.goto(`${site}/jutaku-mitsumori/index.html`);
-await quiet.getByRole('button', {name: /見積書の一覧を開く/}).click();
+await oldList(quiet);
 await quiet.getByRole('cell', {name: /（サンプル）山田様邸/}).click();
 const qs = quiet.getByRole('region', {name: '見積書', exact: true});
 const capKey = await qs.locator('.form-page tr', {hasText: 'エンドキャップ'}).first().locator('[data-edit$=":qty"]').first().getAttribute('data-edit');

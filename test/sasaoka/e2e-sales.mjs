@@ -10,7 +10,7 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {navItem} from './more.mjs';
+import {navItem, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -261,7 +261,8 @@ assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole(
   assert.equal(await page.getByLabel('見本二様邸の利益率').count(), 0); // 入れるまで利益率は出さない
   assert.equal(await jutaku.getByRole('textbox', {name: '見本四様邸の仕入金額'}).count(), 0); // 見積もり待ちにはない
   assert.equal(await tokutei.getByRole('textbox', {name: /仕入金額/}).count(), 0); // 特定福祉用具にはない
-  const ex = yenOf(/税抜 ([\d,]+)円/.exec(await li2.innerText())[1]);
+  // 仕入は税込で入れ、利益率は税込の売上から（ユーザーの指示「仕入れ（税込）にする」2026-12-09）
+  const ex = yenOf(/税込 ([\d,]+)円/.exec(await li2.innerText())[1]);
   const half = Math.round(ex / 2);
   await cost.fill(String(half));
   await cost.press('Enter');
@@ -407,6 +408,30 @@ await inner.getByLabel('商品名').first().waitFor({timeout: 20000});
 await page.waitForTimeout(1000);
 assert.equal((await readSales()).length, 1);
 log('特定福祉用具の行から、様邸のタブの画面（販売見積書）で開く・様邸を作ってつなぐ・案件は増えない OK');
+
+// ---------------- メインの一覧は売上見込みの画面（ユーザーの指示「現在売上見込みで表示されている画面そのものを、メインの画面におく」
+// 「一覧を売上見込みに置きかえる」2026-12-09）：入口の「📋 見積書の一覧を開く」で出る。上に ← 戻る・＋ 新規作成 ▼・📥 取り込む。
+// これまでの表の一覧は「☰ メニュー ▼」の「📋 見積書の一覧」から
+await (await navItem(page, '📝 見積もり・申請書を作成する')).click();
+await (await navItem(page, '📝 見積もり・申請書を作成する')).click(); // もう一度押すと入口へ
+await page.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await page.getByRole('region', {name: '住宅改修', exact: true}).waitFor();
+for (const name of ['← 戻る', /^＋ 新規作成/, '📥 取り込む', '📋 受注残に転記する']) assert.equal(await page.getByRole('main').getByRole(name === '📋 受注残に転記する' ? 'link' : 'button', {name}).filter({visible: true}).count(), 1, String(name));
+assert.equal(await page.getByRole('textbox', {name: '見積書を探す'}).count(), 0); // 表の一覧ではない
+await page.screenshot({path: path.join(outDir, 'sales-08-main-list.png')});
+// 行の名前を押すと様邸が開き、← 一覧へ戻る で同じ画面（売上見込みの形の一覧）に戻る
+await page.getByRole('region', {name: '住宅改修', exact: true}).locator('li > button').first().click();
+await page.getByRole('heading', {level: 1}).waitFor();
+await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
+await page.getByRole('region', {name: '住宅改修', exact: true}).waitFor();
+// これまでの表の一覧はメニューから。← 戻る でメインの一覧へ
+await oldList(page);
+await page.getByRole('main').getByRole('button', {name: '← 戻る'}).click();
+await page.getByRole('region', {name: '住宅改修', exact: true}).waitFor();
+// ← 戻る で入口（新規作成・一覧から作成）へ
+await page.getByRole('main').getByRole('button', {name: '← 戻る'}).click();
+await page.getByRole('region', {name: '新規作成'}).waitFor();
+log('メインの一覧＝売上見込みの画面（戻る・新規作成・取り込む付き）・表の一覧はメニューから OK');
 
 // ---------------- スマホの幅
 const phone = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, locale: 'ja-JP', hasTouch: true, isMobile: true});

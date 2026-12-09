@@ -418,7 +418,7 @@ export function CardDialog({job, read, thumbs, onApply, onClose, newJob = false}
  * 狭い画面（ノートパソコン・スマホ）は、様邸の画面の上の段の右の端の小さな欄（JobHeader.tsx の extra）
  */
 const SIDE_MEDIA = '(min-width: 1880px)';
-function useSideDrop(): boolean {
+export function useSideDrop(): boolean {
   const [wide, setWide] = useState(() => typeof matchMedia === 'function' && matchMedia(SIDE_MEDIA).matches);
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;

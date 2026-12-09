@@ -7,7 +7,7 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {newFromList} from './more.mjs';
+import {newFromList, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
@@ -83,7 +83,7 @@ await page.getByRole('form', {name: '申請書'}).waitFor();
 await page.waitForTimeout(900);
 await page.goto('about:blank');
 await page.goto(URL);
-await page.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+await oldList(page);
 await sample.waitFor();
 assert.equal(await blanks(), 0, '閉じて残った空の様邸も一覧に出さない');
 assert.equal(await rows(), n0);

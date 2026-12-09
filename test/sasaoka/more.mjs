@@ -154,3 +154,16 @@ export async function waitUntil(page, fn, arg = null, {timeout = 15000, interval
     await new Promise((r) => setTimeout(r, interval));
   }
 }
+
+/**
+ * これまでの見積書の一覧（表。お客様名で探す・請求書（一覧）を作る）を開く。メインの一覧は 2026-12-09 から売上見込みの画面にしたので
+ * （ユーザーの指示「現在売上見込みで表示されている画面そのものを、メインの画面におく」）、「☰ メニュー ▼」の「📋 見積書の一覧」から。もう出ていればそのまま
+ */
+export async function oldList(page) {
+  if (await page.getByRole('textbox', {name: '見積書を探す'}).filter({visible: true}).count()) return;
+  const nav = page.getByRole('navigation', {name: '画面'});
+  const btn = nav.getByRole('button', {name: /^☰ メニュー/});
+  if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click();
+  await nav.getByRole('menu', {name: 'メニュー'}).getByRole('button', {name: /^📋 見積書の一覧/}).click();
+  await page.getByRole('textbox', {name: '見積書を探す'}).waitFor();
+}

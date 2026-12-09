@@ -8,6 +8,7 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import {oldList} from './more.mjs';
 // 2つ目からの商品を足すボタン（「＋ 2つ目の福祉用具を追加」「＋ 3つ目の商品を追加」。ユーザーの指示「追加のボタンはもう少しわかりやすいように」2026-10-26）
 const ADD_ITEM = /^＋ \d+つ目の(福祉用具|商品)を追加$/;
 
@@ -229,6 +230,7 @@ if (withTokutei) {
   const now = new Date();
   const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   const nextM = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  await oldList(page); // 戻った先のメインの一覧は売上見込みの画面（2026-12-09）。表の一覧はメニューから
   const saleId = await page.evaluate(() => JSON.parse(localStorage.getItem('taiyo-tokutei-sales-v1') || '{}').rows?.find((r) => r.customer === '見本 花子')?.id);
   assert.ok(saleId);
   // 行の先頭の印：特定福祉用具の案件に商品がある＝「特福」（ユーザーの指示「住改・特福のマークを先頭の赤枠の部分につける」2026-10-27）
@@ -311,7 +313,7 @@ await page.waitForFunction(() => !location.hash.includes('job='));
 await page.waitForTimeout(1200); // 自動保存（0.4秒後）
 if (withTokutei) {
   // 一覧には特定福祉用具の方のお客様名（印は「特定福祉用具」）。探すときも見つかる
-  await page.getByRole('region', {name: '一覧から作成'}).getByRole('button', {name: '📋 見積書の一覧を開く'}).click();
+  await oldList(page);
   const row2 = page.getByRole('row', {name: /見本 特定様邸/});
   await row2.waitFor();
   assert.doesNotMatch(await row2.innerText(), /分に入れる/); // 金額がないので請求書に入れない（ユーザーの指示「金額などを入れていない場合は、請求書や受注残にいれない」）

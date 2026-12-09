@@ -108,6 +108,7 @@ export function EstimateHome({
   update,
   onNew,
   onList,
+  onSample,
   onImported,
   goMaterials,
   receive = false,
@@ -117,6 +118,7 @@ export function EstimateHome({
   update: Update;
   onNew: (insurer: Insurer) => void; // 新しい様邸（申請書と見積書のタブ）を開く
   onList: () => void;
+  onSample?: () => void; // 「サンプルで試す」のあと（これまでの見積書の一覧を出す）
   onImported: (month: string) => void; // 取り込んだあと（その月の一覧を開く）
   goMaterials: () => void;
   receive?: boolean; // 携帯から送った様邸のデータのメールのリンク（#receive）で開いた：受け取る画面を出す
@@ -207,7 +209,7 @@ export function EstimateHome({
           )}
         </section>
       </div>
-      {all.length === 0 && <GettingStarted data={data} update={update} goMaterials={goMaterials} onSample={onList} />}
+      {all.length === 0 && <GettingStarted data={data} update={update} goMaterials={goMaterials} onSample={onSample ?? onList} />}
     </div>
   );
 }
@@ -726,7 +728,7 @@ export function EstimateList({
  * 前は「＋ 新規作成：」のあとに保険者の数だけボタンを並べていて、2段に折り返していた）。保険者を押す・外を押す・Esc で閉じる。
  * 見積もりの入口（新規作成・一覧から作成）の保険者のボタンは、今までどおり並べたまま
  */
-function NewMenu({onNew}: {onNew: (insurer: Insurer) => void}) {
+export function NewMenu({onNew}: {onNew: (insurer: Insurer) => void}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

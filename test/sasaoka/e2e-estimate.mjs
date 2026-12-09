@@ -10,7 +10,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
 import {excelSave} from './e2eDocs.mjs';
-import {cellAt, chooseLabor, clickStable, insertBelow, navItem, noPick, openMore, pickAt} from './more.mjs';
+import {cellAt, chooseLabor, clickStable, insertBelow, navItem, noPick, openMore, pickAt, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const FIX = path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures');
@@ -353,6 +353,7 @@ log('見積書（広域連合用）の印刷OK');
 
 // ---------------- 一覧に戻る：書式が変わっている。探す
 await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
+await oldList(page); // 読み直したあとに戻る先は、メインの一覧（売上見込みの画面。2026-12-09）。表の一覧はメニューから
 await sampleRow.waitFor();
 const search = page.getByRole('textbox', {name: '見積書を探す'});
 await search.fill('山田');

@@ -23,10 +23,11 @@ import {PhotoJumpButton, PhotoJumpCtx, PhotoJumpFab, scrollToPhotos} from './com
 import {SalesPlanPage} from './components/SalesPlanPage.tsx';
 import {SettingsPage} from './components/SettingsPage.tsx';
 import {TrashPage} from './components/TrashPage.tsx';
-import {ToastProvider, useTouchUi} from './components/ui.tsx';
+import {Btn, ToastProvider, useTouchUi} from './components/ui.tsx';
 import {LABOR_REV} from './defaults.ts';
 import {EstimateEditor} from './estimate/EstimateEditor.tsx';
-import {EstimateHome, EstimateList, newEstimate} from './estimate/EstimateList.tsx';
+import {EstimateHome, EstimateList, NewMenu, newEstimate} from './estimate/EstimateList.tsx';
+import {useDocImport} from './estimate/DocImport.tsx';
 import {isBlankJob} from './blankJob.ts';
 import {defaultStaff} from './lastStaff.ts';
 import {OrderPage} from './estimate/OrderPage.tsx';
@@ -51,10 +52,11 @@ import {LoginScreen, SyncButton} from './components/LoginScreen.tsx';
 import {AdminButton, AdminPanel} from './components/AdminPanel.tsx';
 import {isTrashed, liveJobs} from './trash.ts';
 import {writeJutakuSalesSummary} from './salesPlan.ts';
-import type {Insurer, Job, Row} from './types.ts';
+import type {AppData, Insurer, Job, Row} from './types.ts';
 import {LoadingScreen, StartupError} from './components/StartupGuard.tsx';
 import {useNewVersion} from './update.ts';
 import {useStore} from './useStore.ts';
+import type {Update} from './useStore.ts';
 import {tesuri, thisMonth} from './util.ts';
 
 const ALL_TABS: {id: MainTab; label: string}[] = [
@@ -156,7 +158,7 @@ function JobTabs({view, onView, cls}: {view: JobView; onView: (v: JobView) => vo
  * 押す・外を押す・Esc で閉じる。ゴミ箱に入っている件数はメニューの中の「🗑 ゴミ箱」の右だけ
  * （前はメニューのボタンにも「🗑 11」と出していたが、ユーザーの指示「ここのゴミ箱の数量は不要」2026-11-03 で外した）
  */
-function NavMenu({tab, onTab, trashCount, top = false}: {tab: MainTab; onTab: (t: MainTab) => void; trashCount: number; top?: boolean}) {
+function NavMenu({tab, onTab, trashCount, top = false, onOldList}: {tab: MainTab; onTab: (t: MainTab) => void; trashCount: number; top?: boolean; onOldList?: () => void}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -211,8 +213,41 @@ function NavMenu({tab, onTab, trashCount, top = false}: {tab: MainTab; onTab: (t
             {t.id === 'trash' && trashCount > 0 && <span className="rounded-full bg-stone-200 px-2 text-[13px] leading-5 tabular-nums">{trashCount}</span>}
           </button>
         ))}
+        {/* これまでの見積書の一覧（お客様名で探す・請求書（一覧）を作る）。メインの一覧は 2026-12-09 から売上見込みの画面にしたので、ここから開く */}
+        {onOldList && (
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onOldList();
+            }}
+            className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] font-bold hover:bg-slate-100"
+          >
+            📋 見積書の一覧（探す・請求書を作る）
+          </button>
+        )}
       </div>
     </div>
+  );
+}
+
+/**
+ * メインの一覧（売上見込みの画面）の上の段の初め：← 戻る（新規作成の入口へ）・＋ 新規作成 ▼・📥 取り込む（申請書・見積書・理由書の Excel。DocImport.tsx）。
+ * これまでの見積書の一覧の上の段にあったもの（ユーザーの指示「一覧を売上見込みに置きかえる。上に＋新規作成と取り込むは残す」2026-12-09）
+ */
+function ListLead({data, update, onBack, onNew, onImported}: {data: AppData; update: Update; onBack: () => void; onNew: (insurer: Insurer) => void; onImported: (month: string) => void}) {
+  const docs = useDocImport(data, update, onImported);
+  return (
+    <>
+      <Btn color="white" className="!text-base" onClick={onBack}>
+        ← 戻る
+      </Btn>
+      <NewMenu onNew={onNew} />
+      <Btn color="white" className="!text-base" onClick={docs.pick}>
+        📥 取り込む
+      </Btn>
+      {docs.element}
+    </>
   );
 }
 
@@ -255,7 +290,9 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   const [invoiceId, setInvoiceId] = useState<string | null>((initial.tab ?? start) === 'invoice' ? initial.job : null);
   // 見積もり・申請書を作成する：最初の画面（新規作成・一覧から作成）か、月ごとの一覧か
   // URL から見積書を開いたとき（読み直したとき）は、戻ると一覧
-  const [estimateView, setEstimateView] = useState<'home' | 'list'>(estimateId ? 'list' : 'home');
+  // list：メインの一覧＝売上見込みの画面（ユーザーの指示「現在売上見込みで表示されている画面そのものを、メインの画面におく」
+  // 「一覧を売上見込みに置きかえる」2026-12-09）。old：これまでの見積書の一覧（メニューの「📋 見積書の一覧」・サンプル・取り込んだあと・デモアプリ）
+  const [estimateView, setEstimateView] = useState<'home' | 'list' | 'old'>(estimateId ? (DEMO ? 'old' : 'list') : 'home');
   // 見積書の画面か、そこから開いた発注書・申請書か（見積書を閉じると見積書の画面にもどる）
   const [jobView0, setJobView] = useState<JobView>(estimateId ? initial.view : 'estimate');
   // 申請書のタブのプレビューで理由書だけの欄（大分市の理由書（表））を押したとき：理由書のタブで入れる項目
@@ -264,7 +301,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   // 申請書・見積書・理由書を取り込んだら、その月の見積書の一覧を出す（DocImport.tsx）
   const showImported = (m: string) => {
     setEstimateMonth(m);
-    setEstimateView('list');
+    setEstimateView('old');
   };
   const [month, setMonth] = useState(loadMonth); // 工務店請求書を確認する：請求する月
   const [salesMonth, setSalesMonth] = useState(thisMonth); // 売上見込みを確認する：売上の月
@@ -590,7 +627,24 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
               プルダウンにして右隅におく」2026-11-03。前は帯に6つのタブ、様邸のタブはその下の白い枠）。字は大きく・高く（「タブももう少し大きく見やすくする」2026-10-25） */}
           <nav aria-label="画面" className={`mx-auto flex ${PAGE_WIDTH} items-start gap-1.5 px-3 pb-3 max-md:pb-2 ${jobOpen ? 'max-md:items-stretch' : 'max-md:flex-wrap'} lg:pb-0`}>
             {/* 「☰ メニュー ▼」は左の端（「← 業務アプリポータルへ戻る」の真下。ユーザーの指示「メニューは太陽ポータルに戻るの下左上にもってくる」2026-11-03。前は右の隅） */}
-            <NavMenu tab={tab} onTab={goTab} trashCount={trashCount} top={jobOpen} />
+            <NavMenu
+              tab={tab}
+              onTab={goTab}
+              trashCount={trashCount}
+              top={jobOpen}
+              onOldList={
+                DEMO
+                  ? undefined
+                  : () =>
+                      leaveTokutei(() => {
+                        removeIfEmpty(estimateJob);
+                        setEstimateId(null);
+                        setJobView('estimate');
+                        setEstimateView('old');
+                        setTab('estimate');
+                      })
+              }
+            />
             {jobOpen ? (
               <JobTabs view={jobView} onView={(v) => leaveTokutei(() => setJobView(v))} cls={tabCls} />
             ) : (
@@ -706,11 +760,22 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                   data={data}
                   update={store.update}
                   onNew={newOne}
-                  onList={() => setEstimateView('list')}
+                  onList={() => setEstimateView(DEMO ? 'old' : 'list')}
+                  onSample={() => setEstimateView('old')}
                   onImported={showImported}
                   goMaterials={() => goMaster()}
                   receive={receive}
                   onReceived={() => setReceive(false)}
+                />
+              ) : estimateView === 'list' ? (
+                <SalesPlanPage
+                  data={data}
+                  update={store.update}
+                  month={salesMonth}
+                  setMonth={setSalesMonth}
+                  onOpenJob={openFromSales}
+                  onPrint={setPrint}
+                  lead={<ListLead data={data} update={store.update} onBack={() => setEstimateView('home')} onNew={newOne} onImported={showImported} />}
                 />
               ) : (
                 <EstimateList
@@ -723,7 +788,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                   onNew={newOne}
                   onPrint={setPrint}
                   goMaterials={() => goMaster()}
-                  onBack={() => setEstimateView('home')}
+                  onBack={() => setEstimateView(DEMO ? 'home' : 'list')}
                   onImported={showImported}
                   onInvoice={(m) => {
                     setMonth(m);
