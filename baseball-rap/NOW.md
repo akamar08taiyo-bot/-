@@ -20,7 +20,9 @@
 - [x] 絵の道具: `plan_sprites.py`(指示文)、`gen_images.py --plan sprites.json`(Codexで作る・検品)、`sprite.py`(緑の背景を抜く)
 - [x] 13人の絵の指示(`episode.json` の各 slot の `sprite`)→ `sprites.json`(進行表・40枚)と `sprite-prompts.md`
 - [x] 005 の議事録に第4版(方針変更)を追記
-- [ ] **自宅PCの接続待ち**(依頼者の操作)。つながったら下の「画像の作り方」へ
+- [x] 縦長の画面の見本(仮の絵・3x3のコマ)を依頼者に送った(12-09)。歌われた数字が体を隠し続ける所は直した(大きく出て、足もとへ下がる)
+- [x] 要る物の確認の道具 `check_env.py`(PCをつないだら最初に動かす)。そのまま貼れる指示文 `sprite-paste.md`(基準の絵+見本3人。`plan_sprites.py --paste`)
+- [ ] **自宅PCの接続待ち**(依頼者の操作)。つながったら下の「画像の作り方」へ。12-09 に2回見たが、まだ一覧に出ていない
 - [ ] 見本(基準の絵+3人ぶん)→ 依頼者に絵柄と似せ方を見てもらう → 残りを量産 → 目視検品
 - [ ] 本番の絵で動画を書き出す → 別担当の目視検品 → 依頼者に見せる
 - [ ] 曲の音声ファイル(Sunoのダウンロードクレジット。残り5。**依頼者に聞いてから**。または依頼者がダウンロード)
@@ -32,7 +34,8 @@
 ## 画像の作り方(自宅PCがつながったら)
 
 ```
-# PC側: codex login status が ChatGPT になっていること(APIキーは使わない)
+# PC側: まず python3 .claude/skills/dasen-real/scripts/check_env.py(足りない物を調べる。何も入れない)
+# codex login status が ChatGPT になっていること(APIキーは使わない)
 E=<005のフォルダ>
 python3 gen_images.py gen $E --plan sprites.json --only ref            # まず基準の絵1枚
 python3 gen_images.py gen $E --plan sprites.json --only 03a,07a,13a    # 見本3人(a)
@@ -43,6 +46,7 @@ python3 gen_images.py gen $E --plan sprites.json                       # 残り(
 
 - 1枚ずつ作る。1枚につき作り直しは3回まで。利用上限の表示が出たら止めて、解除を待つ(回避しない)。
 - PCからクラウドへの絵の運び方は未定(git で push、またはPC側で動画まで作る)。つながってから決める。
+- PCがつながる前に絵柄だけ確かめたいとき: 依頼者がスマホのChatGPTで `episodes/005-kouda-since-1995/sprite-paste.md` の指示文を貼って作り、会話に貼る(やるかどうかは依頼者が決める。受け取りと取り込みは未確認)。
 
 ## 動画の書き出し方(縦長)
 
