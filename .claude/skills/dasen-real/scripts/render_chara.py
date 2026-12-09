@@ -15,6 +15,7 @@
   速く作る: --jobs 4 (区間に分けて同時に描き、あとでつなぐ)
 """
 import argparse
+import difflib
 import functools
 import json
 import math
@@ -31,7 +32,7 @@ sys.path.insert(0, HERE)
 from gfx import (W, H, INK, PAPER, GOLD, HOT, CAUTION, rgb, mix, lum, clamp, ease, ease_out, back_out,  # noqa: E402
                  text_sprite, put, tag_sprite, leader, silhouette, Stage, ground_shadow, burst, radar)
 from chara import Chara, batter_poses, pitcher_poses, batter_motion, pitcher_motion  # noqa: E402
-from render_video import norm, lyric_lines, char_timeline, probe_duration, slot_cue  # noqa: E402
+from render_video import norm, lyric_lines, probe_duration, slot_cue  # noqa: E402
 
 FPS = 30
 CX, GROUND, CSCALE = 960, 856, 6.4      # 主役のキャラ: 足もとの位置と大きさ
@@ -146,9 +147,66 @@ def big_of(disp, i):
 
 
 # ------------------------------------------------------------------ 時刻表
+def char_times(words, lines, dur):
+    """歌詞の1文字ずつに、歌われる時刻を割りふる。
+
+    時刻合わせ(words)の文字の並びは、歌詞と少しちがうことがある(同じ行が二重に入る、言葉が抜ける)。
+    そこで、両方の文字の並びを見比べて、合う所だけ時刻を写す。二重に入った行は、2つを合わせた長さで割りふる。
+    """
+    text = norm("".join(lines))
+    n = len(text)
+    if not words:
+        return text, [dur * 0.97 * i / max(1, n) for i in range(n)]
+    A, ta, tb = [], [], []
+    for w in words:
+        wt = norm(str(w.get("word") or w.get("text") or ""))
+        st = w.get("start_s", w.get("start"))
+        if not wt or st is None:
+            continue
+        en = w.get("end_s", w.get("end", st))
+        for k, ch in enumerate(wt):
+            A.append(ch)
+            ta.append(st + (en - st) * k / len(wt))
+            tb.append(st + (en - st) * (k + 1) / len(wt))
+    A = "".join(A)
+    times = [None] * n
+    ops = difflib.SequenceMatcher(None, text, A, autojunk=False).get_opcodes()
+    for tag, i1, i2, j1, j2 in ops:
+        if tag == "equal":
+            for k in range(i2 - i1):
+                times[i1 + k] = ta[j1 + k]
+    for tag, i1, i2, j1, j2 in ops:              # 二重に入った行: 2つ分の時間を、歌詞の1行に割りふる
+        m = j2 - j1
+        if tag != "insert" or not 4 <= m <= 40:
+            continue
+        dup = A[j1:j2]
+        if text[i1:i1 + m] == dup and j2 + m <= len(A) and A[j2:j2 + m] == dup:      # 二重の分が前にある
+            t0, t1, lo = ta[j1], tb[j2 + m - 1], i1
+        elif i1 >= m and text[i1 - m:i1] == dup and j1 >= m and A[j1 - m:j1] == dup:  # 二重の分が後ろにある
+            t0, t1, lo = ta[j1 - m], tb[j2 - 1], i1 - m
+        else:
+            continue
+        for k in range(m):
+            times[lo + k] = t0 + (t1 - t0) * k / m
+    known = [(i, t) for i, t in enumerate(times) if t is not None]
+    if not known:
+        return text, [dur * 0.97 * i / max(1, n) for i in range(n)]
+    if known[0][0] != 0:
+        known.insert(0, (0, max(0.0, known[0][1] - 0.08 * known[0][0])))
+    if known[-1][0] != n - 1:
+        known.append((n - 1, min(dur, known[-1][1] + 0.12 * (n - 1 - known[-1][0]))))
+    out = [0.0] * n
+    for (i0, t0), (i1, t1) in zip(known, known[1:]):
+        for i in range(i0, i1 + 1):
+            out[i] = t0 + (t1 - t0) * (i - i0) / max(1, i1 - i0)
+    for i in range(1, n):                        # 時刻が後戻りしないようにする
+        out[i] = max(out[i], out[i - 1])
+    return text, out
+
+
 def build_timeline(ep, lines, words, dur):
     """歌詞と時刻から、場面の並び(サビ / 1人ずつ / じらし / 締め)を作る"""
-    text, times = char_timeline(words, lines, dur)
+    text, times = char_times(words, lines, dur)
     L, pos, last = [], 0, 0.0
     for line in lines:
         toks = []
@@ -334,8 +392,8 @@ def draw_ball(img, x, y, r):
 
 # ------------------------------------------------------------------ 描く人
 class Renderer:
-    def __init__(self, ep, secs, dur, beat=0.43):
-        self.ep, self.secs, self.dur, self.beat = ep, secs, dur, beat
+    def __init__(self, ep, secs, dur, beat=0.43, beat0=0.0):
+        self.ep, self.secs, self.dur, self.beat, self.beat0 = ep, secs, dur, beat, beat0
         self.slots = [Slot(i, d) for i, d in enumerate(ep["slots"])]
         self.stage = Stage()
         self.theme = rgb(ep.get("team_color", "#12324A"))
@@ -350,7 +408,7 @@ class Renderer:
                 self.prep_hook(sec)
 
     def pulse(self, t):
-        return max(0.0, 1.0 - (t % self.beat) / self.beat * 4)
+        return max(0.0, 1.0 - ((t - self.beat0) % self.beat) / self.beat * 4)
 
     # ---------------------------------------------------------- 1人ずつの場面
     def prep_slot(self, sec):
@@ -648,24 +706,35 @@ class Renderer:
 
     def draw_row(self, img, sec, t, nrev):
         """全員の並び。まだ出ていない人は、奥に影絵で(打者と投手の2種類だけ。だれかは分からない)。
-        もう出た人は、手前に大きく出て、歌に合わせて順番に打つ(投げる)。"""
+        もう出た人は、手前に大きく出て、歌に合わせて順番に打つ(投げる)。
+        全員が出そろったら、集合写真の並び(1〜9番が前、代打と投手が後ろの段)。"""
         tl = t - sec["t0"]
         n = len(self.slots)
         bob = math.sin(2 * math.pi * t / self.beat)
-        split = 0 < nrev < n                       # 手前と奥に分かれる
-        if split:
+        front = [i for i, s in enumerate(self.slots) if s.order != ""]
+        back = [i for i in range(n) if i not in front]
+        place, nsize, bscale, bground = {}, 0, ROW_SCALE, ROW_GROUND   # place[i] = (x, 大きさ, 足もと, 名前を出すか)
+        if 0 < nrev < n:                           # 手前と奥に分かれる
             gap = min(400.0, 1640.0 / nrev)
-            fscale, fground = clamp(gap / 52.0, 2.7, 4.8), 930
-            fx = [CX - gap * (nrev - 1) / 2 + gap * i for i in range(nrev)]
+            fscale = clamp(gap / 52.0, 2.7, 4.8)
+            for i in range(nrev):
+                place[i] = (CX - gap * (nrev - 1) / 2 + gap * i, fscale, 930, True)
             bscale, bground = 2.0, 708
             nsize = int(min([38] + [gap / (len(self.slots[i].name) + 0.6) for i in range(nrev)]))
-        else:
-            fscale = bscale = ROW_SCALE
-            fground = bground = ROW_GROUND
-            fx = [self.row_x(i) for i in range(n)]
-            nsize = 0
+        elif nrev >= n and len(front) >= 2 and back:   # 集合写真
+            gap = 1580.0 / (len(front) - 1)
+            fscale = clamp(gap / 56.0, 2.7, 3.6)
+            for k, i in enumerate(front):
+                place[i] = (170 + gap * k, fscale, 940, True)
+            gb = min(2 * gap, 1400.0 / max(1, len(back) - 1))
+            for k, i in enumerate(back):
+                place[i] = (CX - gb * (len(back) - 1) / 2 + gb * k, fscale * 0.94, 940 - 31 * fscale, False)
+            nsize = int(min([30] + [gap / (len(self.slots[i].name) + 0.6) for i in front]))
+        elif nrev >= n:
+            for i in range(n):
+                place[i] = (self.row_x(i), ROW_SCALE, ROW_GROUND, True)
         for i, s in enumerate(self.slots):          # 奥(まだ出ていない人)
-            if i < nrev:
+            if i in place:
                 continue
             x = self.row_x(i)
             spr, an, top = self.row_static("pit" if s.pitcher else "bat", bscale)
@@ -675,8 +744,9 @@ class Renderer:
             q = text_sprite("?", "dela", int(22 * bscale), GOLD, stroke=8)
             hop = max(0.0, math.sin(2 * math.pi * (t / (self.beat * 2) - i * 0.13)))
             put(img, q, x + 2 * bscale, y - an[1] + top[1] - 10 * bscale - 16 * hop ** 3)
-        for i in range(min(nrev, n)):               # 手前(もう出た人)
-            s, x = self.slots[i], fx[i]
+        for i in sorted(place, key=lambda k: place[k][2]):   # 奥の段から順に描く(もう出た人)
+            s = self.slots[i]
+            x, fscale, fground, named = place[i]
             ground_shadow(img, x, fground + 4, 26 * fscale, 80)
             mo = sec.get("row", {}).get(i)
             hits = mo.hits if mo else []
@@ -692,11 +762,12 @@ class Renderer:
                 spr, an, _ = self.row_static(i, fscale)
                 y = fground + 2 * bob
             img.paste(spr, (int(x - an[0]), int(y - an[1])), spr)
+            if not named:
+                continue
             if nsize >= 20:
-                chip = chip_sprite(s.short, 50, GOLD)
-                nm = text_sprite(s.name, "dela", nsize, PAPER, stroke=7)
-                put(img, chip, x, fground + 42)
-                put(img, nm, x, fground + 98)
+                big = nsize >= 32
+                put(img, chip_sprite(s.short, 50 if big else 40, GOLD), x, fground + (42 if big else 34))
+                put(img, text_sprite(s.name, "dela", nsize, PAPER, stroke=7 if big else 6), x, fground + (98 if big else 78))
             else:
                 put(img, chip_sprite(s.short, 44, GOLD), x, fground + 44)
 
@@ -726,20 +797,20 @@ class Renderer:
         lines = sec["lines"]
         z = 1.0
         if final and len(lines) >= 3:
-            self.hook_words(img, lines[0], t, 76, 90)
-            self.hook_words(img, lines[1], t, 176, 94)
+            self.hook_words(img, lines[0], t, 70, 84)
+            self.hook_words(img, lines[1], t, 160, 88)
             last = lines[-1]
             cut = max(1, len(last["toks"]) - 3)       # 「異論は 認める」→ 注意ラベル / 「これが 最強 打線」→ 大きな文字
             t_lab = last["toks"][0]["t0"]
             if t >= t_lab:
                 u = (t - t_lab) / 0.2
-                lab = tag_sprite("異論は認めます", self.ep.get("final_basis", "あなたの最強打線は、あなたのもの"), "minus", 76)
-                put(img, lab, CX, 372, scale=2.2 - 1.2 * back_out(u, 1.2), rot=-3 + 5 * (1 - ease_out(u)))
+                lab = tag_sprite("異論は認めます", self.ep.get("final_basis", "あなたの最強打線は、あなたのもの"), "minus", 68)
+                put(img, lab, CX, 328, scale=2.2 - 1.2 * back_out(u, 1.2), rot=-3 + 5 * (1 - ease_out(u)))
             tail = {"disp": last["disp"][cut:], "toks": last["toks"][cut:]}
-            self.hook_words(img, tail, t, 588, 124, colors=(GOLD, PAPER))
+            self.hook_words(img, tail, t, 498, 112, colors=(GOLD, PAPER))
             t_end = last["toks"][-1]["t0"]
             if 0 <= t - t_end < 0.3:
-                self.stage.speed(img, int(t * FPS), 0.5 * (1 - (t - t_end) / 0.3), (CX, 500))
+                self.stage.speed(img, int(t * FPS), 0.5 * (1 - (t - t_end) / 0.3), (CX, 498))
                 z = 1 + 0.04 * (1 - ease_out((t - t_end) / 0.25))
         else:
             if sec["revealed"] == 0:
@@ -767,7 +838,7 @@ class Renderer:
         d.polygon([(CX - 90, 0), (CX + 90, 0), (CX + 520, H), (CX - 520, H)], fill=(255, 248, 220, 34))
         key = ("tease",)
         if key not in self.cache:
-            spr, mk = self.generic.draw(batter_poses({})["stance"], 8.0)
+            spr, mk = self.generic.draw(batter_poses({})["stance"], 7.3)
             self.cache[key] = (silhouette(spr, (6, 8, 14), (150, 170, 210)), mk["anchor"])
         spr, an = self.cache[key]
         y = 1010 + 3 * math.sin(2 * math.pi * t / self.beat)
@@ -780,7 +851,7 @@ class Renderer:
         for a, (dd, tk) in zip(sp, items):
             u = (t - tk["t0"]) / 0.16
             if u >= 0:
-                put(img, a, x + a.width / 2, 170, scale=1.8 - 0.8 * back_out(u, 1.2), alpha=min(1.0, u * 3))
+                put(img, a, x + a.width / 2, 150, scale=1.8 - 0.8 * back_out(u, 1.2), alpha=min(1.0, u * 3))
             x += a.width + 50
         # 伏せ字の札(字はぱらぱら入れかわる。字数は固定で、名前の長さも分からない)
         u = (t - sec["t0"]) / 0.25
@@ -888,16 +959,25 @@ def load_words(path):
     return j.get("words") or j.get("aligned_words") or j.get("alignment") or []
 
 
-def encode_cmd(out, height, crf, audio=None, ss=0.0, fade=False):
+def audio_args(audio, ss, length, fade_in, fade_out):
+    """音を、歌い出しの少し前から終わりの位置まで使う。終わりは短く絞って止め、あとは無音で埋める"""
+    af = []
+    if fade_in:
+        af.append("afade=t=in:st=0:d=0.04")
+    pre = ["-ss", f"{ss:.3f}"]
+    if length:
+        pre += ["-t", f"{length:.3f}"]
+        af.append(f"afade=t=out:st={max(0.0, length - fade_out):.3f}:d={fade_out:.3f}")
+    af.append("apad")
+    return pre + ["-i", audio], ["-af", ",".join(af), "-c:a", "aac", "-b:a", "256k", "-shortest"]
+
+
+def encode_cmd(out, height, crf, a_in=(), a_out=()):
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
-    if audio:
-        cmd += ["-ss", f"{ss:.3f}", "-i", audio]
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *a_in]
     cmd += ["-vf", f"scale=-2:{height}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p",
             "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
-            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
-    if audio:
-        cmd += (["-af", "afade=t=in:st=0:d=0.04"] if fade else []) + ["-c:a", "aac", "-b:a", "256k", "-shortest"]
+            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", *a_out]
     return cmd + ["-movflags", "+faststart", out]
 
 
@@ -907,12 +987,16 @@ def main():
     ap.add_argument("--lyrics", required=True)
     ap.add_argument("--audio")
     ap.add_argument("--alignment")
-    ap.add_argument("--duration", type=float, help="曲が無いとき: 動画の長さ(秒)。歌詞の字数で時刻を割りふる")
+    ap.add_argument("--duration", type=float, help="曲のファイルが無いとき: 曲の長さ(秒)。時刻合わせも無ければ、歌詞の字数で割りふる")
     ap.add_argument("--out", required=True)
     ap.add_argument("--height", type=int, default=1440)
     ap.add_argument("--crf", type=int, default=17)
     ap.add_argument("--bpm", type=float, default=0, help="曲の速さ。0 なら episode.json の suno.bpm、無ければ 140")
     ap.add_argument("--lead", type=float, default=0.25, help="歌い出しの何秒前から始めるか(前奏を切る)")
+    ap.add_argument("--end-at", type=float, default=0.0,
+                    help="曲のこの秒で終える(後奏や、くり返しの2回目を切る)。0 なら episode.json の suno.end_at、無ければ最後まで")
+    ap.add_argument("--end-hold", type=float, default=0.5, help="音を止めたあと、最後の絵を見せる秒数")
+    ap.add_argument("--end-fade", type=float, default=0.12, help="終わりの音を絞る秒数")
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--length", type=float, default=0.0)
     ap.add_argument("--stills", default="", help="この秒の絵だけを PNG で出す(カンマ区切り)")
@@ -921,30 +1005,56 @@ def main():
     a = ap.parse_args()
 
     ep = json.load(open(a.episode, encoding="utf-8"))
+    suno = ep.get("suno") or {}
     lines = lyric_lines(open(a.lyrics, encoding="utf-8").read())
     words = load_words(a.alignment)
     os.makedirs(a.out, exist_ok=True)
+
+    def w_start(w):
+        return w.get("start_s", w.get("start"))
+
+    def w_end(w):
+        return w.get("end_s", w.get("end", w_start(w)))
+
+    words = [w for w in words if str(w.get("word") or w.get("text") or "").strip() and w_start(w) is not None]
     if a.audio:
-        dur = probe_duration(a.audio)
+        src_dur = probe_duration(a.audio)
     elif a.duration:
-        dur = a.duration
+        src_dur = a.duration
+    elif suno.get("duration"):
+        src_dur = float(suno["duration"])
+    elif words:
+        src_dur = max(w_end(w) for w in words) + 1.0
     else:
         sys.exit("--audio か --duration のどちらかが要る")
+    end_at = a.end_at or float(suno.get("end_at") or 0)
+    if end_at and end_at < src_dur:              # 終わりの位置より後ろの言葉は使わない
+        words = [w for w in words if w_start(w) < end_at - 0.05]
+    else:
+        end_at = 0.0
     cut = 0.0
-    firsts = [w.get("start_s", w.get("start")) for w in words if str(w.get("word") or w.get("text") or "").strip()]
-    firsts = [t for t in firsts if t is not None]
-    if firsts and a.lead >= 0:                   # 前奏を切る。0秒目から歌が聞こえないと、すぐ閉じられる
-        cut = max(0.0, min(firsts) - a.lead)
+    if words and a.lead >= 0:                    # 前奏を切る。0秒目から歌が聞こえないと、すぐ閉じられる
+        cut = max(0.0, min(w_start(w) for w in words) - a.lead)
         cut = cut if cut >= 0.15 else 0.0
     if cut:
         for w in words:
             for key in ("start_s", "end_s", "start", "end"):
                 if w.get(key) is not None:
                     w[key] = max(0.0, w[key] - cut)
-        dur -= cut
+    music = (end_at or src_dur) - cut            # 音が鳴っている長さ
+    dur = music + (a.end_hold if end_at else 0.0)
     secs = build_timeline(ep, lines, words, dur)
-    bpm = a.bpm or float((ep.get("suno") or {}).get("bpm") or 140)
-    r = Renderer(ep, secs, dur, 60.0 / bpm)
+    bpm = a.bpm or float(suno.get("bpm") or 140)
+    beat = 60.0 / bpm
+    beat0 = (min(w_start(w) for w in words) % beat) if words else 0.0   # 歌い出しを拍の頭とみなす
+    r = Renderer(ep, secs, dur, beat, beat0)
+    if not a.part:
+      json.dump({"duration": round(dur, 3), "cut_head": round(cut, 3), "end_at": end_at, "bpm": bpm,
+               "sections": [{"kind": x["kind"], "t0": round(x["t0"], 3), "t1": round(x["t1"], 3),
+                               "who": (ep["slots"][x["slot"]]["label"] + " " + ep["slots"][x["slot"]]["name"]) if "slot" in x else "",
+                               "lines": [{"t": round(l["t0"], 3), "text": l["text"], "show": " ".join(d for d in l["disp"] if d)}
+                                           for l in x["lines"]]} for x in secs]},
+                open(os.path.join(a.out, "timing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     if a.stills:
         for s in a.stills.split(","):
@@ -958,6 +1068,9 @@ def main():
     t1 = min(dur, t0 + a.length) if a.length else dur
     f0, f1 = int(round(t0 * FPS)), int(round(t1 * FPS))
     out_mp4 = a.part or os.path.join(a.out, "video.mp4")
+    a_in, a_out = (), ()
+    if a.audio and not a.part:
+        a_in, a_out = audio_args(a.audio, t0 + cut, max(0.0, music - t0) if end_at else 0.0, bool(cut) and t0 == 0, a.end_fade)
 
     if a.jobs > 1 and not a.part:                # 区間に分けて同時に描く
         n = a.jobs
@@ -968,26 +1081,20 @@ def main():
             parts.append(p)
             cmd = [sys.executable, os.path.abspath(__file__), "--episode", a.episode, "--lyrics", a.lyrics, "--out", a.out,
                    "--height", str(a.height), "--crf", str(a.crf), "--bpm", str(bpm), "--lead", str(a.lead),
+                   "--end-at", str(end_at), "--end-hold", str(a.end_hold), "--duration", str(src_dur),
                    "--start", f"{edges[i] / FPS:.5f}", "--length", f"{(edges[i + 1] - edges[i]) / FPS:.5f}", "--part", p]
-            cmd += ["--audio", a.audio] if a.audio else ["--duration", str(dur)]
             cmd += ["--alignment", a.alignment] if a.alignment else []
             procs.append(subprocess.Popen(cmd))
         if any(p.wait() != 0 for p in procs):
             sys.exit("区間の書き出しに失敗")
         lst = os.path.join(a.out, "parts.txt")
         open(lst, "w").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
-        cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst]
-        if a.audio:
-            cmd += ["-ss", f"{t0 + cut:.3f}", "-i", a.audio, "-c:v", "copy",
-                    *(["-af", "afade=t=in:st=0:d=0.04"] if cut and t0 == 0 else []), "-c:a", "aac", "-b:a", "256k", "-shortest"]
-        else:
-            cmd += ["-c:v", "copy"]
+        cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, *a_in, "-c:v", "copy", *a_out]
         subprocess.check_call(cmd + ["-movflags", "+faststart", out_mp4])
         for p in parts + [lst]:
             os.remove(p)
     else:
-        audio = None if a.part else a.audio
-        ff = subprocess.Popen(encode_cmd(out_mp4, a.height, a.crf, audio, t0 + cut, bool(cut) and t0 == 0), stdin=subprocess.PIPE)
+        ff = subprocess.Popen(encode_cmd(out_mp4, a.height, a.crf, a_in, a_out), stdin=subprocess.PIPE)
         try:
             for fi in range(f0, f1):
                 ff.stdin.write(r.frame(fi / FPS).tobytes())
@@ -998,12 +1105,7 @@ def main():
             if ff.poll() is None:
                 ff.kill()
     if not a.part:
-        json.dump({"duration": round(dur, 3), "intro_cut": round(cut, 3), "bpm": bpm, "height": a.height,
-                   "sections": [{"kind": s["kind"], "t0": round(s["t0"], 3), "t1": round(s["t1"], 3),
-                                 "who": ep["slots"][s["slot"]]["name"] if "slot" in s else "",
-                                 "lines": [" ".join(x for x in ln["disp"] if x) for ln in s["lines"]]} for s in secs]},
-                  open(os.path.join(a.out, "timing.json"), "w"), ensure_ascii=False, indent=1)
-    print(out_mp4)
+        print(out_mp4)
 
 
 if __name__ == "__main__":
