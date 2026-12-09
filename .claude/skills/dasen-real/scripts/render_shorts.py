@@ -43,6 +43,7 @@ HERO_MAX = (1060, 930)                       # 主役の絵が入る枠(道具�
 IMPACT = (CX, 760)                           # 最後の打球が画面に当たる場所
 PIERCE, PIERCE_LEAD, WIPE, HOLD = 0.26, 0.34, 0.44, 0.09
 B_HOLD = 0.55                                # b の絵を見せる長さ
+NUM_BIG, NUM_REST_Y, NUM_REST_K = 0.42, 1066, 0.52   # 歌われた数字: 大きく見せる秒 / そのあと落ち着く高さ / そのときの大きさ
 POP_Y, LYRIC_Y = 1352, 1180                   # 能力の札が大きく出る場所(下の一覧の上)、歌詞の行
 GRID_X, GRID_Y, GRID_W = 40, 1232, 890       # 特殊能力の一覧
 CELL_H, GOLD_H, GAP = 56, 66, 7
@@ -709,7 +710,9 @@ class Renderer:
                             q = self.hero(s, self.pose_at(sec, tb + dt)[0])
                             hy = max(hy, GROUND - q["h"] + q["head"])
                     sec["num_y"][tb] = clamp(hy + FIG * 0.21 + 128, 830, 1000)
-                put(img, bs, CX, sec["num_y"][tb], scale=fit * (2.1 - 1.1 * back_out(u, 1.4)), rot=-4, alpha=a * min(1.0, u * 2.5))
+                v = ease(clamp((tl - tb - NUM_BIG) / 0.22))      # 大きく出たあと、足もとへ小さく下がる(体とバットを隠しつづけない)
+                put(img, bs, CX, sec["num_y"][tb] + (NUM_REST_Y - sec["num_y"][tb]) * v,
+                    scale=fit * (2.1 - 1.1 * back_out(u, 1.4)) * (1 - (1 - NUM_REST_K) * v), rot=-4 * (1 - v), alpha=a * min(1.0, u * 2.5))
                 break
 
         # 特殊能力: いま出ている札(大)と、一覧へ飛んでいく札
