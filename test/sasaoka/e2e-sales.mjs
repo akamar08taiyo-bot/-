@@ -184,7 +184,7 @@ assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入�
 assert.equal(await page.getByText('特福', {exact: true}).count() + (await page.getByText('住改', {exact: true}).count()), 0);
 // 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
 const ops = jutaku.getByRole('group', {name: '見本二様邸の操作'});
-assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['📝 申請書', '🖨 印刷', '📗 Excel', '複製', '削除']);
+assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['🖨 印刷', '📗 Excel保存', '複製', '削除']);
 assert.equal(await tokutei.getByRole('group').count(), 0);
 // 🖨 印刷：その様邸の見積書の印刷の画面
 await ops.getByRole('button', {name: '🖨 印刷'}).click();
@@ -192,14 +192,9 @@ await page.getByRole('button', {name: '✕ 閉じる'}).waitFor();
 assert.ok((await page.locator('body').innerText()).includes('見本二'));
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
 // 📗 Excel：見積書の Excel を保存
-const [dl] = await Promise.all([page.waitForEvent('download'), ops.getByRole('button', {name: '📗 Excel'}).click()]);
+const [dl] = await Promise.all([page.waitForEvent('download'), ops.getByRole('button', {name: '📗 Excel保存'}).click()]);
 assert.ok(dl);
 await page.getByText(/Excel ファイル「.*見本二.*\.xlsx」を保存しました/).first().waitFor();
-// 📝 申請書：その様邸の申請書のタブが開く → 売上見込みに戻る
-await ops.getByRole('button', {name: '📝 申請書'}).click();
-await page.getByRole('tab', {name: /申請書/, selected: true}).first().waitFor();
-await (await navItem(page, '📈 売上見込みを確認する')).click();
-await jutaku.getByRole('button', {name: /見本二様邸/}).first().waitFor();
 // 複製 → 複製した様邸（〇〇（コピー）様邸）が開く。売上見込みに戻ると行が増えている → 削除（ゴミ箱へ）で元どおり
 await ops.getByRole('button', {name: '複製'}).click();
 await (await navItem(page, '📈 売上見込みを確認する')).click();

@@ -79,20 +79,18 @@ export function SalesPlanPage({
       if (src) update('settings', (s) => ({...s, tokuteiDone: withTokuteiDone(s.tokuteiDone ?? {}, src, done)}));
     }
   };
-  /** 住宅改修の行のボタン（見積書の一覧の行と同じ：申請書・印刷・Excel・複製・削除。ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09） */
+  /** 住宅改修の行のボタン（印刷・Excel保存・複製・削除。ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09） */
   const jobActions = (r: PlanRow): ReactNode => {
     const job = data.jobs.find((j) => j.id === r.jobId);
     if (!job) return null;
     return (
       <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm" role="group" aria-label={`${r.name}の操作`}>
-        <Btn small color="white" onClick={() => onOpenJob(job.id, 'shinsei')}>
-          📝 申請書
-        </Btn>
+        {/* 「📝 申請書」は置かない（名前を押すと開けるため。ユーザーの指示「申請書というのは、不要。クリックすると開けるため」2026-12-09） */}
         <Btn small color="softSky" onClick={() => onPrint({kind: 'estimate', jobId: job.id})}>
           🖨 印刷
         </Btn>
         <Btn small color="softGreen" onClick={() => saveEstimateExcel(job, data.settings, toast)}>
-          📗 Excel
+          📗 Excel保存
         </Btn>
         <Btn
           small
