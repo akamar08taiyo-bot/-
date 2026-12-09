@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import utf8io  # noqa: E402
 from gfx import (W, H, INK, PAPER, GOLD, HOT, CAUTION, rgb, mix, lum, clamp, ease, ease_out, back_out,  # noqa: E402
                  text_sprite, put, tag_sprite, leader, silhouette, Stage, ground_shadow, burst, radar)
 from chara import Chara, batter_poses, pitcher_poses, batter_motion, pitcher_motion  # noqa: E402
@@ -1088,7 +1089,8 @@ def main():
         if any(p.wait() != 0 for p in procs):
             sys.exit("区間の書き出しに失敗")
         lst = os.path.join(a.out, "parts.txt")
-        open(lst, "w").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
+        with open(lst, "w", encoding="utf-8", errors="surrogateescape") as fh:   # 日本語の場所(OneDrive\デスクトップ など)や ' を含む場所でも読めるように
+            fh.write("".join(f"file {utf8io.ffq(p)}\n" for p in parts))
         cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, *a_in, "-c:v", "copy", *a_out]
         subprocess.check_call(cmd + ["-movflags", "+faststart", out_mp4])
         for p in parts + [lst]:
@@ -1109,4 +1111,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     main()

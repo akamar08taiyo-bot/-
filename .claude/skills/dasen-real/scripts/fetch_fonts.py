@@ -57,4 +57,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     main()

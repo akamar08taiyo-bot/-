@@ -964,9 +964,11 @@ def main():
     thumbnail(ep, os.path.join(a.out, "thumbnail.jpg"))
     json.dump({"segments": seg, "cues": cues, "mode": r.layout, "shots": r.shot_count, "height": a.height,
                "intro_cut": round(cut, 3)},
-              open(os.path.join(a.out, "timing.json"), "w"), ensure_ascii=False, indent=1)
+              open(os.path.join(a.out, "timing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(out_mp4)
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     main()

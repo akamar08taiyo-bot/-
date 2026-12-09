@@ -11,8 +11,12 @@ import shutil
 import subprocess
 import sys
 
+import utf8io
+
+utf8io.setup()
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-CODEX = "codex.cmd" if os.name == "nt" else "codex"
+CODEX = os.environ.get("CODEX_BIN") or shutil.which("codex") or ("codex.cmd" if os.name == "nt" else "codex")
 rows = []
 
 
@@ -20,9 +24,10 @@ def add(name, ok, note="", need="絵・動画"):
     rows.append((name, ok, note, need))
 
 
-def run(cmd, timeout=30):
-    try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+def run(cmd, timeout=30, env=None):
+    try:   # 出力は UTF-8 で読む(Windows の cp932 で化けたり止まったりしないように)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout, env=env, stdin=subprocess.DEVNULL)
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except Exception as e:  # 無い・動かない
         return -1, str(e)
@@ -62,8 +67,11 @@ path = shutil.which(CODEX) or shutil.which("codex")
 if not path:
     add("Codex CLI", False, "見つからない", need="絵")
 else:
-    add("Codex CLI", True, path, need="絵")
-    code, out = run([path, "login", "status"])
+    code, ver = run([path, "--version"])
+    ver = (ver.strip().splitlines() or [""])[-1]
+    add("Codex CLI", code == 0, f"{path}  {ver}(使い方を確かめたのは 0.175.0)", need="絵")
+    noapi = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "OPENAI_BASE_URL")}   # 道具と同じ条件で調べる
+    code, out = run([path, "login", "status"], env=noapi)
     low = out.lower()
     add("Codex のログインが ChatGPT", "chatgpt" in low, "ChatGPT でログイン中" if "chatgpt" in low else "ChatGPT ログインではない(依頼者本人が codex login)", need="絵")
 

@@ -726,6 +726,8 @@ def sheet(path, spec):
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     ap = argparse.ArgumentParser()
     ap.add_argument("--sheet", required=True)
     ap.add_argument("--spec", default="{}")

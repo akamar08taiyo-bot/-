@@ -38,9 +38,17 @@
 
 - テイクD の mp3 は、クラウドのセッションから依頼者に渡してある(「005_takeD.mp3」)。PC側で動画を書き出すときは、それを `baseball-rap/out/005/005_takeD.mp3` に置く。**Suno から取り直さない**(クレジットを使う)。
 
+## 動かすときの注意(Windows)
+
+- コマンドは `python3` ではなく `python`(または `py`)。
+- Codex の場所は道具が探す。見つからないと言われたら、`codex --version` が通るかを確かめ、別の場所なら環境変数 `CODEX_BIN` にその場所を入れる。
+- 文字化けや `UnicodeEncodeError` が出たら、`$env:PYTHONUTF8=1`(PowerShell)を付けて動かし、どの道具で出たかを `lessons.md` に書く。
+- 古い道具 `render_video.py`・`render_spirits.py` は Windows では動かないおそれがある(使わない)。動画は `render_shorts.py`。
+
 ## まだ確かめていないこと(PC側で初めて分かる)
 
-- Windows で `check_env.py`・`fetch_fonts.py`・書体の自動検出(游ゴシック/メイリオ)が動くか。
-- Codex に参照画像を付けて指示文を渡す書き方(`-i 画像 … -- 指示文`)が通るか。最初の 03a で `logs/codex_03a.txt` を見る。
+- Windows で `check_env.py`・`fetch_fonts.py`・書体の自動検出(游ゴシック/メイリオ)が動くか。文字コードの対策(表示を UTF-8 にそろえる `utf8io.py` など)は、クラウドの厳しい条件の試験だけで、実機では未実行。
+- Codex で本当に絵ができるか。指示文は標準入力で渡す形(`codex exec … -i 画像 … -- -`)にしてあり、本物の Codex 0.175.0 で受け付けまでは確かめた(クラウドは通信できないので、絵の生成は未確認)。最初の ref と 03a で `logs/codex_<番号>.txt` を見る。
+- Codex が「人の承認」を求めて止まらないか。止まったら、設定を変えずに依頼者に相談する。
 - 指示文どおりの絵柄(2.3頭身のフィギュア、単色の緑)が出るか。同じ人に見えるか。
 - 分かったことは `.claude/skills/dasen-real/references/lessons.md` に書く。

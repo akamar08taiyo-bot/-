@@ -188,6 +188,8 @@ def mock(ep_dir):
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     cmd = sys.argv[1]

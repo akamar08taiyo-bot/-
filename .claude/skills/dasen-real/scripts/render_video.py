@@ -17,6 +17,8 @@ import re
 import subprocess
 import tempfile
 
+import utf8io
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1920, 1080
@@ -310,10 +312,10 @@ def main():
     for k, c in enumerate(cards):
         p = os.path.join(tmp, f"card{k:02d}.png")
         c.save(p)
-        concat.append(f"file '{p}'\nduration {seg[k + 1] - seg[k]:.3f}")
-    concat.append(f"file '{os.path.join(tmp, f'card{len(cards) - 1:02d}.png')}'")
+        concat.append(f"file {utf8io.ffq(p)}\nduration {seg[k + 1] - seg[k]:.3f}")
+    concat.append(f"file {utf8io.ffq(os.path.join(tmp, f'card{len(cards) - 1:02d}.png'))}")
     lst = os.path.join(tmp, "list.txt")
-    open(lst, "w").write("\n".join(concat) + "\n")
+    open(lst, "w", encoding="utf-8", errors="surrogateescape").write("\n".join(concat) + "\n")
 
     out_mp4 = os.path.join(a.out, "video.mp4")
     subprocess.check_call([
@@ -324,10 +326,12 @@ def main():
         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4])
     thumbnail(ep, os.path.join(a.out, "thumbnail.jpg"))
     cards[4].save(os.path.join(a.out, "preview_card.png"))
-    json.dump({"segments": seg, "cues": cues}, open(os.path.join(a.out, "timing.json"), "w"),
+    json.dump({"segments": seg, "cues": cues}, open(os.path.join(a.out, "timing.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print(out_mp4)
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     main()

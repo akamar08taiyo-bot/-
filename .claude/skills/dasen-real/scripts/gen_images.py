@@ -31,8 +31,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MAX_ATTEMPTS = 3
 LAST_INFO = {}                 # 直前に調べた絵の情報(元の大きさなど。選手フィギュアの絵のとき)
-CODEX = "codex.cmd" if os.name == "nt" else "codex"
-LIMIT_PAT = re.compile(r"(usage limit|rate limit|quota|too many requests|limit reached|上限)", re.I)
+# Codex の呼び名。CODEX_BIN で指定できる。Windows は npm で入れると codex.cmd になる
+CODEX = os.environ.get("CODEX_BIN") or shutil.which("codex") or ("codex.cmd" if os.name == "nt" else "codex")
+# 上限の知らせ。Codex 本体には UsageLimitExceeded / usage_limit という形もある
+LIMIT_PAT = re.compile(r"(usage[ _]?limit|rate[ _]?limit|quota|too many requests|limit reached|上限)", re.I)
+# やりとりは UTF-8(Windows の cp932 で化けない)。surrogateescape: 場所の文字が読めない環境でも、元のバイト列のまま渡す
+RUN = dict(capture_output=True, text=True, encoding="utf-8", errors="surrogateescape")
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
 
@@ -165,7 +169,10 @@ def accept(ep, sj, shot, src):
 
 def gen_codex(ep, sj, shot):
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "OPENAI_BASE_URL")}  # 従量課金に落とさない
-    st = subprocess.run([CODEX, "login", "status"], capture_output=True, text=True, env=env)
+    try:
+        st = subprocess.run([CODEX, "login", "status"], env=env, stdin=subprocess.DEVNULL, timeout=60, **RUN)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+        return None, f"Codex を動かせません({type(e).__name__})。`codex --version` が通るか確かめる", True
     if "chatgpt" not in (st.stdout + st.stderr).lower():
         return None, "Codex が ChatGPT でログインしていません(`codex login` を本人が実行)", True
     inc = os.path.join(ep, "incoming")
@@ -185,9 +192,10 @@ def gen_codex(ep, sj, shot):
             cmd += ["-i", rp]
     t0 = time.time()
     try:
-        # 「--」で区切ってから指示文を渡す(-i は画像をいくつでも受けるので、区切らないと指示文まで画像あつかいされるおそれ。未検証)。
-        # 入力は閉じておく(指示文が届かなかったとき、入力待ちで10分とまらないように)。
-        p = subprocess.run(cmd + ["--", prompt], capture_output=True, text=True, timeout=600, env=env, stdin=subprocess.DEVNULL)
+        # 指示文は標準入力で渡す(最後の「-」がその合図。「--」は -i の画像の並びをそこで終える区切り)。
+        # 引数で渡すと、Windows の codex.cmd が改行や記号(& % ^ ")で文を切ってしまうため。
+        # 0.175.0 で、複数行・記号入りの文が標準入力からそのまま届くことを確認済み(クラウドで。絵の生成までは未確認)。
+        p = subprocess.run(cmd + ["--", "-"], input=prompt, timeout=600, env=env, **RUN)
         out = (p.stdout or "") + (p.stderr or "")
     except subprocess.TimeoutExpired:
         return None, "時間切れ(10分)", False
@@ -195,7 +203,9 @@ def gen_codex(ep, sj, shot):
         return None, "利用上限の表示: " + LIMIT_PAT.search(out).group(0), True
     if not os.path.exists(target):   # 指定の場所に置かれなかったら、Codex 自身の保存先から今回の分を拾う
         home = os.environ.get("CODEX_HOME", os.path.expanduser("~/.codex"))
-        cand = [f for f in glob.glob(os.path.join(home, "generated_images", "*", "*.png")) if os.path.getmtime(f) >= t0]
+        # Codex 本体の説明では「$CODEX_HOME/generated_images/...」。下のフォルダの段数は書かれていないので、何段でも探す
+        cand = [f for e in EXTS for f in glob.glob(os.path.join(home, "generated_images", "**", "*" + e), recursive=True)
+                if os.path.getmtime(f) >= t0]
         if cand:
             shutil.copy2(max(cand, key=os.path.getmtime), target)
     return (target, "ok", False) if os.path.exists(target) else (None, f"画像ができなかった(logs/codex_{shot['id']}.txt)", False)
@@ -343,6 +353,8 @@ def cmd_status(ep):
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     c, ep = sys.argv[1], os.path.abspath(sys.argv[2])

@@ -35,12 +35,24 @@ python3 $S/gen_images.py gen $E --plan sprites.json --only 03b,03c         # そ
 python3 $S/gen_images.py check $E --plan sprites.json                      # 切り抜きと一覧
 ```
 1. 基準の絵と見本ができたら、一覧(`check/sprites.jpg`)と絵を見る。ねらった絵柄か、緑がきれいに抜けるか、特徴が出ているか、**1人の a・b・c が同じ人に見えるか**。
-   - 参照画像を付けた最初の1枚(`03a`)で、`logs/codex_03a.txt` を見て、指示文がちゃんと届いているかを確かめる(`-i 画像 … -- 指示文` の書き方は未検証)。
+   - 参照画像を付けた最初の1枚(`03a`)で、`logs/codex_03a.txt` を見て、指示文がちゃんと届いているかを確かめる(渡し方は下の「Codex に渡す形」。受け付けは確認済み、絵ができるかは未確認)。
 2. **見本を依頼者に見せる。** 絵柄と似せ方の了解をもらう。だめなら、共通の文(`plan_sprites.py` の `STYLE`)か、その選手の `sprite` を直す。
 3. 了解が出たら残りを作る(`gen` を番号なしで。基準 → 全員の a → b → c の順)。
 4. 1枚に数分かかる見込み(未確認)。40枚。上限に当たったら、続きは解除のあと。
 
-Windowsでは `python3` の代わりに `python`、Codexは `codex.cmd`(道具が自動で切りかえる)。
+Windowsでは `python3` の代わりに `python`。Codex の場所は道具が探す(`codex` / Windows で npm から入れた `codex.cmd`)。別の場所にあるなら、環境変数 `CODEX_BIN` にその場所を入れる。
+
+### Codex に渡す形(Codex 0.175.0 で確かめた・12-09)
+```
+codex exec --skip-git-repo-check -s workspace-write -C <incoming> --json -o logs/codex_<番号>.txt -i 基準.png -i 本人a.png -- -
+(指示文は標準入力から)
+```
+- **指示文は標準入力で渡す**(最後の `-` が合図)。引数で渡すと、Windows の `codex.cmd` が改行や記号(`& % ^ "`)で文を切るおそれがあるため。`--` は、いくつでも受ける `-i` の並びをそこで終える区切り。
+- クラウドに本物の 0.175.0 を入れて、複数行・記号入りの文と画像2枚が、Codex の記録にそのまま入ることを確かめた(通信が無いので、絵の生成の手前で止まる)。
+- 絵は、まず Codex 自身の保存先 `$CODEX_HOME/generated_images/…`(ふだんは `~/.codex/generated_images/…`)にできる(Codex 本体に組み込まれた説明より)。指示文で「`incoming/<番号>.png` に保存」と頼み、置かれなかったら、道具が保存先を**何段下でも**探して、今回できた絵を拾う。
+- 上限の知らせは「usage limit」のほか `UsageLimitExceeded` / `usage_limit` の形もある。道具はどれでも止まる。
+- `codex exec` は、人の承認が要る操作をすぐ断る(実行中に「ask a human for approval」の注意が出る)。保存先へのコピーが断られても、上の「拾う」で受け取れる見込み(未確認)。設定は勝手に変えない。
+- 本体の中に、絵を作る道具の設定として「背景を透明にする(transparent background)」と「参照画像のパス(referenced_image_paths)」がある。透明が使えれば緑の切り抜きが要らなくなるかもしれないが、**どちらも未確認**。試すなら見本の段階で、依頼者の了解を取ってから。
 
 ## C. ChatGPTで手作業(Codexが使えないとき)
 
@@ -80,10 +92,11 @@ python3 $S/gen_images.py ingest $E --plan sprites.json --from <保存したフ�
 | 一覧にPCのフォルダが出ない | 依頼者に、上のAの場所を伝える。出ない理由を決めつけない(プランや設定のせいと言わない) |
 | 「Codex が ChatGPT でログインしていません」 | 依頼者本人が `codex login` を実行する。こちらでログインの操作はしない |
 | 「利用上限の表示」で止まった | 待つ。回復の時刻が表示にあれば伝える。`NOW.md` に、どこまで作ったかを書く |
-| 絵ができたのに見つからない | `logs/codex_<番号>.txt` を見る。Codexの保存先(`~/.codex/generated_images/`)から拾う作りになっている |
+| 絵ができたのに見つからない | `logs/codex_<番号>.txt` を見る。Codexの保存先(`~/.codex/generated_images/` の下、何段でも)から、その回にできた絵を拾う作りになっている |
 | 「背景が単色の緑でない」で落ちる | 床や影が付いている。共通の文の「no floor, no cast shadow」を残したまま作り直す |
 | 動画の道具が「日本語のゴシック体が見つからない」で止まる | `check_env.py` で書体の行を見る。OSに日本語の書体が無いなら、環境変数 `DASEN_FONT_BLACK` に書体ファイルの場所を入れる |
-| Codex が指示文なしで止まる/すぐ終わる | `logs/codex_<番号>.txt` を見る。参照画像のあとの指示文が画像あつかいされていないか(`gen_images.py` は `--` で区切って渡している。未検証) |
+| Codex が指示文なしで止まる/すぐ終わる | `logs/codex_<番号>.txt` を見る。指示文は標準入力で渡している(`-- -`)。0.175.0 と違う版なら `codex exec --help` で「`-` で標準入力から読む」かを確かめる |
+| Windows で文字化けする/`UnicodeEncodeError` で止まる | 道具は表示を UTF-8 にそろえている(`utf8io.py`)。自分で書いた小さな Python で出るなら、`set PYTHONUTF8=1`(PowerShell は `$env:PYTHONUTF8=1`)を付けて動かす |
 | 「小さすぎる」で落ちる | 縦長 2:3・1024x1536 以上で頼んでいる。それでも小さいなら、生成の設定を確かめる |
 | 左右が逆 | 作り直す前に、`sprites.json` に `"flip": true`(c は不可) |
 | 同じ人に見えない | a を基準に b・c を作り直す。だめなら b・c を外し、a だけで出す |

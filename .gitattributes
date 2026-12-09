@@ -1,0 +1,2 @@
+# 改行をLFに固定する(Windows の Git が CRLF に変えると、bash で動かなくなる)
+*.sh text eol=lf

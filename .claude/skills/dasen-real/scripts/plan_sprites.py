@@ -203,6 +203,8 @@ def paste_sheet(ep_dir, ids):
 
 
 if __name__ == "__main__":
+    import utf8io
+    utf8io.setup()
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     build(os.path.abspath(sys.argv[1]))
