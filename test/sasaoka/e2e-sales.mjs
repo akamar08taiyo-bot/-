@@ -56,7 +56,9 @@ const job = (id, customer, i, shikiri) => ({
   createdAt: i,
   updatedAt: i,
 });
-const JOBS = [job('j1', '見本一', 1, true), job('j2', '見本二', 2, true), job('j3', '見本三', 3, false)];
+// 見本四：改修の箇所（浴室）だけ入れてあり、見積もりはまだ（売上見込みに「見積もり待ち」で出る。合計には入れない。ユーザーの指示 2026-12-09）
+const WAITING = {...job('j4', '見本四', 4, false), places: [{id: 'j4-p', name: '浴室', kind: 1, photo: 0, rows: []}]};
+const JOBS = [job('j1', '見本一', 1, true), job('j2', '見本二', 2, true), job('j3', '見本三', 3, false), WAITING];
 // 特定福祉用具のアプリの案件（見本）：定価 10,000円の2割引き×1（税抜 8,000円・税込 8,800円）。納品日がこの月
 const SALE = {
   id: 's-mihon',
@@ -172,7 +174,12 @@ await jutaku.getByRole('button', {name: /見本二様邸/}).waitFor();
 // 特定福祉用具のまとめは、見えない枠で開いた特定福祉用具のアプリが書く（storage のできごとで読み直す）
 await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor({timeout: 20000});
 const names = (region) => region.locator('li button').evaluateAll((els) => els.map((e) => e.firstChild?.textContent?.trim() ?? '')); // 名前（うしろの状態・担当を除く）
-assert.deepEqual(await names(jutaku), ['見本三様邸', '見本二様邸'].sort((a, b) => a.localeCompare(b, 'ja'))); // 見本一は次の月に回した
+assert.deepEqual(await names(jutaku), [...['見本三様邸', '見本二様邸'].sort((a, b) => a.localeCompare(b, 'ja')), '見本四様邸']); // 見本一は次の月に回した。見積もり待ち（見本四）は下
+const waitingRow = jutaku.locator('li', {hasText: '見本四様邸'});
+assert.match(await waitingRow.innerText(), /見積もり待ち/);
+assert.match(await waitingRow.innerText(), /金額はまだありません/);
+assert.doesNotMatch(await waitingRow.innerText(), /税込/);
+assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入れていません）/);
 assert.deepEqual(await names(tokutei), ['見本 花子様']);
 assert.match(await tokutei.locator('li').innerText(), /納品/);
 const tokuText = await tokutei.innerText();
@@ -186,10 +193,11 @@ const exc = cards.map((t) => yenOf(/税抜 ([\d,]+)円/.exec(t)[1]));
 assert.equal(inc[2], inc[0] + inc[1]);
 assert.equal(exc[2], exc[0] + exc[1]);
 assert.equal(inc[1], 8800);
-assert.match(cards[0], /住宅改修\s*2件/);
+assert.match(cards[0], /住宅改修\s*2件/); // 見積もり待ちは件数に入れない
+assert.match(cards[0], /ほかに見積もり待ち 1件/);
 assert.match(cards[2], /合計\s*3件/);
 // 住宅改修の行の金額を足すと住宅改修の合計
-const rowInc = (await jutaku.locator('li').allInnerTexts()).map((t) => yenOf(/税込 ([\d,]+)円/.exec(t)[1]));
+const rowInc = (await jutaku.locator('li').allInnerTexts()).filter((t) => /税込/.test(t)).map((t) => yenOf(/税込 ([\d,]+)円/.exec(t)[1]));
 assert.equal(rowInc.reduce((a, b) => a + b, 0), inc[0]);
 assert.equal(await page.getByRole('link', {name: '📋 受注残に転記する'}).getAttribute('href'), 'https://akamar08taiyo-bot.github.io/solar-silver-progress-app/login-test.html');
 // 印刷・受注残のボタンは上の段のまん中（ユーザーの指示「位置を少し中央にずらす」2026-10-28。前は右の端）
@@ -218,7 +226,7 @@ log('売上見込み：住宅改修と特定福祉用具を別々に・税抜・
 // 印刷
 await page.getByRole('button', {name: '🖨 印刷'}).click();
 const planPrint = await page.locator('.print-root').innerText();
-for (const s of ['売上見込み', '住宅改修', '特定福祉用具', '見本二', '見本三', '見本 花子', '8,800']) assert.ok(planPrint.includes(s), `売上見込みの印刷に「${s}」がない`);
+for (const s of ['売上見込み', '住宅改修', '特定福祉用具', '見本二', '見本三', '見本四', '見積もり待ち', '見本 花子', (8800).toLocaleString('en-US')]) assert.ok(planPrint.includes(s), `売上見込みの印刷に「${s}」がない`);
 assert.ok(!planPrint.includes('見本一'), '次の月に回した見本一が印刷に出ている');
 await page.screenshot({path: path.join(outDir, 'sales-03-plan-print.png'), fullPage: true});
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
@@ -233,7 +241,7 @@ assert.match(await moveBtn.innerText(), /（2件）/);
 await moveBtn.click();
 await jutaku.getByRole('button', {name: /見本二様邸/}).waitFor({state: 'detached'});
 await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor({state: 'detached'});
-assert.deepEqual(await names(jutaku), ['見本三様邸']);
+assert.deepEqual(await names(jutaku), ['見本三様邸', '見本四様邸']);
 await page.getByRole('button', {name: '次の月'}).click();
 await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor();
 assert.deepEqual(await names(jutaku), ['見本一様邸', '見本二様邸']);

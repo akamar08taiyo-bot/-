@@ -6,6 +6,8 @@
 // （特定福祉用具の src/tokutei/salesSummary.ts。2つのアプリはデータを分けているので、特定福祉用具のデータは書きかえない。次月に回した月はこのアプリの設定に持つ）。
 import {estimateTotals, hasEstimateRows, jobName} from './calc.ts';
 import type {EstimateSettings} from './calc.ts';
+import {hasShinseiInfo} from './estimateForms.ts';
+import {hasMadori} from './madori/model.ts';
 import type {Job, Settings} from './types.ts';
 import {addMonths} from './util.ts';
 
@@ -23,6 +25,7 @@ export type PlanRow = {
   status: string; // 特定福祉用具の状態（見積・申請・承認・納品・集金）。住宅改修は空
   staff: string;
   jobId: string; // 開く様邸（住宅改修はその様邸、特定福祉用具は住宅改修の様邸から作った案件ならその様邸。なければ空）
+  waiting?: true; // 見積もり待ち（住宅改修：申請書・平面図は入れてあるが、見積もりがまだ。金額は 0 で、合計・件数に入れない）
 };
 
 /** 特定福祉用具のアプリが書いたまとめの1件（salesSummary.ts の SalesSummaryRow のうち使うもの） */
@@ -154,11 +157,24 @@ export function readTokuteiSales(raw: string | null): {rows: TokuteiSale[]; upda
   }
 }
 
-/** 売上見込みの行（住宅改修は売上のある様邸＝jutakuSales、特定福祉用具はまとめの案件。月はすべて） */
+/**
+ * 見積もり待ちの様邸：住宅改修の売上（見積書・取り込んだ見積書の合計・申請書の改修費用）はまだないが、申請書の内容（申請書の項目・改修の箇所）か平面図を入れてある
+ * （ユーザーの指示「申請書の内容であったり平面図の内容を入力してて、まだ見積もりが入ってないだけの人は、見積もり待ちみたいな形で、一応行に加えて。
+ * ただし合計金額にはもちろん加えない」2026-12-09）。特定福祉用具だけの様邸（この様邸から作った特定福祉用具の案件があり、改修の箇所も平面図もない）は入れない
+ */
+export function isWaitingEstimate(job: SalesJob & Pick<Job, 'id' | 'planPhoto' | 'madori'>, tokutei: Pick<TokuteiSale, 'jutakuJob'>[] = []): boolean {
+  if (hasJutakuSales(job)) return false;
+  if (job.places.some((p) => p.name.trim() !== '' || !!p.photos?.before || !!p.photos?.after) || !!job.planPhoto || hasMadori(job.madori)) return true; // 名前も写真もない空の箇所は数えない
+  return hasShinseiInfo(job.shinsei) && !tokutei.some((r) => r.jutakuJob === job.id);
+}
+
+/** 売上見込みの行（住宅改修は売上のある様邸＝jutakuSales と、見積もり待ちの様邸。特定福祉用具はまとめの案件。月はすべて） */
 export function planRows(jobs: Job[], s: EstimateSettings & Pick<Settings, 'tokuteiSalesMonths'>, tokutei: TokuteiSale[]): PlanRow[] {
   const jutaku = jobs.flatMap((j): PlanRow[] => {
     const t = jutakuSales(j, s);
-    return t ? [{kind: 'jutaku', id: j.id, name: jobName(j), month: jutakuSalesMonth(j), ...t, status: '', staff: j.staff, jobId: j.id}] : [];
+    const row = {kind: 'jutaku' as const, id: j.id, name: jobName(j), month: jutakuSalesMonth(j), status: '', staff: j.staff, jobId: j.id};
+    if (t) return [{...row, ...t}];
+    return isWaitingEstimate(j, tokutei) ? [{...row, amount: 0, tax: 0, total: 0, status: '見積もり待ち', waiting: true}] : [];
   });
   const ids = new Set(jobs.map((j) => j.id));
   const toku = tokutei.map(
@@ -178,14 +194,20 @@ export function planRows(jobs: Job[], s: EstimateSettings & Pick<Settings, 'toku
   return [...jutaku, ...toku];
 }
 
-export type PlanSums = {count: number; amount: number; tax: number; total: number};
-const sum = (rows: PlanRow[]): PlanSums => rows.reduce((a, r) => ({count: a.count + 1, amount: a.amount + r.amount, tax: a.tax + r.tax, total: a.total + r.total}), {count: 0, amount: 0, tax: 0, total: 0});
+/** 合計：見積もり待ちの行は件数（count）・金額に入れず、waiting に数える */
+export type PlanSums = {count: number; amount: number; tax: number; total: number; waiting: number};
+const sum = (rows: PlanRow[]): PlanSums =>
+  rows.reduce(
+    (a, r) => (r.waiting ? {...a, waiting: a.waiting + 1} : {...a, count: a.count + 1, amount: a.amount + r.amount, tax: a.tax + r.tax, total: a.total + r.total}),
+    {count: 0, amount: 0, tax: 0, total: 0, waiting: 0},
+  );
 
 export type MonthPlan = {jutaku: PlanRow[]; tokutei: PlanRow[]; jutakuSum: PlanSums; tokuteiSum: PlanSums; all: PlanSums};
 
 /** その月の住宅改修・特定福祉用具の行と、それぞれの合計・全体の合計 */
 export function monthPlan(rows: PlanRow[], month: string): MonthPlan {
-  const jutaku = rows.filter((r) => r.kind === 'jutaku' && r.month === month).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  // 見積もり待ちは、金額のある行のあとに並べる
+  const jutaku = rows.filter((r) => r.kind === 'jutaku' && r.month === month).sort((a, b) => Number(!!a.waiting) - Number(!!b.waiting) || a.name.localeCompare(b.name, 'ja'));
   const tokutei = rows.filter((r) => r.kind === 'tokutei' && r.month === month).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
   return {jutaku, tokutei, jutakuSum: sum(jutaku), tokuteiSum: sum(tokutei), all: sum([...jutaku, ...tokutei])};
 }

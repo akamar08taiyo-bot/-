@@ -268,7 +268,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
   const table = (title: string, rows: PlanRow[], sums: PlanSums, status: boolean) => (
     <>
       <h3 className="plan-title">
-        {title}（{sums.count}件）
+        {title}（{sums.count}件{sums.waiting > 0 ? `・ほかに見積もり待ち ${sums.waiting}件` : ''}）
       </h3>
       <table className="items invoice">
         <colgroup>
@@ -298,9 +298,17 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
               <td className="name">{r.name}</td>
               {status && <td className="c">{r.status}</td>}
               <td className="c staff">{staffShort(r.staff)}</td>
-              <td className="num">{yen(r.amount)}</td>
-              <td className="num">{yen(r.tax)}</td>
-              <td className="num strong">{yen(r.total)}</td>
+              {r.waiting ? (
+                <td colSpan={3} className="c">
+                  見積もり待ち
+                </td>
+              ) : (
+                <>
+                  <td className="num">{yen(r.amount)}</td>
+                  <td className="num">{yen(r.tax)}</td>
+                  <td className="num strong">{yen(r.total)}</td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

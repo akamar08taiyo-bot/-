@@ -105,7 +105,7 @@ export function SalesPlanPage({
           </Btn>
         </div>
         <div role="group" aria-label="売上見込みの印刷・受注残" className="ml-auto flex flex-wrap gap-2 lg:ml-0 lg:justify-center">
-          <Btn color="softSky" disabled={plan.all.count === 0} onClick={() => onPrint({kind: 'sales', month, plan})}>
+          <Btn color="softSky" disabled={plan.all.count + plan.all.waiting === 0} onClick={() => onPrint({kind: 'sales', month, plan})}>
             🖨 印刷
           </Btn>
           {/* 大きく分かりやすく（ユーザーの指示「大きくわかりやすくして、受注残に転記するにする」2026-12-04）。受注残のお知らせの「転記」で新規案件登録に入る */}
@@ -161,6 +161,7 @@ function SumCard({title, sums, strong = false, tone}: {title: string; sums: Plan
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-md px-2.5 py-1 text-lg font-bold ${t.badge}`}>{title}</span>
         <span className={`text-xl font-bold tabular-nums ${t.title}`}>{sums.count}件</span>
+        {sums.waiting > 0 && <span className="text-sm text-slate-600">（ほかに見積もり待ち {sums.waiting}件）</span>}
       </div>
       <div className={`mt-1 tabular-nums ${strong ? 'text-2xl font-bold text-[#115e59]' : 'text-2xl font-bold text-slate-800'}`}>税込 {yen(sums.total)}円</div>
       <div className="text-sm tabular-nums text-slate-600">税抜 {yen(sums.amount)}円（消費税 {yen(sums.tax)}円）</div>
@@ -197,6 +198,7 @@ function PlanList({
         <span className="text-sm font-normal tabular-nums text-slate-600">
           税抜 {yen(sums.amount)}円・税込 {yen(sums.total)}円
         </span>
+        {sums.waiting > 0 && <span className="text-sm font-normal text-slate-600">見積もり待ち {sums.waiting}件（合計に入れていません）</span>}
       </h3>
       {rows.length === 0 ? (
         <p className="px-4 py-4 text-sm text-slate-500">{empty}</p>
@@ -208,13 +210,18 @@ function PlanList({
               {/* 名前は1行に（狭い画面では金額を次の行の右へ） */}
               <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline">
                 {r.name}
-                {r.status && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-normal text-slate-600">{r.status}</span>}
+                {r.status && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-normal ${r.waiting ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>{r.status}</span>}
                 {r.staff && <span className="ml-2 text-xs font-normal text-slate-500">{staffShort(r.staff)}</span>}
               </button>
-              <span className="ml-auto flex items-baseline gap-3">
-                <span className="text-sm tabular-nums text-slate-600">税抜 {yen(r.amount)}円</span>
-                <span className="w-32 text-right font-bold tabular-nums text-slate-900">税込 {yen(r.total)}円</span>
-              </span>
+              {/* 見積もり待ちは金額を出さない（合計にも入れない。2026-12-09） */}
+              {r.waiting ? (
+                <span className="ml-auto text-sm text-slate-500">金額はまだありません</span>
+              ) : (
+                <span className="ml-auto flex items-baseline gap-3">
+                  <span className="text-sm tabular-nums text-slate-600">税抜 {yen(r.amount)}円</span>
+                  <span className="w-32 text-right font-bold tabular-nums text-slate-900">税込 {yen(r.total)}円</span>
+                </span>
+              )}
             </li>
           ))}
         </ul>

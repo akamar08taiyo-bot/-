@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {estimateTotals} from '../../src/sasaoka/calc.ts';
-import {JUTAKU_SALES_KEY, jutakuSalesMonth, jutakuSalesSummary, linkedTokutei, monthPlan, planRows, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, tokuteiSalesMonth, withBillMonth, withSalesMonth, withTokuteiSalesMonth, writeJutakuSalesSummary} from '../../src/sasaoka/salesPlan.ts';
+import {isWaitingEstimate, JUTAKU_SALES_KEY, jutakuSalesMonth, jutakuSalesSummary, linkedTokutei, monthPlan, planRows, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, tokuteiSalesMonth, withBillMonth, withSalesMonth, withTokuteiSalesMonth, writeJutakuSalesSummary} from '../../src/sasaoka/salesPlan.ts';
 import type {Job, Row} from '../../src/sasaoka/types.ts';
 
 const S = {estimateRate: 0.8, estimateLaborRate: 1.5, estimateOverheadRate: 0.1, taxRate: 0.1, tokuteiSalesMonths: {} as Record<string, string>};
@@ -17,13 +17,37 @@ const summary = (rows: object[]) => JSON.stringify({v: 1, updatedAt: 5, rows});
 test('住宅改修：見積書のある様邸だけ。税抜＝小計＋諸経費、税込＝合計。月は売上見込みの月（なければ請求する月）', () => {
   const a = job('A', [mat(30000)]);
   const b = job('B', [mat(20000)], {salesMonth: '2026-11'});
-  const none = job('C', []);
+  const none = job('C', [], {places: []});
   const rows = planRows([a, b, none], S, []);
   assert.deepEqual(rows.map((r) => [r.kind, r.id, r.month]), [['jutaku', 'A', '2026-10'], ['jutaku', 'B', '2026-11']]);
   const t = estimateTotals(a, S).all;
   assert.deepEqual([rows[0].amount, rows[0].tax, rows[0].total], [t.subtotal + t.overhead, t.tax, t.total]);
   assert.equal(rows[0].name, '見本A様邸');
   assert.equal(jutakuSalesMonth({month: '2026-10', salesMonth: 'あ'}), '2026-10');
+});
+
+test('見積もり待ち：申請書の内容（項目・改修の箇所）か平面図を入れてあって、見積もりがまだの様邸は行に出す。件数・金額の合計には入れない（2026-12-09）', () => {
+  const priced = job('A', [mat(30000)]);
+  const place = job('B', []); // 改修の箇所（玄関）だけ
+  const info = job('C', [], {places: [], shinsei: {kana: 'ミホン'} as Job['shinsei']}); // 申請書の項目だけ
+  const plan = job('D', [], {places: [], planPhoto: 'data:image/png;base64,AAAA'});
+  const empty = job('E', [], {places: []}); // 何も入れていない
+  const emptyPlace = job('F', [], {places: [{id: 'p', name: '', rows: [], kind: 1, photo: 0}]}); // 名前も写真もない箇所だけ
+  const tokuOnly = job('G', [], {places: [], shinsei: {kana: 'ミホン'} as Job['shinsei']}); // 特定福祉用具だけの様邸
+  const toku = [{id: 's1', customer: '見本G', jutakuJob: 'G', staff: '', status: '見積', month: '2026-10', amount: 1000, tax: 100, total: 1100}];
+  for (const [j, want] of [[priced, false], [place, true], [info, true], [plan, true], [empty, false], [emptyPlace, false], [tokuOnly, false]] as const)
+    assert.equal(isWaitingEstimate(j, toku), want, j.id);
+  assert.equal(isWaitingEstimate(tokuOnly, []), true); // 特定福祉用具の案件がなければ、申請書の内容のある様邸
+  const rows = planRows([place, priced, info, plan, empty, emptyPlace, tokuOnly], S, toku);
+  const m = monthPlan(rows, '2026-10');
+  assert.deepEqual(m.jutaku.map((r) => [r.id, !!r.waiting, r.status, r.total > 0]), [['A', false, '', true], ['B', true, '見積もり待ち', false], ['C', true, '見積もり待ち', false], ['D', true, '見積もり待ち', false]]); // 金額のある行が先
+  const t = estimateTotals(priced, S).all;
+  assert.deepEqual(m.jutakuSum, {count: 1, amount: t.subtotal + t.overhead, tax: t.tax, total: t.total, waiting: 3});
+  assert.equal(m.all.count, 2);
+  assert.equal(m.all.waiting, 3);
+  assert.equal(m.all.total, t.total + toku[0].total);
+  // 受注残に渡すまとめには入れない（金額がないので）
+  assert.deepEqual(jutakuSalesSummary([place, priced, info], {...S, officeName: '見本営業所'}).rows.map((r) => r.id), ['A']);
 });
 
 test('特定福祉用具：まとめを読む（こわれていれば空）。次月に回した月はこのアプリの設定。住宅改修の様邸から作った案件はその様邸を開く', () => {
