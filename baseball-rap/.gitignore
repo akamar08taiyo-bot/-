@@ -8,3 +8,8 @@ episodes/*/incoming/
 episodes/*/rejected/
 episodes/*/check/
 episodes/*/logs/
+# 選手フィギュアの絵(元の絵・切り抜き・試験用)。このリポジトリは公開設定なので入れない
+# (依頼者が決めた 2026-12-10: 絵はPCに置き、動画もPCで書き出す)
+episodes/*/sprites/
+episodes/*/sprites_src/
+episodes/*/sprites_mock/

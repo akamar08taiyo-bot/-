@@ -46,14 +46,33 @@
 - 文字化けや `UnicodeEncodeError` が出たら、`$env:PYTHONUTF8=1`(PowerShell)を付けて動かし、どの道具で出たかを `lessons.md` に書く。
 - 古い道具 `render_video.py`・`render_spirits.py` は Windows では動かないおそれがある(使わない)。動画は `render_shorts.py`。
 
-## 動画を書き出す段階になったら(PCに足りない物)
+## 動画を書き出す段階になったら(PCで書き出す。依頼者が決めた 2026-12-10)
 
-- このPCには ffmpeg・ffprobe と表示用の書体(5個)が無い(12-09 の確認)。**入れる前に、依頼者に聞く。**
-  - ffmpeg の入れ方の例: `winget install --id Gyan.FFmpeg -e`(無料。入れたあと、ターミナルを開き直すと使える)。
-  - 書体: `fetch_fonts.py` が無料の書体5個を `assets/fonts/` に取ってくる(OSには入れない)。足りない字は、OSの游ゴシック/メイリオを道具が探す。
-- 曲は `baseball-rap/out/005/005_takeD.mp3` に置く(依頼者が持っている。Suno から取り直さない)。
-- 作業フォルダは OneDrive の同期の中。動画(1本 数十〜100MB)も同期されるので、出力先は依頼者と決める。
-- PCに入れたくない場合は、絵(切り抜き)をクラウドへ運んで、クラウドで書き出す道もある(運び方は依頼者が決める。リポジトリは公開設定)。
+依頼者は「PCに ffmpeg と書体を入れて、PCで書き出す」を選んだ(絵を外に出さないため)。それでも、**入れる直前に依頼者に一言確かめる**(何を、どこに入れるか)。
+絵(`sprites/`・`sprites_src/`)は Git から外す設定にした(`baseball-rap/.gitignore`)。Git に入れない。
+
+```
+PY="$LOCALAPPDATA/Programs/Python/Python311/python.exe"     # python / py は当てにならない(上の注意)
+S=.claude/skills/dasen-real/scripts; E=baseball-rap/episodes/005-kouda-since-1995
+# 1) ffmpeg(無料): 依頼者に確かめてから
+winget install --id Gyan.FFmpeg -e
+#    いま動いている Claude Code には新しい PATH が届かないので、その場で足す(Git Bash。場所は未確認。無ければ探す)
+export PATH="$(cygpath "$LOCALAPPDATA")/Microsoft/WinGet/Links:$PATH"; ffmpeg -version | head -1
+# 2) 表示用の書体(無料・5個。OSには入れず assets/fonts/ に置く): 依頼者に確かめてから
+"$PY" $S/fetch_fonts.py
+"$PY" $S/check_env.py                       # ffmpeg・ffprobe・書体が ○ になるか
+# 3) 曲: baseball-rap/out/005/005_takeD.mp3 に置く(依頼者が持っている。Suno から取り直さない)
+# 4) 試し(15秒・軽い。公開不可の表示つき): 文字化け・書体・絵の位置・切り抜きのふちを見る
+"$PY" $S/render_shorts.py --episode-dir $E --audio baseball-rap/out/005/005_takeD.mp3 --out baseball-rap/out/005/try \
+     --start 20 --length 15 --height 960 --allow-pending
+# 5) 目視検品で合格(approve)にしたあと、本番(使われるのは approved の絵だけ)
+"$PY" $S/render_shorts.py --episode-dir $E --audio baseball-rap/out/005/005_takeD.mp3 --out baseball-rap/out/005/v1 --jobs 4
+```
+
+- 曲を切る位置(100.58秒)・テンポ・歌い出しは `episode.json` から道具が読む。付け足す物は無い。
+- 書き出したら、コマを取り出して見る(打者・投手・最初・最後。`dasen-real/references/qa.md`)。画面に「公開不可」と出ていたら、目視前の絵か、絵の無い人が残っている。
+- 出力の `baseball-rap/out/` は Git に入らない。ただし作業フォルダは OneDrive の同期の中なので、動画(1本 数十〜100MB)も同期される。気になるなら置き場所を依頼者に聞く。
+- Windows で書き出すのは初めて(書体の自動検出、分けて描いてつなぐ所、日本語の場所)。止まったら、どこで止まったかを `lessons.md` に書く。
 
 ## まだ確かめていないこと(PC側で初めて分かる)
 

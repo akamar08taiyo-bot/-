@@ -74,7 +74,11 @@ python3 $S/gen_images.py ingest $E --plan sprites.json --from <保存したフ�
 
 `sprite-prompts.md` は、共通の文と絵ごとの文を分けて並べた一覧(全体を見わたす用)。
 
-## D. 絵と動画を運ぶ(まだ決めていない)
+## D. 絵と動画を運ぶ
+
+**005 で決めたこと(依頼者・2026-12-10): 絵はPCに置いたまま、動画もPCで書き出す。** PCに ffmpeg(`winget install --id Gyan.FFmpeg -e`)と表示用の書体(`fetch_fonts.py`)を入れる。絵のフォルダ(`sprites/`・`sprites_src/`・`sprites_mock/`)は `baseball-rap/.gitignore` で Git から外した(公開リポジトリなので)。次の回からも、変える理由が無ければこの形。
+
+以下は、決める前に並べた候補(記録として残す)。
 
 絵はPCにでき、動画の道具はクラウドにもPCにもある。運び方の候補:
 
@@ -110,4 +114,4 @@ python3 $S/gen_images.py ingest $E --plan sprites.json --from <保存したフ�
 - `sprites.json`:絵ごとの状態(pending / auto_ok / approved / rejected)、作った回数、不合格の理由。
 - `rejected/`:不合格の絵(消さない)。
 
-作業用のフォルダ(`incoming/`、`rejected/`、`check/`、`logs/`)はリポジトリに入れない設定。`sprites_src/`(元の絵)と `sprites/`(切り抜き)を入れるかは、上のDで決める。
+作業用のフォルダ(`incoming/`、`rejected/`、`check/`、`logs/`)と、絵のフォルダ(`sprites_src/` 元の絵、`sprites/` 切り抜き、`sprites_mock/` 試験用)は、リポジトリに入れない設定(上のD)。
