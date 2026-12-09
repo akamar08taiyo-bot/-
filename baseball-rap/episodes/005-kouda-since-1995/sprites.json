@@ -40,8 +40,13 @@
    "label_ja": "ひざを深く曲げた低い構え",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: compact and lean, a little smaller than the other figures, quick-looking. Skin: light warm skin tone. Head and face: short black hair under the helmet, clean-shaven, youthful face with bright eager eyes. Uniform: white jersey and white pants with thin red piping at the collar and sleeve ends, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: low crouching batting stance — knees deeply bent, upper body leaning over the plate, hands held low near the chest, bat angled back over the rear shoulder, eyes locked on the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/01a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "02a",
@@ -51,8 +56,13 @@
    "label_ja": "高く構えて左足を上げる",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: tall and slender with long legs, taller than the other figures. Skin: light warm skin tone. Head and face: short neat black hair, clean-shaven, sharp cool features, calm confident eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: tall upright batting stance, bat held high behind the head, front (left) knee lifted in a smooth leg kick, perfectly balanced on the back leg.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/02a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "03a",
@@ -78,8 +88,13 @@
    "label_ja": "どっしりした構え",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: solid, broad-shouldered and strong, thick forearms. Skin: fair skin. Head and face: an American player: short dark-brown hair, strong square jaw, serious steady eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: compact balanced batting stance, feet shoulder-width, bat upright just behind the rear shoulder, very still and calm, staring down the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/04a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "05a",
@@ -89,8 +104,13 @@
    "label_ja": "グリップを深く引いた自然体",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: tall with long arms, athletic. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, a longish face with a firm chin, earnest focused eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: relaxed natural batting stance, front arm stretched across the chest so the grip is pushed far back toward the catcher, bat tilted behind his head, weight centred.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/05a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "06a",
@@ -100,8 +120,13 @@
    "label_ja": "広めのスタンスで低く構える",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: short, compact and stocky with a strong lower body. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, round friendly face, calm watchful eyes. Uniform: white jersey and white pants with black piping and two thin yellow lines around each sleeve, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: wide low batting stance, knees bent, centre of gravity low, hands held low in front of the rear shoulder, head perfectly still, eyes calmly tracking the pitch.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/06a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "07a",
@@ -127,8 +152,13 @@
    "label_ja": "大きく構える",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: big, heavy and powerful with a barrel chest and thick legs — the largest batter. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, broad round face, bold confident grin. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: powerful batting stance, bat held high and slightly laid back behind the rear shoulder, weight loaded on the back leg, relaxed but menacing.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/08a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "09a",
@@ -138,8 +168,13 @@
    "label_ja": "バットを寝かせた脱力の構え",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: lean and athletic with long legs, a center-fielder's build. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, narrow calm eyes, composed expression. Uniform: white jersey and white pants with dark navy piping, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: loose relaxed batting stance, the bat laid almost flat and resting lightly on his rear (left) shoulder, grip held low, shoulders completely relaxed.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/09a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "かたまりが2つ以上(2体いる? 道具が離れている?)",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "10a",
@@ -149,8 +184,13 @@
    "label_ja": "静かに立つ代打の構え",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: tall and slim with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, gentle handsome face, quiet determined eyes. Uniform: white jersey and white pants with thin red pinstripes, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: quiet upright batting stance, bat held loosely upright near the rear shoulder, hardly moving, eyes narrowed on the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/10a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "11a",
@@ -160,8 +200,13 @@
    "label_ja": "ノーワインドアップの入り",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, lively expressive face, fiery eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: very dark navy (almost black) cloth cap, tan leather glove.\nPose: start of a no-windup delivery — standing square on the mound, glove and ball together in front of his chest, chin tucked, burning eyes fixed on the batter.\nView: three-quarter front view from the open side — his chest and face are visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. The batter is off-frame on the RIGHT side of the image, so he faces and throws toward the RIGHT side of the image, his glove-side (left) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/11a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "12a",
@@ -171,8 +216,13 @@
    "label_ja": "セットポジション",
    "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.\nPose: set position on the mound — standing sideways, glove at his belt hiding the ball, shoulders loose, calm eyes glancing toward the batter.\nView: three-quarter front view from the open side — his chest and face are visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. The batter is off-frame on the LEFT side of the image, so he faces and throws toward the LEFT side of the image, his glove-side (right) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
    "file": "sprites_src/12a.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "13a",
