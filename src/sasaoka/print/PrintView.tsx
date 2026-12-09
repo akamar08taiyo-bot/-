@@ -269,7 +269,7 @@ export function PrintView({request, data, onClose}: {request: PrintRequest; data
  * 3つのまとめ（住宅改修・特定福祉用具・合計）、色の帯の見出し（画面と同じ：住宅改修＝だいだい、特定福祉用具＝青）を足した
  */
 function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPlan; settings: Settings}) {
-  const table = (title: string, rows: PlanRow[], sums: PlanSums, status: boolean, tone: 'jutaku' | 'tokutei') => (
+  const table = (title: string, rows: PlanRow[], sums: PlanSums, status: boolean, tone: 'jutaku' | 'tokutei', done: string) => (
     <section className={`plan-sec ${tone}`}>
       <h3 className="plan-title">
         <span className="badge">{title}</span>
@@ -281,8 +281,9 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
       <table className="items invoice plan">
         <colgroup>
           <col style={{width: '5%'}} />
-          <col style={{width: status ? '41%' : '53%'}} />
-          {status && <col style={{width: '12%'}} />}
+          <col style={{width: status ? '33%' : '44%'}} />
+          {status && <col style={{width: '11%'}} />}
+          <col style={{width: '9%'}} />
           <col style={{width: '14%'}} />
           <col style={{width: '12%'}} />
           <col style={{width: '16%'}} />
@@ -292,6 +293,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
             <th>No.</th>
             <th>お客様名</th>
             {status && <th>状態</th>}
+            <th>{done}</th>
             <th>税抜</th>
             <th>消費税</th>
             <th>税込</th>
@@ -300,7 +302,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={status ? 6 : 5} className="c muted">
+              <td colSpan={status ? 7 : 6} className="c muted">
                 この月はありません
               </td>
             </tr>
@@ -313,6 +315,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
                 {r.both && <span className={`both ${r.kind}`}>{r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}</span>}
               </td>
               {status && <td className="c">{r.status}</td>}
+              <td className="c done">{r.done ? '済' : ''}</td>
               {r.waiting ? (
                 <td colSpan={3} className="c wait">
                   見積もり待ち
@@ -329,7 +332,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={status ? 3 : 2} className="r">
+            <td colSpan={status ? 4 : 3} className="r">
               合計
             </td>
             <td className="num">{yen(sums.amount)}</td>
@@ -342,7 +345,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
   );
   // 担当は表に書かず、右上にだけ書く（ユーザーの指示「印刷表に担当は、不要。右上に担当を記載のみ」2026-12-09）。この月の行の担当（重なりは1つに）
   const staff = [...new Set([...plan.jutaku, ...plan.tokutei].map((r) => staffShort(r.staff)).filter(Boolean))].join('・');
-  const card = (title: string, sums: PlanSums, tone: 'jutaku' | 'tokutei' | 'all') => (
+  const card = (title: string, sums: PlanSums, tone: 'jutaku' | 'tokutei' | 'all', done?: [string, string]) => (
     <div className={`plan-card ${tone}`}>
       <div className="head">
         <span className="t">{title}</span>
@@ -356,6 +359,16 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
         <span>税抜 {yen(sums.amount)}円</span>
         <span>消費税 {yen(sums.tax)}円</span>
       </div>
+      {done && (
+        <div className="done">
+          <span className="k">{done[0]}</span>
+          <span>{sums.doneCount}件</span>
+          <span className="v">{yen(sums.doneTotal)}円</span>
+          <span className="k">{done[1]}</span>
+          <span>{sums.count - sums.doneCount}件</span>
+          <span className="v">{yen(sums.total - sums.doneTotal)}円</span>
+        </div>
+      )}
       {sums.waiting > 0 && <div className="wait">ほかに見積もり待ち {sums.waiting}件</div>}
     </div>
   );
@@ -372,12 +385,12 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
         </div>
       </div>
       <div className="plan-cards">
-        {card('住宅改修', plan.jutakuSum, 'jutaku')}
-        {card('特定福祉用具', plan.tokuteiSum, 'tokutei')}
+        {card('住宅改修', plan.jutakuSum, 'jutaku', ['施工済', '未施工'])}
+        {card('特定福祉用具', plan.tokuteiSum, 'tokutei', ['納品済', '未納品'])}
         {card('合計', plan.all, 'all')}
       </div>
-      {table('住宅改修', plan.jutaku, plan.jutakuSum, false, 'jutaku')}
-      {table('特定福祉用具', plan.tokutei, plan.tokuteiSum, true, 'tokutei')}
+      {table('住宅改修', plan.jutaku, plan.jutakuSum, false, 'jutaku', '施工済')}
+      {table('特定福祉用具', plan.tokutei, plan.tokuteiSum, true, 'tokutei', '納品済')}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {estimateTotals} from '../../src/sasaoka/calc.ts';
-import {isWaitingEstimate, JUTAKU_SALES_KEY, jutakuSalesMonth, jutakuSalesSummary, linkedTokutei, monthPlan, planRows, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, tokuteiSalesMonth, withBillMonth, withSalesMonth, withTokuteiSalesMonth, writeJutakuSalesSummary} from '../../src/sasaoka/salesPlan.ts';
+import {isWaitingEstimate, withTokuteiDone, JUTAKU_SALES_KEY, jutakuSalesMonth, jutakuSalesSummary, linkedTokutei, monthPlan, planRows, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, tokuteiSalesMonth, withBillMonth, withSalesMonth, withTokuteiSalesMonth, writeJutakuSalesSummary} from '../../src/sasaoka/salesPlan.ts';
 import type {Job, Row} from '../../src/sasaoka/types.ts';
 
 const S = {estimateRate: 0.8, estimateLaborRate: 1.5, estimateOverheadRate: 0.1, taxRate: 0.1, tokuteiSalesMonths: {} as Record<string, string>};
@@ -42,7 +42,7 @@ test('見積もり待ち：申請書の内容（項目・改修の箇所）か�
   const m = monthPlan(rows, '2026-10');
   assert.deepEqual(m.jutaku.map((r) => [r.id, !!r.waiting, r.status, r.total > 0]), [['A', false, '', true], ['B', true, '見積もり待ち', false], ['C', true, '見積もり待ち', false], ['D', true, '見積もり待ち', false]]); // 金額のある行が先
   const t = estimateTotals(priced, S).all;
-  assert.deepEqual(m.jutakuSum, {count: 1, amount: t.subtotal + t.overhead, tax: t.tax, total: t.total, waiting: 3});
+  assert.deepEqual(m.jutakuSum, {count: 1, amount: t.subtotal + t.overhead, tax: t.tax, total: t.total, waiting: 3, doneCount: 0, doneTotal: 0});
   assert.equal(m.all.count, 2);
   assert.equal(m.all.waiting, 3);
   assert.equal(m.all.total, t.total + toku[0].total);
@@ -59,6 +59,22 @@ test('両方ある人：同じ月に住宅改修と特定福祉用具があれ�
   const m = monthPlan(planRows([a, b, c], S, toku), '2026-10');
   assert.deepEqual(m.jutaku.map((r) => [r.id, !!r.both]), [['A', true], ['C', false], ['B', true]].sort((x, y) => m.jutaku.findIndex((r) => r.id === x[0]) - m.jutaku.findIndex((r) => r.id === y[0])));
   assert.deepEqual(Object.fromEntries(m.tokutei.map((r) => [r.id, !!r.both])), {s1: true, s2: true, s4: false}); // s3 は次の月なので、この月の見本三郎には印なし
+});
+
+test('施工済・納品済：チェックした行の件数と税込を合計に出す。特定福祉用具は、手で変えていなければ状態（納品・集金）から（2026-12-09）', () => {
+  const a = {...job('A', [mat(30000)]), sekoDone: true as const};
+  const b = job('B', [mat(20000)]);
+  const sale = (id: string, status: string) => ({id, customer: id, jutakuJob: '', staff: '', status, month: '2026-10', amount: 1000, tax: 100, total: 1100});
+  const toku = [sale('s1', '見積'), sale('s2', '納品'), sale('s3', '集金'), sale('s4', '納品')];
+  const m = monthPlan(planRows([a, b], {...S, tokuteiDone: {s1: true, s4: false}}, toku), '2026-10');
+  assert.deepEqual(m.jutaku.map((r) => [r.id, !!r.done]), [['A', true], ['B', false]]);
+  assert.deepEqual([m.jutakuSum.doneCount, m.jutakuSum.doneTotal], [1, estimateTotals(a, S).all.total]);
+  assert.deepEqual(Object.fromEntries(m.tokutei.map((r) => [r.id, !!r.done])), {s1: true, s2: true, s3: true, s4: false});
+  assert.deepEqual([m.tokuteiSum.doneCount, m.tokuteiSum.doneTotal, m.tokuteiSum.count], [3, 3300, 4]);
+  // 状態と同じに戻したら覚えない
+  assert.deepEqual(withTokuteiDone({s1: true}, toku[0], false), {});
+  assert.deepEqual(withTokuteiDone({}, toku[1], false), {s2: false});
+  assert.deepEqual(withTokuteiDone({s2: false}, toku[1], true), {});
 });
 
 test('特定福祉用具：まとめを読む（こわれていれば空）。次月に回した月はこのアプリの設定。住宅改修の様邸から作った案件はその様邸を開く', () => {

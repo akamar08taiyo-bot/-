@@ -235,6 +235,21 @@ assert.match(cards[2], /合計\s*3件/);
 // 住宅改修の行の金額を足すと住宅改修の合計
 const rowInc = (await jutaku.locator('li').allInnerTexts()).filter((t) => /税込/.test(t)).map((t) => yenOf(/税込 ([\d,]+)円/.exec(t)[1]));
 assert.equal(rowInc.reduce((a, b) => a + b, 0), inc[0]);
+// 施工済・納品済のチェック欄 → 上の合計に 施工済／未施工・納品済／未納品 の件数と税込（ユーザーの指示 2026-12-09）
+const jDone = page.locator('dl[aria-label="住宅改修の施工済"]');
+const tDone = page.locator('dl[aria-label="特定福祉用具の納品済"]');
+const flat = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
+assert.match(await flat(jDone), /施工済\s0件\s0円\s未施工\s2件/);
+assert.match(await flat(tDone), new RegExp(`納品済 1件 ${(8800).toLocaleString('en-US')}円 未納品 0件 0円`)); // 状態が「納品」の案件は初めから納品済
+await page.getByRole('checkbox', {name: '見本二様邸を施工済にする'}).check();
+const two = yenOf(/税込 ([\d,]+)円/.exec(await jutaku.locator('li', {hasText: '見本二様邸'}).innerText())[1]);
+assert.match(await flat(jDone), new RegExp(['施工済', '1件', `${two.toLocaleString('en-US')}円`, '未施工', '1件', `${(inc[0] - two).toLocaleString('en-US')}円`].join(' ')));
+assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole('checkbox', {name: /施工済/}).count(), 0); // 見積もり待ちにはない
+await page.getByRole('checkbox', {name: '見本 花子様を納品済にする'}).uncheck();
+assert.match(await flat(tDone), /納品済 0件 0円 未納品 1件/);
+await page.getByRole('checkbox', {name: '見本 花子様を納品済にする'}).check();
+assert.match(await flat(tDone), /納品済 1件/);
+log('施工済・納品済のチェックと合計OK');
 assert.equal(await page.getByRole('link', {name: '📋 受注残に転記する'}).getAttribute('href'), 'https://akamar08taiyo-bot.github.io/solar-silver-progress-app/login-test.html');
 // 印刷・受注残のボタンは上の段のまん中（ユーザーの指示「位置を少し中央にずらす」2026-10-28。前は右の端）
 //   1366px では左の月の欄・次月に回すにかぶらない所まで（まん中から 100px 以内）、ユーザーの画面の幅（1600px）ではちょうどまん中

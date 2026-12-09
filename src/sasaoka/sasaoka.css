@@ -695,6 +695,33 @@ img {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.sheet .plan-card .done {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0 2mm;
+  margin-top: 1mm;
+  padding-top: 1mm;
+  border-top: 1px dashed var(--line);
+  font-size: 8pt;
+  font-variant-numeric: tabular-nums;
+}
+.sheet .plan-card .done .k {
+  color: var(--ink);
+  font-weight: 700;
+}
+.sheet .plan-card .done span {
+  text-align: right;
+}
+.sheet .plan-card .done .k {
+  text-align: left;
+}
+.sheet .plan-card .done .v {
+  font-weight: 700;
+}
+.sheet table.items.plan td.done {
+  color: var(--ink);
+  font-weight: 700;
+}
 .sheet .plan-card .wait {
   margin-top: 0.5mm;
   color: #92400e;
