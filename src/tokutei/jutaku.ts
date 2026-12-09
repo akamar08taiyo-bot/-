@@ -18,7 +18,11 @@ export const JUTAKU_KEY = 'taiyo-tokutei-from-jutaku-v1';
  * amount は申請書の金額（taxIn＝消費税込み。北九州市の概要書は税抜）
  */
 export type JutakuItem = {category: string; name: string; code: string; maker: string; amount: number; taxIn: boolean};
-export type JutakuHandoff = {job: string; fields: JutakuFields; items?: JutakuItem[]; itemsKey?: string};
+/**
+ * adopt：この様邸の案件にする、もうある案件の id（住宅改修の「📈 売上見込みを確認する」の特定福祉用具の行から開いたとき。このアプリでじかに作った案件を、
+ * 同じお客様名の様邸・新しく作った様邸につなぐ。ユーザーの指示「特定福祉用具のこちらから開いた場合も、住宅改修と同様のタブを表示する」2026-12-09）
+ */
+export type JutakuHandoff = {job: string; fields: JutakuFields; items?: JutakuItem[]; itemsKey?: string; adopt?: string};
 
 function cleanItems(raw: unknown): JutakuItem[] {
   if (!Array.isArray(raw)) return [];
@@ -89,7 +93,7 @@ export function readJutaku(raw: string | null, job: string): JutakuHandoff | nul
     const o = v as Record<string, unknown>;
     if (o.job !== job || !o.fields || typeof o.fields !== 'object') return null;
     const items = cleanItems(o.items);
-    return {job, fields: cleanJutakuFields(o.fields as Record<string, unknown>), ...(items.length && typeof o.itemsKey === 'string' && o.itemsKey ? {items, itemsKey: o.itemsKey} : {})};
+    return {job, fields: cleanJutakuFields(o.fields as Record<string, unknown>), ...(items.length && typeof o.itemsKey === 'string' && o.itemsKey ? {items, itemsKey: o.itemsKey} : {}), ...(typeof o.adopt === 'string' && o.adopt ? {adopt: o.adopt} : {})};
   } catch {
     return null;
   }
@@ -116,7 +120,14 @@ export function applyJutaku(sales: Sale[], settings: Settings, h: JutakuHandoff,
     const {staff: _blank, ...rest} = h.fields;
     h = {...h, fields: rest};
   }
-  const linked = sales.filter((s) => s.jutakuJob === h.job).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  // adopt の案件があれば、それをこの様邸の案件にして開く（新しい案件は作らない）。まだつないでいなければ、ここで入れてある値はそのままにして
+  // （前に受け取った値＝なし、とみなすので、住宅改修の値が入るのは空の項目だけ）、様邸の id だけ入れる
+  const adopt = h.adopt ? sales.find((s) => s.id === h.adopt) : undefined;
+  if (adopt && adopt.jutakuJob !== h.job) {
+    const {jutakuSync: _old, ...rest} = adopt;
+    sales = sales.map((s) => (s.id === adopt.id ? {...rest, jutakuJob: h.job, updatedAt: now} : s));
+  }
+  const linked = (adopt && sales.find((s) => s.id === adopt.id)) || sales.filter((s) => s.jutakuJob === h.job).sort((a, b) => b.updatedAt - a.updatedAt)[0];
   if (!linked) {
     let sale: Sale = {...newSale(sales, settings, h.fields.insurer ?? INSURERS[0].key, now), ...h.fields, jutakuJob: h.job};
     sale.jutakuSync = syncedValues(sale);

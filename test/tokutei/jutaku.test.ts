@@ -230,3 +230,29 @@ test('住宅改修の保険者でこのアプリに様式のないもの（飯�
   assert.equal(h.fields.insurer, 'other');
   assert.equal(applyJutaku([], defaultSettings(), h, 1000).sales[0].insurer, 'other');
 });
+
+test('adopt：じかに作った案件を様邸につなぐ（新しい案件は作らない・ここで入れた値はそのまま・空の項目だけ入る）', () => {
+  const settings = defaultSettings();
+  const made = applyJutaku([], settings, readJutaku(JSON.stringify({job: 'jx', fields}), 'jx')!, 1000).sales[0];
+  // このアプリでじかに作った案件（様邸とつながっていない）。電話番号は入れてあり、住所は空
+  const {jutakuJob: _j, jutakuSync: _s, ...plain} = made;
+  const own = {...plain, id: 's-own', customer: '見本 花子', tel: '090-1111-2222', address: ''};
+  const h = readJutaku(JSON.stringify({job: 'j9', adopt: 's-own', fields: {customer: '見本 花子', tel: '', address: '福岡県行橋市見本1-1'}}), 'j9')!;
+  assert.equal(h.adopt, 's-own');
+  const r = applyJutaku([own], settings, h, 5000);
+  assert.equal(r.sales.length, 1);
+  assert.equal(r.id, 's-own');
+  const s = r.sales[0];
+  assert.deepEqual([s.jutakuJob, s.tel, s.address, s.careManager], ['j9', '090-1111-2222', '福岡県行橋市見本1-1', own.careManager]);
+  // もう一度開いても同じ案件・増えない
+  const again = applyJutaku(r.sales, settings, h, 6000);
+  assert.deepEqual([again.sales.length, again.id], [1, 's-own']);
+  // 開いたとき、住宅改修で空の項目（電話番号）は住宅改修へ送る
+  assert.equal(jutakuChanges(again.sales[0], null, h.fields).tel, '090-1111-2222');
+  // adopt の案件がなければ、これまでどおり（その様邸の案件を作る）
+  const none = applyJutaku([], settings, {...h, adopt: 'nai'}, 7000);
+  assert.deepEqual([none.sales.length, none.sales[0].jutakuJob], [1, 'j9']);
+  // 同じ様邸に案件が2つあるとき、adopt の案件を開く（新しいほうではなく）
+  const two = applyJutaku([{...s, id: 's-new', updatedAt: 9000}, s], settings, h, 9500);
+  assert.equal(two.id, 's-own');
+});

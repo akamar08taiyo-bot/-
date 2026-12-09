@@ -14,6 +14,7 @@ export type SalesSummaryRow = {
   customer: string;
   jutakuJob: string; // 住宅改修の様邸から開いた案件ならその様邸の id（売上見込みで同じお客様と分かるように）
   staff: string;
+  insurer: string; // 保険者（住宅改修が、この案件のための様邸を新しく作るときに同じ保険者にする。2026-12-09）
   careOffice: string;
   careManager: string;
   status: Sale['status'];
@@ -52,6 +53,7 @@ export function salesSummary(sales: Sale[], s: Pick<Settings, 'markupRate' | 'li
         customer: x.customer.trim(),
         jutakuJob: x.jutakuJob ?? '',
         staff: x.staff,
+        insurer: x.insurer,
         careOffice: x.careOffice.trim(),
         careManager: x.careManager.trim(),
         status: x.status,
