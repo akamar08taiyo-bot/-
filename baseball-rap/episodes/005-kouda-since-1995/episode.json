@@ -1,6 +1,6 @@
 {
  "id": "005-kouda-since-1995",
- "status": "作り直し中(2026-12-09): 曲はテイクDに決定。絵は画像生成AIの選手フィギュアへ変更。画像はまだ無い(自宅PCの接続待ち)",
+ "status": "作り直し中(2026-12-09): 曲はテイクDに決定。絵は画像生成AIの選手フィギュアへ変更。見本6枚を自宅PCで作った(依頼者の確認待ち)",
  "series": "最強打線ラップ",
  "title": "1995年以降 巧打の最強打線 1-9+α【全員が首位打者】異論は認める",
  "short_title": "1995年以降\n巧打の最強打線",
@@ -1601,32 +1601,60 @@
  "thumbnail_note": "thumbnail と thumbnail-draft.jpg は横長の旧版(打順表つき)。縦長版では使わない。ショートのサムネは動画の中のコマから選ぶ",
  "fact_recheck": {
   "date": "2026-12-09",
-  "how": "検索結果に出たNPB公式ページ・パ・リーグ.comの要約で確認(ページ本文は開いていない)",
-  "items": [
-   {
-    "what": "近藤健介 最高出塁率 5度",
-    "result": "合っている。2026年に出塁率.431で、2年ぶり5度目(2019・2020・2023・2024・2026)",
-    "sources": [
-     "https://npb.jp/award/2026/pl.html",
-     "https://npb.jp/bis/2026/stats/lb_obp_p.html",
-     "https://pacificleague.com/news/2026/10/10055827"
-    ]
-   },
-   {
-    "what": "宮西尚生 424ホールド・908登板",
-    "result": "合っている。NPBの通算ホールドの表で1位、424ホールド、908登板(2008-2026)",
-    "sources": [
-     "https://npb.jp/bis/history/ltp_hld.html"
-    ]
-   },
-   {
-    "what": "青木宣親 2010年 打率.358・209安打",
-    "result": "合っている(NPBの2010年セ・リーグ打率の表で1位)。ただし2010年の背番号は1(23は2009年までと、2018年の復帰後)",
-    "sources": [
-     "https://npb.jp/bis/2010/stats/lb_avg_c.html",
-     "https://www.baseballchannel.jp/npb/136781/4/"
-    ]
-   }
-  ]
+  "how": "NPB公式ページ(npb.jp)の本文を開いて確認した。表彰ページ(2005年〜)、年度別のリーグ成績(1995・1998・1999・2000年)、選手の年度別成績、歴代記録(シーズン打率・安打・打点、通算ホールド)。パ・リーグ.com の記事1本も",
+  "confirmed": [
+   "青木宣親: 首位打者 2005年.344・2007年.346・2010年.358(3度目)。安打 2005年202・2010年209(シーズン209安打はセ・リーグ新記録と連盟特別賞の注記)",
+   "坂本勇人: 2016年 首位打者 .344",
+   "イチロー: 1995年 首位打者.342・179安打。2000年 首位打者.387(7度目=1994〜2000年の7年連続)",
+   "ロバート・ローズ: 1999年 首位打者.369・192安打・最多打点153。153打点はシーズン歴代2位(1位は小鶴誠の161)",
+   "内川聖一: 2008年 首位打者.378。2011年 パの首位打者.338。特別賞『セ・パ両リーグで首位打者(史上2人目)』。.378はシーズン打率の歴代7位で、上の6人(バース、イチロー2回、張本、大下、クロマティ)はみな左打者 → 右打者の歴代最高(左右は表に無く、一般に知られた事実で判断)",
+   "近藤健介: 2024年 首位打者.314・最優秀選手。最高出塁率は2024年.439(2年連続4度目)、2026年.431(2年ぶり5度目)。2017年 231打席・打率.413",
+   "宮﨑敏郎: 首位打者 2017年.323・2023年.326(6年ぶり2度目)",
+   "阿部慎之助: 2012年 最優秀選手・首位打者.340・最多打点104・最高出塁率.429",
+   "秋山翔吾: 2015年 最多安打216(シーズン安打の歴代1位)・打率.359(リーグ2位)。2017年 首位打者.322",
+   "川端慎吾: 2015年 首位打者.336・最多安打195。2021年 代打30安打は歴代2位(NPB公式のコラム)",
+   "上原浩治: 1999年 最優秀新人・最多勝20・最優秀防御率2.09・最高勝率.833・最多奪三振179",
+   "宮西尚生: 通算ホールド1位 424・908登板(2008-2026、2026年度シーズン終了時点)",
+   "佐々木主浩: 1998年 最優秀選手・51登板・45セーブ・防御率0.64(56回・自責点4)"
+  ],
+  "not_on_npb_pages": [
+   "坂本勇人『セの遊撃手で初の首位打者』『右打者最年少で通算2000安打』(会議の出典は報道)",
+   "イチロー1995年・ローズ1999年の『最多安打』(安打数は確認。表彰の名前は年度別ページに載っていない)",
+   "川端慎吾『2021年 日本シリーズ第6戦 代打で決勝打』",
+   "上原浩治『1999年 沢村賞』",
+   "宮西尚生『2024年8月 400ホールドに到達』"
+  ],
+  "sources": [
+   "https://npb.jp/award/2026/pl.html",
+   "https://npb.jp/bis/2026/stats/lb_obp_p.html",
+   "https://pacificleague.com/news/2026/10/10055827",
+   "https://npb.jp/bis/history/ltp_hld.html",
+   "https://npb.jp/bis/history/ssb_avg.html",
+   "https://npb.jp/bis/history/ssb_h.html",
+   "https://npb.jp/bis/history/ssb_rbi.html",
+   "https://npb.jp/bis/yearly/pacificleague_1995.html",
+   "https://npb.jp/bis/yearly/centralleague_1998.html",
+   "https://npb.jp/bis/yearly/centralleague_1999.html",
+   "https://npb.jp/bis/yearly/pacificleague_2000.html",
+   "https://npb.jp/award/2005/cl.html",
+   "https://npb.jp/award/2007/cl.html",
+   "https://npb.jp/award/2008/cl.html",
+   "https://npb.jp/award/2010/cl.html",
+   "https://npb.jp/award/2011/pl.html",
+   "https://npb.jp/award/2012/cl.html",
+   "https://npb.jp/award/2015/cl.html",
+   "https://npb.jp/award/2015/pl.html",
+   "https://npb.jp/award/2016/cl.html",
+   "https://npb.jp/award/2017/cl.html",
+   "https://npb.jp/award/2017/pl.html",
+   "https://npb.jp/award/2023/cl.html",
+   "https://npb.jp/award/2024/pl.html",
+   "https://npb.jp/bis/2010/stats/lb_avg_c.html",
+   "https://npb.jp/bis/2015/stats/lb_avg_p.html",
+   "https://npb.jp/bis/players/61763881.html",
+   "https://npb.jp/bis/players/41745135.html",
+   "https://npb.jp/news/detail/20240730_01.html"
+  ],
+  "result": "動画に出す39項目のうち32項目を、NPB公式の本文で確認。食いちがいは無し。残り7項目(坂本2、イチローとローズの『最多安打』の表彰名2、川端の日本シリーズ、上原の沢村賞、宮西の400ホールド到達の時期)は、NPB公式の表に載っていない。会議のときの出典は報道"
  }
 }
