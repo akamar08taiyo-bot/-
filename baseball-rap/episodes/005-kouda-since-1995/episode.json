@@ -148,7 +148,7 @@
     },
     "c": {
      "ja": "一塁へ走り出す(背番号23)",
-     "pose": "bursting out of the batter's box toward first base right after a hit, arms pumping, bat just released and falling beside him, eager grin"
+     "pose": "bursting out of the batter's box toward first base right after a hit, arms pumping, eager grin. Both hands are empty — he has already let go of the bat, and there is NO bat anywhere in the picture"
     }
    }
   },
@@ -265,7 +265,7 @@
     },
     "c": {
      "ja": "振り抜いて打球を見送る(背番号6)",
-     "pose": "elegant one-handed follow-through, bat extended high behind him, body twisted, watching the ball fly away"
+     "pose": "elegant one-handed follow-through of a RIGHT-handed batter: the bat is held only in his LEFT hand, extended high over his LEFT shoulder, so the bat is on the LEFT side of the image in this back view; weight on his front (left) leg, the back (right) foot up on its toes, body twisted, watching the ball fly away"
     }
    }
   },
@@ -386,7 +386,7 @@
     },
     "c": {
      "ja": "一塁へ全力で走る(背番号51)",
-     "pose": "sprinting flat out toward first base, body leaning forward, arms pumping, helmet slightly lifting, dust at his heels"
+     "pose": "sprinting flat out toward first base, body leaning forward, arms pumping, helmet slightly lifting, dust at his heels. Both hands are empty — he has already dropped the bat, and there is NO bat anywhere in the picture"
     }
    }
   },
@@ -505,7 +505,7 @@
     },
     "c": {
      "ja": "大きく振り切って見送る(背番号23)",
-     "pose": "big two-handed follow-through with the bat wrapped around his shoulders, watching a long drive carry away"
+     "pose": "big two-handed follow-through of a RIGHT-handed batter: the bat wraps around behind his neck and finishes over his LEFT shoulder, so the bat is on the LEFT side of the image in this back view; weight on his front (left) leg, the back (right) foot up on its toes, watching a long drive carry away"
     }
    }
   },
@@ -623,7 +623,7 @@
     },
     "c": {
      "ja": "右こぶしを握って走る(背番号2)",
-     "pose": "jogging toward first base after a hit with his right fist clenched low in a quiet fist pump, bat dropped"
+     "pose": "jogging toward first base after a hit with his right fist clenched low in a quiet fist pump. Both hands are empty — there is NO bat anywhere in the picture"
     }
    }
   },
@@ -843,11 +843,11 @@
     },
     "b": {
      "ja": "軸足でその場で回って打つ",
-     "pose": "the exact moment of contact — spinning on the spot around his back leg after a high front-leg kick, upper body upright, the bat meeting a white baseball, no forward lunge at all"
+     "pose": "the exact moment of contact — spinning on the spot around his back leg; the high front-leg kick is already over and his front (left) foot is planted flat on the ground, upper body upright, the bat meeting a white baseball, no forward lunge at all"
     },
     "c": {
      "ja": "振り抜いて見送る(背番号51)",
-     "pose": "upright follow-through, bat held out in one hand, calmly watching the ball go"
+     "pose": "upright follow-through of a RIGHT-handed batter: the bat is held out only in his LEFT hand, on the LEFT side of the image in this back view; weight on his front (left) leg, calmly watching the ball go. His hair is exactly as in the attached image: short and straight, not longer, not curly"
     }
    }
   },
@@ -964,7 +964,7 @@
     },
     "c": {
      "ja": "高く上げた打球を見送る(背番号10)",
-     "pose": "finishing a huge uppercut swing, bat held high in one hand, chin up, watching a towering fly ball"
+     "pose": "finishing a huge uppercut swing of a LEFT-handed batter: the bat is held high only in his RIGHT hand, up over his RIGHT shoulder, so the bat is on the RIGHT side of the image in this back view; weight on his front (right) leg, chin up, watching a towering fly ball"
     }
    }
   },
@@ -1082,7 +1082,7 @@
     },
     "c": {
      "ja": "走り出す(背番号55)",
-     "pose": "running out of the box toward first base after a line-drive hit, looking toward the outfield"
+     "pose": "running out of the box toward first base after a line-drive hit, looking toward the outfield. Both hands are empty — he has already dropped the bat, and there is NO bat anywhere in the picture"
     }
    }
   },
@@ -1194,7 +1194,7 @@
     },
     "c": {
      "ja": "こぶしを上げる(背番号5)",
-     "pose": "running toward first base with his right fist raised high above his head after the decisive pinch hit, mouth open in a shout of joy"
+     "pose": "running toward first base with his right fist raised high above his head after the decisive pinch hit, mouth open in a shout of joy. His other hand is empty — he has already dropped the bat, and there is NO bat anywhere in the picture"
     }
    }
   },
@@ -1300,7 +1300,7 @@
     },
     "b": {
      "ja": "小さなテイクバックから速い腕の振り",
-     "pose": "the instant of release — a quick three-quarter arm action with a short stride, throwing arm snapping forward, the white baseball just leaving his fingertips, glove pulled tight to his chest, teeth bared"
+     "pose": "the instant of release — a quick three-quarter arm action with a short stride: his throwing arm comes over high on a diagonal, the elbow above shoulder height and the throwing hand above and in front of his head at about 45 degrees (NOT pushed straight out at shoulder height), the white baseball just leaving his fingertips, glove pulled tight to his chest, teeth bared"
     },
     "c": {
      "ja": "雄たけびのガッツポーズ(背番号19)",
@@ -1398,7 +1398,8 @@
     "gear": "black cloth cap with a thin gold line along the edge of the brim, black leather glove",
     "a": {
      "ja": "セットポジション",
-     "pose": "set position on the mound — standing sideways, glove at his belt hiding the ball, shoulders loose, calm eyes glancing toward the batter"
+     "pose": "set position on the mound — his body turned well to the side, his glove-side (right) shoulder pointing toward the batter on the LEFT side of the image, both hands together at his belt with the black glove hiding the ball, shoulders loose, calm eyes glancing toward the batter. Keep the uniform panels exactly as in the attached image of this same character: the royal-blue panel over his RIGHT shoulder and the black panel down his LEFT side",
+     "refs": ["sprites_src/12b"]
     },
     "b": {
      "ja": "深く沈む左のサイドスロー",
@@ -1507,7 +1508,7 @@
     },
     "b": {
      "ja": "フォークを投げ下ろす",
-     "pose": "the instant of release of a forkball — a big overhand delivery throwing downhill, the white baseball leaving from between his widely spread index and middle fingers, front leg planted hard, face fierce"
+     "pose": "the instant of release of a forkball — a big overhand delivery throwing downhill: his throwing arm is fully extended high and in front of his head at the release point, the palm facing the batter, the index and middle fingers spread wide in a V with the white baseball just slipping out from between them; front leg planted hard, face fierce"
     },
     "c": {
      "ja": "ほえてガッツポーズ(背番号22)",

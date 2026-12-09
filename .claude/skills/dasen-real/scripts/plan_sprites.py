@@ -39,7 +39,8 @@ STYLE = (
     "no cast shadow on the background, no gradient, no vignette, no props, no particles. Nothing on the figure is green, "
     "and there is no green reflection on the figure.\n"
     "Uniform rules: a fictional plain uniform. NO team name, NO logo, NO emblem, NO sponsor mark and NO letters anywhere; "
-    "the front of the cap or helmet is blank. The only marking allowed is the uniform number where the prompt asks for it.\n"
+    "the front of the cap or helmet is blank, and the batting gloves, wristbands, shoes and bat are plain too (no marks, no symbols). "
+    "The only marking allowed is the uniform number where the prompt asks for it.\n"
     "Exactly one figure. No text, no caption, no watermark, no border, no speech bubble."
 )
 
@@ -98,10 +99,22 @@ def gaze_words(role, hand, pose):
             "He does NOT look at the camera and does NOT look toward the other side.")
 
 
+def grip_words(hand):
+    """打った瞬間(b)の握りの念押し。12-10 の検品で、b の5枚が「握りが逆」で不合格になったため"""
+    lead, rear = ("right", "left") if hand == "L" else ("left", "right")
+    return (f"Grip check: at contact BOTH hands are still on the handle, touching each other. His {lead} hand is the LOWER hand, "
+            f"at the very end of the handle against the knob; his {rear} hand is the UPPER hand, directly above it toward the barrel. "
+            "The hands are not swapped and not apart.")
+
+
 def back_words(number):
+    """背番号の決め絵(c)の見え方。12-10 の検品で、首が130〜160度ねじれて顔が正面を向く絵と、
+    左右を取りちがえる絵が出たため、首は回しすぎない・背中から見たときの左右、を書く"""
     return (f"View: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform "
             f"number {number} on his back is big, centred and fully readable (digits exactly \"{number}\", no name above it). "
-            "His head is turned over his shoulder so that part of his face is visible.")
+            "Because we see his back, his LEFT side is on the LEFT of the image and his RIGHT side is on the RIGHT of the image. "
+            "His head turns only a little, together with his shoulders: we see the back and side of his head and just his cheek "
+            "and the side of his face in profile. His face does NOT turn to the camera and his neck is never twisted.")
 
 
 def char_block(sp, role, hand):
@@ -149,6 +162,8 @@ def build(ep_dir):
             view = pz.get("view") or (back_words(number) if pose == "c" and number else side_words(role, hand))
             prompt = WITH_REF + (WITH_SELF if pose != "a" else "") + "\n" + char_block(sp, role, hand) + \
                 "\nPose: " + text.rstrip(".") + ".\n" + view
+            if role == "batter" and pose == "b" and not pz.get("view"):   # 握りの念押し(b だけ。a は検品で問題が無かった)
+                prompt += "\n" + grip_words(hand)
             if ep.get("sprite_gaze") == "opponent" and pose in "ab":   # 目線の念押し(依頼者が選んだときだけ。既定は付けない)
                 prompt += "\n" + gaze_words(role, hand, pose)
             shot = dict(id=f"{i:02d}{pose}", slot=i, pose=pose, name=f"{s['label']} {s['name']}",
@@ -156,6 +171,10 @@ def build(ep_dir):
                         prompt=prompt)
             if pose != "a":
                 shot["refs"] = [f"sprites_src/{i:02d}a"]
+            if pz.get("refs"):          # 足したい参照画像(例: a を作り直すとき、合格した b を付けて色の位置をそろえる)
+                shot["refs"] = shot.get("refs", []) + list(pz["refs"])
+                if pose == "a":         # a の指示文は「同じ人の別の絵」を前提にしていないので、その一文を足す
+                    shot["prompt"] = shot["prompt"].replace(WITH_REF, WITH_REF + WITH_SELF, 1)
             if pz.get("hit"):
                 shot["hit"] = pz["hit"]
             shots.append(shot)
