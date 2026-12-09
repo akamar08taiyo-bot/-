@@ -58,7 +58,17 @@ const job = (id, customer, i, shikiri) => ({
 });
 // 見本四：改修の箇所（浴室）だけ入れてあり、見積もりはまだ（売上見込みに「見積もり待ち」で出る。合計には入れない。ユーザーの指示 2026-12-09）
 const WAITING = {...job('j4', '見本四', 4, false), places: [{id: 'j4-p', name: '浴室', kind: 1, photo: 0, rows: []}]};
-const JOBS = [job('j1', '見本一', 1, true), job('j2', '見本二', 2, true), job('j3', '見本三', 3, false), WAITING];
+// 見本五・見本六：特定福祉用具の人（住宅改修の見積もり待ちに出さない。ユーザーの指示「携帯でみたときに、特定福祉用具購入の利用者まで見積もり待ちになっている。」2026-12-09）。
+// 見本五は特定福祉用具の申請書を取り込んだだけ（🛁 のタブをまだ開いていない＝特定福祉用具の案件がない）。見本六は特定福祉用具の案件はあるが商品がまだ（まとめの linked だけ）
+const TOKU_IMPORT = {
+  ...job('j5', '見本五', 5, false),
+  places: [],
+  shinsei: {kana: 'ミホンゴ', care: '要介護1'},
+  imported: [{kind: 'tokutei', file: '見本五.xlsx', hash: 'h5', total: null, tax: null, rows: false, at: 5}],
+  tokuteiImport: {items: [{category: '入浴補助用具', name: '見本のいす', code: '', maker: '', amount: 1000, taxIn: true}], key: 'h5'},
+};
+const TOKU_LINKED = {...job('j6', '見本六', 6, false), places: [], shinsei: {kana: 'ミホンロク', care: '要支援2'}};
+const JOBS = [job('j1', '見本一', 1, true), job('j2', '見本二', 2, true), job('j3', '見本三', 3, false), WAITING, TOKU_IMPORT, TOKU_LINKED];
 // 特定福祉用具のアプリの案件（見本）：定価 10,000円の2割引き×1（税抜 8,000円・税込 8,800円）。納品日がこの月
 const SALE = {
   id: 's-mihon',
@@ -73,13 +83,15 @@ const SALE = {
   createdAt: 1,
   updatedAt: 1,
 };
+// 見本六の特定福祉用具の案件（様邸から開いた。商品はまだ）
+const SALE_LINKED = {...SALE, id: 's-roku', customer: '見本六', jutakuJob: 'j6', status: '見積', deliveryDate: '', items: []};
 const seed = (page) =>
   page.evaluate(
-    ({jobs, sale}) =>
+    ({jobs, sales}) =>
       Promise.all(
         [
           ['taiyo-sasaoka-shikiri', 'jobs', jobs],
-          ['taiyo-tokutei', 'sales', [sale]],
+          ['taiyo-tokutei', 'sales', sales],
         ].map(
           ([db, key, value]) =>
             new Promise((resolve) => {
@@ -97,7 +109,7 @@ const seed = (page) =>
             }),
         ),
       ),
-    {jobs: JOBS, sale: SALE},
+    {jobs: JOBS, sales: [SALE, SALE_LINKED]},
   );
 const noOverflow = async (page, what) => {
   const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
@@ -180,6 +192,9 @@ assert.match(await waitingRow.innerText(), /見積もり待ち/);
 assert.match(await waitingRow.innerText(), /金額はまだありません/);
 assert.doesNotMatch(await waitingRow.innerText(), /税込/);
 assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入れていません）/);
+// 特定福祉用具の人（見本五・見本六）は住宅改修の見積もり待ちに出ない（上の名前の並びにもない）。商品のない案件は特定福祉用具にも出さない
+assert.equal(await page.getByText(/見本[五六]/).count(), 0);
+assert.match(await page.evaluate(() => localStorage.getItem('taiyo-tokutei-sales-v1')), /"linked":\[[^\]]*"j6"/);
 // 両方ある人の印：この見本には同じ人がいないので出ない（出るほうは単体テスト salesPlan.test.ts）
 assert.equal(await page.getByText('特福有', {exact: true}).count() + (await page.getByText('住改有', {exact: true}).count()), 0);
 // 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
@@ -397,7 +412,7 @@ const readSales = () =>
       }),
   );
 const linkedJob = new URL(page.url()).hash.match(/job=([^&]+)/)[1];
-assert.deepEqual(await readSales(), [{id: 's-mihon', customer: '見本 花子', job: linkedJob}]); // 案件は増えない・様邸とつながった
+assert.deepEqual(await readSales(), [{id: 's-mihon', customer: '見本 花子', job: linkedJob}, {id: 's-roku', customer: '見本六', job: 'j6'}]); // 案件は増えない・様邸とつながった（見本六の案件はそのまま）
 await page.screenshot({path: path.join(outDir, 'sales-06-tokutei-open.png')});
 // もう一度 売上見込みから開いても、同じ様邸・同じ案件（様邸も案件も増えない）
 await (await navItem(page, '📈 売上見込みを確認する')).click();
@@ -406,7 +421,7 @@ await page.getByRole('heading', {level: 1, name: '見本 花子様邸'}).waitFor
 assert.equal(new URL(page.url()).hash.match(/job=([^&]+)/)[1], linkedJob);
 await inner.getByLabel('商品名').first().waitFor({timeout: 20000});
 await page.waitForTimeout(1000);
-assert.equal((await readSales()).length, 1);
+assert.equal((await readSales()).length, 2); // 見本 花子・見本六
 log('特定福祉用具の行から、様邸のタブの画面（販売見積書）で開く・様邸を作ってつなぐ・案件は増えない OK');
 
 // ---------------- メインの一覧は売上見込みの画面（ユーザーの指示「現在売上見込みで表示されている画面そのものを、メインの画面におく」

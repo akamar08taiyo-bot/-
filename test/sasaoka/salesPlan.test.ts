@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {estimateTotals} from '../../src/sasaoka/calc.ts';
-import {isWaitingEstimate, withTokuteiDone, JUTAKU_SALES_KEY, jutakuSalesMonth, jutakuSalesSummary, linkedTokutei, monthPlan, planRows, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, tokuteiSalesMonth, withBillMonth, withSalesMonth, withTokuteiSalesMonth, writeJutakuSalesSummary} from '../../src/sasaoka/salesPlan.ts';
+import {isTokuteiPerson, isWaitingEstimate, withTokuteiDone, JUTAKU_SALES_KEY, jutakuSalesMonth, jutakuSalesSummary, linkedTokutei, monthPlan, planRows, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, tokuteiSalesMonth, withBillMonth, withSalesMonth, withTokuteiSalesMonth, writeJutakuSalesSummary} from '../../src/sasaoka/salesPlan.ts';
 import type {Job, Row} from '../../src/sasaoka/types.ts';
+import {NO_RIYU} from '../../src/sasaoka/riyu.ts';
 
 const S = {estimateRate: 0.8, estimateLaborRate: 1.5, estimateOverheadRate: 0.1, taxRate: 0.1, tokuteiSalesMonths: {} as Record<string, string>};
 const blank = {code: '', maker: '', unit: '', listPrice: 0, lengthCm: 0, pieceLengthM: 0, estPrice: null, excluded: false, estText: null, estNote: null, estAmount: null};
@@ -50,6 +51,41 @@ test('見積もり待ち：申請書の内容（項目・改修の箇所）か�
   assert.deepEqual(jutakuSalesSummary([place, priced, info], {...S, officeName: '見本営業所'}).rows.map((r) => r.id), ['A']);
 });
 
+test('見積もり待ちに特定福祉用具の人を出さない：申請書を取り込んだだけ・商品のない案件・同じお客様名（ユーザーの指示「携帯でみたときに、特定福祉用具購入の利用者まで見積もり待ちになっている。」2026-12-09）', () => {
+  const info = {kana: 'ミホン'} as Job['shinsei'];
+  const imported = (kind: 'tokutei' | 'shinsei' | 'riyu') => [{kind, file: `${kind}.xlsx`, hash: kind, total: null, tax: null, rows: false, at: 0}];
+  // 特定福祉用具の申請書を取り込んだだけ（まとめのない端末＝携帯でも、様邸のデータで分かる）
+  const importOnly = job('H', [], {places: [], shinsei: info, imported: imported('tokutei'), tokuteiImport: {items: [{category: '入浴補助用具', name: '見本のいす', code: '', maker: '', amount: 1000, taxIn: true}], key: 'k'}});
+  // 特定福祉用具の案件はあるが商品はまだ（まとめの linked だけ）
+  const linkedOnly = job('I', [], {places: [], shinsei: info});
+  // 様邸とつながっていない特定福祉用具の案件と同じお客様名
+  const sameName = job('J', [], {places: [], shinsei: info, customer: '見本　十郎'});
+  const toku = [{id: 's9', customer: '見本 十郎', jutakuJob: '', staff: '', status: '見積', month: '2026-11', amount: 1000, tax: 100, total: 1100}];
+  const linked = [{job: 'I', customer: '見本I'}];
+  for (const j of [importOnly, linkedOnly, sameName]) {
+    assert.equal(isTokuteiPerson(j, toku, linked), true, j.id);
+    assert.equal(isWaitingEstimate(j, toku, linked), false, j.id);
+  }
+  // 特定福祉用具の手がかりがなければ、これまでどおり見積もり待ち
+  assert.equal(isWaitingEstimate(linkedOnly, [], []), true);
+  assert.equal(isWaitingEstimate(sameName, [], []), true);
+  // 特定福祉用具の人でも、住宅改修の申請書・理由書を取り込んだ・理由書を入れた・改修の箇所を入れた様邸は見積もり待ち（両方ある人）
+  for (const j of [
+    {...importOnly, imported: [...imported('tokutei'), ...imported('shinsei')]},
+    {...importOnly, imported: [...imported('tokutei'), ...imported('riyu')]},
+    {...importOnly, riyu: {...NO_RIYU, body: '見本の身体状況'}},
+    {...importOnly, places: [{id: 'p', name: '浴室', rows: [], kind: 1 as const, photo: 0}]},
+  ])
+    assert.equal(isWaitingEstimate(j, toku, linked), true);
+  // 売上見込みの行：住宅改修の見積もり待ちに出ない
+  const m = monthPlan(planRows([importOnly, linkedOnly, sameName], S, toku, linked), '2026-10');
+  assert.deepEqual(m.jutaku, []);
+  assert.equal(m.jutakuSum.waiting, 0);
+  // まとめの linked を読む（こわれた行は除く）
+  const t = readTokuteiSales(JSON.stringify({v: 1, updatedAt: 5, rows: [], linked: [{job: 'I', customer: ' 見本I '}, {job: '', customer: 'x'}, null, 'x']}));
+  assert.deepEqual(t.linked, [{job: 'I', customer: '見本I'}]);
+});
+
 test('両方ある人：同じ月に住宅改修と特定福祉用具があれば、それぞれの行に印（both）。様邸から作った案件か、同じお客様名（2026-12-09）', () => {
   const a = job('A', [mat(30000)], {customer: '見本　一郎'});
   const b = job('B', [mat(30000)], {customer: '見本 二郎'});
@@ -79,7 +115,7 @@ test('施工済・納品済：チェックした行の件数と税込を合計�
 
 test('特定福祉用具：まとめを読む（こわれていれば空）。次月に回した月はこのアプリの設定。住宅改修の様邸から作った案件はその様邸を開く', () => {
   assert.equal(TOKUTEI_SALES_KEY, 'taiyo-tokutei-sales-v1');
-  assert.deepEqual(readTokuteiSales('{'), {rows: [], updatedAt: 0});
+  assert.deepEqual(readTokuteiSales('{'), {rows: [], linked: [], updatedAt: 0});
   assert.deepEqual(readTokuteiSales(null).rows, []);
   const t = readTokuteiSales(summary([
     {id: 's1', customer: '見本 花子', jutakuJob: 'A', staff: '', status: '承認', month: '2026-10', amount: 39040, tax: 3904, total: 42944},

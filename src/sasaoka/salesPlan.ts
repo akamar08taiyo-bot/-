@@ -8,6 +8,7 @@ import {estimateTotals, hasEstimateRows, jobName} from './calc.ts';
 import type {EstimateSettings} from './calc.ts';
 import {hasShinseiInfo} from './estimateForms.ts';
 import {hasMadori} from './madori/model.ts';
+import {hasRiyuInfo} from './riyu.ts';
 import type {Job, Settings} from './types.ts';
 import {addMonths} from './util.ts';
 
@@ -33,6 +34,8 @@ export type PlanRow = {
 
 /** 特定福祉用具のアプリが書いたまとめの1件（salesSummary.ts の SalesSummaryRow のうち使うもの） */
 export type TokuteiSale = {id: string; customer: string; jutakuJob: string; staff: string; insurer?: string; status: string; month: string; amount: number; tax: number; total: number};
+/** 様邸から開いた特定福祉用具の案件（商品のない作りかけもふくむ。特定福祉用具のまとめの linked）：様邸の id とお客様名 */
+export type TokuteiLinked = {job: string; customer: string};
 
 const MONTH = /^\d{4}-\d{2}$/;
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0);
@@ -137,10 +140,10 @@ export function shiftSalesMonth(job: Job, tokutei: TokuteiSale[], s: Pick<Settin
 }
 
 /** 特定福祉用具のまとめを読む（こわれていれば空） */
-export function readTokuteiSales(raw: string | null): {rows: TokuteiSale[]; updatedAt: number} {
+export function readTokuteiSales(raw: string | null): {rows: TokuteiSale[]; linked: TokuteiLinked[]; updatedAt: number} {
   try {
     const d: unknown = JSON.parse(raw ?? '');
-    if (typeof d !== 'object' || d === null || !Array.isArray((d as {rows?: unknown}).rows)) return {rows: [], updatedAt: 0};
+    if (typeof d !== 'object' || d === null || !Array.isArray((d as {rows?: unknown}).rows)) return {rows: [], linked: [], updatedAt: 0};
     const rows = ((d as {rows: unknown[]}).rows.filter((r) => typeof r === 'object' && r !== null) as Record<string, unknown>[])
       .map((r) => ({
         id: str(r.id),
@@ -155,21 +158,49 @@ export function readTokuteiSales(raw: string | null): {rows: TokuteiSale[]; upda
         total: num(r.total),
       }))
       .filter((r) => r.id && r.month);
-    return {rows, updatedAt: num((d as {updatedAt?: unknown}).updatedAt)};
+    const linkedRaw = (d as {linked?: unknown}).linked;
+    const linked = (Array.isArray(linkedRaw) ? (linkedRaw.filter((r) => typeof r === 'object' && r !== null) as Record<string, unknown>[]) : [])
+      .map((r) => ({job: str(r.job), customer: str(r.customer).trim()}))
+      .filter((r) => r.job);
+    return {rows, linked, updatedAt: num((d as {updatedAt?: unknown}).updatedAt)};
   } catch {
-    return {rows: [], updatedAt: 0};
+    return {rows: [], linked: [], updatedAt: 0};
   }
+}
+
+/** お客様名を比べる形（空白と「様」「様邸」を除く。monthPlan の両方ある人と同じ） */
+const who = (name: string) => name.replace(/様邸?$/, '').replace(/[\s　]/g, '');
+
+/**
+ * 特定福祉用具の人の様邸か：特定福祉用具の申請書を取り込んである（tokuteiImport・imported。様邸のデータなので、まとめのない端末＝携帯でも分かる）、
+ * この様邸から開いた特定福祉用具の案件がある（まとめの rows・linked。商品のない作りかけも）、同じお客様名の特定福祉用具の案件がある
+ */
+export function isTokuteiPerson(job: Pick<Job, 'id' | 'customer' | 'imported' | 'tokuteiImport'>, tokutei: Pick<TokuteiSale, 'jutakuJob' | 'customer'>[] = [], linked: TokuteiLinked[] = []): boolean {
+  if ((job.tokuteiImport?.items.length ?? 0) > 0 || (job.imported ?? []).some((d) => d.kind === 'tokutei')) return true;
+  if (tokutei.some((r) => r.jutakuJob === job.id) || linked.some((l) => l.job === job.id)) return true;
+  const me = who(job.customer);
+  return me !== '' && [...tokutei.map((r) => r.customer), ...linked.map((l) => l.customer)].some((c) => who(c) === me);
 }
 
 /**
  * 見積もり待ちの様邸：住宅改修の売上（見積書・取り込んだ見積書の合計・申請書の改修費用）はまだないが、申請書の内容（申請書の項目・改修の箇所）か平面図を入れてある
  * （ユーザーの指示「申請書の内容であったり平面図の内容を入力してて、まだ見積もりが入ってないだけの人は、見積もり待ちみたいな形で、一応行に加えて。
- * ただし合計金額にはもちろん加えない」2026-12-09）。特定福祉用具だけの様邸（この様邸から作った特定福祉用具の案件があり、改修の箇所も平面図もない）は入れない
+ * ただし合計金額にはもちろん加えない」2026-12-09）。
+ * 特定福祉用具だけの様邸（特定福祉用具の人＝isTokuteiPerson で、改修の箇所も平面図もなく、住宅改修の申請書・見積書・理由書を取り込んでも入れてもいない）は入れない。
+ * 申請書の項目（お客様の情報）は特定福祉用具からも入るので、それだけでは住宅改修の人と決めない
+ * （ユーザーの指示「携帯でみたときに、特定福祉用具購入の利用者まで見積もり待ちになっている。」2026-12-09。前は、この端末の特定福祉用具のまとめに
+ * 商品のある案件があるときだけ外していたので、特定福祉用具の申請書を取り込んだだけの様邸・商品のまだない案件の様邸が見積もり待ちに出ていた）
  */
-export function isWaitingEstimate(job: SalesJob & Pick<Job, 'id' | 'planPhoto' | 'madori'>, tokutei: Pick<TokuteiSale, 'jutakuJob'>[] = []): boolean {
+export function isWaitingEstimate(
+  job: SalesJob & Pick<Job, 'id' | 'customer' | 'planPhoto' | 'madori' | 'tokuteiImport' | 'riyu'>,
+  tokutei: Pick<TokuteiSale, 'jutakuJob' | 'customer'>[] = [],
+  linked: TokuteiLinked[] = [],
+): boolean {
   if (hasJutakuSales(job)) return false;
   if (job.places.some((p) => p.name.trim() !== '' || !!p.photos?.before || !!p.photos?.after) || !!job.planPhoto || hasMadori(job.madori)) return true; // 名前も写真もない空の箇所は数えない
-  return hasShinseiInfo(job.shinsei) && !tokutei.some((r) => r.jutakuJob === job.id);
+  if (!hasShinseiInfo(job.shinsei)) return false;
+  const jutakuDoc = (job.imported ?? []).some((d) => d.kind === 'shinsei' || d.kind === 'estimate' || d.kind === 'riyu') || hasRiyuInfo(job.riyu);
+  return jutakuDoc || !isTokuteiPerson(job, tokutei, linked);
 }
 
 /** 売上見込みの行（住宅改修は売上のある様邸＝jutakuSales と、見積もり待ちの様邸。特定福祉用具はまとめの案件。月はすべて） */
@@ -181,12 +212,12 @@ export function withTokuteiDone(map: Record<string, boolean>, r: Pick<TokuteiSal
   return tokuteiDelivered(r, {}) === done ? rest : {...rest, [r.id]: done};
 }
 
-export function planRows(jobs: Job[], s: EstimateSettings & Pick<Settings, 'tokuteiSalesMonths'> & Partial<Pick<Settings, 'tokuteiDone'>>, tokutei: TokuteiSale[]): PlanRow[] {
+export function planRows(jobs: Job[], s: EstimateSettings & Pick<Settings, 'tokuteiSalesMonths'> & Partial<Pick<Settings, 'tokuteiDone'>>, tokutei: TokuteiSale[], linked: TokuteiLinked[] = []): PlanRow[] {
   const jutaku = jobs.flatMap((j): PlanRow[] => {
     const t = jutakuSales(j, s);
     const row = {kind: 'jutaku' as const, id: j.id, name: jobName(j), month: jutakuSalesMonth(j), status: '', staff: j.staff, jobId: j.id};
     if (t) return [{...row, ...t, ...(j.sekoDone ? {done: true as const} : {}), ...(j.salesCost ? {cost: j.salesCost} : {})}];
-    return isWaitingEstimate(j, tokutei) ? [{...row, amount: 0, tax: 0, total: 0, status: '見積もり待ち', waiting: true}] : [];
+    return isWaitingEstimate(j, tokutei, linked) ? [{...row, amount: 0, tax: 0, total: 0, status: '見積もり待ち', waiting: true}] : [];
   });
   const ids = new Set(jobs.map((j) => j.id));
   const toku = tokutei.map(

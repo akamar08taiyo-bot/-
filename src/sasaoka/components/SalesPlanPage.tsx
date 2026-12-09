@@ -25,7 +25,7 @@ const readStored = () => {
   try {
     return readTokuteiSales(localStorage.getItem(TOKUTEI_SALES_KEY));
   } catch {
-    return {rows: [], updatedAt: 0};
+    return {rows: [], linked: [], updatedAt: 0};
   }
 };
 
@@ -55,7 +55,7 @@ export function SalesPlanPage({
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
-  const rows = useMemo(() => planRows(data.jobs, data.settings, tokutei.rows), [data.jobs, data.settings, tokutei.rows]);
+  const rows = useMemo(() => planRows(data.jobs, data.settings, tokutei.rows, tokutei.linked), [data.jobs, data.settings, tokutei.rows, tokutei.linked]);
   const plan = useMemo(() => monthPlan(rows, month), [rows, month]);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   useEffect(() => setChecked(new Set()), [month]);
