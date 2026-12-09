@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""映像制作部・品質管理部: カット設計書(shots.json)の画像を作り、検品する。
+"""映像制作部・品質管理部: 画像づくりの進行表(shots.json または sprites.json)の画像を作り、検品する。
+
+進行表は2種類:
+  shots.json   … 横長の場面の絵(plan_shots.py が作る)
+  sprites.json … 選手フィギュアの絵。緑の背景で作り、切り抜いて使う(plan_sprites.py が作る)。--plan sprites.json を付ける
 
   python3 gen_images.py gen     <episode_dir> [--engine codex|mock] [--only 04,04_2] [--max 5] [--from DIR]
   python3 gen_images.py ingest  <episode_dir> --from <画像を保存したフォルダ>     ChatGPT などで作った画像を取り込む
@@ -7,6 +11,7 @@
   python3 gen_images.py approve <episode_dir> [--only 04,04_2 | --all]         目視で合格にする
   python3 gen_images.py reject  <episode_dir> --only 04_2 --reason "バットが2本"  作り直しに回す
   python3 gen_images.py status  <episode_dir>
+  どの命令にも --plan sprites.json を付けると、選手フィギュアの絵のほうを扱う(切り抜きは sprites/ にできる)。
 
 状態: pending(未作成) → auto_ok(自動検品は合格。目視待ち) → approved(目視も合格) / rejected(作り直し)
 追加課金なし: Codex は ChatGPT ログインだけで使う。OPENAI_API_KEY は外して実行し、利用上限の表示が出たら止まる。
@@ -22,7 +27,10 @@ import time
 
 from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 MAX_ATTEMPTS = 3
+LAST_INFO = {}                 # 直前に調べた絵の情報(元の大きさなど。選手フィギュアの絵のとき)
 CODEX = "codex.cmd" if os.name == "nt" else "codex"
 LIMIT_PAT = re.compile(r"(usage limit|rate limit|quota|too many requests|limit reached|上限)", re.I)
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
@@ -32,12 +40,21 @@ def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv and sys.argv.index(name) + 1 < len(sys.argv) else default
 
 
+def plan_name():
+    return arg("--plan", "shots.json")
+
+
 def load(ep):
-    return json.load(open(os.path.join(ep, "shots.json"), encoding="utf-8"))
+    return json.load(open(os.path.join(ep, plan_name()), encoding="utf-8"))
 
 
 def save(ep, sj):
-    json.dump(sj, open(os.path.join(ep, "shots.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(sj, open(os.path.join(ep, plan_name()), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def cut_path(ep, shot):
+    """切り抜いた絵の置き場所(選手フィギュアの絵のとき)"""
+    return os.path.join(ep, "sprites", shot["id"] + ".png")
 
 
 def log(ep, **kw):
@@ -56,7 +73,7 @@ def ham(a, b):
     return sum(x != y for x, y in zip(a, b))
 
 
-def auto_check(path, others):
+def auto_check(path, others, sj=None, cut_to=None):
     """自動で分かる不良を調べる。(合格か, 理由, 注意点の一覧) を返す。"""
     try:
         im = Image.open(path)
@@ -64,6 +81,28 @@ def auto_check(path, others):
     except Exception as e:
         return False, f"開けない画像: {e}", []
     w, h = im.size
+    fmt = (sj or {}).get("format") or {}
+    if (sj or {}).get("kind") == "sprite":      # 選手フィギュアの絵: 緑を抜けるか、体が切れていないか
+        from sprite import check_sprite
+        lo, hi = fmt.get("ratio", [0.5, 0.85])
+        if not lo <= w / h <= hi:
+            return False, f"縦長2:3に近くない({w}x{h})", []
+        ok, why, warns, cut, info = check_sprite(path, fmt.get("min_h", 1000))
+        LAST_INFO.clear()
+        LAST_INFO.update(info or {})
+        if not ok:
+            return False, why, []
+        hsh = dhash(im)
+        for oid, opath in others:
+            try:
+                if ham(hsh, dhash(Image.open(opath))) <= 4:
+                    return False, f"{oid} とほぼ同じ絵(重複)", []
+            except Exception:
+                pass
+        if cut_to:
+            os.makedirs(os.path.dirname(cut_to), exist_ok=True)
+            cut.save(cut_to)
+        return True, "ok", warns
     if w < 1280 or h < 720:
         return False, f"小さすぎる({w}x{h})。長辺1536px以上で作る", []
     if not 1.3 <= w / h <= 1.95:
@@ -101,17 +140,20 @@ def image_of(ep, shot):
 def accept(ep, sj, shot, src):
     """届いた画像を自動検品し、合格なら images/ に、不合格なら rejected/ に置く。"""
     others = [(x["id"], image_of(ep, x)) for x in sj["shots"] if x["id"] != shot["id"] and image_of(ep, x)]
-    ok, why, warns = auto_check(src, others)
+    ok, why, warns = auto_check(src, others, sj, cut_path(ep, shot))
     ext = os.path.splitext(src)[1].lower()
+    idir = sj.get("images_dir", "images")
     if ok:
-        dst = os.path.join(ep, "images", shot["id"] + ext)
+        dst = os.path.join(ep, idir, shot["id"] + ext)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         old = image_of(ep, shot)
         if old and os.path.abspath(old) != os.path.abspath(dst):
             os.remove(old)
         if os.path.abspath(src) != os.path.abspath(dst):
             shutil.move(src, dst)
-        shot.update(file=f"images/{shot['id']}{ext}", status="auto_ok", note="; ".join(warns))
+        shot.update(file=f"{idir}/{shot['id']}{ext}", status="auto_ok", note="; ".join(warns))
+        if LAST_INFO.get("size"):
+            shot["src"] = LAST_INFO["size"]
     else:
         rj = os.path.join(ep, "rejected")
         os.makedirs(rj, exist_ok=True)
@@ -131,7 +173,8 @@ def gen_codex(ep, sj, shot):
     os.makedirs(os.path.join(ep, "logs"), exist_ok=True)
     target = os.path.join(inc, shot["id"] + ".png")
     prompt = ("$imagegen " + sj["style"] + "\n" + shot["prompt"] +
-              f"\n横長16:9で1枚だけ作る。生成した最終PNGを {target} に保存し、ほかのファイルは作らないこと。")
+              "\n" + ((sj.get("format") or {}).get("ask") or "横長16:9で1枚だけ作る。") +
+              f"\n生成した最終PNGを {target} に保存し、ほかのファイルは作らないこと。")
     cmd = [CODEX, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", inc, "--json",
            "-o", os.path.join(ep, "logs", f"codex_{shot['id']}.txt")]
     refs = [] if shot["id"] == "ref" or shot.get("no_ref") else sj.get("refs", [])
@@ -175,8 +218,10 @@ def cmd_gen(ep):
                 os.makedirs(os.path.join(ep, "incoming"), exist_ok=True)
                 tmp = shutil.copy2(src[0], os.path.join(ep, "incoming", os.path.basename(src[0])))
             got, note, stop = tmp, ("ok" if tmp else "試験用の画像がない"), False
+            shot["mock"] = True        # 仮の絵のしるし(動画に「仮の絵」と出る。公開に使わない)
         else:
             got, note, stop = gen_codex(ep, sj, shot)
+            shot.pop("mock", None)
         log(ep, kind="gen", engine=engine, shot=shot["id"], ok=bool(got), note=note)
         if got:
             ok, why = accept(ep, sj, shot, got)
@@ -213,6 +258,13 @@ def cmd_ingest(ep):
 
 def sheet(ep, sj):
     """目視検品用の一覧。1行=1人、左から 構え→打った瞬間→見せ場。"""
+    if sj.get("kind") == "sprite":             # 切り抜いた絵を、市松もようの上に並べる(抜け残りが見える)
+        from sprite import contact
+        shots = sorted(sj["shots"], key=lambda x: (x["slot"], x["id"]))
+        os.makedirs(os.path.join(ep, "check"), exist_ok=True)
+        return contact([cut_path(ep, x) if os.path.exists(cut_path(ep, x)) else None for x in shots],
+                       os.path.join(ep, "check", "sprites.jpg"), cols=6, cell=(360, 520),
+                       labels=[f"{x['id']} {x['status']} {x.get('note', '')[:22]}" for x in shots])
     slots = sorted({x["slot"] for x in sj["shots"]})
     cols = max(sum(1 for x in sj["shots"] if x["slot"] == s) for s in slots)
     tw, th = 640, 360
@@ -243,8 +295,12 @@ def cmd_check(ep):
         if p and shot["status"] in ("pending", "auto_ok", "rejected"):
             shot["file"] = os.path.relpath(p, ep).replace(os.sep, "/")
             others = [(x["id"], image_of(ep, x)) for x in sj["shots"] if x["id"] != shot["id"] and image_of(ep, x)]
-            ok, why, warns = auto_check(p, others)
+            ok, why, warns = auto_check(p, others, sj, cut_path(ep, shot))
             shot.update(status="auto_ok" if ok else "rejected", note=why if not ok else "; ".join(warns))
+            if ok and LAST_INFO.get("size"):
+                shot["src"] = LAST_INFO["size"]
+        elif p and shot["status"] == "approved" and sj.get("kind") == "sprite" and not os.path.exists(cut_path(ep, shot)):
+            auto_check(p, [], sj, cut_path(ep, shot))           # 切り抜きだけ作り直す
         elif not p and shot["status"] in ("auto_ok", "approved"):
             shot.update(status="pending", note="画像が見つからない")
     save(ep, sj)
@@ -264,6 +320,8 @@ def cmd_mark(ep, status):
                 if p:      # 消さずに rejected/ へ移す
                     os.makedirs(os.path.join(ep, "rejected"), exist_ok=True)
                     shutil.move(p, os.path.join(ep, "rejected", f"{shot['id']}_{shot.get('attempts', 0)}{os.path.splitext(p)[1]}"))
+                if os.path.exists(cut_path(ep, shot)):
+                    os.remove(cut_path(ep, shot))
                 shot.update(status="rejected", note=arg("--reason", "目視で不合格"))
             elif image_of(ep, shot):
                 shot.update(status="approved")

@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""映像制作部: 選手フィギュアの絵(1人3ポーズ)の指示文を作る。
+
+episode.json の各 slot にある "sprite"(体つき・顔・ユニホーム・用具・3つのポーズ)から、
+  - sprites.json        … 画像づくりの進行表(gen_images.py --plan sprites.json が読む)
+  - sprite-prompts.md   … 手で作るとき(ChatGPT など)に貼る指示文の一覧
+を作る。作り直しても、できている絵の状態(合格など)は引きつぐ。
+
+  python3 plan_sprites.py <episode_dir>
+
+絵の決まり:
+  - 2.3頭身のデフォルメ3Dフィギュア(自作デザイン。既存ゲームのキャラの形はまねない)。
+  - 背景は単色の緑(あとで切り抜く)。ロゴ・球団名・文字は入れない。入れてよいのは背番号だけ。
+  - a=構え(投手はセット)/ b=打った瞬間(投げた瞬間)/ c=背番号が見える決めの絵。
+  - 実在の選手の名前は指示文に入れない(体つき・髪・ひげ・構え・色・背番号で表す)。
+  - 作る順: 基準の絵 → 全員の a → 全員の b → 全員の c(途中で利用上限になっても、a だけで動画が成り立つ)。
+"""
+import json
+import os
+import sys
+
+KEY_COLOR = "#00FF00"
+
+STYLE = (
+    "Original character art, not based on any existing game, anime or brand. "
+    "A single 3D-rendered chibi baseball player figure that looks like a premium collectible vinyl toy. "
+    "Proportions: about 2.3 heads tall — a big round head, a compact sturdy body, short thick arms and legs, "
+    "rounded hands with simple fingers, big rounded baseball shoes. "
+    "Face: simple and charming — large oval eyes with one white highlight, short expressive eyebrows, a tiny nose, "
+    "a small confident mouth, visible ears. "
+    "Materials: smooth matte skin, soft cloth uniform with neat piping, belt and buttons, a glossy helmet or a cloth cap. "
+    "Lighting: bright soft studio light from the upper left with a gentle rim light, clean saturated colours, "
+    "soft contact shading only on the figure itself. Everything in sharp focus, high detail, no motion blur, no depth-of-field blur.\n"
+    "Framing: vertical 2:3 image. The WHOLE figure and ALL of its gear (bat, glove, ball) are inside the frame with clear empty margin "
+    "on every side; nothing is cropped. The figure fills about 72% of the image height and stands on an invisible floor, "
+    "feet near the lower part of the image. Camera at the figure's chest height, no wide-angle distortion.\n"
+    f"Background: one perfectly flat, uniform, pure chroma-key green ({KEY_COLOR}) over the entire image — no floor, no ground line, "
+    "no cast shadow on the background, no gradient, no vignette, no props, no particles. Nothing on the figure is green, "
+    "and there is no green reflection on the figure.\n"
+    "Uniform rules: a fictional plain uniform. NO team name, NO logo, NO emblem, NO sponsor mark and NO letters anywhere; "
+    "the front of the cap or helmet is blank. The only marking allowed is the uniform number where the prompt asks for it.\n"
+    "Exactly one figure. No text, no caption, no watermark, no border, no speech bubble."
+)
+
+REF_PROMPT = (
+    "STYLE SAMPLE (this image fixes the look of the whole series). "
+    "A generic player figure: medium build, short black hair, clean-shaven, calm friendly smile. "
+    "Plain light-grey uniform with charcoal piping, charcoal batting helmet, charcoal undershirt and belt, white shoes with charcoal soles. "
+    "Pose: standing relaxed, facing the camera, a natural-wood bat resting on his right shoulder, left hand on his hip. "
+    "Front of the jersey is plain: no number, no letters."
+)
+
+WITH_REF = (
+    "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, "
+    "head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. "
+)
+WITH_SELF = (
+    "The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, "
+    "uniform colours and gear exactly the same, and draw him in the new pose below. "
+)
+
+
+def side_words(role, hand):
+    """利き腕から、絵の左右の決まり文句を作る"""
+    lead, rear = ("right", "left") if hand == "L" else ("left", "right")
+    if role == "batter":
+        away = "LEFT" if hand == "L" else "RIGHT"
+        front = (f"View: three-quarter front view from the open side — his chest faces the camera. "
+                 f"He bats {'LEFT' if hand == 'L' else 'RIGHT'}-handed: the pitcher is off-frame on the {away} side of the image, "
+                 f"so his face and his front ({lead}) shoulder point toward the {away} side of the image. "
+                 f"Both hands grip the bat handle together: the {lead} hand lower (at the knob end), the {rear} hand directly above it. "
+                 "Front of the jersey is plain: no number, no letters.")
+    else:
+        glove = "right" if hand == "L" else "left"
+        throw = "left" if hand == "L" else "right"
+        front = (f"View: three-quarter front view, his chest and face visible. "
+                 f"He throws {'LEFT' if hand == 'L' else 'RIGHT'}-handed: the baseball is in his {throw} hand, "
+                 f"the leather glove is on his {glove} hand. He wears a cloth cap (not a helmet). "
+                 "Front of the jersey is plain: no number, no letters.")
+    return front
+
+
+def back_words(number):
+    return (f"View: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform "
+            f"number {number} on his back is big, centred and fully readable (digits exactly \"{number}\", no name above it). "
+            "His head is turned over his shoulder so that part of his face is visible.")
+
+
+def char_block(sp, role, hand):
+    parts = [f"THIS CHARACTER — a {'left' if hand == 'L' else 'right'}-handed {'pitcher' if role == 'pitcher' else 'batter'}."]
+    for key, lead in (("body", "Body: "), ("skin", "Skin: "), ("face", "Head and face: "), ("uniform", "Uniform: "), ("gear", "Gear: ")):
+        if sp.get(key):
+            parts.append(lead + sp[key].rstrip(".") + ".")
+    return " ".join(parts)
+
+
+DEFAULT_POSES = {
+    "batter": {
+        "a": "batting stance, waiting for the pitch, knees slightly bent, bat held up behind the rear shoulder, eyes locked on the pitcher",
+        "b": "the exact moment of contact — hips fully rotated, arms extended, the bat meeting a white baseball out in front of the body, "
+             "front leg braced, teeth clenched, the ball squashed slightly against the bat",
+        "c": "follow-through after a big hit — the bat finished over his shoulder in one hand, body still twisted, "
+             "watching the ball fly away, a satisfied grin",
+    },
+    "pitcher": {
+        "a": "set position on the mound — standing tall, glove and ball together at the chest, cold stare toward the batter",
+        "b": "the instant of release — long stride, throwing arm whipping forward, the white baseball just leaving the fingertips, "
+             "glove tucked to the chest, fierce face",
+        "c": "after the last out — a big clenched-fist pump with the throwing hand, glove hand low, shouting in triumph",
+    },
+}
+
+
+def build(ep_dir):
+    ep = json.load(open(os.path.join(ep_dir, "episode.json"), encoding="utf-8"))
+    plan_p = os.path.join(ep_dir, "sprites.json")
+    old = {}
+    if os.path.exists(plan_p):
+        old = {x["id"]: x for x in json.load(open(plan_p, encoding="utf-8")).get("shots", [])}
+    shots = [dict(id="ref", slot=0, pose="ref", name="基準の絵(画風を決める1枚)", prompt=REF_PROMPT, no_ref=True)]
+    for pose in "abc":
+        for i, s in enumerate(ep["slots"], 1):
+            sp = s.get("sprite") or {}
+            role = (s.get("chara") or {}).get("role") or ("pitcher" if s["label"] in ("先発", "中継ぎ", "抑え") else "batter")
+            hand = (s.get("chara") or {}).get("hand") or (s.get("visual") or {}).get("hand", "R")
+            number = str(sp.get("number") or ((s.get("chara") or {}).get("look") or {}).get("number") or "")
+            pz = sp.get(pose) or {}
+            if isinstance(pz, str):
+                pz = {"pose": pz}
+            text = pz.get("pose") or DEFAULT_POSES[role][pose]
+            view = pz.get("view") or (back_words(number) if pose == "c" and number else side_words(role, hand))
+            prompt = WITH_REF + (WITH_SELF if pose != "a" else "") + "\n" + char_block(sp, role, hand) + \
+                "\nPose: " + text.rstrip(".") + ".\n" + view
+            shot = dict(id=f"{i:02d}{pose}", slot=i, pose=pose, name=f"{s['label']} {s['name']}",
+                        label_ja=pz.get("ja") or {"a": "構え", "b": "打った瞬間" if role == "batter" else "投げた瞬間", "c": "決め(背番号)"}[pose],
+                        prompt=prompt)
+            if pose != "a":
+                shot["refs"] = [f"sprites_src/{i:02d}a"]
+            if pz.get("hit"):
+                shot["hit"] = pz["hit"]
+            shots.append(shot)
+    for x in shots:
+        o = old.get(x["id"]) or {}
+        x["file"] = o.get("file") or f"sprites_src/{x['id']}.png"
+        x["status"] = o.get("status", "pending")
+        x["attempts"] = o.get("attempts", 0)
+        for k in ("note", "flip", "hit", "scale", "dy"):
+            if k in o and k not in x:
+                x[k] = o[k]
+        if o and o.get("prompt") != x["prompt"] and x["status"] in ("auto_ok", "approved"):
+            x["prompt_changed"] = True          # 指示文を直した。絵を作り直すかは人が決める
+    plan = dict(episode=ep["id"], kind="sprite", images_dir="sprites_src", style=STYLE, refs=["sprites_src/ref"],
+                format=dict(ask="縦長 2:3(1024x1536 以上)で1枚だけ作る。背景は必ず単色の緑 " + KEY_COLOR + " のままにする。",
+                            min_w=640, min_h=1000, ratio=[0.5, 0.85]),
+                shots=shots)
+    json.dump(plan, open(plan_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+    md = [f"# 選手フィギュアの絵 指示文({ep['id']})", "",
+          "- 作る順: `ref`(基準の絵)→ 全員の a → 全員の b → 全員の c。",
+          "- 1枚ずつ作って、できたら `sprites_src/<番号>.png`(例: `01a.png`)の名前で保存する。",
+          "- a ができたら、同じ人の b・c を作るときは、基準の絵と a の絵を参考画像として付ける。",
+          "- 指示文に選手の名前は入れていない(体つき・髪・ひげ・構え・色・背番号で表している)。",
+          "- ロゴ・球団名・文字は入れない。入っていたら作り直す。", "",
+          "## 全部に共通の決まり(毎回、先頭に付ける)", "", "```", STYLE, "```", ""]
+    for x in shots:
+        md += [f"## {x['id']}  {x['name']}" + (f" — {x['label_ja']}" if x.get("label_ja") else ""), "", "```", x["prompt"], "```", ""]
+    open(os.path.join(ep_dir, "sprite-prompts.md"), "w", encoding="utf-8").write("\n".join(md))
+    n = {}
+    for x in shots:
+        n[x["status"]] = n.get(x["status"], 0) + 1
+    print(json.dumps(dict(plan=plan_p, total=len(shots), **n), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    build(os.path.abspath(sys.argv[1]))
