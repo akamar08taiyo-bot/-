@@ -245,21 +245,28 @@ function PlanList({
             <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0">
               <input type="checkbox" checked={checked.has(rowKey(r))} onChange={() => onToggle(r)} aria-label={`${r.name}を選ぶ`} className="h-5 w-5" />
               {/* 名前は1行に（狭い画面では金額を次の行の右へ） */}
-              <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline">
+              <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:w-[17rem] md:flex-none xl:w-[24rem]">
                 {r.name}
                 {r.status && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-normal ${r.waiting ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>{r.status}</span>}
+                {/* 両方ある人：住宅改修の行には「特定福祉用具あり」（青）、特定福祉用具の行には「住宅改修あり」（だいだい）。2026-12-09 */}
+                {r.both && (
+                  <span className={`ml-2 whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-bold ${r.kind === 'jutaku' ? 'border-sky-300 bg-sky-50 text-sky-800' : 'border-orange-300 bg-orange-50 text-orange-800'}`}>
+                    {r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}
+                  </span>
+                )}
                 {r.staff && <span className="ml-2 text-xs font-normal text-slate-500">{staffShort(r.staff)}</span>}
               </button>
-              {/* 見積もり待ちは金額を出さない（合計にも入れない。2026-12-09） */}
+              {/* 金額は名前のすぐ右（iPad の横・パソコンの幅。ユーザーの指示「金額を左にずらす」2026-12-09。前は右の端で、名前から遠かった）。折り返さない（前は 20万円台で「円」が次の行に落ちた）
+                  見積もり待ちは金額を出さない（合計にも入れない。2026-12-09） */}
               {r.waiting ? (
-                <span className="ml-auto text-sm text-slate-500">金額はまだありません</span>
+                <span className="ml-auto text-sm text-slate-500 md:ml-0 md:w-[17rem] md:text-right xl:w-[19rem]">金額はまだありません</span>
               ) : (
-                <span className="ml-auto flex items-baseline gap-3">
+                <span className="ml-auto flex items-baseline gap-3 whitespace-nowrap md:ml-0 md:w-[17rem] md:justify-end xl:w-[19rem]">
                   <span className="text-sm tabular-nums text-slate-600">税抜 {yen(r.amount)}円</span>
-                  <span className="w-32 text-right font-bold tabular-nums text-slate-900">税込 {yen(r.total)}円</span>
+                  <span className="min-w-[9rem] text-right font-bold tabular-nums text-slate-900">税込 {yen(r.total)}円</span>
                 </span>
               )}
-              {actions && <span className="w-full lg:w-auto">{actions(r)}</span>}
+              {actions && <span className="w-full md:ml-auto md:w-auto">{actions(r)}</span>}
             </li>
           ))}
         </ul>

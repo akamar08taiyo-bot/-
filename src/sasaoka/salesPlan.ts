@@ -25,6 +25,7 @@ export type PlanRow = {
   status: string; // 特定福祉用具の状態（見積・申請・承認・納品・集金）。住宅改修は空
   staff: string;
   jobId: string; // 開く様邸（住宅改修はその様邸、特定福祉用具は住宅改修の様邸から作った案件ならその様邸。なければ空）
+  both?: true; // 同じ月に、同じ人の もう一方（住宅改修の行なら特定福祉用具、特定福祉用具の行なら住宅改修）もある（monthPlan が付ける）
   waiting?: true; // 見積もり待ち（住宅改修：申請書・平面図は入れてあるが、見積もりがまだ。金額は 0 で、合計・件数に入れない）
 };
 
@@ -207,8 +208,15 @@ export type MonthPlan = {jutaku: PlanRow[]; tokutei: PlanRow[]; jutakuSum: PlanS
 /** その月の住宅改修・特定福祉用具の行と、それぞれの合計・全体の合計 */
 export function monthPlan(rows: PlanRow[], month: string): MonthPlan {
   // 見積もり待ちは、金額のある行のあとに並べる
-  const jutaku = rows.filter((r) => r.kind === 'jutaku' && r.month === month).sort((a, b) => Number(!!a.waiting) - Number(!!b.waiting) || a.name.localeCompare(b.name, 'ja'));
-  const tokutei = rows.filter((r) => r.kind === 'tokutei' && r.month === month).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  const jutaku0 = rows.filter((r) => r.kind === 'jutaku' && r.month === month).sort((a, b) => Number(!!a.waiting) - Number(!!b.waiting) || a.name.localeCompare(b.name, 'ja'));
+  const tokutei0 = rows.filter((r) => r.kind === 'tokutei' && r.month === month).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  // 住宅改修と特定福祉用具が両方ある人に印を付ける（ユーザーの指示「両方あるひとは、それぞれに住宅改修があること、特定福祉用具があることをわかるようにする」2026-12-09）。
+  // 同じ人＝住宅改修の様邸から作った特定福祉用具の案件（jobId）か、お客様名が同じ（空白と「様」「様邸」を除いて比べる）
+  const who = (r: PlanRow) => r.name.replace(/様邸?$/, '').replace(/[\s　]/g, '');
+  const same = (j: PlanRow, t: PlanRow) => t.jobId === j.id || (who(j) !== '' && !who(j).startsWith('（') && who(j) === who(t));
+  const mark = (list: PlanRow[], others: PlanRow[], hit: (r: PlanRow, o: PlanRow) => boolean) => list.map((r) => (others.some((o) => hit(r, o)) ? {...r, both: true as const} : r));
+  const jutaku = mark(jutaku0, tokutei0, (j, t) => same(j, t));
+  const tokutei = mark(tokutei0, jutaku0, (t, j) => same(j, t));
   return {jutaku, tokutei, jutakuSum: sum(jutaku), tokuteiSum: sum(tokutei), all: sum([...jutaku, ...tokutei])};
 }
 

@@ -50,6 +50,17 @@ test('見積もり待ち：申請書の内容（項目・改修の箇所）か�
   assert.deepEqual(jutakuSalesSummary([place, priced, info], {...S, officeName: '見本営業所'}).rows.map((r) => r.id), ['A']);
 });
 
+test('両方ある人：同じ月に住宅改修と特定福祉用具があれば、それぞれの行に印（both）。様邸から作った案件か、同じお客様名（2026-12-09）', () => {
+  const a = job('A', [mat(30000)], {customer: '見本　一郎'});
+  const b = job('B', [mat(30000)], {customer: '見本 二郎'});
+  const c = job('C', [mat(30000)], {customer: '見本 三郎'});
+  const sale = (id: string, customer: string, jutakuJob: string, month = '2026-10') => ({id, customer, jutakuJob, staff: '', status: '見積', month, amount: 1000, tax: 100, total: 1100});
+  const toku = [sale('s1', '別の名前', 'A'), sale('s2', '見本 二郎', ''), sale('s3', '見本 三郎', '', '2026-11'), sale('s4', '見本 四郎', '')];
+  const m = monthPlan(planRows([a, b, c], S, toku), '2026-10');
+  assert.deepEqual(m.jutaku.map((r) => [r.id, !!r.both]), [['A', true], ['C', false], ['B', true]].sort((x, y) => m.jutaku.findIndex((r) => r.id === x[0]) - m.jutaku.findIndex((r) => r.id === y[0])));
+  assert.deepEqual(Object.fromEntries(m.tokutei.map((r) => [r.id, !!r.both])), {s1: true, s2: true, s4: false}); // s3 は次の月なので、この月の見本三郎には印なし
+});
+
 test('特定福祉用具：まとめを読む（こわれていれば空）。次月に回した月はこのアプリの設定。住宅改修の様邸から作った案件はその様邸を開く', () => {
   assert.equal(TOKUTEI_SALES_KEY, 'taiyo-tokutei-sales-v1');
   assert.deepEqual(readTokuteiSales('{'), {rows: [], updatedAt: 0});

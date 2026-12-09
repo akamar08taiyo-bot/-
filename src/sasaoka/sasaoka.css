@@ -590,12 +590,195 @@ img {
   text-align: right;
 }
 
-/* 売上見込みの印刷：住宅改修・特定福祉用具の見出し（salesPlan.ts） */
+/* 売上見込みの印刷＝「住宅改修・特定福祉用具 売上表」（salesPlan.ts・PrintView.tsx の SalesPlanDoc）。
+   色は画面と同じ：住宅改修＝だいだい、特定福祉用具＝青、合計＝ネイビー（ユーザーの指示「印刷時の用紙がそっけない」2026-12-09） */
+.sheet .doc-title.plan-doc-title {
+  letter-spacing: 0.18em;
+  font-size: 20pt;
+}
+.sheet .plan-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6mm;
+}
+.sheet .plan-head .month {
+  padding: 1mm 5mm;
+  border-left: 3mm solid #1e3a8a;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 15pt;
+  font-weight: 700;
+}
+.sheet .plan-head .from {
+  font-size: 9pt;
+  line-height: 1.5;
+  text-align: right;
+}
+.sheet .plan-head .from .company {
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+.sheet .plan-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 3mm;
+  margin-top: 5mm;
+}
+.sheet .plan-card {
+  border: 1px solid var(--line);
+  border-top: 2mm solid var(--main);
+  border-radius: 1.5mm;
+  background: var(--soft);
+  padding: 2mm 3mm 2.5mm;
+  break-inside: avoid;
+}
+.sheet .plan-card.jutaku,
+.sheet .plan-sec.jutaku {
+  --main: #ea580c;
+  --line: #fdba74;
+  --soft: #fff7ed;
+  --ink: #9a3412;
+}
+.sheet .plan-card.tokutei,
+.sheet .plan-sec.tokutei {
+  --main: #0369a1;
+  --line: #7dd3fc;
+  --soft: #f0f9ff;
+  --ink: #075985;
+}
+.sheet .plan-card.all {
+  --main: #1e3a8a;
+  --line: #1e3a8a;
+  --soft: #fff;
+  --ink: #1e3a8a;
+  border-width: 1.5px;
+  border-top-width: 2mm;
+}
+.sheet .plan-card .head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--ink);
+  font-weight: 700;
+}
+.sheet .plan-card .head .t {
+  font-size: 11pt;
+}
+.sheet .plan-card .head .n {
+  font-size: 10pt;
+}
+.sheet .plan-card .total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.5mm;
+  border-bottom: 1px solid var(--line);
+}
+.sheet .plan-card .total .k {
+  font-size: 8.5pt;
+}
+.sheet .plan-card .total .v {
+  font-size: 15pt;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sheet .plan-card.all .total .v {
+  font-size: 17pt;
+}
+.sheet .plan-card .sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  margin-top: 1mm;
+  font-size: 8pt;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sheet .plan-card .wait {
+  margin-top: 0.5mm;
+  color: #92400e;
+  font-size: 8pt;
+}
+.sheet .plan-sec {
+  margin-top: 7mm;
+}
 .sheet .plan-title {
-  margin: 6mm 0 2mm;
-  font-size: 11.5pt;
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin: 0;
+  border-bottom: 2px solid var(--main);
+  font-size: 10pt;
   font-weight: 500;
-  color: #115e59;
+  break-after: avoid;
+}
+.sheet .plan-title .badge {
+  padding: 0.8mm 5mm;
+  border-radius: 1.5mm 1.5mm 0 0;
+  background: var(--main);
+  color: #fff;
+  font-size: 11.5pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.sheet .plan-title .count {
+  color: var(--ink);
+}
+.sheet .plan-title .sum {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sheet table.items.plan {
+  margin-top: 0;
+}
+.sheet table.items.plan th {
+  border-color: var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+.sheet table.items.plan td {
+  border-color: var(--line);
+}
+.sheet table.items.plan tbody tr:nth-child(even) td {
+  background: #fafafa;
+}
+.sheet table.items.plan tbody tr.waiting td {
+  background: #fffbeb;
+}
+.sheet table.items.plan td.wait {
+  color: #92400e;
+  font-size: 8.5pt;
+  letter-spacing: 0.2em;
+}
+/* 両方ある人の印（住宅改修の表では青＝特定福祉用具あり、特定福祉用具の表ではだいだい＝住宅改修あり） */
+.sheet table.items.plan td.name .both {
+  display: inline-block;
+  margin-left: 2mm;
+  padding: 0 1.5mm;
+  border: 1px solid;
+  border-radius: 1mm;
+  font-size: 7.5pt;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.sheet table.items.plan td.name .both.jutaku {
+  border-color: #7dd3fc;
+  background: #f0f9ff;
+  color: #075985;
+}
+.sheet table.items.plan td.name .both.tokutei {
+  border-color: #fdba74;
+  background: #fff7ed;
+  color: #9a3412;
+}
+.sheet table.items.plan tfoot td {
+  border-top: 1.5px solid var(--main);
+  background: var(--soft);
+  color: var(--ink);
 }
 .sheet .bank {
   margin-top: 5mm;

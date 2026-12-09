@@ -180,6 +180,8 @@ assert.match(await waitingRow.innerText(), /見積もり待ち/);
 assert.match(await waitingRow.innerText(), /金額はまだありません/);
 assert.doesNotMatch(await waitingRow.innerText(), /税込/);
 assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入れていません）/);
+// 両方ある人の印：この見本には同じ人がいないので出ない（出るほうは単体テスト salesPlan.test.ts）
+assert.equal(await page.getByText('特定福祉用具あり').count() + (await page.getByText('住宅改修あり').count()), 0);
 // 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
 const ops = jutaku.getByRole('group', {name: '見本二様邸の操作'});
 assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['📝 申請書', '🖨 印刷', '📗 Excel', '複製', '削除']);
@@ -204,6 +206,15 @@ await (await navItem(page, '📈 売上見込みを確認する')).click();
 await jutaku.getByRole('button', {name: /見本二（コピー）様邸/}).first().waitFor();
 await jutaku.getByRole('group', {name: '見本二（コピー）様邸の操作'}).getByRole('button', {name: '削除'}).click();
 await jutaku.getByRole('button', {name: /見本二（コピー）様邸/}).first().waitFor({state: 'detached'});
+// 金額は名前のすぐ右（ユーザーの指示「金額を左にずらす」2026-12-09）：画面のまん中より左から始まり、1行（折り返さない）
+for (const b of await jutaku.locator('li > span.whitespace-nowrap').evaluateAll((els) => els.map((e) => ({x: e.getBoundingClientRect().left, h: e.getBoundingClientRect().height})))) assert.ok(b.x < 683 && b.h < 32, JSON.stringify(b));
+// iPad の横（1000px ほど）でも、名前・金額・ボタンが1行に入る（行の高さで確かめる）
+await page.setViewportSize({width: 1000, height: 800});
+await page.waitForTimeout(200);
+for (const h of await jutaku.locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 60, `iPad の幅で行が折り返している（高さ ${h}）`);
+await noOverflow(page, 'iPad の幅の売上見込み');
+await page.screenshot({path: path.join(outDir, 'sales-02c-plan-1000.png')});
+await page.setViewportSize({width: 1366, height: 900});
 log('住宅改修の行のボタン（申請書・印刷・Excel・複製・削除）OK');
 assert.deepEqual(await names(tokutei), ['見本 花子様']);
 assert.match(await tokutei.locator('li').innerText(), /納品/);
@@ -251,8 +262,12 @@ log('売上見込み：住宅改修と特定福祉用具を別々に・税抜・
 // 印刷
 await page.getByRole('group', {name: '売上見込みの印刷・受注残'}).getByRole('button', {name: '🖨 印刷'}).click();
 const planPrint = await page.locator('.print-root').innerText();
-for (const s of ['売上見込み', '住宅改修', '特定福祉用具', '見本二', '見本三', '見本四', '見積もり待ち', '見本 花子', (8800).toLocaleString('en-US')]) assert.ok(planPrint.includes(s), `売上見込みの印刷に「${s}」がない`);
+for (const s of ['住宅改修・特定福祉用具　売上表', '作成日', '住宅改修', '特定福祉用具', '見本二', '見本三', '見本四', '見積もり待ち', '見本 花子', (8800).toLocaleString('en-US')]) assert.ok(planPrint.includes(s), `売上見込みの印刷に「${s}」がない`);
 assert.ok(!planPrint.includes('見本一'), '次の月に回した見本一が印刷に出ている');
+// 担当は表の列にせず、右上にだけ書く（ユーザーの指示「印刷表に担当は、不要。右上に担当を記載のみ」2026-12-09）
+assert.equal(await page.locator('.print-root table.items th', {hasText: '担当'}).count(), 0);
+assert.match(await page.locator('.print-root .plan-head .from').innerText(), /担当\s*久保/);
+await page.locator('.print-root .sheet').screenshot({path: path.join(outDir, 'sales-03b-sheet.png')});
 await page.screenshot({path: path.join(outDir, 'sales-03-plan-print.png'), fullPage: true});
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
 log('売上見込みの印刷OK');
