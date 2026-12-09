@@ -498,8 +498,13 @@
     "sprites_src/01a"
    ],
    "file": "sprites_src/01c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "02c",
@@ -512,8 +517,13 @@
     "sprites_src/02a"
    ],
    "file": "sprites_src/02c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "03c",
@@ -545,8 +555,13 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "05c",
@@ -559,8 +574,13 @@
     "sprites_src/05a"
    ],
    "file": "sprites_src/05c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "06c",
@@ -573,8 +593,13 @@
     "sprites_src/06a"
    ],
    "file": "sprites_src/06c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "07c",
@@ -587,8 +612,13 @@
     "sprites_src/07a"
    ],
    "file": "sprites_src/07c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "かたまりが2つ以上(2体いる? 道具が離れている?)",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "08c",
@@ -601,8 +631,13 @@
     "sprites_src/08a"
    ],
    "file": "sprites_src/08c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "09c",
@@ -615,8 +650,13 @@
     "sprites_src/09a"
    ],
    "file": "sprites_src/09c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "かたまりが2つ以上(2体いる? 道具が離れている?)",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "10c",
@@ -629,8 +669,13 @@
     "sprites_src/10a"
    ],
    "file": "sprites_src/10c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "11c",
@@ -643,8 +688,13 @@
     "sprites_src/11a"
    ],
    "file": "sprites_src/11c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   },
   {
    "id": "12c",
@@ -671,8 +721,13 @@
     "sprites_src/13a"
    ],
    "file": "sprites_src/13c.png",
-   "status": "pending",
-   "attempts": 0
+   "status": "auto_ok",
+   "attempts": 1,
+   "note": "",
+   "src": [
+    1024,
+    1536
+   ]
   }
  ]
 }
