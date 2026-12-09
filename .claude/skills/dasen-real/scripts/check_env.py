@@ -12,7 +12,9 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CODEX = "codex.cmd" if os.name == "nt" else "codex"
+sys.path.insert(0, HERE)
+from codexbin import find_codex  # noqa: E402
+
 rows = []
 
 
@@ -22,7 +24,7 @@ def add(name, ok, note="", need="絵・動画"):
 
 def run(cmd, timeout=30):
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except Exception as e:  # 無い・動かない
         return -1, str(e)
@@ -58,9 +60,9 @@ try:                                             # 小さい字と、表示用�
 except Exception as e:
     add("日本語のゴシック体(OS)", False, f"調べられなかった({type(e).__name__})", need="動画")
 
-path = shutil.which(CODEX) or shutil.which("codex")
+path = find_codex()
 if not path:
-    add("Codex CLI", False, "見つからない", need="絵")
+    add("Codex CLI", False, "見つからない(Windows は Codex アプリに入っている物も探す。場所を指定するなら環境変数 DASEN_CODEX)", need="絵")
 else:
     add("Codex CLI", True, path, need="絵")
     code, out = run([path, "login", "status"])

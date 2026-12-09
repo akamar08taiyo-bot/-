@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MAX_ATTEMPTS = 3
 LAST_INFO = {}                 # 直前に調べた絵の情報(元の大きさなど。選手フィギュアの絵のとき)
-CODEX = "codex.cmd" if os.name == "nt" else "codex"
+from codexbin import find_codex  # noqa: E402  Codex CLI の場所(Windows は Codex アプリ同梱の codex.exe も探す)
 LIMIT_PAT = re.compile(r"(usage limit|rate limit|quota|too many requests|limit reached|上限)", re.I)
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
@@ -165,7 +165,11 @@ def accept(ep, sj, shot, src):
 
 def gen_codex(ep, sj, shot):
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "OPENAI_BASE_URL")}  # 従量課金に落とさない
-    st = subprocess.run([CODEX, "login", "status"], capture_output=True, text=True, env=env)
+    codex = find_codex()
+    if not codex:
+        return None, "Codex CLI が見つからない(check_env.py で確かめる)", True
+    # Windows の既定の文字コード(cp932)で読むと、Codex の返事(UTF-8)で止まることがあるので UTF-8 で読む
+    st = subprocess.run([codex, "login", "status"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     if "chatgpt" not in (st.stdout + st.stderr).lower():
         return None, "Codex が ChatGPT でログインしていません(`codex login` を本人が実行)", True
     inc = os.path.join(ep, "incoming")
@@ -175,7 +179,7 @@ def gen_codex(ep, sj, shot):
     prompt = ("$imagegen " + sj["style"] + "\n" + shot["prompt"] +
               "\n" + ((sj.get("format") or {}).get("ask") or "横長16:9で1枚だけ作る。") +
               f"\n生成した最終PNGを {target} に保存し、ほかのファイルは作らないこと。")
-    cmd = [CODEX, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", inc, "--json",
+    cmd = [codex, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", inc, "--json",
            "-o", os.path.join(ep, "logs", f"codex_{shot['id']}.txt")]
     refs = [] if shot["id"] == "ref" or shot.get("no_ref") else sj.get("refs", [])
     for r in shot.get("refs", []) + refs:      # 設定画を参照として付ける(揃い方は未検証)
@@ -187,7 +191,8 @@ def gen_codex(ep, sj, shot):
     try:
         # 「--」で区切ってから指示文を渡す(-i は画像をいくつでも受けるので、区切らないと指示文まで画像あつかいされるおそれ。未検証)。
         # 入力は閉じておく(指示文が届かなかったとき、入力待ちで10分とまらないように)。
-        p = subprocess.run(cmd + ["--", prompt], capture_output=True, text=True, timeout=600, env=env, stdin=subprocess.DEVNULL)
+        p = subprocess.run(cmd + ["--", prompt], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=600, env=env, stdin=subprocess.DEVNULL)
         out = (p.stdout or "") + (p.stderr or "")
     except subprocess.TimeoutExpired:
         return None, "時間切れ(10分)", False
