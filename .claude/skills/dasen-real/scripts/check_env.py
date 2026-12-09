@@ -16,7 +16,9 @@ import utf8io
 utf8io.setup()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CODEX = os.environ.get("CODEX_BIN") or shutil.which("codex") or ("codex.cmd" if os.name == "nt" else "codex")
+sys.path.insert(0, HERE)
+from codexbin import find_codex  # noqa: E402
+
 rows = []
 
 
@@ -63,9 +65,9 @@ try:                                             # 小さい字と、表示用�
 except Exception as e:
     add("日本語のゴシック体(OS)", False, f"調べられなかった({type(e).__name__})", need="動画")
 
-path = shutil.which(CODEX) or shutil.which("codex")
+path = find_codex()
 if not path:
-    add("Codex CLI", False, "見つからない", need="絵")
+    add("Codex CLI", False, "見つからない(Windows は Codex アプリに入っている物も探す。場所を指定するなら環境変数 DASEN_CODEX)", need="絵")
 else:
     code, ver = run([path, "--version"])
     ver = (ver.strip().splitlines() or [""])[-1]

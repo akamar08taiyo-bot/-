@@ -31,8 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MAX_ATTEMPTS = 3
 LAST_INFO = {}                 # 直前に調べた絵の情報(元の大きさなど。選手フィギュアの絵のとき)
-# Codex の呼び名。CODEX_BIN で指定できる。Windows は npm で入れると codex.cmd になる
-CODEX = os.environ.get("CODEX_BIN") or shutil.which("codex") or ("codex.cmd" if os.name == "nt" else "codex")
+from codexbin import find_codex  # noqa: E402  Codex CLI の場所(Windows は Codex アプリ同梱の codex.exe も探す)
 # 上限の知らせ。Codex 本体には UsageLimitExceeded / usage_limit という形もある
 LIMIT_PAT = re.compile(r"(usage[ _]?limit|rate[ _]?limit|quota|too many requests|limit reached|上限)", re.I)
 # やりとりは UTF-8(Windows の cp932 で化けない)。surrogateescape: 場所の文字が読めない環境でも、元のバイト列のまま渡す
@@ -169,9 +168,12 @@ def accept(ep, sj, shot, src):
 
 def gen_codex(ep, sj, shot):
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "OPENAI_BASE_URL")}  # 従量課金に落とさない
+    codex = find_codex()
+    if not codex:
+        return None, "Codex CLI が見つからない(check_env.py で確かめる。場所の指定は環境変数 DASEN_CODEX)", True
     try:
-        st = subprocess.run([CODEX, "login", "status"], env=env, stdin=subprocess.DEVNULL, timeout=60, **RUN)
-    except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+        st = subprocess.run([codex, "login", "status"], env=env, stdin=subprocess.DEVNULL, timeout=60, **RUN)
+    except (OSError, subprocess.TimeoutExpired) as e:
         return None, f"Codex を動かせません({type(e).__name__})。`codex --version` が通るか確かめる", True
     if "chatgpt" not in (st.stdout + st.stderr).lower():
         return None, "Codex が ChatGPT でログインしていません(`codex login` を本人が実行)", True
@@ -182,7 +184,7 @@ def gen_codex(ep, sj, shot):
     prompt = ("$imagegen " + sj["style"] + "\n" + shot["prompt"] +
               "\n" + ((sj.get("format") or {}).get("ask") or "横長16:9で1枚だけ作る。") +
               f"\n生成した最終PNGを {target} に保存し、ほかのファイルは作らないこと。")
-    cmd = [CODEX, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", inc, "--json",
+    cmd = [codex, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", inc, "--json",
            "-o", os.path.join(ep, "logs", f"codex_{shot['id']}.txt")]
     refs = [] if shot["id"] == "ref" or shot.get("no_ref") else sj.get("refs", [])
     for r in shot.get("refs", []) + refs:      # 設定画を参照として付ける(揃い方は未検証)
@@ -192,10 +194,14 @@ def gen_codex(ep, sj, shot):
             cmd += ["-i", rp]
     t0 = time.time()
     try:
-        # 指示文は標準入力で渡す(最後の「-」がその合図。「--」は -i の画像の並びをそこで終える区切り)。
-        # 引数で渡すと、Windows の codex.cmd が改行や記号(& % ^ ")で文を切ってしまうため。
-        # 0.175.0 で、複数行・記号入りの文が標準入力からそのまま届くことを確認済み(クラウドで。絵の生成までは未確認)。
-        p = subprocess.run(cmd + ["--", "-"], input=prompt, timeout=600, env=env, **RUN)
+        # 「--」は、いくつでも受ける -i の画像の並びをそこで終える区切り。
+        # codex.exe(Windows の Codex アプリ同梱)と Linux/Mac の codex には、指示文を引数で渡す(PCの実機で、参照画像と指示文が届くことを確認・12-09)。
+        # codex.cmd / .bat(npm で入れた Windows 版)だけは標準入力で渡す(最後の「-」が合図)。cmd.exe が改行や記号で文を切るため。
+        # 標準入力の形は、クラウドの 0.175.0 で受け付けまで確認(実機の codex.cmd では未確認)。
+        if os.path.splitext(codex)[1].lower() in (".cmd", ".bat"):
+            p = subprocess.run(cmd + ["--", "-"], input=prompt, timeout=600, env=env, **RUN)
+        else:
+            p = subprocess.run(cmd + ["--", prompt], stdin=subprocess.DEVNULL, timeout=600, env=env, **RUN)
         out = (p.stdout or "") + (p.stderr or "")
     except subprocess.TimeoutExpired:
         return None, "時間切れ(10分)", False

@@ -40,15 +40,17 @@ python3 $S/gen_images.py check $E --plan sprites.json                      # 切
 3. 了解が出たら残りを作る(`gen` を番号なしで。基準 → 全員の a → b → c の順)。
 4. 1枚に数分かかる見込み(未確認)。40枚。上限に当たったら、続きは解除のあと。
 
-Windowsでは `python3` の代わりに `python`。Codex の場所は道具が探す(`codex` / Windows で npm から入れた `codex.cmd`)。別の場所にあるなら、環境変数 `CODEX_BIN` にその場所を入れる。
+Windows では `python` や `py` が当てにならないことがある(自宅PCでは `python` が Store の案内だけで、`py` も先頭行の `python3` 指定でその案内を呼んだ)。Python 本体の場所(例 `%LOCALAPPDATA%\Programs\Python\Python311\python.exe`)を直接指定するか、`py -3.11 <道具>` で動かす。
 
-### Codex に渡す形(Codex 0.175.0 で確かめた・12-09)
+Codex の場所は道具が探す(`codexbin.py`): 環境変数 `DASEN_CODEX` → PATH の `codex.exe` / `codex.cmd` / `codex` → Windows の Codex アプリ(Store版)に入っている `app\resources\codex.exe`。**自宅PCは、この Codex アプリ同梱の物を使っている**(CLI を別に入れていない)。
+
+### Codex に渡す形(12-09)
 ```
-codex exec --skip-git-repo-check -s workspace-write -C <incoming> --json -o logs/codex_<番号>.txt -i 基準.png -i 本人a.png -- -
-(指示文は標準入力から)
+codex exec --skip-git-repo-check -s workspace-write -C <incoming> --json -o logs/codex_<番号>.txt -i 基準.png -i 本人a.png -- "<指示文>"
 ```
-- **指示文は標準入力で渡す**(最後の `-` が合図)。引数で渡すと、Windows の `codex.cmd` が改行や記号(`& % ^ "`)で文を切るおそれがあるため。`--` は、いくつでも受ける `-i` の並びをそこで終える区切り。
-- クラウドに本物の 0.175.0 を入れて、複数行・記号入りの文と画像2枚が、Codex の記録にそのまま入ることを確かめた(通信が無いので、絵の生成の手前で止まる)。
+- `--` は、いくつでも受ける `-i` の並びをそこで終える区切り。
+- **codex.exe(Windows の Codex アプリ同梱)と Linux/Mac の codex には、指示文を引数で渡す。** 自宅PCで、参照画像と指示文の両方が届き、見本6枚ができた(12-09 夜)。
+- **npm で入れた Windows 版(`codex.cmd`)のときだけ、指示文を標準入力で渡す**(最後を `-- -` にする)。`codex.cmd` は cmd.exe を通るので、改行や記号(`& % ^ "`)で文が切れるため。この形は、クラウドに本物の 0.175.0 を入れて、複数行・記号入りの文と画像2枚が Codex の記録にそのまま入るところまで確かめた(実機の `codex.cmd` では未確認)。
 - 絵は、まず Codex 自身の保存先 `$CODEX_HOME/generated_images/…`(ふだんは `~/.codex/generated_images/…`)にできる(Codex 本体に組み込まれた説明より)。指示文で「`incoming/<番号>.png` に保存」と頼み、置かれなかったら、道具が保存先を**何段下でも**探して、今回できた絵を拾う。
 - 上限の知らせは「usage limit」のほか `UsageLimitExceeded` / `usage_limit` の形もある。道具はどれでも止まる。
 - `codex exec` は、人の承認が要る操作をすぐ断る(実行中に「ask a human for approval」の注意が出る)。保存先へのコピーが断られても、上の「拾う」で受け取れる見込み(未確認)。設定は勝手に変えない。

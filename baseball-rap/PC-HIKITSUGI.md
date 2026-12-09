@@ -40,15 +40,17 @@
 
 ## 動かすときの注意(Windows)
 
-- コマンドは `python3` ではなく `python`(または `py`)。
-- Codex の場所は道具が探す。見つからないと言われたら、`codex --version` が通るかを確かめ、別の場所なら環境変数 `CODEX_BIN` にその場所を入れる。
+- `python` や `py` が当てにならないことがある(このPCでは Store の案内を呼んだ)。Python 本体の場所(`%LOCALAPPDATA%\Programs\Python\Python311\python.exe`)を直接指定するか、`py -3.11 <道具>` で動かす。
+- Codex の場所は道具が探す(`codexbin.py`。Codex アプリ同梱の codex.exe も)。別の場所なら環境変数 `DASEN_CODEX` にその場所を入れる。
+- クラウド側でも道具を直すことがある。**作業を始めるとき、まず `git pull`** で取りこむ。
 - 文字化けや `UnicodeEncodeError` が出たら、`$env:PYTHONUTF8=1`(PowerShell)を付けて動かし、どの道具で出たかを `lessons.md` に書く。
 - 古い道具 `render_video.py`・`render_spirits.py` は Windows では動かないおそれがある(使わない)。動画は `render_shorts.py`。
 
 ## まだ確かめていないこと(PC側で初めて分かる)
 
 - Windows で `check_env.py`・`fetch_fonts.py`・書体の自動検出(游ゴシック/メイリオ)が動くか。文字コードの対策(表示を UTF-8 にそろえる `utf8io.py` など)は、クラウドの厳しい条件の試験だけで、実機では未実行。
-- Codex で本当に絵ができるか。指示文は標準入力で渡す形(`codex exec … -i 画像 … -- -`)にしてあり、本物の Codex 0.175.0 で受け付けまでは確かめた(クラウドは通信できないので、絵の生成は未確認)。最初の ref と 03a で `logs/codex_<番号>.txt` を見る。
-- Codex が「人の承認」を求めて止まらないか。止まったら、設定を変えずに依頼者に相談する。
-- 指示文どおりの絵柄(2.3頭身のフィギュア、単色の緑)が出るか。同じ人に見えるか。
+- (確認済み・12-09 夜)Codex アプリ同梱の codex.exe で、見本6枚ができた。参照画像と指示文が届き、b・c が a と同じ人に見えた。
+- 量産で、Codex が「人の承認」を求めて止まらないか。止まったら、設定を変えずに依頼者に相談する。
+- 目線を投手・打者の側へ向ける指示の書き方(見本では3人とも向かなかった)。
+- 量産(残り34枚)で、指示文どおりの絵柄が保たれるか。ほかの人の b・c も同じ人に見えるか。
 - 分かったことは `.claude/skills/dasen-real/references/lessons.md` に書く。
