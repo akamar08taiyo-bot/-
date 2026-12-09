@@ -312,7 +312,7 @@ function SalesPlanDoc({month, plan, settings: s}: {month: string; plan: MonthPla
               <td className="c">{i + 1}</td>
               <td className="name">
                 {r.name}
-                {r.both && <span className={`both ${r.kind}`}>{r.kind === 'jutaku' ? '特福' : '住改'}</span>}
+                {r.both && <span className={`both ${r.kind}`}>{r.kind === 'jutaku' ? '特福有' : '住改有'}</span>}
               </td>
               {status && <td className="c">{r.status}</td>}
               <td className="c done">{r.done ? '済' : ''}</td>

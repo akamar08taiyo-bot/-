@@ -47,6 +47,7 @@ import {estimateDateOf} from '../print/docMeta.ts';
 import {CardFill} from '../components/CardReader.tsx';
 import {JobHeader, JobTitle} from './JobHeader.tsx';
 import {blankShinseiForm} from '../sheetEdit.ts';
+import {JutakuSalesButtons} from './SalesButtons.tsx';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 import {telWithHyphens} from '../tel.ts';
 import {DEMO} from '../demo/flag.ts';
@@ -608,12 +609,15 @@ export function ShinseiEditor({
         // その他はなくす」2026-12-09。発注書を作成は工事見積書のタブと同じ：見積書に部材を入れてから）
         after={
           <>
-            {docs?.mail}
+            {/* 並びは販売見積書のタブと同じ（ユーザーの指示「住宅改修申請書、見積書にも、販売受注簿と売上伝票発行依頼書のタブをつくる。販売と全く同じ並びにする」
+                2026-12-09）：タブだけのボタン（発注書を作成）→ メールで送付 → 販売受注簿を作成 → 売上伝票を作成 → 白紙に戻す（SalesButtons.tsx） */}
             {onOpenOrder && (
               <Btn color="white" onClick={onOpenOrder} disabled={!hasEstimateRows(job)} title={hasEstimateRows(job) ? undefined : '見積書に部材を入れると作れます'}>
                 🛒 発注書を作成
               </Btn>
             )}
+            {docs?.mail}
+            <JutakuSalesButtons job={job} data={data} setJob={setJob} />
             {/* 白紙に戻す（ユーザーの指示「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」2026-12-09。工事見積書のタブと同じく発注書を作成のすぐ右）：
                 申請書に書いた中身（箇所の寸法・写真・着工／完了予定日・改修費用・平面図の枠の図）を消す。お客様の情報と見積書の明細は残す（sheetEdit.ts の blankShinseiForm） */}
             <Btn

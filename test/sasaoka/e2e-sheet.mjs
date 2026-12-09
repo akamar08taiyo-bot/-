@@ -714,9 +714,10 @@ const row1 = (await page.getByRole('group', {name: '保存・印刷'}).getByRole
 assert.deepEqual(row1, ['📗 Excelで保存', '🖨 見積書を印刷']);
 // 工務店の請求書に入れる様邸は「🧾 請求書を見る」も（ユーザーの指示「請求書を見るの機能はプルダウンに含める」2026-11-03）
 // 「その他 ▼」はなくし、メールで送付・発注書を作成（と白紙に戻す）をいつも出す（ユーザーの指示「赤枠の部分を常時表示する。その他はなくす」2026-12-09）
-assert.deepEqual(await moreItems(page), ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']);
+// 販売受注簿を作成・売上伝票を作成も、販売見積書と同じ並びで（ユーザーの指示「住宅改修申請書、見積書にも、販売受注簿と売上伝票発行依頼書のタブをつくる。販売と全く同じ並びにする」2026-12-09）
+assert.deepEqual(await moreItems(page), ['🛒 発注書を作成', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す']);
 assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0);
-for (const gone of ['💾 保存', '🧾 売上伝票を作成', '🧾 請求書を見る', '複製', '削除']) assert.equal(await page.getByRole('main').getByRole('button', {name: gone, exact: true}).filter({visible: true}).count(), 0, gone);
+for (const gone of ['💾 保存', '🧾 請求書を見る', '複製', '削除']) assert.equal(await page.getByRole('main').getByRole('button', {name: gone, exact: true}).filter({visible: true}).count(), 0, gone);
 log('上の段の並び（Excel・印刷・メールで送付など・最後に削除）・白紙に戻すはない OK');
 
 // ---------------- 見積書の左のボタン（Excelで保存・見積書を印刷・マツ六・TOTO・介援隊）は、見えているページの表の横（ユーザーの指示「２ページ目にいっても、

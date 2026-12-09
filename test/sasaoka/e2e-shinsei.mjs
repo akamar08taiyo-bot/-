@@ -1580,7 +1580,8 @@ assert.deepEqual(centerButtons.map((t) => t.trim()), ['📗 Excelで保存', '�
 // 「その他 ▼」の中：メールで送付、削除はいちばん最後（ユーザーの指示「…メールで送付…それから最後に、削除」2026-11-02・「プルダウンにする」2026-11-03）
 // 2026-12-09 から「その他 ▼」と削除はなく、メールで送付・発注書を作成をいつも出す（ユーザーの指示「赤枠の部分を常時表示する。その他はなくす」）
 // 白紙に戻すは 2026-12-09 に戻した（ユーザーの指示「住宅改修申請書のほうにも、白紙に戻すボタンを設置する」。工事見積書のタブと同じく発注書を作成のすぐ右）
-assert.deepEqual(await moreItems(page), ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']);
+// 販売受注簿を作成・売上伝票を作成も（ユーザーの指示「住宅改修申請書、見積書にも、販売受注簿と売上伝票発行依頼書のタブをつくる。販売と全く同じ並びにする」2026-12-09）
+assert.deepEqual(await moreItems(page), ['🛒 発注書を作成', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す']);
 assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0);
 assert.ok((await offCenter('📗 Excelで保存')) < 2);
 await page.screenshot({path: path.join(outDir, '81d-header-shinsei-buttons.png'), clip: {x: 0, y: 0, width: 1366, height: 240}});

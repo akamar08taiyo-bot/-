@@ -185,6 +185,27 @@ await page.getByRole('button', {name: '← 見積書へ戻る'}).click();
 await sheet.waitFor();
 assert.doesNotMatch(page.url(), /view=order/);
 
+// 工事見積書のタブの上の段の「📤 販売受注簿を作成」：発注書の「販売受注簿に転記」と同じ部材を渡して開く。「🧾 売上伝票を作成」：売上伝票発行依頼書の窓
+// （ユーザーの指示「住宅改修申請書、見積書にも、販売受注簿と売上伝票発行依頼書のタブをつくる。販売と全く同じ並びにする」2026-12-09。SalesButtons.tsx）
+await page.evaluate(() => localStorage.removeItem('taiyo-hacchu-import-v1'));
+const [tab2] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('link', {name: '📤 販売受注簿を作成'}).click()]);
+await tab2.waitForLoadState('domcontentloaded');
+assert.equal(new URL(tab2.url()).pathname + new URL(tab2.url()).search, '/taiyo-hacchu-scan/?from=jutaku');
+const got2 = JSON.parse(await tab2.locator('#got').innerText());
+assert.deepEqual(
+  [got2.kind, got2.title, got2.items.map((i) => [i.productName, i.quantity])],
+  [got.kind, got.title, got.items.map((i) => [i.productName, i.quantity])],
+);
+await tab2.close();
+await page.getByText(/販売受注簿を開きました（部材 6点）/).last().waitFor(); // 発注書の転記のお知らせがまだ出ていることがある
+await page.getByRole('button', {name: '🧾 売上伝票を作成'}).click();
+const uriage = page.getByRole('dialog', {name: '🧾 売上伝票発行依頼書'});
+await uriage.waitFor();
+assert.match(await uriage.getByRole('group', {name: '売上伝票に入れる内容'}).innerText(), /（サンプル）山田/);
+await uriage.getByRole('button', {name: '閉じる', exact: true}).last().click(); // 下の「閉じる」（右上の × も同じ名前）
+await uriage.waitFor({state: 'detached'});
+log('工事見積書の 販売受注簿を作成（発注書と同じ部材6点）・売上伝票を作成（売上伝票発行依頼書の窓）OK');
+
 // スマホの幅でも、数量と単位・✕ が並ぶ
 await page.setViewportSize({width: 390, height: 844});
 await (await openMore(page)).getByRole('button', {name: '🛒 発注書を作成'}).click();

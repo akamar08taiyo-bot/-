@@ -2,6 +2,8 @@ import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {cutToLength, estimateQty, jobName, jobTotals, placeTotals, rowAmount, taxFormula} from '../calc.ts';
 import type {JobTotals} from '../calc.ts';
 import {offEstimate} from '../estimateForms.ts';
+import {XLSX_TYPE} from '../estimateXlsx.ts';
+import {jobXlsx} from '../jobXlsx.ts';
 import {barRowMap, cutLabel, shikiriBars} from '../order.ts';
 import type {BarRow} from '../order.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
@@ -10,7 +12,7 @@ import {withBillMonth} from '../salesPlan.ts';
 import type {AppData, Job, Kit, Material, NameSuffix, Place, Row, Settings} from '../types.ts';
 import type {Update} from '../useStore.ts';
 import {rememberStaff} from '../lastStaff.ts';
-import {num, staffFull, uid, yen} from '../util.ts';
+import {downloadBlob, num, staffFull, uid, yen} from '../util.ts';
 import {copyJob, LaborPickerFor} from './JobTools.tsx';
 import {KitPicker} from './Kits.tsx';
 import {MaterialPicker} from './Pickers.tsx';
@@ -147,6 +149,15 @@ export function JobEditor({
   const used = new Map<string, number>();
   for (const p of job.places) used.set(p.name, (used.get(p.name) ?? 0) + 1);
   // 候補から消した人が担当の様邸でも、その名前は選んだまま残す。名字だけで入っている様邸は、候補のフルネームにして見せる
+  const saveExcel = () => {
+    try {
+      const {bytes, fileName} = jobXlsx(job, s);
+      downloadBlob(new Blob([bytes as BlobPart], {type: XLSX_TYPE}), fileName);
+      toast(`「${fileName}」を保存しました`);
+    } catch (e) {
+      toast(`Excelを作れませんでした（${e instanceof Error ? e.message : String(e)}）`, 'error');
+    }
+  };
   const staffList = data.settings.staffList;
   const staff = staffFull(job.staff, staffList);
   const staffOptions = !staff || staffList.includes(staff) ? staffList : [...staffList, staff];
@@ -164,9 +175,16 @@ export function JobEditor({
           <h1 className="text-lg font-bold text-[#0c315e]">{jobName(job)}</h1>
           {staff && <span className="text-sm font-bold text-slate-500">担当 {staff}</span>}
         </div>
-        <Btn color="softSky" className="min-h-[44px] !px-6 !text-base max-sm:w-full" onClick={() => onPrint({kind: 'job', jobId: job.id})}>
-          🖨 この様邸の明細を印刷
-        </Btn>
+        {/* Excelで保存・印刷（ユーザーの指示：この様邸の明細を「EXCELで抽出する 保存・印刷」2026-12-09。中身は印刷と同じ仕切り計算表。jobXlsx.ts）。
+            並びはほかの画面と同じく Excelで保存 → 印刷（JobHeader.tsx） */}
+        <div className="flex flex-wrap items-center gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-2">
+          <Btn color="softGreen" className="min-h-[44px] !px-5 !text-base max-sm:w-full" onClick={saveExcel}>
+            📗 Excelで保存
+          </Btn>
+          <Btn color="softSky" className="min-h-[44px] !px-6 !text-base max-sm:w-full" onClick={() => onPrint({kind: 'job', jobId: job.id})}>
+            🖨 この様邸の明細を印刷
+          </Btn>
+        </div>
         <div className="flex flex-wrap gap-2 lg:justify-end">
           <Btn color="white" onClick={() => onOpenEstimate(job.id)} title="同じ入力から作る見積書を「見積もり・申請書を作成する」で開きます">
             📝 見積書を開く

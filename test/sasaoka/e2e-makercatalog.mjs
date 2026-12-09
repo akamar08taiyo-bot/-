@@ -58,6 +58,9 @@ await page.getByRole('region', {name: '新規作成'}).getByRole('button', {name
 await page.getByRole('tab', {name: '📋 工事見積書'}).click();
 const sheet = page.getByRole('region', {name: '見積書', exact: true});
 await sheet.waitFor();
+// 部材リストに取り込んだお知らせ（画面の下）が消えてから押す。上の段に販売受注簿を作成・売上伝票を作成が入って2段になり（2026-12-09）、
+// 見積書の空いた行の「部材」がお知らせの下に来て押せないことがあった
+await page.waitForFunction(() => !document.body.innerText.includes('部材リストに取り込みました'), null, {timeout: 20000});
 await clickStable(sheet.locator('tr[data-new] [data-pick="material"]'));
 const dlg = page.getByRole('dialog');
 await dlg.getByRole('button', {name: '📖 カタログから選ぶ'}).waitFor();

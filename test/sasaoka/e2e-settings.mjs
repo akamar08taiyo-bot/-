@@ -3,13 +3,14 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
+import {strFromU8, unzipSync} from 'fflate';
 import path from 'node:path';
 import {navItem} from './more.mjs';
 
 const [url, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
 const y = (n) => n.toLocaleString('ja-JP'); // 金額の見せ方（3けたごとの「,」）
-const browser = await chromium.launch();
+const browser = await chromium.launch({env: {...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8'}}); // 日本語のファイル名で保存されるように
 const errors = [];
 const watch = (page) => {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -83,6 +84,22 @@ assert.ok(jobDoc.includes('担当　土居'), jobDoc); // 仕切りの明細・�
 assert.ok(!jobDoc.includes('翔太'), jobDoc);
 assert.ok(jobDoc.includes('所長 久保 匠史'), jobDoc);
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
+// 様邸の明細を Excel で保存（ユーザーの指示：この様邸の明細を「EXCELで抽出する 保存・印刷」2026-12-09。jobXlsx.ts）：ボタンは印刷の左。
+// 中身は印刷と同じ仕切り計算表（題名・お客様・担当は名字・①〜⑦）、ファイル名は印刷（PDF）と同じ名前
+const jobBtns = await page.getByRole('button', {name: /📗 Excelで保存|🖨 この様邸の明細を印刷/}).allInnerTexts();
+assert.deepEqual(jobBtns.map((x) => x.trim()), ['📗 Excelで保存', '🖨 この様邸の明細を印刷']);
+const [xlDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: '📗 Excelで保存'}).click()]);
+assert.match(xlDl.suggestedFilename(), /^.*仕切り計算表_（サンプル）山田様邸\.xlsx$/);
+const xlPath = path.join(outDir, 'job.xlsx');
+await xlDl.saveAs(xlPath);
+const xlSheet = strFromU8(unzipSync(readFileSync(xlPath))['xl/worksheets/sheet1.xml']);
+for (const want of ['仕切り計算表', '（サンプル）山田様邸', '土居', '①', '⑦', '部材代合計', '税込合計', '区分', '金額']) assert.ok(xlSheet.includes(want), want);
+assert.ok(!xlSheet.includes('翔太'), '担当は名字だけ');
+// ⑥税抜合計 20119・⑦税込合計 22130（印刷・一覧と同じ）。式＋開いた時点の値
+assert.match(xlSheet, /<f>H\d+\+H\d+\+H\d+\+H\d+<\/f><v>20119<\/v>/);
+assert.match(xlSheet, /<f>H\d+\+H\d+<\/f><v>22130<\/v>/);
+await page.getByText(/仕切り計算表_（サンプル）山田様邸\.xlsx」を保存しました/).waitFor();
+log('様邸の明細の Excelで保存（印刷の左。仕切り計算表・担当は名字・⑥⑦の金額）OK');
 await staffSelect.selectOption('久保 匠史');
 await (await navItem(page, /請求書を確認する/)).click(); // 様邸の画面の左上は「← 見積もりへ戻る」。一覧へはタブで戻る
 log('担当の候補の追加・様邸の明細の担当OK');

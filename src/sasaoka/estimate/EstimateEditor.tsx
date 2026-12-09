@@ -19,6 +19,7 @@ import {fillAdded, placeAfterQty, withBrackets} from '../cutLink.ts';
 import {addMaterial, changeRowQty, insertRowsAt, newPlace as makePlace, removeOneMaterial} from '../rows.ts';
 import {isOpenSlot, slotQuery} from '../railSlots.ts';
 import {blankEstimate} from '../sheetEdit.ts';
+import {JutakuSalesButtons} from './SalesButtons.tsx';
 import type {BookId} from '../makerCatalogs.ts';
 import {jutakuSalesMonth, withBillMonth, withSalesMonth} from '../salesPlan.ts';
 import type {AppData, Insurer, Job, Kit, Material, NameSuffix, Place, ShinseiInfo} from '../types.ts';
@@ -387,15 +388,19 @@ export function EstimateEditor({
           </>
         }
         // 「その他 ▼」はなくし、メールで送付・発注書を作成をいつも出す（ユーザーの指示「住宅改修申請書と、工事見積書の場合は、赤枠の部分（メールで送付・発注書を作成）を
-        // 常時表示する。その他はなくす」2026-12-09）。その他の中にあった 保存・売上伝票を作成・請求書を見る・複製・削除 はこのタブからなくした
+        // 常時表示する。その他はなくす」2026-12-09）。その他の中にあった 保存・請求書を見る・複製・削除 はこのタブからなくした（売上伝票を作成は同じ日の「販売と全く同じ並びにする」でいつも出す）
         // （保存は自動と Ctrl+S、複製・削除は一覧と売上見込み、請求書は工務店の請求書の一覧から）。
         // 白紙に戻す（ユーザーの指示「白紙の戻すボタンを設置」2026-12-07）：見積書の明細・諸経費を消す。お客様の情報と申請書の箇所・写真は残す（sheetEdit.ts の blankEstimate）
+        // 販売受注簿を作成・売上伝票を作成も出す（ユーザーの指示「住宅改修申請書、見積書にも、販売受注簿と売上伝票発行依頼書のタブをつくる。
+        // 販売と全く同じ並びにする」2026-12-09。SalesButtons.tsx）。並びは販売見積書のタブと同じ：タブだけのボタン（販売見積書はカタログを印刷、
+        // ここは発注書を作成）→ メールで送付 → 販売受注簿を作成 → 売上伝票を作成 → 白紙に戻す
         after={
           <>
-            {docs?.mail}
             <Btn color="white" onClick={onOpenOrder} disabled={!estimated} title={estimated ? undefined : '見積書に部材を入れると作れます'}>
               🛒 発注書を作成
             </Btn>
+            {docs?.mail}
+            <JutakuSalesButtons job={job} data={data} setJob={setJob} />
             <Btn
               color="white"
               onClick={() => {

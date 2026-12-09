@@ -17,9 +17,14 @@ export type XStyle = {
   shrink?: boolean; // 縮小して全体を表示
   numFmt?: string; // 表示形式（'#,##0' など）
   border?: XBorder;
+  fill?: string; // 塗りつぶしの色（'DBEAFE' など。RGB の16進数6けた。なければ塗らない。様邸の明細 jobXlsx.ts）
+  bc?: string; // 罫線の色（RGB の16進数6けた。なければ黒）
+  family?: number; // 書体の種類（1 明朝・3 ゴシック。字体の無い PC で Excel が近い字体を選ぶ。なければ 3）
 };
-/** マスの中身。f は式（先頭の = はつけない）。式のときの v は計算済みの値（開いてすぐ見える数字） */
-export type XCell = {v?: string | number | null; f?: string; s?: XStyle};
+/** 1つのマスの中で大きさ・色を変える文字（様邸の明細の、施工費の下の小さな「〇〇 の施工費」。jobXlsx.ts） */
+export type XRun = {t: string; size?: number; color?: string; bold?: boolean};
+/** マスの中身。f は式（先頭の = はつけない）。式のときの v は計算済みの値（開いてすぐ見える数字・文字）。runs は大きさ・色の違う文字を続けたもの（v の代わり） */
+export type XCell = {v?: string | number | null; f?: string; s?: XStyle; runs?: XRun[]};
 export type XRow = {h: number; cells: Map<number, XCell>}; // h：行の高さ（mm）。cells：列（0から）→ 中身
 export type XSheet = {
   name: string;
@@ -37,6 +42,7 @@ export type XSheet = {
   // 1ページに合わせて印刷する（改ページのないシートだけ。Excel は「1ページに合わせる」にすると手動の改ページを使わない）。
   // 字体のちがう PC（LibreOffice など）で列が広くなっても1枚に収まる（見取図。madori/xlsx.ts）
   fitPage?: boolean;
+  center?: boolean; // 用紙の左右の中央に印刷する
 };
 
 /** 貼る画像（PNG）。位置と大きさはシートの左上（A1 の角）からの mm（列の幅・行の高さの mm で、どのマスの上かを決める） */
@@ -74,6 +80,7 @@ const colWidth = (mm: number) => Math.max(0.5, Math.round(((mm * PX_PER_MM) / DI
 class Styles {
   fonts: string[] = [];
   borders: string[] = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
+  fills: string[] = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
   numFmts: string[] = [];
   xfs: string[] = [];
   private index(list: string[], xml: string) {
@@ -91,23 +98,31 @@ class Styles {
   private font(s: XStyle) {
     return this.index(
       this.fonts,
-      `<font>${s.bold ? '<b/>' : ''}<sz val="${s.size ?? this.base.size}"/>${s.color ? `<color rgb="FF${s.color}"/>` : ''}<name val="${esc(s.font ?? this.base.name)}"/><family val="3"/><charset val="128"/></font>`,
+      `<font>${s.bold ? '<b/>' : ''}<sz val="${s.size ?? this.base.size}"/>${s.color ? `<color rgb="FF${s.color}"/>` : ''}<name val="${esc(s.font ?? this.base.name)}"/><family val="${s.family ?? 3}"/><charset val="128"/></font>`,
     );
   }
   xf(s: XStyle | undefined): number {
     if (!s) return 0;
     const fontId = this.font(s);
     const b = s.border ?? {};
-    const side = (tag: string, l?: XLine) => (l ? `<${tag} style="${l}"><color indexed="64"/></${tag}>` : `<${tag}/>`);
+    const color = s.bc ? `<color rgb="FF${s.bc}"/>` : '<color indexed="64"/>';
+    const side = (tag: string, l?: XLine) => (l ? `<${tag} style="${l}">${color}</${tag}>` : `<${tag}/>`);
     const borderId = this.index(this.borders, `<border>${side('left', b.l)}${side('right', b.r)}${side('top', b.t)}${side('bottom', b.b)}<diagonal/></border>`);
     let numFmtId = 0;
     if (s.numFmt === '#,##0') numFmtId = 3;
     else if (s.numFmt) numFmtId = 164 + this.index(this.numFmts, s.numFmt);
+    const fillId = s.fill ? this.index(this.fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${s.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
     const align = `<alignment${s.h ? ` horizontal="${s.h}"` : ''} vertical="${s.v ?? 'center'}"${s.wrap ? ' wrapText="1"' : ''}${s.shrink && !s.wrap ? ' shrinkToFit="1"' : ''}/>`;
     return this.index(
       this.xfs,
-      `<xf numFmtId="${numFmtId}" fontId="${fontId}" fillId="0" borderId="${borderId}" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${align}</xf>`,
+      `<xf numFmtId="${numFmtId}" fontId="${fontId}" fillId="${fillId}" borderId="${borderId}" xfId="0" applyNumberFormat="1" applyFont="1"${fillId ? ' applyFill="1"' : ''} applyBorder="1" applyAlignment="1">${align}</xf>`,
     );
+  }
+  /** 大きさ・色の違う文字（runs）の書体。マスの書式（s）の書体を元にする */
+  runFont(s: XStyle | undefined, r: XRun): string {
+    const size = r.size ?? s?.size ?? this.base.size;
+    const color = r.color ?? s?.color;
+    return `<rPr>${(r.bold ?? s?.bold) ? '<b/>' : ''}<sz val="${size}"/>${color ? `<color rgb="FF${color}"/>` : ''}<rFont val="${esc(s?.font ?? this.base.name)}"/><family val="${s?.family ?? 3}"/><charset val="128"/></rPr>`;
   }
   xml(): string {
     const numFmts = this.numFmts.length
@@ -118,7 +133,7 @@ class Styles {
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       numFmts +
       `<fonts count="${this.fonts.length}">${this.fonts.join('')}</fonts>` +
-      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+      `<fills count="${this.fills.length}">${this.fills.join('')}</fills>` +
       `<borders count="${this.borders.length}">${this.borders.join('')}</borders>` +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
       `<cellXfs count="${this.xfs.length}">${this.xfs.join('')}</cellXfs>` +
@@ -132,7 +147,11 @@ function cellXml(ref: string, cell: XCell, styles: Styles): string {
   const s = styles.xf(cell.s);
   const sAttr = s ? ` s="${s}"` : '';
   const num = typeof cell.v === 'number' && Number.isFinite(cell.v);
+  // 文字になる式（「トイレ 計（部材 …）」）は、開いた時点の文字を t="str" で書く
+  if (cell.f && typeof cell.v === 'string') return `<c r="${ref}"${sAttr} t="str"><f>${esc(cell.f)}</f><v>${esc(cell.v)}</v></c>`;
   if (cell.f) return `<c r="${ref}"${sAttr}><f>${esc(cell.f)}</f>${num ? `<v>${cell.v}</v>` : ''}</c>`;
+  if (cell.runs?.length)
+    return `<c r="${ref}"${sAttr} t="inlineStr"><is>${cell.runs.map((r) => `<r>${styles.runFont(cell.s, r)}<t xml:space="preserve">${esc(r.t)}</t></r>`).join('')}</is></c>`;
   if (num) return `<c r="${ref}"${sAttr}><v>${cell.v}</v></c>`;
   if (typeof cell.v === 'string' && cell.v !== '') return `<c r="${ref}"${sAttr} t="inlineStr"><is><t xml:space="preserve">${esc(cell.v)}</t></is></c>`;
   return `<c r="${ref}"${sAttr}/>`;
@@ -167,6 +186,7 @@ function sheetXml(sh: XSheet, styles: Styles): string {
     (sh.fitPage ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '') +
     '<sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="100"/></sheetViews>' +
     `<sheetFormatPr defaultRowHeight="13.5"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${merges}` +
+    (sh.center ? '<printOptions horizontalCentered="1"/>' : '') +
     `<pageMargins left="${inch(m.l)}" right="${inch(m.r)}" top="${inch(m.t)}" bottom="${inch(m.b)}" header="${inch(m.header)}" footer="${inch(m.footer)}"/>` +
     // A4（9）。倍率を決めて、改ページは書いたとおりにする（「1ページに合わせる」にすると、Excel は改ページを使わない）
     `<pageSetup paperSize="9" scale="${sh.scale ?? 100}"${sh.fitPage ? ' fitToWidth="1" fitToHeight="1"' : ''} orientation="${sh.landscape ? 'landscape' : 'portrait'}"/>` +
@@ -321,6 +341,12 @@ export class SheetBuilder {
       this.edge(this.down, `${r + i},${c + cs}`, edges.r);
     }
     if (rs > 1 || cs > 1) this.merges.push([r, c, r + rs - 1, c + cs - 1]);
+  }
+  /** r 行 c 列に、大きさ・色の違う文字（runs）を書く（ほかは put と同じ） */
+  putRuns(r: number, c: number, runs: XRun[], s: XStyle = {}, edges: XEdges = {}, rs = 1, cs = 1) {
+    this.put(r, c, null, s, edges, rs, cs);
+    const cell = this.rows[r].cells.get(c)!;
+    cell.runs = runs;
   }
   /** ここまでの行のうしろで改ページ */
   pageBreak() {
