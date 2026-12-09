@@ -20,7 +20,7 @@ description: 「もしも〇〇だったら」シリーズの縦長ショート�
 
 ## 台本(JSON)の書式
 
-- `style`: `"bw"`(白黒ブラウン管・ノイズ・走査線)か `"color"`(雪・走査線・白い切り替え光)
+- `style`: `"bw"`(白黒ブラウン管・ノイズ・走査線)か `"color"`(雪・走査線・白い切り替え光)、または `"vhs"`(80年代アニメのビデオ画質:色つき・色にじみ・走査線。題字や字幕の置き方は白黒版と同じ)。`vhs` では `title_glow`(題字のネオン縁取りの色)・`card_bg`・`card_line`・`card_col` で文字カードの色を決める。例: `episodes/anime80_movie_yokoku.json`
 - `top`: 上の題名 2 行。`logo`: 下の大きな題字 `big` と副題 `sub`
 - `timeline` の要素
   - 題字カード: `{"card":[上の行, 大きい行, 下の行], "dur":秒, "size":文字の大きさ}`
@@ -30,11 +30,13 @@ description: 「もしも〇〇だったら」シリーズの縦長ショート�
 
 ## 絵の指示文の前置き(実績のあるもの)
 
+- 80年代の東京ハードボイルドアニメ(「シティハンター風」と頼まれたとき): `1980s Japanese TV anime cel animation frame, hand-painted cels over a painted background, clean bold ink outlines, airbrushed highlights, slightly faded 1980s broadcast colors, soft VHS look.` 絵は `assets/anime80/`。
 - 90年代深夜アニメ: `1990s late-night TV anime screenshot, hand-painted cel animation, bold ink lines, heavy black shadows, gritty realistic gekiga-style character design, muted film colors, slight VHS grain.`
 - 昭和のテレビ初期: `Frame from a late-1950s Japanese black-and-white television drama, monochrome, soft focus, heavy film grain, low contrast kinescope look, slight vignette.`
 - 末尾に必ず `No text, no logos. Invented face, not based on any real person.` を付ける。
 
 ## 守ること
+- 「〇〇風」と既存の作品名で頼まれたら、作風(時代・絵柄・画質)だけを借りる。その作品の登場人物・ロゴ・決めぜりふ・小道具・主題歌は使わず、題名やタグにもその作品名を入れない(YouTubeの誤解を招くメタデータに当たる)。
 
 - 実在の俳優の顔には似せない。役どころ・服装・小道具・字幕で伝える。
 - 作品の公式ロゴ・実際の映像・実際の音楽は使わない。音楽はオリジナルを作る。

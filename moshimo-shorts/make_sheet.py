@@ -33,6 +33,8 @@ OTHER_URL="https://www.youtube.com/@duskandmellow"
 LINK=f"\n\n{OTHER_LABEL}\n{OTHER_URL}" if OTHER_URL else ""
 BASE="VIVANT,ヴィヴァン,ビバント,vivant"
 STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,連続テレビ劇場,AI映像,パロディ"
+# 作風が違う動画は、企画・作風のタグを差し替える(白黒でない動画に「白黒テレビ」を付けない)
+STYLE_FOR={"anime80_movie_yokoku.mp4":"別班,日曜劇場,もしもシリーズ,昭和レトロ,AI映像,パロディ"}
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)
 CTA="▶ 毎日 朝7時と夜7時に新作ショート。チャンネル登録で、VIVANTの名場面を昭和の白黒テレビで振り返れます。"
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)  ※並びは作った順。投稿順は make_upload_sets.py の ORDER
@@ -102,6 +104,11 @@ VIDS=[
  "※ロシア編は、映画『VIVANT』のネタバレを含みます。ネタバレしたくない方は絶対に見ないでください。\n映画VIVANT(ヴィヴァン)を、敵であるロシアの側からまとめました。諜報員ダムディン、薫のもう一人の人格カリーナ、養母ヨウコ、そして核融合の記録の行方まで。\nもしVIVANTが昭和三十三年の白黒テレビで放送されていたら?という「もしもシリーズ」。\n敵方の名前:ロシア/ダムディン/カリーナ/ヨウコ(薫の養母)",
  "#VIVANT #映画VIVANT #Shorts #VIVANT考察 #昭和レトロ",
  "映画VIVANT,VIVANT 映画,VIVANT 映画 ネタバレ,VIVANT 薫 正体,VIVANT 薫,柚木薫,カリーナ,ダムディン,VIVANT ロシア,VIVANT 映画 結末,VIVANT 考察,乃木憂助,核融合"),
+("⑭ 80年代アニメ版 映画予告(60秒)","anime80_movie_yokoku.mp4","別班儀礼曲",
+ "映画VIVANT 予告|もし80年代の劇場アニメだったら",
+ "映画VIVANT(ヴィヴァン)の予告を、80年代の劇場アニメふうに作り直しました。ネオンの東京、セル画の人物、ビデオテープの画質で、乃木憂助と野崎守の「最後の冒険」を予告します。結末には触れません。\nもしVIVANTが80年代のアニメだったら?という「もしもシリーズ」の番外編。",
+ "#VIVANT #映画VIVANT #Shorts #80年代アニメ #レトロアニメ",
+ "映画VIVANT,VIVANT 映画,VIVANT 予告,VIVANT アニメ,VIVANT アニメ化,80年代アニメ,昭和アニメ,セル画,レトロアニメ,乃木憂助,野崎守,柚木薫,ドラム,ノコル,ダムディン,核融合"),
 ]
 n=[0]
 def box(label,text,where=''):
@@ -136,7 +143,7 @@ box('固定コメント','あなたの推しは誰? 次に昭和化してほし�
 <h2>C. 動画ごと</h2><p>タグは投稿画面の「すべて表示」→「タグ」に貼ります(スマホのアプリにタグ欄がない場合は、投稿後にブラウザの studio.youtube.com で動画を開いて貼ります)。</p>''']
 for vi,(name,file,song,title,desc,hashtags,tags) in enumerate(VIDS):
     link=LINK if vi>0 else ''   # 1本目にはリンクを入れない。2本目から入れる
-    alltags=f"{BASE},{tags},{STYLE}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100 and title.find('VIVANT')<12 and hashtags.startswith('#VIVANT ') and hashtags.split()[2]=='#Shorts',name
+    alltags=f"{BASE},{tags},{STYLE_FOR.get(file,STYLE)}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100 and title.find('VIVANT')<12 and hashtags.startswith('#VIVANT ') and hashtags.split()[2]=='#Shorts',name
     h.append(f'<h2 style="border-color:#b00">{name}</h2><p>ファイル: <code>out/{file}</code> / 付ける曲: <b>{html.escape(song)}</b>(頭から)</p>')
     h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}\n{CTA}{link}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
 h+=['<h2>D. ホームタブと再生リスト</h2>',

@@ -16,8 +16,11 @@ SERIF='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 F=lambda s,p=None:ImageFont.truetype(p or JP,s)
 cfg=json.load(open(sys.argv[1])); name=os.path.splitext(os.path.basename(sys.argv[1]))[0]
 BW=cfg.get('style')=='bw'; TL=cfg['timeline']
+# vhs: 80年代アニメのビデオ画質(色つき・色にじみ・走査線)。題字や字幕の置き方は白黒版と同じにする
+VHS=cfg.get('style')=='vhs'
+if VHS: BW=True
 TF=JP
-if BW: JP='assets/fonts/YujiSyuku-Regular.ttf'; TF='assets/fonts/YujiBoku-Regular.ttf'  # 昭和の活字ふう字幕と、筆文字の題字
+if BW and not VHS: JP='assets/fonts/YujiSyuku-Regular.ttf'; TF='assets/fonts/YujiBoku-Regular.ttf'  # 昭和の活字ふう字幕と、筆文字の題字
 import re
 def runs(s,base):
     # 筆文字の英字は崩れて読みにくいので、題字の「VIVANT」など英数字だけ昭和の活字ふう(JP)で書く
@@ -41,6 +44,7 @@ if cfg.get('beat'):
             while end-prev<max(per*1.5,1.0 if k==0 else 0): end+=per
         x['dur']=end-prev; prev=end
 TOTAL=sum(x['dur'] for x in TL)
+GLOW=tuple(cfg['title_glow']) if cfg.get('title_glow') else None
 logo=cfg['logo']; lc=tuple(logo.get('color',[215,25,30]))
 cache={}
 def load(p):
@@ -83,7 +87,7 @@ def window(sh,lt,hh=IH):
     cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-ch,cy))
     return im.crop((int(cx),int(cy),int(cx+cw),int(cy+ch))).resize((IH,hh),Image.BILINEAR)
 def card(sh,t):
-    g=Image.new('RGB',(IH,IH),(10,10,10)); d=ImageDraw.Draw(g)
+    g=Image.new('RGB',(IH,IH),tuple(cfg.get('card_bg',[10,10,10]))); d=ImageDraw.Draw(g)
     if 'list' in sh:
         d.text((IH/2,150),sh.get('title',''),font=F(46),fill=(240,240,240),anchor='mm',stroke_width=1,stroke_fill=(240,240,240))
         L=sh['list']; cols=[L] if len(L)<=8 else [L[:(len(L)+1)//2],L[(len(L)+1)//2:]]
@@ -105,19 +109,29 @@ def card(sh,t):
                 rs=48
                 while d.textlength(r,font=F(rs))>IH-110-(x0+370) and rs>28: rs-=2
                 d.text((x0+370,y),r,font=F(rs),fill=(225,225,225),anchor='lm')
-        d.rectangle((70,70,IH-70,IH-70),outline=(200,200,200),width=5)
+        d.rectangle((70,70,IH-70,IH-70),outline=tuple(cfg.get('card_line',[200,200,200])),width=5)
         return g
     a,b,c=(sh['card']+['','',''])[:3]
     jx=jy=0
-    col=tuple(sh.get('color',[240,240,240]))
+    col=tuple(sh.get('color',cfg.get('card_col',[240,240,240])))
     if a: d.text((IH/2+jx,330+jy),a,font=F(70),fill=(225,225,225),anchor='mm')
     if b:
         bs=sh.get('size',170)
         while mlen(d,b,bs,TF)>IH-260 and bs>40: bs-=4   # 枠からはみ出さない大きさに
-        mtext(d,(IH/2+jx,540+jy),b,bs,TF,fill=col,anchor='mm',stroke_width=max(1,bs//(70 if BW else 40)),stroke_fill=col)
+        if GLOW: mtext(d,(IH/2+jx,540+jy),b,bs,TF,fill=GLOW,anchor='mm',stroke_width=max(4,bs//11),stroke_fill=GLOW)  # ネオンの縁取り(80年代アニメ版)
+        mtext(d,(IH/2+jx,540+jy),b,bs,TF,fill=col,anchor='mm',stroke_width=max(1,bs//(30 if GLOW else 70 if BW else 40)),stroke_fill=col)
     if c: d.text((IH/2+jx,760+jy),c,font=F(60),fill=(225,225,225),anchor='mm')
-    if BW: d.rectangle((90,110,IH-90,IH-110),outline=(200,200,200),width=5)
+    if BW: d.rectangle((90,110,IH-90,IH-110),outline=tuple(cfg.get('card_line',[200,200,200])),width=5)
     return g
+def vhs(g,t,i):
+    # 80年代のテレビアニメを家庭用ビデオで録ったような画: 少しぼけ、赤と青が左右にずれ、色はやや褪せ、走査線とまれな横ずれ
+    a=np.asarray(g.filter(ImageFilter.GaussianBlur(0.9))).astype(np.float32)
+    a[:,:,0]=np.roll(a[:,:,0],3,axis=1); a[:,:,2]=np.roll(a[:,:,2],-3,axis=1)
+    m=a.mean(axis=2,keepdims=True); a=m+(a-m)*0.88; a=a*(0.90+0.02*math.sin(t*7))+12
+    a+=rng.normal(0,5,a.shape[:2])[:,:,None]; a[::3,:,:]*=0.86
+    if rng.random()<0.15:
+        y=rng.integers(0,a.shape[0]-6); a[y:y+4,:,:]=np.roll(a[y:y+4,:,:],rng.integers(-30,30),axis=1)+35
+    return Image.fromarray(np.clip(a,0,255).astype(np.uint8))
 def crt(g,t,i):
     a=np.asarray(g.convert('L')).astype(np.float32)
     a*=0.92+0.04*math.sin(t*9)+0.02*rng.random(); a+=rng.normal(0,13,a.shape); a[::3,:]*=0.80
@@ -135,7 +149,7 @@ def frame(i):
     hh=IH if full else TH
     if 'card' in sh or 'list' in sh:
         g=card(sh,t)
-        if not full: g2=Image.new('RGB',(IH,TH),(10,10,10)); g2.paste(g,(0,(TH-IH)//2)); g=g2
+        if not full: g2=Image.new('RGB',(IH,TH),tuple(cfg.get('card_bg',[10,10,10]))); g2.paste(g,(0,(TH-IH)//2)); g=g2
     else:
         g=window(sh,lt,hh); d=ImageDraw.Draw(g,'RGBA')
         if sh.get('action') and not BW:
@@ -177,17 +191,20 @@ def frame(i):
             mtext(d,(IH/2,690),cv[0],66,TF,fill=(255,255,255,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
             cs=240
             while mlen(d,cv[1],cs,TF)>IH-150 and cs>100: cs-=4
-            mtext(d,(IH/2,840),cv[1],cs,TF,fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
+            if GLOW:
+                mtext(d,(IH/2,840),cv[1],cs,TF,fill=GLOW+(255,),anchor='mm',stroke_width=18,stroke_fill=GLOW+(255,))
+                mtext(d,(IH/2,840),cv[1],cs,TF,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(255,255,255,255))
+            else: mtext(d,(IH/2,840),cv[1],cs,TF,fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
             if cv[2]: d.text((IH/2,985),cv[2],font=F(58),fill=(255,225,110,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
         elif lt<0.3: d.rectangle((0,0,IH,hh),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))
-    if BW: fr.paste(crt(g,t,i),(0,IY if full else TY),mask if full else maskT)
+    if BW: fr.paste((vhs if VHS else crt)(g,t,i),(0,IY if full else TY),mask if full else maskT)
     else: fr.paste(g,(0,IY))
     chrome(fr,full,bool(sh.get('cover'))); return fr
 def thumbs():
     th=cfg.get('thumb')
     if not th: return
-    im=load(th['img']); im=im.convert('L').convert('RGB') if BW else im
+    im=load(th['img']); im=im.convert('L').convert('RGB') if BW and not VHS else im
     # 16:9
     t=Image.new('RGB',(1280,720),(0,0,0)); t.paste(im.resize((720,720),Image.LANCZOS),(0,0)); d=ImageDraw.Draw(t)
     d.rectangle((640,0,1280,720),fill=(0,0,0)); grad=Image.linear_gradient('L').rotate(90).resize((160,720)); t.paste(Image.new('RGB',(160,720),(0,0,0)),(560,0),grad.transpose(Image.FLIP_LEFT_RIGHT))
