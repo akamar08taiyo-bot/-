@@ -32,6 +32,7 @@ import {
   shinseiValues,
 } from '../../src/tokutei/shinsei.ts';
 import type {ShinseiKey} from '../../src/tokutei/shinsei.ts';
+import {sheetPreview} from '../../src/tokutei/shinseiPreview.ts';
 import {cleanSettings} from '../../src/tokutei/storage.ts';
 import {KK_CELLS} from '../../src/tokutei/shinsei/kitakyushuCells.ts';
 import {KU_CELLS} from '../../src/tokutei/shinsei/kurumeCells.ts';
@@ -160,7 +161,13 @@ test('行橋市：請求書（委任。市の 16392.xlsx）は設定の営業所
     return emOf(text) * ((pt * 4) / 3) <= rangeBox(sheetLayout(strFromU8(f[sheetPath(f, YUKU_CLAIM.sheet)])), range).w - 6;
   };
   assert.equal(cellBox(f, YUKU_CLAIM.sheet, YUKU_CLAIM.content).style.size, cellBox(template('yukuhashi'), YUKU_CLAIM.sheet, YUKU_CLAIM.content).style.size);
-  for (const [ref, range] of [[YUKU_CLAIM.content, 'I21:AD21'], [YUKU_CLAIM.seller, 'T8:AE8'], [YUKU_CLAIM.sellerAddress, 'T9:AE9'], ['A5', 'A5:O5']]) assert.ok(fits(ref, range), ref);
+  assert.ok(fits(YUKU_CLAIM.content, 'I21:AD21'));
+  // 宛名（市の原本の字）・事業所名・住所は字の大きさを原本のまま「縮小して全体を表示する」（入らないときだけ Excel が縮める。2026-12-08）
+  for (const ref of ['A5', YUKU_CLAIM.seller, YUKU_CLAIM.sellerAddress]) {
+    assert.equal(cellBox(f, YUKU_CLAIM.sheet, ref).style.size, cellBox(template('yukuhashi'), YUKU_CLAIM.sheet, ref).style.size, ref);
+    assert.equal(cellBox(f, YUKU_CLAIM.sheet, ref).style.shrink, true, ref);
+  }
+  assert.match(strFromU8(f[sheetPath(f, YUKU_CLAIM.sheet)]), /<mergeCell ref="T8:AE8"\/>/); // 印刷の範囲（AE まで）の中に
   assert.match(strFromU8(f['xl/workbook.xml']), /name="委任状"[^>]*\/><sheet name="請求書"/); // 委任状のうしろ
   // 償還払い・負担割合を選んでいないときは金額を書かない
   for (const over of [{payMethod: '償還払い' as const}, {burdenRatio: null}]) {
@@ -286,6 +293,14 @@ test('みやこ町：委任状（様式第6号。受領委任払い用）は設�
   // 委任者の住所は「住 所」と同じ行・同じ大きさで、下線（P:AN）の上に書く（ユーザーの指示「みやこ町の委任状が変になっている…修正する」2026-12-04。
   // 前は1行下・小さい字で、下線は「所」の下だけだった）。ふつうの長さの住所は縮めない。氏名の下線も右の端まで
   const proxy = strFromU8(f[sheetPath(f, MIYAKO_PROXY.sheet)]);
+  assert.equal(p('B3'), '委　　任　　状');
+  assert.match(proxy, /<mergeCell ref="B3:AP3"\/>/);
+  assert.equal(cellStyle(f, proxy, 'B3').horizontal, 'center');
+  const preview = sheetPreview(f, template('miyako'), MIYAKO_PROXY.sheet, []);
+  assert.ok(preview);
+  const title = preview.texts.find((text) => text.ref === 'B3');
+  assert.ok(title);
+  assert.equal(title.align, 'center');
   assert.match(proxy, /<mergeCell ref="V38:AN39"\/>/);
   // 所在地の欄：住所（下ぞろえ）と電話番号のひとまとまりを欄の真ん中に、「所 在 地」も欄の真ん中に（ユーザーの指示「バランスの調整をおこなってください」2026-12-04。前は住所が欄の上に寄っていた）
   assert.match(proxy, /<mergeCell ref="N8:V14"\/>/);
