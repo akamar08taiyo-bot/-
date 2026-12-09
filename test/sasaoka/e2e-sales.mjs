@@ -181,7 +181,7 @@ assert.match(await waitingRow.innerText(), /金額はまだありません/);
 assert.doesNotMatch(await waitingRow.innerText(), /税込/);
 assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入れていません）/);
 // 両方ある人の印：この見本には同じ人がいないので出ない（出るほうは単体テスト salesPlan.test.ts）
-assert.equal(await page.getByText('特福', {exact: true}).count() + (await page.getByText('住改', {exact: true}).count()), 0);
+assert.equal(await page.getByText('特福有', {exact: true}).count() + (await page.getByText('住改有', {exact: true}).count()), 0);
 // 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
 const ops = jutaku.getByRole('group', {name: '見本二様邸の操作'});
 assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['🖨 印刷', '📗 Excel保存', '複製', '削除']);
@@ -453,6 +453,54 @@ for (const h of await sp.locator('section li > button').evaluateAll((els) => els
 await noOverflow(sp, 'スマホ 売上見込み');
 await sp.screenshot({path: path.join(outDir, 'sales-05-plan-390.png'), fullPage: true});
 log('スマホの幅（横にはみ出さない）OK');
+
+// ---------------- 同じ月に住宅改修と特定福祉用具の両方がある人の印：住宅改修の行に「特福有」、特定福祉用具の行に「住改有」
+// （ユーザーの指示「特福有。住改有。の間違えでした」2026-12-09。前は「特福」「住改」）
+{
+  const both = await browser.newContext({viewport: {width: 1366, height: 900}, locale: 'ja-JP'});
+  await both.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
+  await both.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  const bp = await both.newPage();
+  watch(bp, '両方ある人');
+  await bp.goto(`${site}/sasaoka/index.html`);
+  await bp.getByRole('navigation').waitFor();
+  await bp.evaluate(
+    ({jobs, sale}) =>
+      Promise.all(
+        [
+          ['taiyo-sasaoka-shikiri', 'jobs', jobs],
+          ['taiyo-tokutei', 'sales', [sale]],
+        ].map(
+          ([db, key, value]) =>
+            new Promise((resolve) => {
+              const req = indexedDB.open(db, 1);
+              req.onupgradeneeded = () => req.result.createObjectStore('kv');
+              req.onsuccess = () => {
+                const tx = req.result.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(value, key);
+                tx.objectStore('kv').put('seed-' + Date.now(), 'stamp:' + key);
+                tx.oncomplete = () => {
+                  req.result.close();
+                  resolve(null);
+                };
+              };
+            }),
+        ),
+      ),
+    {jobs: [job('j5', '見本 花子', 5, true)], sale: SALE},
+  );
+  await bp.reload();
+  await bp.getByRole('navigation').waitFor();
+  await (await navItem(bp, '📈 売上見込みを確認する')).click();
+  const jRow = bp.getByRole('region', {name: '住宅改修', exact: true}).locator('li', {hasText: '見本 花子様邸'});
+  const tRow = bp.getByRole('region', {name: '特定福祉用具', exact: true}).locator('li', {hasText: '見本 花子様'});
+  await jRow.getByLabel('特定福祉用具あり').waitFor({timeout: 20000});
+  assert.equal((await jRow.getByLabel('特定福祉用具あり').innerText()).trim(), '特福有');
+  assert.equal((await tRow.getByLabel('住宅改修あり').innerText()).trim(), '住改有');
+  await bp.screenshot({path: path.join(outDir, 'sales-06-both.png')});
+  await both.close();
+  log('両方ある人の印：住宅改修の行に「特福有」・特定福祉用具の行に「住改有」OK');
+}
 
 await browser.close();
 console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'ERRORS: なし');

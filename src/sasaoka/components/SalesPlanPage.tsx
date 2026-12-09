@@ -270,7 +270,7 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
           placeholder="仕入(税込)"
           title="仕入金額（税込・任意）。入れると利益率が出ます"
           aria-label={`${row.name}の仕入金額`}
-          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] xl:placeholder:text-xs xl:h-8 xl:w-24"
+          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] xl:placeholder:text-transparent xl:h-8 xl:w-24"
         />
         <span className="hidden xl:inline">円</span>
       </label>
@@ -360,15 +360,16 @@ function PlanList({
               <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:w-[12rem] md:flex-none xl:w-[17rem] 2xl:w-[22rem]">
                 {r.name}
                 {r.status && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-normal ${r.waiting ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>{r.status}</span>}
-                {/* 両方ある人：住宅改修の行には「特福」（青）、特定福祉用具の行には「住改」（だいだい）のアイコンのような印
-                    （ユーザーの指示「特福 みたいなアイコンのような漢字でわかるようにする」2026-12-09。前は「特定福祉用具あり」と長く書いていた） */}
+                {/* 両方ある人：住宅改修の行には「特福有」（青）、特定福祉用具の行には「住改有」（だいだい）のアイコンのような印
+                    （ユーザーの指示「特福 みたいなアイコンのような漢字でわかるようにする」→「特福有。住改有。の間違えでした」2026-12-09。
+                    前は「特定福祉用具あり」と長く書いていた。見積書の一覧の行の先頭の「住改」「特福」＝何を作っているか、とは別の印） */}
                 {r.both && (
                   <span
                     className={`ml-2 inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-xs font-bold leading-none text-white ${r.kind === 'jutaku' ? 'bg-[#0479b6]' : 'bg-[#ec6a12]'}`}
                     title={r.kind === 'jutaku' ? '特定福祉用具もあります' : '住宅改修もあります'}
                     aria-label={r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}
                   >
-                    {r.kind === 'jutaku' ? '特福' : '住改'}
+                    {r.kind === 'jutaku' ? '特福有' : '住改有'}
                   </span>
                 )}
                 {/* 担当の名前は行に出さない（ユーザーの指示「ここの担当名は不要」2026-12-09。印刷は右上にだけ書く） */}
