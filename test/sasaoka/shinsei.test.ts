@@ -338,7 +338,8 @@ test('改修の内容が10箇所・12箇所でも欄からはみ出さない：�
   };
   const fits = (files: Record<string, Uint8Array>, xml: string, ref: string, lines: number) => {
     const box = rangeBox(sheetLayout(xml), ref);
-    return lines * ((sizeOf(files, xml, ref) * 4) / 3) * 1.25 <= box.h - 4;
+    const px = (sizeOf(files, xml, ref) * 4) / 3;
+    return px * 1.2 + (lines - 1) * px * 1.25 <= box.h + 0.5; // Excel の行の高さ（1行は字の 1.2 倍）
   };
   const orig = sheets(KANDA);
   for (const n of [3, 10, 12]) {
@@ -395,7 +396,7 @@ test('改修の内容が10箇所・12箇所でも欄からはみ出さない：�
   assert.ok(fitLinesSize(['①玄関　手すりの取り付け　L=600×850mm H=800mm　とても長い説明の文がつづく'], 120, 40, 11) < 11);
 });
 
-test('長い住所・改修場所・氏名も欄の中に全部見せる：長くて2行入る欄は折り返し、ほかは縮小して全体を表示（はみ出せる欄は小さく）。氏名は折り返さない。短い値は原本のまま', () => {
+test('長い住所・改修場所・氏名も欄の中に全部見せる：原本で1行の欄は折り返さず、縮小して全体を表示（はみ出せる欄は小さく）。短い値は原本のまま（「勝手な改行…は行わない」2026-12-08）', () => {
   // 欄の書式：文字の大きさ（pt）・折り返し・縮小して全体を表示
   const styleOf = (files: Record<string, Uint8Array>, xml: string, ref: string) => {
     const st = strFromU8(files['xl/styles.xml']);
@@ -408,10 +409,10 @@ test('長い住所・改修場所・氏名も欄の中に全部見せる：長�
   const longPlace = '玄関から廊下にかけて（上がり框の横）';
   const longJob = (insurer: Insurer, address: string) =>
     job({insurer, address, customer: '見本長谷川原　美千代子', places: [place(longPlace, [mat('L型手すり')])]});
-  // みやこ町：承認届出書の住所（I9:V9。2行入る高さ）は折り返して小さく。式で同じ住所を出す欄（支給申請書など）も収める
+  // みやこ町：承認届出書の住所（I9:V9。原本は1行の欄）は1行のまま縮小して全体を表示。式で同じ住所を出す欄（支給申請書など）も収める
   const my = sheets(fillShinsei(MIYAKO, SHINSEI.miyako!, shinseiValues(longJob('miyako', '福岡県京都郡みやこ町犀川大坂1234番地5　見本コーポ犀川第三203号室'), RATES)));
   const myMain = styleOf(my.files, my.byName.get('住宅改修承認届出書')!, 'I9');
-  assert.ok(myMain.wrap && myMain.size < 11, JSON.stringify(myMain));
+  assert.ok(myMain.shrink && !myMain.wrap, JSON.stringify(myMain));
   let copies = 0;
   for (const [name, xml] of my.byName) {
     for (const m of xml.matchAll(/<c r="([A-Z]+\d+)"[^>]*?><f>([^<]*)<\/f>/g)) {
@@ -422,8 +423,8 @@ test('長い住所・改修場所・氏名も欄の中に全部見せる：長�
     }
   }
   assert.ok(copies > 0);
-  // 写真の用紙の改修箇所（B5:B6。16pt の高い欄）は折り返す
-  assert.equal(styleOf(my.files, my.byName.get('写真 (1)')!, 'B5').wrap, true);
+  // 写真の用紙の改修箇所（B5:B6。原本は1行の欄）も折り返さない
+  assert.deepEqual([styleOf(my.files, my.byName.get('写真 (1)')!, 'B5').wrap, styleOf(my.files, my.byName.get('写真 (1)')!, 'B5').shrink], [false, true]);
   // 広域連合：承認申請書の住所（J10:W10。1行の高さ）は縮小して全体を表示（折り返さない）
   const ko = sheets(fillShinsei(KOUIKI, SHINSEI.kouiki!, shinseiValues(longJob('kouiki', '福岡県築上郡築上町大字椎田1234番地56　見本レジデンス椎田南第一101号'), RATES)));
   assert.deepEqual([styleOf(ko.files, ko.byName.get('様式第2号（住宅改修承認申請書）')!, 'J10').shrink, styleOf(ko.files, ko.byName.get('様式第2号（住宅改修承認申請書）')!, 'J10').wrap], [true, false]);
@@ -439,7 +440,7 @@ test('長い住所・改修場所・氏名も欄の中に全部見せる：長�
   const pv = shinseiPreview(unzipSync(KOUIKI), SHINSEI.kouiki!, shinseiValues(longJob('kouiki', '福岡県築上郡築上町大字椎田1234番地56　見本レジデンス椎田南第一101号'), RATES));
   assert.equal(pv.find((p) => p.sheet === '様式第2号（住宅改修承認申請書）')?.texts.find((t) => t.ref === 'J10')?.shrink, true);
   const pvMy = shinseiPreview(unzipSync(MIYAKO), SHINSEI.miyako!, shinseiValues(longJob('miyako', '福岡県京都郡みやこ町犀川大坂1234番地5　見本コーポ犀川第三203号室'), RATES));
-  assert.equal(pvMy.find((p) => p.sheet === '住宅改修承認届出書')?.texts.find((t) => t.ref === 'I9')?.wrap, true);
+  assert.equal(pvMy.find((p) => p.sheet === '住宅改修承認届出書')?.texts.find((t) => t.ref === 'I9')?.shrink, true);
 });
 
 test('改修箇所の□の一覧：同じ名前・言いかえ・名前に入っている項目に■。一覧にない場所は「その他」の所を「■名前」に', () => {
@@ -2024,6 +2025,18 @@ test('みやこ町の委任状（受領委任払い用）：受任者（事業�
   assert.equal(txt(p, 'V39'), '福岡県京都郡みやこ町見本1-2');
   assert.doesNotMatch(p, /山田 太郎/); // 委任者の氏名は自署
   assert.equal(stxt(files, p, 'A1'), '様式第６号（第９条関係）');
+  assert.equal(stxt(files, p, 'B3'), '委　　任　　状');
+  assert.match(p, /<mergeCell ref="B3:AP3"\/>/);
+  const preview = shinseiPreview(unzipSync(MIYAKO), SHINSEI.miyako!, v).find((page) => page.sheet === '委任状');
+  assert.ok(preview);
+  const title = preview.texts.find((text) => text.ref === 'B3');
+  assert.ok(title);
+  assert.equal(title.align, 'center');
+  const horizontal = preview.lines.filter((line) => line.y1 === line.y2 && line.y1 > title.y + title.h);
+  const top = horizontal.filter((line) => line.y1 === Math.min(...horizontal.map((edge) => edge.y1)));
+  assert.ok(top.length > 0);
+  const tableCenter = (Math.min(...top.map((line) => line.x1)) + Math.max(...top.map((line) => line.x2))) / 2;
+  assert.ok(Math.abs(title.x + title.w / 2 - tableCenter) < 1);
   assert.equal(SHINSEI.miyako!.sheets.findIndex((x) => x.sheet === '委任状'), SHINSEI.miyako!.sheets.findIndex((x) => x.sheet === '住宅改修内訳明細書') + 1);
 });
 
