@@ -84,6 +84,20 @@ def side_words(role, hand):
     return front
 
 
+def gaze_words(role, hand, pose):
+    """目線を相手(投手・打者)へ向ける念押し。episode.json の "sprite_gaze": "opponent" のときだけ、a・b に付ける。
+    見本(12-09)で、体の向きは合っていても目線がカメラや反対側へ行ったため。「胸をカメラに向ける」に引っぱられると見ている"""
+    away = "LEFT" if hand == "L" else "RIGHT"
+    who = "pitcher" if role == "batter" else "batter"
+    if pose == "b":
+        target = ("the ball at the point of contact" if role == "batter" else f"the catcher's mitt toward the {away} edge of the picture")
+        return (f"Gaze: his head and eyes follow {target}; his face is seen in three-quarter profile turned toward the {away} edge "
+                "of the picture. He does NOT look at the camera.")
+    return (f"Gaze: his head is turned so that his face is seen in three-quarter profile pointing toward the {away} edge of the picture "
+            f"(the viewer's {away.lower()}), and both eyes look toward that edge, at the off-frame {who}. "
+            "He does NOT look at the camera and does NOT look toward the other side.")
+
+
 def back_words(number):
     return (f"View: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform "
             f"number {number} on his back is big, centred and fully readable (digits exactly \"{number}\", no name above it). "
@@ -135,6 +149,8 @@ def build(ep_dir):
             view = pz.get("view") or (back_words(number) if pose == "c" and number else side_words(role, hand))
             prompt = WITH_REF + (WITH_SELF if pose != "a" else "") + "\n" + char_block(sp, role, hand) + \
                 "\nPose: " + text.rstrip(".") + ".\n" + view
+            if ep.get("sprite_gaze") == "opponent" and pose in "ab":   # 目線の念押し(依頼者が選んだときだけ。既定は付けない)
+                prompt += "\n" + gaze_words(role, hand, pose)
             shot = dict(id=f"{i:02d}{pose}", slot=i, pose=pose, name=f"{s['label']} {s['name']}",
                         label_ja=pz.get("ja") or {"a": "構え", "b": "打った瞬間" if role == "batter" else "投げた瞬間", "c": "決め(背番号)"}[pose],
                         prompt=prompt)
