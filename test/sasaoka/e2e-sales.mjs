@@ -181,7 +181,7 @@ assert.match(await waitingRow.innerText(), /金額はまだありません/);
 assert.doesNotMatch(await waitingRow.innerText(), /税込/);
 assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入れていません）/);
 // 両方ある人の印：この見本には同じ人がいないので出ない（出るほうは単体テスト salesPlan.test.ts）
-assert.equal(await page.getByText('特定福祉用具あり').count() + (await page.getByText('住宅改修あり').count()), 0);
+assert.equal(await page.getByText('特福', {exact: true}).count() + (await page.getByText('住改', {exact: true}).count()), 0);
 // 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
 const ops = jutaku.getByRole('group', {name: '見本二様邸の操作'});
 assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['📝 申請書', '🖨 印刷', '📗 Excel', '複製', '削除']);
@@ -217,6 +217,8 @@ await page.screenshot({path: path.join(outDir, 'sales-02c-plan-1000.png')});
 await page.setViewportSize({width: 1366, height: 900});
 log('住宅改修の行のボタン（申請書・印刷・Excel・複製・削除）OK');
 assert.deepEqual(await names(tokutei), ['見本 花子様']);
+// 行に担当の名前は出さない（ユーザーの指示「ここの担当名は不要」2026-12-09）
+assert.ok(!(await tokutei.locator('li').innerText()).includes('久保'));
 assert.match(await tokutei.locator('li').innerText(), /納品/);
 const tokuText = await tokutei.innerText();
 assert.match(tokuText, /税抜 8,000円/);

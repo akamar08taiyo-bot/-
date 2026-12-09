@@ -12,7 +12,7 @@ import type {PlanRow, PlanSums} from '../salesPlan.ts';
 import {TOKUTEI_URL} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
 import type {Update} from '../useStore.ts';
-import {addMonths, monthLabel, staffShort, yen} from '../util.ts';
+import {addMonths, monthLabel, yen} from '../util.ts';
 import {Btn, useToast} from './ui.tsx';
 
 /** 受注残・進捗管理（太陽ポータルの別のアプリ。同じサイト） */
@@ -280,13 +280,18 @@ function PlanList({
               <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:w-[13rem] md:flex-none xl:w-[22rem]">
                 {r.name}
                 {r.status && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-normal ${r.waiting ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>{r.status}</span>}
-                {/* 両方ある人：住宅改修の行には「特定福祉用具あり」（青）、特定福祉用具の行には「住宅改修あり」（だいだい）。2026-12-09 */}
+                {/* 両方ある人：住宅改修の行には「特福」（青）、特定福祉用具の行には「住改」（だいだい）のアイコンのような印
+                    （ユーザーの指示「特福 みたいなアイコンのような漢字でわかるようにする」2026-12-09。前は「特定福祉用具あり」と長く書いていた） */}
                 {r.both && (
-                  <span className={`ml-2 whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-bold ${r.kind === 'jutaku' ? 'border-sky-300 bg-sky-50 text-sky-800' : 'border-orange-300 bg-orange-50 text-orange-800'}`}>
-                    {r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}
+                  <span
+                    className={`ml-2 inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-xs font-bold leading-none text-white ${r.kind === 'jutaku' ? 'bg-sky-600' : 'bg-orange-500'}`}
+                    title={r.kind === 'jutaku' ? '特定福祉用具もあります' : '住宅改修もあります'}
+                    aria-label={r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}
+                  >
+                    {r.kind === 'jutaku' ? '特福' : '住改'}
                   </span>
                 )}
-                {r.staff && <span className="ml-2 text-xs font-normal text-slate-500">{staffShort(r.staff)}</span>}
+                {/* 担当の名前は行に出さない（ユーザーの指示「ここの担当名は不要」2026-12-09。印刷は右上にだけ書く） */}
               </button>
               {/* 金額は名前のすぐ右（iPad の横・パソコンの幅。ユーザーの指示「金額を左にずらす」2026-12-09。前は右の端で、名前から遠かった）。折り返さない（前は 20万円台で「円」が次の行に落ちた）
                   見積もり待ちは金額を出さない（合計にも入れない。2026-12-09） */}

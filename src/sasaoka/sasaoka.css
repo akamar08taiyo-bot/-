@@ -793,14 +793,14 @@ img {
   white-space: nowrap;
 }
 .sheet table.items.plan td.name .both.jutaku {
-  border-color: #7dd3fc;
-  background: #f0f9ff;
-  color: #075985;
+  border-color: #0369a1;
+  background: #0369a1;
+  color: #fff;
 }
 .sheet table.items.plan td.name .both.tokutei {
-  border-color: #fdba74;
-  background: #fff7ed;
-  color: #9a3412;
+  border-color: #ea580c;
+  background: #ea580c;
+  color: #fff;
 }
 .sheet table.items.plan tfoot td {
   border-top: 1.5px solid var(--main);
