@@ -1,0 +1,538 @@
+{
+ "episode": "005-kouda-since-1995",
+ "kind": "sprite",
+ "images_dir": "sprites_src",
+ "style": "Original character art, not based on any existing game, anime or brand. A single 3D-rendered chibi baseball player figure that looks like a premium collectible vinyl toy. Proportions: about 2.3 heads tall — a big round head, a compact sturdy body, short thick arms and legs, rounded hands with simple fingers, big rounded baseball shoes. Face: simple and charming — large oval eyes with one white highlight, short expressive eyebrows, a tiny nose, a small confident mouth, visible ears. Materials: smooth matte skin, soft cloth uniform with neat piping, belt and buttons, a glossy helmet or a cloth cap. Lighting: bright soft studio light from the upper left with a gentle rim light, clean saturated colours, soft contact shading only on the figure itself. Everything in sharp focus, high detail, no motion blur, no depth-of-field blur.\nFraming: vertical 2:3 image. The WHOLE figure and ALL of its gear (bat, glove, ball) are inside the frame with clear empty margin on every side; nothing is cropped. The figure fills about 72% of the image height and stands on an invisible floor, feet near the lower part of the image. Camera at the figure's chest height, no wide-angle distortion.\nBackground: one perfectly flat, uniform, pure chroma-key green (#00FF00) over the entire image — no floor, no ground line, no cast shadow on the background, no gradient, no vignette, no props, no particles. Nothing on the figure is green, and there is no green reflection on the figure.\nUniform rules: a fictional plain uniform. NO team name, NO logo, NO emblem, NO sponsor mark and NO letters anywhere; the front of the cap or helmet is blank. The only marking allowed is the uniform number where the prompt asks for it.\nExactly one figure. No text, no caption, no watermark, no border, no speech bubble.",
+ "refs": [
+  "sprites_src/ref"
+ ],
+ "format": {
+  "ask": "縦長 2:3(1024x1536 以上)で1枚だけ作る。背景は必ず単色の緑 #00FF00 のままにする。",
+  "min_w": 640,
+  "min_h": 1000,
+  "ratio": [
+   0.5,
+   0.85
+  ]
+ },
+ "shots": [
+  {
+   "id": "ref",
+   "slot": 0,
+   "pose": "ref",
+   "name": "基準の絵(画風を決める1枚)",
+   "prompt": "STYLE SAMPLE (this image fixes the look of the whole series). A generic player figure: medium build, short black hair, clean-shaven, calm friendly smile. Plain light-grey uniform with charcoal piping, charcoal batting helmet, charcoal undershirt and belt, white shoes with charcoal soles. Pose: standing relaxed, facing the camera, a natural-wood bat resting on his right shoulder, left hand on his hip. Front of the jersey is plain: no number, no letters.",
+   "no_ref": true,
+   "file": "sprites_src/ref.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01a",
+   "slot": 1,
+   "pose": "a",
+   "name": "1番 青木宣親",
+   "label_ja": "ひざを深く曲げた低い構え",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: compact and lean, a little smaller than the other figures, quick-looking. Skin: light warm skin tone. Head and face: short black hair under the helmet, clean-shaven, youthful face with bright eager eyes. Uniform: white jersey and white pants with thin red piping at the collar and sleeve ends, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: low crouching batting stance — knees deeply bent, upper body leaning over the plate, hands held low near the chest, bat angled back over the rear shoulder, eyes locked on the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/01a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02a",
+   "slot": 2,
+   "pose": "a",
+   "name": "2番 坂本勇人",
+   "label_ja": "高く構えて左足を上げる",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: tall and slender with long legs, taller than the other figures. Skin: light warm skin tone. Head and face: short neat black hair, clean-shaven, sharp cool features, calm confident eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: tall upright batting stance, bat held high behind the head, front (left) knee lifted in a smooth leg kick, perfectly balanced on the back leg.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/02a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03a",
+   "slot": 3,
+   "pose": "a",
+   "name": "3番 イチロー",
+   "label_ja": "バットを立てて袖を引くルーティン",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: slim and wiry with narrow shoulders and long limbs, very light on his feet. Skin: light warm skin tone. Head and face: short black hair, a thin light stubble on the upper lip and chin, narrow sharp eyes, cool focused expression. Uniform: white pullover jersey and white pants, with a navy-gold-navy striped band at the collar, sleeve ends and down the pants side, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, slim black bat.\nPose: his famous pre-pitch routine — standing tall facing the pitcher, RIGHT arm stretched straight out toward the pitcher holding the bat perfectly vertical with its tip pointing at the sky, while his LEFT hand pinches and tugs the right sleeve at the shoulder; eyes fixed on the pitcher over the bat.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so the extended right arm and the vertical bat are on the LEFT side of the image. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/03a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04a",
+   "slot": 4,
+   "pose": "a",
+   "name": "4番 ロバート・ローズ",
+   "label_ja": "どっしりした構え",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: solid, broad-shouldered and strong, thick forearms. Skin: fair skin. Head and face: an American player: short dark-brown hair, strong square jaw, serious steady eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: compact balanced batting stance, feet shoulder-width, bat upright just behind the rear shoulder, very still and calm, staring down the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/04a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05a",
+   "slot": 5,
+   "pose": "a",
+   "name": "5番 内川聖一",
+   "label_ja": "グリップを深く引いた自然体",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: tall with long arms, athletic. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, a longish face with a firm chin, earnest focused eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: relaxed natural batting stance, front arm stretched across the chest so the grip is pushed far back toward the catcher, bat tilted behind his head, weight centred.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/05a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06a",
+   "slot": 6,
+   "pose": "a",
+   "name": "6番 近藤健介",
+   "label_ja": "広めのスタンスで低く構える",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: short, compact and stocky with a strong lower body. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, round friendly face, calm watchful eyes. Uniform: white jersey and white pants with black piping and two thin yellow lines around each sleeve, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: wide low batting stance, knees bent, centre of gravity low, hands held low in front of the rear shoulder, head perfectly still, eyes calmly tracking the pitch.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/06a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07a",
+   "slot": 7,
+   "pose": "a",
+   "name": "7番 宮﨑敏郎",
+   "label_ja": "極端にせまいスタンス",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed batter. Body: short and stocky with a thick chest and sturdy legs. Skin: light warm skin tone. Head and face: short black hair, round face, a short dark beard along the jaw with a moustache, gentle sleepy eyes. Uniform: white jersey and white pants with thin blue pinstripes, blue undershirt, blue belt, blue socks, black shoes. Gear: glossy blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: a very unusual narrow batting stance — both feet almost together, nearly all the weight on the back (right) leg, the front (left) heel raised and only the toes touching the ground, grip held low below the chest, bat tilted forward toward the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/07a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08a",
+   "slot": 8,
+   "pose": "a",
+   "name": "8番 阿部慎之助",
+   "label_ja": "大きく構える",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: big, heavy and powerful with a barrel chest and thick legs — the largest batter. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, broad round face, bold confident grin. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: powerful batting stance, bat held high and slightly laid back behind the rear shoulder, weight loaded on the back leg, relaxed but menacing.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/08a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09a",
+   "slot": 9,
+   "pose": "a",
+   "name": "9番 秋山翔吾",
+   "label_ja": "バットを寝かせた脱力の構え",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: lean and athletic with long legs, a center-fielder's build. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, narrow calm eyes, composed expression. Uniform: white jersey and white pants with dark navy piping, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: loose relaxed batting stance, the bat laid almost flat and resting lightly on his rear (left) shoulder, grip held low, shoulders completely relaxed.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/09a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10a",
+   "slot": 10,
+   "pose": "a",
+   "name": "代打 川端慎吾",
+   "label_ja": "静かに立つ代打の構え",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed batter. Body: tall and slim with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, gentle handsome face, quiet determined eyes. Uniform: white jersey and white pants with thin red pinstripes, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: quiet upright batting stance, bat held loosely upright near the rear shoulder, hardly moving, eyes narrowed on the pitcher.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/10a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11a",
+   "slot": 11,
+   "pose": "a",
+   "name": "先発 上原浩治",
+   "label_ja": "ノーワインドアップの入り",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, lively expressive face, fiery eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: very dark navy (almost black) cloth cap, tan leather glove.\nPose: start of a no-windup delivery — standing square on the mound, glove and ball together in front of his chest, chin tucked, burning eyes fixed on the batter.\nView: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/11a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "12a",
+   "slot": 12,
+   "pose": "a",
+   "name": "中継ぎ 宮西尚生",
+   "label_ja": "セットポジション",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.\nPose: set position on the mound — standing sideways, glove at his belt hiding the ball, shoulders loose, calm eyes glancing toward the batter.\nView: three-quarter front view, his chest and face visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/12a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "13a",
+   "slot": 13,
+   "pose": "a",
+   "name": "抑え 佐々木主浩",
+   "label_ja": "仁王立ちのセット",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. \nTHIS CHARACTER — a right-handed pitcher. Body: very tall, huge and broad — the biggest figure of all, wide shoulders and a thick trunk. Skin: light warm skin tone. Head and face: short black hair, a moustache and a short beard around the mouth, heavy eyebrows, intimidating glare. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: bright royal-blue cloth cap, dark brown leather glove.\nPose: set position on the mound — standing tall and enormous, glove at his chest, glaring over the top of the glove at the batter.\nView: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "file": "sprites_src/13a.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01b",
+   "slot": 1,
+   "pose": "b",
+   "name": "1番 青木宣親",
+   "label_ja": "水平に振って流し打ち",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: compact and lean, a little smaller than the other figures, quick-looking. Skin: light warm skin tone. Head and face: short black hair under the helmet, clean-shaven, youthful face with bright eager eyes. Uniform: white jersey and white pants with thin red piping at the collar and sleeve ends, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — a flat level swing slapping an outside pitch toward the opposite field, arms extended, the bat meeting a white baseball, body already starting to move toward first base.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/01a"
+   ],
+   "file": "sprites_src/01b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02b",
+   "slot": 2,
+   "pose": "b",
+   "name": "2番 坂本勇人",
+   "label_ja": "内角をひじを抜いてさばく",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: tall and slender with long legs, taller than the other figures. Skin: light warm skin tone. Head and face: short neat black hair, clean-shaven, sharp cool features, calm confident eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact on an inside pitch — front elbow tucked up and out of the way, hands kept close to the body, bat head whipping through to meet a white baseball in front of his hip, hips fully rotated.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/02a"
+   ],
+   "file": "sprites_src/02b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03b",
+   "slot": 3,
+   "pose": "b",
+   "name": "3番 イチロー",
+   "label_ja": "振り子打法で、走り出しながら打つ",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: slim and wiry with narrow shoulders and long limbs, very light on his feet. Skin: light warm skin tone. Head and face: short black hair, a thin light stubble on the upper lip and chin, narrow sharp eyes, cool focused expression. Uniform: white pullover jersey and white pants, with a navy-gold-navy striped band at the collar, sleeve ends and down the pants side, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, slim black bat.\nPose: pendulum-style swing at the exact moment of contact — his whole body gliding toward the pitcher, front (right) leg stretched far forward, back foot already lifting off the ground as if starting to run, bat slapping a white baseball.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/03a"
+   ],
+   "file": "sprites_src/03b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04b",
+   "slot": 4,
+   "pose": "b",
+   "name": "4番 ロバート・ローズ",
+   "label_ja": "引きつけて右中間へ強打",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: solid, broad-shouldered and strong, thick forearms. Skin: fair skin. Head and face: an American player: short dark-brown hair, strong square jaw, serious steady eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — letting the ball travel deep and hammering it close to his body with a short powerful swing, hips driving, a white baseball flattening on the barrel.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/04a"
+   ],
+   "file": "sprites_src/04b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05b",
+   "slot": 5,
+   "pose": "b",
+   "name": "5番 内川聖一",
+   "label_ja": "体の近くでさばく流し打ち",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: tall with long arms, athletic. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, a longish face with a firm chin, earnest focused eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — an inside-out swing with the hands staying close to the body and the front elbow leading, the bat meeting a white baseball deep in the zone and sending it to the opposite field.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/05a"
+   ],
+   "file": "sprites_src/05b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06b",
+   "slot": 6,
+   "pose": "b",
+   "name": "6番 近藤健介",
+   "label_ja": "コンパクトに芯でとらえる",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: short, compact and stocky with a strong lower body. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, round friendly face, calm watchful eyes. Uniform: white jersey and white pants with black piping and two thin yellow lines around each sleeve, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — a short compact level swing, weight staying back on the rear leg, the barrel squarely meeting a white baseball, head down on the ball.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/06a"
+   ],
+   "file": "sprites_src/06b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07b",
+   "slot": 7,
+   "pose": "b",
+   "name": "7番 宮﨑敏郎",
+   "label_ja": "軸足でその場で回って打つ",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: short and stocky with a thick chest and sturdy legs. Skin: light warm skin tone. Head and face: short black hair, round face, a short dark beard along the jaw with a moustache, gentle sleepy eyes. Uniform: white jersey and white pants with thin blue pinstripes, blue undershirt, blue belt, blue socks, black shoes. Gear: glossy blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — spinning on the spot around his back leg after a high front-leg kick, upper body upright, the bat meeting a white baseball, no forward lunge at all.\nView: three-quarter front view from the open side — his chest faces the camera. He bats RIGHT-handed: the pitcher is off-frame on the RIGHT side of the image, so his face and his front (left) shoulder point toward the RIGHT side of the image. Both hands grip the bat handle together: the left hand lower (at the knob end), the right hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/07a"
+   ],
+   "file": "sprites_src/07b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08b",
+   "slot": 8,
+   "pose": "b",
+   "name": "8番 阿部慎之助",
+   "label_ja": "腰を逆へひねるツイスト打法",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: big, heavy and powerful with a barrel chest and thick legs — the largest batter. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, broad round face, bold confident grin. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — his signature twist: the bat whips forward and meets a white baseball while his hips and belt buckle twist BACK toward the catcher, front shoulder staying closed, face fierce.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/08a"
+   ],
+   "file": "sprites_src/08b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09b",
+   "slot": 9,
+   "pose": "b",
+   "name": "9番 秋山翔吾",
+   "label_ja": "線でとらえるライナー",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: lean and athletic with long legs, a center-fielder's build. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, narrow calm eyes, composed expression. Uniform: white jersey and white pants with dark navy piping, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — a long level swing through the hitting zone, the barrel meeting a white baseball and sending a low line drive, head still.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/09a"
+   ],
+   "file": "sprites_src/09b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10b",
+   "slot": 10,
+   "pose": "b",
+   "name": "代打 川端慎吾",
+   "label_ja": "外の球をバットの先で運ぶ",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: tall and slim with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, gentle handsome face, quiet determined eyes. Uniform: white jersey and white pants with thin red pinstripes, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: the exact moment of contact — reaching out with superb bat control to flick an outside pitch, arms long, the end of the bat meeting a white baseball and dropping it softly toward left field.\nView: three-quarter front view from the open side — his chest faces the camera. He bats LEFT-handed: the pitcher is off-frame on the LEFT side of the image, so his face and his front (right) shoulder point toward the LEFT side of the image. Both hands grip the bat handle together: the right hand lower (at the knob end), the left hand directly above it. Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/10a"
+   ],
+   "file": "sprites_src/10b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11b",
+   "slot": 11,
+   "pose": "b",
+   "name": "先発 上原浩治",
+   "label_ja": "小さなテイクバックから速い腕の振り",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, lively expressive face, fiery eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: very dark navy (almost black) cloth cap, tan leather glove.\nPose: the instant of release — a quick three-quarter arm action with a short stride, throwing arm snapping forward, the white baseball just leaving his fingertips, glove pulled tight to his chest, teeth bared.\nView: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/11a"
+   ],
+   "file": "sprites_src/11b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "12b",
+   "slot": 12,
+   "pose": "b",
+   "name": "中継ぎ 宮西尚生",
+   "label_ja": "深く沈む左のサイドスロー",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.\nPose: the instant of release of a left-handed sidearm pitch — body sunk very low over a deep stride, the LEFT arm sweeping out flat to the side at waist height, the white baseball just leaving his fingers, glove tucked at his right hip.\nView: three-quarter front view, his chest and face visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/12a"
+   ],
+   "file": "sprites_src/12b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "13b",
+   "slot": 13,
+   "pose": "b",
+   "name": "抑え 佐々木主浩",
+   "label_ja": "フォークを投げ下ろす",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed pitcher. Body: very tall, huge and broad — the biggest figure of all, wide shoulders and a thick trunk. Skin: light warm skin tone. Head and face: short black hair, a moustache and a short beard around the mouth, heavy eyebrows, intimidating glare. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: bright royal-blue cloth cap, dark brown leather glove.\nPose: the instant of release of a forkball — a big overhand delivery throwing downhill, the white baseball leaving from between his widely spread index and middle fingers, front leg planted hard, face fierce.\nView: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "refs": [
+    "sprites_src/13a"
+   ],
+   "file": "sprites_src/13b.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "01c",
+   "slot": 1,
+   "pose": "c",
+   "name": "1番 青木宣親",
+   "label_ja": "一塁へ走り出す(背番号23)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: compact and lean, a little smaller than the other figures, quick-looking. Skin: light warm skin tone. Head and face: short black hair under the helmet, clean-shaven, youthful face with bright eager eyes. Uniform: white jersey and white pants with thin red piping at the collar and sleeve ends, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: bursting out of the batter's box toward first base right after a hit, arms pumping, bat just released and falling beside him, eager grin.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 23 on his back is big, centred and fully readable (digits exactly \"23\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/01a"
+   ],
+   "file": "sprites_src/01c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "02c",
+   "slot": 2,
+   "pose": "c",
+   "name": "2番 坂本勇人",
+   "label_ja": "振り抜いて打球を見送る(背番号6)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: tall and slender with long legs, taller than the other figures. Skin: light warm skin tone. Head and face: short neat black hair, clean-shaven, sharp cool features, calm confident eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: elegant one-handed follow-through, bat extended high behind him, body twisted, watching the ball fly away.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 6 on his back is big, centred and fully readable (digits exactly \"6\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/02a"
+   ],
+   "file": "sprites_src/02c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "03c",
+   "slot": 3,
+   "pose": "c",
+   "name": "3番 イチロー",
+   "label_ja": "一塁へ全力で走る(背番号51)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: slim and wiry with narrow shoulders and long limbs, very light on his feet. Skin: light warm skin tone. Head and face: short black hair, a thin light stubble on the upper lip and chin, narrow sharp eyes, cool focused expression. Uniform: white pullover jersey and white pants, with a navy-gold-navy striped band at the collar, sleeve ends and down the pants side, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, slim black bat.\nPose: sprinting flat out toward first base, body leaning forward, arms pumping, helmet slightly lifting, dust at his heels.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 51 on his back is big, centred and fully readable (digits exactly \"51\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/03a"
+   ],
+   "file": "sprites_src/03c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "04c",
+   "slot": 4,
+   "pose": "c",
+   "name": "4番 ロバート・ローズ",
+   "label_ja": "大きく振り切って見送る(背番号23)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: solid, broad-shouldered and strong, thick forearms. Skin: fair skin. Head and face: an American player: short dark-brown hair, strong square jaw, serious steady eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: big two-handed follow-through with the bat wrapped around his shoulders, watching a long drive carry away.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 23 on his back is big, centred and fully readable (digits exactly \"23\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/04a"
+   ],
+   "file": "sprites_src/04c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "05c",
+   "slot": 5,
+   "pose": "c",
+   "name": "5番 内川聖一",
+   "label_ja": "右こぶしを握って走る(背番号2)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: tall with long arms, athletic. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, a longish face with a firm chin, earnest focused eyes. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: glossy bright royal-blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: jogging toward first base after a hit with his right fist clenched low in a quiet fist pump, bat dropped.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 2 on his back is big, centred and fully readable (digits exactly \"2\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/05a"
+   ],
+   "file": "sprites_src/05c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "06c",
+   "slot": 6,
+   "pose": "c",
+   "name": "6番 近藤健介",
+   "label_ja": "振り抜いて見送る(背番号3)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: short, compact and stocky with a strong lower body. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, round friendly face, calm watchful eyes. Uniform: white jersey and white pants with black piping and two thin yellow lines around each sleeve, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: balanced follow-through with the bat finishing over his front shoulder, watching the ball carry toward the outfield seats.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 3 on his back is big, centred and fully readable (digits exactly \"3\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/06a"
+   ],
+   "file": "sprites_src/06c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "07c",
+   "slot": 7,
+   "pose": "c",
+   "name": "7番 宮﨑敏郎",
+   "label_ja": "振り抜いて見送る(背番号51)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed batter. Body: short and stocky with a thick chest and sturdy legs. Skin: light warm skin tone. Head and face: short black hair, round face, a short dark beard along the jaw with a moustache, gentle sleepy eyes. Uniform: white jersey and white pants with thin blue pinstripes, blue undershirt, blue belt, blue socks, black shoes. Gear: glossy blue batting helmet with one ear flap covering his left ear, batting gloves, natural-wood bat.\nPose: upright follow-through, bat held out in one hand, calmly watching the ball go.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 51 on his back is big, centred and fully readable (digits exactly \"51\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/07a"
+   ],
+   "file": "sprites_src/07c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "08c",
+   "slot": 8,
+   "pose": "c",
+   "name": "8番 阿部慎之助",
+   "label_ja": "高く上げた打球を見送る(背番号10)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: big, heavy and powerful with a barrel chest and thick legs — the largest batter. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, broad round face, bold confident grin. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: glossy black batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: finishing a huge uppercut swing, bat held high in one hand, chin up, watching a towering fly ball.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 10 on his back is big, centred and fully readable (digits exactly \"10\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/08a"
+   ],
+   "file": "sprites_src/08c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "09c",
+   "slot": 9,
+   "pose": "c",
+   "name": "9番 秋山翔吾",
+   "label_ja": "走り出す(背番号55)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: lean and athletic with long legs, a center-fielder's build. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, narrow calm eyes, composed expression. Uniform: white jersey and white pants with dark navy piping, navy undershirt, navy belt, navy socks, black shoes. Gear: glossy dark navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: running out of the box toward first base after a line-drive hit, looking toward the outfield.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 55 on his back is big, centred and fully readable (digits exactly \"55\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/09a"
+   ],
+   "file": "sprites_src/09c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "10c",
+   "slot": 10,
+   "pose": "c",
+   "name": "代打 川端慎吾",
+   "label_ja": "こぶしを上げる(背番号5)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed batter. Body: tall and slim with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, gentle handsome face, quiet determined eyes. Uniform: white jersey and white pants with thin red pinstripes, navy undershirt, navy belt, navy socks, white shoes. Gear: glossy navy batting helmet with one ear flap covering his right ear, batting gloves, natural-wood bat.\nPose: running toward first base with his right fist raised high above his head after the decisive pinch hit, mouth open in a shout of joy.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 5 on his back is big, centred and fully readable (digits exactly \"5\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/10a"
+   ],
+   "file": "sprites_src/10c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "11c",
+   "slot": 11,
+   "pose": "c",
+   "name": "先発 上原浩治",
+   "label_ja": "雄たけびのガッツポーズ(背番号19)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, lively expressive face, fiery eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: very dark navy (almost black) cloth cap, tan leather glove.\nPose: roaring with joy on the mound — right fist punched upward, glove hand swung down, head thrown back in a shout.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 19 on his back is big, centred and fully readable (digits exactly \"19\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/11a"
+   ],
+   "file": "sprites_src/11c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "12c",
+   "slot": 12,
+   "pose": "c",
+   "name": "中継ぎ 宮西尚生",
+   "label_ja": "静かにこぶしを握る(背番号25)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.\nPose: walking off the mound after the out, a small calm clenched fist with his left hand at waist height, face unchanged.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 25 on his back is big, centred and fully readable (digits exactly \"25\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/12a"
+   ],
+   "file": "sprites_src/12c.png",
+   "status": "pending",
+   "attempts": 0
+  },
+  {
+   "id": "13c",
+   "slot": 13,
+   "pose": "c",
+   "name": "抑え 佐々木主浩",
+   "label_ja": "ほえてガッツポーズ(背番号22)",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a right-handed pitcher. Body: very tall, huge and broad — the biggest figure of all, wide shoulders and a thick trunk. Skin: light warm skin tone. Head and face: short black hair, a moustache and a short beard around the mouth, heavy eyebrows, intimidating glare. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: bright royal-blue cloth cap, dark brown leather glove.\nPose: charging off the mound after the final strikeout — right fist punched forward at chest height, mouth wide open in a roar.\nView: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform number 22 on his back is big, centred and fully readable (digits exactly \"22\", no name above it). His head is turned over his shoulder so that part of his face is visible.",
+   "refs": [
+    "sprites_src/13a"
+   ],
+   "file": "sprites_src/13c.png",
+   "status": "pending",
+   "attempts": 0
+  }
+ ]
+}

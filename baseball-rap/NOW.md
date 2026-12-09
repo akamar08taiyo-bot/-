@@ -16,16 +16,47 @@
 ## 進み具合
 
 - [x] 005 の曲: Suno で4テイク作り、D(45b54411…)を選定。歌い出し0.3秒。`alignment.json` に言葉ごとの時刻。100.58秒で切る(`suno.end_at`)
-- [x] 横長のキャラ動画(render_chara.py)で全編の場面割りを確認(1分41秒)。※絵は不採用。場面割りと演出の考え方は縦長でも使う
-- [ ] 選手の見た目の特徴の調査(髪型、ひげ、体格、構え、用具、その年のユニホームの色)→ `episode.json` の各 slot の `sprite` に入れる
-- [ ] 画像の指示文(1人3ポーズ=構え/打った瞬間/決め。投手は セット/リリース/決め)と、Codex で作る道具
-- [ ] 縦長の動画の道具(render_shorts.py)。仮の絵で動作確認 → 本番の絵に差し替え
-- [ ] 自宅PCで画像生成(約40枚)→ 検品(別担当の目視)→ 動画の書き出し
+- [x] 縦長の動画ツール `render_shorts.py`(1080x1920)。**仮の絵(プログラム描き)で動作確認まで**。本番の絵ではまだ動かしていない
+- [x] 絵の道具: `plan_sprites.py`(指示文)、`gen_images.py --plan sprites.json`(Codexで作る・検品)、`sprite.py`(緑の背景を抜く)
+- [x] 13人の絵の指示(`episode.json` の各 slot の `sprite`)→ `sprites.json`(進行表・40枚)と `sprite-prompts.md`
+- [x] 005 の議事録に第4版(方針変更)を追記
+- [ ] **自宅PCの接続待ち**(依頼者の操作)。つながったら下の「画像の作り方」へ
+- [ ] 見本(基準の絵+3人ぶん)→ 依頼者に絵柄と似せ方を見てもらう → 残りを量産 → 目視検品
+- [ ] 本番の絵で動画を書き出す → 別担当の目視検品 → 依頼者に見せる
 - [ ] 曲の音声ファイル(Sunoのダウンロードクレジット。残り5。**依頼者に聞いてから**。または依頼者がダウンロード)
-- [ ] 005 の議事録・概要欄・サムネを新方針に直す/スキル3つ・README・000の議事録を直してパッケージ
+- [ ] 概要欄・表紙を新方針に直す/スキル3つ・README・000の議事録を直してパッケージ
 - [ ] 公開前の再確認: 近藤「最高出塁率 5回」、宮西「908試合・424ホールド」(一次情報で)
+- [ ] 見た目の未確認点(`episode.json` の `sprite_check`)を依頼者に見てもらう
 
-## 書き出し方(横長の旧版。場面割りの確認用)
+## 画像の作り方(自宅PCがつながったら)
+
+```
+# PC側: codex login status が ChatGPT になっていること(APIキーは使わない)
+E=<005のフォルダ>
+python3 gen_images.py gen $E --plan sprites.json --only ref            # まず基準の絵1枚
+python3 gen_images.py gen $E --plan sprites.json --only 03a,07a,13a    # 見本3人(a)
+python3 gen_images.py check $E --plan sprites.json                     # 切り抜きと一覧(check/sprites.jpg)
+python3 gen_images.py approve|reject $E --plan sprites.json --only ...  # 目視のあと
+python3 gen_images.py gen $E --plan sprites.json                       # 残り(a→b→c の順)。上限の表示が出たら止まる
+```
+
+- 1枚ずつ作る。1枚につき作り直しは3回まで。利用上限の表示が出たら止めて、解除を待つ(回避しない)。
+- PCからクラウドへの絵の運び方は未定(git で push、またはPC側で動画まで作る)。つながってから決める。
+
+## 動画の書き出し方(縦長)
+
+```
+cd .claude/skills/dasen-real/scripts && bash fetch_fonts.sh
+E=/home/user/-/baseball-rap/episodes/005-kouda-since-1995
+python3 render_shorts.py --episode-dir $E [--audio 曲.mp3] --out <出力先> --jobs 4
+# 確認用: --stills 9.6,12.3 / --start 7 --length 18 --height 960
+# 絵が無い人は「画像待ち」の影になり、画面に「仮の絵(公開不可)」と出る
+```
+
+試験用の仮の絵: `python3 sprite.py mock <コピーしたフォルダ>` → `gen_images.py gen <同> --plan sprites.json --engine mock --from <同>/sprites_mock`
+(本番のフォルダでやらない。仮の絵が進行表に混じる)
+
+## 書き出し方(横長の旧版。使わない)
 
 ```
 cd .claude/skills/dasen-real/scripts && bash fetch_fonts.sh
