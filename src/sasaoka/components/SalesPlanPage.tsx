@@ -9,7 +9,7 @@ import {INSURER_IDS} from '../estimateForms.ts';
 import {defaultStaff} from '../lastStaff.ts';
 import {hasEstimateRows} from '../calc.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
-import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiDone, withTokuteiSalesMonth} from '../salesPlan.ts';
+import {monthPlan, planRows, profitRate, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiDone, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {PlanRow, PlanSums} from '../salesPlan.ts';
 import {adoptTokutei, TOKUTEI_URL} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
@@ -128,6 +128,15 @@ export function SalesPlanPage({
     toast(step > 0 ? `${picked.length}件を${monthLabel(next)}に回しました` : `${picked.length}件を${monthLabel(next)}に戻しました`);
   };
 
+  // 仕入金額（住宅改修だけ・任意）：様邸に覚える（同期もされる）。空にすると消す
+  const setCost = (r: PlanRow, cost: number | undefined) =>
+    update('jobs', (jobs) =>
+      jobs.map((j) => {
+        if (j.id !== r.jobId) return j;
+        const {salesCost: _old, ...rest} = j;
+        return {...rest, ...(cost ? {salesCost: cost} : {}), updatedAt: Date.now()};
+      }),
+    );
   // 特定福祉用具の行を押す：住宅改修の行と同じ、様邸のタブの画面（販売見積書のタブ）で開く（ユーザーの指示「特定福祉用具のこちらから開いた場合も、
   // 住宅改修と同様のタブを表示する」2026-12-09。前は、特定福祉用具のアプリでじかに作った案件は、特定福祉用具のアプリを新しいタブで開いていた）。
   // 様邸とつながっていない案件は、同じお客様名（空白と「様」を除いて比べる。monthPlan の both と同じ）の様邸があればそこに、なければその名前の様邸を作ってつなぐ
@@ -196,7 +205,7 @@ export function SalesPlanPage({
         <SumCard title="合計" sums={plan.all} strong tone="all" />
       </section>
 
-      <PlanList tone="jutaku" title="住宅改修" rows={plan.jutaku} sums={plan.jutakuSum} checked={checked} rowKey={key} onToggle={toggle} onOpen={(r) => onOpenJob(r.jobId, 'estimate')} empty="この月の住宅改修の見積書はありません" actions={jobActions} done="施工済" onDone={setDone} />
+      <PlanList tone="jutaku" title="住宅改修" rows={plan.jutaku} sums={plan.jutakuSum} checked={checked} rowKey={key} onToggle={toggle} onOpen={(r) => onOpenJob(r.jobId, 'estimate')} empty="この月の住宅改修の見積書はありません" actions={jobActions} done="施工済" onDone={setDone} onCost={setCost} />
       <PlanList
         tone="tokutei"
         title="特定福祉用具"
@@ -225,6 +234,49 @@ const TONES: Record<Tone, {card: string; badge: string; head: string; title: str
   tokutei: {card: 'border-[#c3d3e0] border-l-8 border-l-[#4f7fa3] bg-[#f4f7fa]', badge: 'bg-[#4f7fa3] text-white', head: 'bg-[#f4f7fa] border-[#d5e0e9]', title: 'text-[#335770]'},
   all: {card: 'border-[#bdd3cf] border-l-8 border-l-[#44796f] bg-white', badge: 'bg-[#44796f] text-white', head: 'bg-[#f3f8f7] border-slate-200', title: 'text-[#2d5a52]'},
 };
+
+/** 仕入金額の欄（税抜・任意）と利益率。欄から離れる・Enter で入れる。空にすると消える */
+function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: number | undefined) => void}) {
+  const shown = row.cost ? yen(row.cost) : '';
+  const [text, setText] = useState(shown);
+  useEffect(() => setText(shown), [shown]);
+  const commit = () => {
+    const n = Math.round(Number(text.normalize('NFKC').replace(/[,，円\s]/g, '')));
+    const next = Number.isFinite(n) && n > 0 ? n : undefined;
+    if (next !== row.cost) onCost(row, next);
+    else setText(shown);
+  };
+  const rate = profitRate(row.amount, row.cost);
+  return (
+    // iPad の横（1000px ほど）でもボタンが次の行に落ちないように、xl 未満は「仕入」「円」の字を出さず（欄に薄い字で「仕入」）、利益率は欄の下に小さく
+    <div className="flex flex-col items-end whitespace-nowrap text-sm xl:flex-row xl:items-center xl:gap-1.5">
+      <label className="flex items-center gap-1 text-slate-600">
+        <span className="hidden xl:inline">仕入</span>
+        <input
+          type="text"
+          inputMode="numeric"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+          placeholder="仕入"
+          title="仕入金額（税抜・任意）。入れると利益率が出ます"
+          aria-label={`${row.name}の仕入金額`}
+          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-xs xl:h-8 xl:w-24"
+        />
+        <span className="hidden xl:inline">円</span>
+      </label>
+      {rate !== null && (
+        <span className={`text-xs font-bold leading-tight tabular-nums xl:text-sm ${rate < 0 ? 'text-red-700' : 'text-slate-800'}`} title="利益率（税抜の売上から）" aria-label={`${row.name}の利益率`}>
+          利益率 
+          {rate.toFixed(1)}%
+        </span>
+      )}
+    </div>
+  );
+}
 
 function SumCard({title, sums, strong = false, tone, done}: {title: string; sums: PlanSums; strong?: boolean; tone: Tone; done?: '施工済' | '納品済'}) {
   const t = TONES[tone];
@@ -265,6 +317,7 @@ function PlanList({
   actions,
   done,
   onDone,
+  onCost,
 }: {
   tone: Tone;
   title: string;
@@ -278,6 +331,7 @@ function PlanList({
   actions?: (r: PlanRow) => ReactNode; // 行の右のボタン（住宅改修だけ）
   done: '施工済' | '納品済';
   onDone: (r: PlanRow, done: boolean) => void;
+  onCost?: (r: PlanRow, cost: number | undefined) => void; // 仕入金額の欄（住宅改修だけ）
 }) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-label={title}>
@@ -294,10 +348,10 @@ function PlanList({
       ) : (
         <ul>
           {rows.map((r) => (
-            <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0">
+            <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0 xl:gap-x-3">
               <input type="checkbox" checked={checked.has(rowKey(r))} onChange={() => onToggle(r)} aria-label={`${r.name}を選ぶ`} className="h-5 w-5" />
               {/* 名前は1行に（狭い画面では金額を次の行の右へ） */}
-              <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:w-[13rem] md:flex-none xl:w-[22rem]">
+              <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:w-[12rem] md:flex-none xl:w-[17rem] 2xl:w-[22rem]">
                 {r.name}
                 {r.status && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-normal ${r.waiting ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>{r.status}</span>}
                 {/* 両方ある人：住宅改修の行には「特福」（青）、特定福祉用具の行には「住改」（だいだい）のアイコンのような印
@@ -316,11 +370,11 @@ function PlanList({
               {/* 金額は名前のすぐ右（iPad の横・パソコンの幅。ユーザーの指示「金額を左にずらす」2026-12-09。前は右の端で、名前から遠かった）。折り返さない（前は 20万円台で「円」が次の行に落ちた）
                   見積もり待ちは金額を出さない（合計にも入れない。2026-12-09） */}
               {r.waiting ? (
-                <span className="ml-auto text-sm text-slate-500 md:ml-0 md:w-[16rem] md:text-right xl:w-[19rem]">金額はまだありません</span>
+                <span className="ml-auto text-sm text-slate-500 md:ml-0 md:w-[14rem] md:text-right xl:w-[19rem]">金額はまだありません</span>
               ) : (
-                <span className="ml-auto flex items-baseline gap-3 whitespace-nowrap md:ml-0 md:w-[16rem] md:justify-end xl:w-[19rem]">
+                <span className="ml-auto flex items-baseline gap-2 whitespace-nowrap md:ml-0 md:w-[14rem] md:justify-end xl:w-[19rem] xl:gap-3">
                   <span className="text-sm tabular-nums text-slate-600">税抜 {yen(r.amount)}円</span>
-                  <span className="min-w-[9rem] text-right font-bold tabular-nums text-slate-900">税込 {yen(r.total)}円</span>
+                  <span className="min-w-[7.5rem] text-right font-bold tabular-nums text-slate-900 xl:min-w-[9rem]">税込 {yen(r.total)}円</span>
                 </span>
               )}
               {/* 施工済・納品済のチェック欄（見積もり待ちの行にはない）。入れると上の合計の「施工済／未施工」「納品済／未納品」が変わる */}
@@ -330,6 +384,9 @@ function PlanList({
                   {done}
                 </label>
               )}
+              {/* 仕入金額（住宅改修だけ・任意）と、入れたときだけ利益率（ユーザーの指示「住宅改修のみ、仕入金額を入力する欄をつくる（任意で）
+                  仕入れ金額を入力したときのみ、仕入金額の横に利益率が表示されるようにする」2026-12-09）。画面だけ（印刷・見積書・請求書には出さない） */}
+              {onCost && !r.waiting && <CostInput row={r} onCost={onCost} />}
               {actions && <span className="w-full md:ml-auto md:w-auto">{actions(r)}</span>}
             </li>
           ))}

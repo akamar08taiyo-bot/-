@@ -209,6 +209,16 @@ await page.waitForTimeout(200);
 for (const h of await jutaku.locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 60, `iPad の幅で行が折り返している（高さ ${h}）`);
 await noOverflow(page, 'iPad の幅の売上見込み');
 await page.screenshot({path: path.join(outDir, 'sales-02c-plan-1000.png')});
+// 仕入金額を入れて利益率が出ている行も、iPad の幅で1行
+await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).fill('100');
+await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).press('Enter');
+await page.getByLabel('見本二様邸の利益率').waitFor();
+for (const h of await jutaku.locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 72, `iPad の幅で、利益率のある行が折り返している（高さ ${h}）`); // 利益率は欄の下に小さく出るので、その行だけ少し高い
+await noOverflow(page, 'iPad の幅の売上見込み（利益率あり）');
+await page.screenshot({path: path.join(outDir, 'sales-02d-plan-1000-cost.png')});
+await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).fill('');
+await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).press('Enter');
+await page.getByLabel('見本二様邸の利益率').waitFor({state: 'detached'});
 await page.setViewportSize({width: 1366, height: 900});
 log('住宅改修の行のボタン（申請書・印刷・Excel・複製・削除）OK');
 assert.deepEqual(await names(tokutei), ['見本 花子様']);
@@ -242,6 +252,36 @@ await page.getByRole('checkbox', {name: '見本二様邸を施工済にする'})
 const two = yenOf(/税込 ([\d,]+)円/.exec(await jutaku.locator('li', {hasText: '見本二様邸'}).innerText())[1]);
 assert.match(await flat(jDone), new RegExp(['施工済', '1件', `${two.toLocaleString('en-US')}円`, '未施工', '1件', `${(inc[0] - two).toLocaleString('en-US')}円`].join(' ')));
 assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole('checkbox', {name: /施工済/}).count(), 0); // 見積もり待ちにはない
+// 仕入金額（住宅改修だけ・任意）：入れたときだけ、横に利益率（ユーザーの指示「住宅改修のみ、仕入金額を入力する欄をつくる（任意で）
+// 仕入れ金額を入力したときのみ、仕入金額の横に利益率が表示されるようにする」2026-12-09）
+{
+  const li2 = jutaku.locator('li', {hasText: '見本二様邸'});
+  const cost = page.getByRole('textbox', {name: '見本二様邸の仕入金額'});
+  assert.equal(await cost.inputValue(), '');
+  assert.equal(await page.getByLabel('見本二様邸の利益率').count(), 0); // 入れるまで利益率は出さない
+  assert.equal(await jutaku.getByRole('textbox', {name: '見本四様邸の仕入金額'}).count(), 0); // 見積もり待ちにはない
+  assert.equal(await tokutei.getByRole('textbox', {name: /仕入金額/}).count(), 0); // 特定福祉用具にはない
+  const ex = yenOf(/税抜 ([\d,]+)円/.exec(await li2.innerText())[1]);
+  const half = Math.round(ex / 2);
+  await cost.fill(String(half));
+  await cost.press('Enter');
+  assert.equal((await page.getByLabel('見本二様邸の利益率').innerText()).replace(/\s+/g, ''), `利益率${(Math.round(((ex - half) / ex) * 1000) / 10).toFixed(1)}%`);
+  for (let i = 0; i < 30 && (await cost.inputValue()) !== half.toLocaleString('en-US'); i++) await page.waitForTimeout(50);
+  assert.equal(await cost.inputValue(), half.toLocaleString('en-US')); // 入れたあとは3けたごとのカンマ
+  // 1366px でも、利益率の出ている行のボタンが次の行に落ちない
+  assert.ok((await li2.evaluate((e) => e.getBoundingClientRect().height)) < 60, '利益率のある行が折り返している');
+  await page.screenshot({path: path.join(outDir, 'sales-07-cost.png')});
+  await page.waitForTimeout(800);
+  await page.reload();
+  await (await navItem(page, '📈 売上見込みを確認する')).click();
+  await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).waitFor();
+  assert.equal(await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).inputValue(), half.toLocaleString('en-US')); // 読み直しても残る
+  // 空にすると利益率も消える
+  await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).fill('');
+  await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).press('Enter');
+  await page.getByLabel('見本二様邸の利益率').waitFor({state: 'detached'});
+  log('住宅改修の仕入金額（任意）→ 利益率・読み直しても残る・空にすると消える OK');
+}
 await page.getByRole('checkbox', {name: '見本 花子様を納品済にする'}).uncheck();
 assert.match(await flat(tDone), /納品済 0件 0円 未納品 1件/);
 await page.getByRole('checkbox', {name: '見本 花子様を納品済にする'}).check();

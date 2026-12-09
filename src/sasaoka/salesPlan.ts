@@ -25,6 +25,7 @@ export type PlanRow = {
   status: string; // 特定福祉用具の状態（見積・申請・承認・納品・集金）。住宅改修は空
   staff: string;
   jobId: string; // 開く様邸（住宅改修はその様邸、特定福祉用具は住宅改修の様邸から作った案件ならその様邸。なければ空）
+  cost?: number; // 仕入金額（税抜。住宅改修だけ・任意。様邸の salesCost）
   done?: true; // 施工済（住宅改修：様邸の sekoDone）・納品済（特定福祉用具：手で変えていなければ、状態が納品・集金）。売上見込みのチェック
   both?: true; // 同じ月に、同じ人の もう一方（住宅改修の行なら特定福祉用具、特定福祉用具の行なら住宅改修）もある（monthPlan が付ける）
   waiting?: true; // 見積もり待ち（住宅改修：申請書・平面図は入れてあるが、見積もりがまだ。金額は 0 で、合計・件数に入れない）
@@ -184,7 +185,7 @@ export function planRows(jobs: Job[], s: EstimateSettings & Pick<Settings, 'toku
   const jutaku = jobs.flatMap((j): PlanRow[] => {
     const t = jutakuSales(j, s);
     const row = {kind: 'jutaku' as const, id: j.id, name: jobName(j), month: jutakuSalesMonth(j), status: '', staff: j.staff, jobId: j.id};
-    if (t) return [{...row, ...t, ...(j.sekoDone ? {done: true as const} : {})}];
+    if (t) return [{...row, ...t, ...(j.sekoDone ? {done: true as const} : {}), ...(j.salesCost ? {cost: j.salesCost} : {})}];
     return isWaitingEstimate(j, tokutei) ? [{...row, amount: 0, tax: 0, total: 0, status: '見積もり待ち', waiting: true}] : [];
   });
   const ids = new Set(jobs.map((j) => j.id));
@@ -280,4 +281,13 @@ export function writeJutakuSalesSummary(jobs: Job[], s: EstimateSettings & Pick<
   } catch {
     /* 容量がいっぱい・使えないとき */
   }
+}
+
+/**
+ * 利益率（％・小数1けた）：（税抜の売上 − 仕入金額）÷ 税抜の売上。仕入金額を入れた住宅改修の行だけ（ユーザーの指示「仕入れ金額を入力したときのみ、
+ * 仕入金額の横に利益率が表示されるようにする」2026-12-09）。仕入金額がない・売上が 0 なら null
+ */
+export function profitRate(amount: number, cost: number | undefined): number | null {
+  if (!cost || cost <= 0 || amount <= 0) return null;
+  return Math.round(((amount - cost) / amount) * 1000) / 10;
 }

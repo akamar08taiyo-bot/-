@@ -532,6 +532,7 @@ export function cleanJobs(raw: unknown): Job[] {
       // 売上見込みの月＝売上月（2026-10-25）。請求する月と同じなら持たない（請求する月と一緒に変わるように。前の版は一覧の ◀ ▶ で同じ月も持った。2026-10-26）
       ...(/^\d{4}-\d{2}$/.test(str(j.salesMonth)) && str(j.salesMonth) !== str(j.month) ? {salesMonth: str(j.salesMonth)} : {}),
       ...(j.sekoDone === true ? {sekoDone: true as const} : {}), // 施工済（売上見込みのチェック。2026-12-09）
+      ...(typeof j.salesCost === 'number' && Number.isFinite(j.salesCost) && j.salesCost > 0 ? {salesCost: Math.round(j.salesCost)} : {}), // 仕入金額（売上見込み。2026-12-09）
       ...(isObj(j.uriage) ? {uriage: cleanUriage(j.uriage)} : {}), // 売上伝票の顧客区分・請求区分（2026-10-27）
       ...(j.showSelfPay === false ? {showSelfPay: false} : {}), // 見積書に介護保険の内訳を書かない（2026-10-28。careLines.ts。書くときは持たない）
       ...(j.shinseiLink === false ? {shinseiLink: false} : {}), // 申請書から見積書へ連動しない（2026-11-11。連動するときは持たない）

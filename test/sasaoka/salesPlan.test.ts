@@ -175,3 +175,13 @@ test('販売見積書の売上月（ユーザーの指示「特定福祉用具�
   const a = job('A', [mat(30000)]);
   assert.equal(planRows([a], set, tokutei).find((r) => r.kind === 'jutaku')?.month, '2026-10');
 });
+
+test('利益率：仕入金額を入れたときだけ（税抜の売上から）', async () => {
+  const {profitRate} = await import('../../src/sasaoka/salesPlan.ts');
+  assert.equal(profitRate(1000, undefined), null);
+  assert.equal(profitRate(1000, 0), null);
+  assert.equal(profitRate(0, 500), null);
+  assert.equal(profitRate(1000, 700), 30);
+  assert.equal(profitRate(3000, 2000), 33.3);
+  assert.equal(profitRate(1000, 1200), -20);
+});
