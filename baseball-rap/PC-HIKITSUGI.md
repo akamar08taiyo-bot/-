@@ -46,6 +46,15 @@
 - 文字化けや `UnicodeEncodeError` が出たら、`$env:PYTHONUTF8=1`(PowerShell)を付けて動かし、どの道具で出たかを `lessons.md` に書く。
 - 古い道具 `render_video.py`・`render_spirits.py` は Windows では動かないおそれがある(使わない)。動画は `render_shorts.py`。
 
+## 動画を書き出す段階になったら(PCに足りない物)
+
+- このPCには ffmpeg・ffprobe と表示用の書体(5個)が無い(12-09 の確認)。**入れる前に、依頼者に聞く。**
+  - ffmpeg の入れ方の例: `winget install --id Gyan.FFmpeg -e`(無料。入れたあと、ターミナルを開き直すと使える)。
+  - 書体: `fetch_fonts.py` が無料の書体5個を `assets/fonts/` に取ってくる(OSには入れない)。足りない字は、OSの游ゴシック/メイリオを道具が探す。
+- 曲は `baseball-rap/out/005/005_takeD.mp3` に置く(依頼者が持っている。Suno から取り直さない)。
+- 作業フォルダは OneDrive の同期の中。動画(1本 数十〜100MB)も同期されるので、出力先は依頼者と決める。
+- PCに入れたくない場合は、絵(切り抜き)をクラウドへ運んで、クラウドで書き出す道もある(運び方は依頼者が決める。リポジトリは公開設定)。
+
 ## まだ確かめていないこと(PC側で初めて分かる)
 
 - Windows で `check_env.py`・`fetch_fonts.py`・書体の自動検出(游ゴシック/メイリオ)が動くか。文字コードの対策(表示を UTF-8 にそろえる `utf8io.py` など)は、クラウドの厳しい条件の試験だけで、実機では未実行。
