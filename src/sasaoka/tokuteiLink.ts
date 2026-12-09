@@ -186,10 +186,18 @@ export function flushTokutei(): Promise<void> {
  * お客様の情報を特定福祉用具に渡す（localStorage に書く。書けなければ false＝特定福祉用具は一覧から）。
  * 取り込んだ特定福祉用具の申請書の福祉用具（job.tokuteiImport）も items で渡す。特定福祉用具は、案件に福祉用具がまだなく、同じ itemsKey をまだ入れていなければ入れる
  */
+// 様邸ごとの「この様邸の案件にする、特定福祉用具の案件の id」（売上見込みの特定福祉用具の行から開いたとき。特定福祉用具の src/tokutei/jutaku.ts の adopt）。
+// 特定福祉用具のアプリでじかに作った案件を、様邸のタブの画面で開く（ユーザーの指示「特定福祉用具のこちらから開いた場合も、住宅改修と同様のタブを表示する」
+// 「同じお客様名の様邸があればその様邸につないで開く。なければ、その名前で新しい様邸を作ってつなぐ」2026-12-09）。この画面を開いているあいだだけ覚える
+const adopts = new Map<string, string>();
+export function adoptTokutei(jobId: string, saleId: string) {
+  adopts.set(jobId, saleId);
+}
+
 export function writeTokutei(job: Job): boolean {
   try {
     const imp = job.tokuteiImport;
-    localStorage.setItem(TOKUTEI_KEY, JSON.stringify({job: job.id, fields: tokuteiFields(job), ...(imp?.items.length ? {items: imp.items, itemsKey: imp.key} : {})}));
+    localStorage.setItem(TOKUTEI_KEY, JSON.stringify({job: job.id, fields: tokuteiFields(job), ...(imp?.items.length ? {items: imp.items, itemsKey: imp.key} : {}), ...(adopts.has(job.id) ? {adopt: adopts.get(job.id)} : {})}));
     return true;
   } catch {
     return false;

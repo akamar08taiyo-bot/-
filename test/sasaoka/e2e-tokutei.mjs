@@ -266,13 +266,12 @@ if (withTokutei) {
   // ---------------- 白紙に戻す（ユーザーの指示「白紙に戻すボタンをつくる」2026-12-04）：商品・理由は消え、お客様の情報は残る。「その他 ▼」の削除のすぐ上
   {
     const blankBtn = page.getByRole('button', {name: '白紙に戻す', exact: true});
-    const delBtn = page.getByRole('button', {name: '削除', exact: true});
     await field('お客様名').waitFor();
     assert.equal(await tk.getByLabel('商品名').first().inputValue(), '見本の多点杖');
-    // 「その他 ▼」の中、削除のすぐ上
-    await page.getByRole('button', {name: /^その他/}).click();
-    const [bb, db] = [await blankBtn.boundingBox(), await delBtn.boundingBox()];
-    assert.ok(bb && db && Math.abs(bb.x - db.x) < 2 && bb.y < db.y && db.y - (bb.y + bb.height) < 12, `削除のすぐ上 ${JSON.stringify([bb, db])}`);
+    // いつも出ている（「その他 ▼」と削除は 2026-12-09 になくした。ユーザーの指示「赤枠で囲んでいる部分を常時表示する」「その他をなくす。削除もなくす」）
+    assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0);
+    assert.equal(await page.getByRole('main').getByRole('button', {name: '削除', exact: true}).count(), 0);
+    assert.deepEqual(await page.getByRole('group', {name: 'そのほかの操作'}).locator('button, a').allInnerTexts(), ['🖨 カタログを印刷', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す']);
     await page.screenshot({path: path.join(outDir, 'tokutei-5-blank-menu.png')});
     await blankBtn.click(); // 確かめの窓は accept
     await page.waitForFunction(() => !document.querySelector('iframe')?.contentDocument?.querySelector('[aria-label="申請書のプレビュー"]')?.textContent?.includes('見本の多点杖'));

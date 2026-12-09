@@ -627,6 +627,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                     setJobView('estimate');
                   }}
                   docs={docs}
+                  onOpenOrder={() => setJobView('order')}
                   // （株）イヤーズ デモアプリは理由書のタブがないので、理由書だけの欄へは飛ばない（2026-11-12）
                   onRiyu={
                     DEMO

@@ -34,9 +34,10 @@ const area = page.getByRole('button', {name: '🪪 介護保険証から自動�
 assert.match(await area.innerText(), /^\s*🪪 介護保険証から自動入力\s*ここにドロップ・Ctrl\+V\s*$/);
 assert.equal(await area.evaluate((el) => getComputedStyle(el).borderStyle), 'dashed');
 // 2026-11-03 から、様邸のタブは上の帯（App.tsx の JobTabs）。枠は様邸の画面の上の段（保存・印刷・その他 ▼ の段）の右の端（JobHeader.tsx の extra）
-const more = page.getByRole('button', {name: /^その他 [▼▲]$/});
+const more = page.getByRole('group', {name: '保存・印刷'}).getByRole('button', {name: /を印刷$/}); // 「その他 ▼」は 2026-12-09 になくした
 const [t, b] = [await more.boundingBox(), await area.boundingBox()];
-assert.ok(b.x >= t.x + t.width && Math.abs(b.y + b.height / 2 - (t.y + t.height / 2)) < 8 && b.x + b.width > 1366 - 60, `上の段の右の端 ${JSON.stringify({t, b})}`);
+// 2026-12-09 から、メールで送付などのボタンをいつも出すので、1366px では枠が上の段の2行目（右の端）に回る
+assert.ok(b.y + b.height / 2 - (t.y + t.height / 2) < 62 && b.x + b.width > 1366 - 60, `上の段の右の端 ${JSON.stringify({t, b})}`);
 await page.screenshot({path: path.join(outDir, 'area-idle.png'), clip: {x: 0, y: 0, width: 1366, height: 260}});
 // ファイルを画面に持ってくると、落とせる所が薄い緑（重ねた所は「ここに離す」）
 const dragOver = (selector) =>

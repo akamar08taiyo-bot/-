@@ -38,15 +38,16 @@ await page.keyboard.type('見本 六郎');
 await page.keyboard.press('Enter');
 await page.waitForTimeout(800);
 
+// 2026-12-09 から、住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書のタブは「その他 ▼」と削除をなくし、ボタンをいつも出す（always）
+// （ユーザーの指示「赤枠で囲んでいる部分を常時表示するようにする」「その他をなくす。削除もなくす」「住宅改修申請書と、工事見積書の場合は、赤枠の部分を常時表示する。その他はなくす」）。
+// 理由書のタブは「その他 ▼」（メールで送付・削除）のまま
+const TOKU = ['🖨 カタログを印刷', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す'];
 const TABS = [
-  {tab: '📝 住宅改修申請書', book: '申請書', more: ['✉ メールで送付']},
-  {tab: '📋 工事見積書', book: '見積書', more: ['✉ メールで送付', '💾 保存', '🧾 売上伝票を作成', '🛒 発注書を作成', '複製']},
-  // 並び：Excelで保存・〇〇を印刷・カタログを印刷・メールで送付・販売受注簿を作成・売上伝票を作成、最後に削除（ユーザーの指示 2026-11-02）
-  // 🛁・🏷（特定福祉用具のアプリ）は、削除の前に「白紙に戻す」（特定福祉用具のアプリで 2026-12-04 に足した。お客様の情報は残し、書いたものだけ消す）
-  // 特定福祉用具申請書のタブも販売見積書と同じ「その他」（ユーザーの指示「特定福祉用具申請書のときも、販売見積書と同様に、その他の項目を…」2026-11-06）
-  {tab: '🛁 特定福祉用具申請書', book: '申請書', more: ['🖨 カタログを印刷', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す'], tokutei: true},
-  {tab: '🏷 販売見積書', book: '見積書', more: ['🖨 カタログを印刷', '✉ メールで送付', '📤 販売受注簿を作成', '🧾 売上伝票を作成', '白紙に戻す'], tokutei: true},
-  {tab: '📄 理由書', book: '理由書', more: ['✉ メールで送付']},
+  {tab: '📝 住宅改修申請書', book: '申請書', always: ['✉ メールで送付', '🛒 発注書を作成']},
+  {tab: '📋 工事見積書', book: '見積書', always: ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']},
+  {tab: '🛁 特定福祉用具申請書', book: '申請書', always: TOKU, tokutei: true},
+  {tab: '🏷 販売見積書', book: '見積書', always: TOKU, tokutei: true},
+  {tab: '📄 理由書', book: '理由書', more: ['✉ メールで送付', '削除']},
 ];
 const row1 = page.getByRole('group', {name: '保存・印刷'});
 const menu = page.getByRole('menu', {name: 'その他'});
@@ -81,10 +82,15 @@ for (const width of [1366, 1600, 390]) {
   const seen = [];
   for (const t of TABS) {
     const m = await open(t);
-    // 上の段は Excelで保存・〇〇を印刷・その他 ▼ の1段（ユーザーの指示「ここの部分がごちゃごちゃしているので、プルダウンにする」2026-11-03）
-    assert.deepEqual(m.b1.map((b) => b.text), ['📗 Excelで保存', `🖨 ${t.book}を印刷`, 'その他 ▼'], `${width} ${t.tab}`);
-    // 「その他 ▼」の中：タブごとの機能、最後に削除（ユーザーの指示「…メールで送付、それから、販売受注簿を作成、売上伝票…を作成、それから最後に、削除」2026-11-02）
-    assert.deepEqual(await moreItems(page), [...t.more, '削除'], `${width} ${t.tab}`);
+    // 上の段は Excelで保存・〇〇を印刷（理由書だけ その他 ▼ も）。そのほかのボタンはいつも出ている
+    assert.deepEqual(m.b1.map((b) => b.text), ['📗 Excelで保存', `🖨 ${t.book}を印刷`, ...(t.more ? ['その他 ▼'] : [])], `${width} ${t.tab}`);
+    if (t.more) assert.deepEqual(await moreItems(page), t.more, `${width} ${t.tab}`);
+    else {
+      assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0, `${width} ${t.tab}`);
+      const shown = await page.getByRole('group', {name: 'そのほかの操作'}).locator('button, a').filter({visible: true}).allInnerTexts();
+      // 住宅改修申請書は、共通情報の登録・変更のボタンが出ることがある
+      assert.deepEqual(shown.map((x) => x.trim()).filter((x) => !x.startsWith('共通情報')), t.always, `${width} ${t.tab}`);
+    }
     assert.equal(m.scroll <= 0, true, `${width} ${t.tab} 横にはみ出す`);
     // 様邸のタブは画面の上の帯（ユーザーの指示「メインタブが二つある為、わかりづらい」2026-11-03）
     assert.ok(m.tabs.w > 0 && m.tabs.y < m.name.y, `${width} ${t.tab} タブが上の帯にない ${JSON.stringify(m.tabs)}`);
@@ -104,7 +110,9 @@ for (const width of [1366, 1600, 390]) {
   // どのタブでも、上の段のボタンは同じ位置・同じ大きさ・同じ色・同じ字の大きさ（印刷の書類の名前はどれも3字）
   const [first] = seen;
   for (const {t, m} of seen.slice(1)) {
-    for (let i = 0; i < first.m.b1.length; i++) {
+    // スマホでは、理由書のタブ（その他 ▼ があるので3列）だけボタンの幅がちがう
+    if (width === 390 && t.more) continue;
+    for (let i = 0; i < 2; i++) {
       const a = first.m.b1[i];
       const b = m.b1[i];
       for (const k of ['x', 'y', 'w', 'h']) assert.ok(Math.abs(a[k] - b[k]) <= 1, `${width} ${t.tab} ${b.text} の ${k}：${a[k]} → ${b[k]}`);
@@ -113,7 +121,7 @@ for (const width of [1366, 1600, 390]) {
     }
   }
   // 色：Excel は薄い緑・印刷は薄い水色・その他は白（ui.tsx の softGreen・softSky・white。Tailwind の色は oklab で返るので class で見る）
-  for (const {t, m} of seen) assert.deepEqual(m.b1.map((b) => b.cls.match(/\bbg-(emerald-50|sky-50|white)\b/)?.[1]), ['emerald-50', 'sky-50', 'white'], t.tab);
+  for (const {t, m} of seen) assert.deepEqual(m.b1.slice(0, 2).map((b) => b.cls.match(/\bbg-(emerald-50|sky-50|white)\b/)?.[1]), ['emerald-50', 'sky-50'], t.tab);
   log(`${width}px：5つのタブとも Excelで保存・〇〇を印刷・その他 ▼（中はタブごとの機能、最後に削除）。同じ位置・大きさ・色 OK`);
 }
 await page.setViewportSize({width: 1366, height: 900});

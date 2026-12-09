@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {DEMO} from '../demo/flag.ts';
 import type {ReactNode} from 'react';
 import {hasEstimateRows, jobName, startEstimate} from '../calc.ts';
-import {JobHeader, JobTitle, RemoveJobButton} from './JobHeader.tsx';
+import {JobHeader, JobTitle} from './JobHeader.tsx';
 import {EstimateSheet} from '../components/EstimateSheet.tsx';
 import {missingShikiri, ShikiriPriceDialog} from '../components/JobTools.tsx';
 import {KitPicker} from '../components/Kits.tsx';
@@ -25,8 +25,6 @@ import type {AppData, Insurer, Job, Kit, Material, NameSuffix, Place, ShinseiInf
 import type {Update} from '../useStore.ts';
 import {rememberStaff} from '../lastStaff.ts';
 import {staffFull, thisMonth, todayIso, yen} from '../util.ts';
-import {duplicateEstimate} from './EstimateList.tsx';
-import {UriageDialog} from './UriageDialog.tsx';
 import {compactName, readDoc, readEstimateToImport, replaceEstimate} from '../importDocs.ts';
 import type {ReadDoc} from '../importDocs.ts';
 import type {JobDocs} from '../components/DocsDialog.tsx';
@@ -68,7 +66,6 @@ export function EstimateEditor({
   const insurer = jobInsurer(job);
   const [picker, setPicker] = useState<Picker | null>(null);
   const [fixPrices, setFixPrices] = useState(false);
-  const [uriageOpen, setUriageOpen] = useState(false);
 
   const setJob = (fn: (j: Job) => Job) => update('jobs', (list) => list.map((j) => (j.id === job.id ? startEstimate(j, {...fn(j), updatedAt: Date.now()}) : j)));
   // 「見積もりを取り込む」はどの営業所にも出す。大分市（大分営業所）は下請け見積書、ほかは工事費見積書兼工事費内訳書を読む
@@ -194,7 +191,6 @@ export function EstimateEditor({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   // 白紙に戻すは外した（ユーザーの指示「削除（白紙に戻すは不要）」2026-10-28）
-  const duplicate = () => onOpen(duplicateEstimate(job, update, toast).id);
 
   const toggleFavorite = (id: string) => update('materials', (list) => list.map((m) => (m.id === id ? {...m, favorite: !m.favorite} : m)));
   const addToMaster = (m: Material) => update('materials', (list) => [...list, m]);
@@ -390,44 +386,25 @@ export function EstimateEditor({
             </Btn>
           </>
         }
-        remove={(className) => <RemoveJobButton job={job} settings={s} update={update} onBack={onBack} className={className} />}
-        // 白紙に戻す（ユーザーの指示「白紙の戻すボタンを設置」2026-12-07。その他 ▼ のすぐ右）：見積書の明細・諸経費を消す。お客様の情報と申請書の箇所・写真は残す（sheetEdit.ts の blankEstimate）
+        // 「その他 ▼」はなくし、メールで送付・発注書を作成をいつも出す（ユーザーの指示「住宅改修申請書と、工事見積書の場合は、赤枠の部分（メールで送付・発注書を作成）を
+        // 常時表示する。その他はなくす」2026-12-09）。その他の中にあった 保存・売上伝票を作成・請求書を見る・複製・削除 はこのタブからなくした
+        // （保存は自動と Ctrl+S、複製・削除は一覧と売上見込み、請求書は工務店の請求書の一覧から）。
+        // 白紙に戻す（ユーザーの指示「白紙の戻すボタンを設置」2026-12-07）：見積書の明細・諸経費を消す。お客様の情報と申請書の箇所・写真は残す（sheetEdit.ts の blankEstimate）
         after={
-          <Btn
-            color="white"
-            onClick={() => {
-              if (!confirm('見積書の明細と諸経費をすべて消して、白紙に戻します。お客様の情報と申請書の箇所・写真は残ります。よろしいですか？')) return;
-              setJob((j) => blankEstimate(j));
-              toast('見積書を白紙に戻しました');
-            }}
-          >
-            白紙に戻す
-          </Btn>
-        }
-        secondary={
           <>
             {docs?.mail}
-            <Btn color="softBlue" onClick={save}>
-              💾 保存
-            </Btn>
-            {/* 売上伝票発行依頼書（足りない所は窓で入れてから開く。UriageDialog.tsx）。名前は「売上伝票を作成」（2026-10-27 に「売上伝票依頼書」にしたが、
-                販売見積書のタブでユーザーの指示「売上伝票…ではなく売上伝票を作成」2026-11-02。同じ働きなので工事見積書も同じ名前） */}
-            {!DEMO && (
-              <Btn color="white" onClick={() => setUriageOpen(true)}>
-                🧾 売上伝票を作成
-              </Btn>
-            )}
             <Btn color="white" onClick={onOpenOrder} disabled={!estimated} title={estimated ? undefined : '見積書に部材を入れると作れます'}>
               🛒 発注書を作成
             </Btn>
-            {/* 工務店の請求書（仕切り計算表）を見る（工務店の請求書に入れている見積書だけ。前は請求する月の横。ユーザーの指示「請求書を見るの機能はプルダウンに含める」2026-11-03） */}
-            {job.shikiri && !DEMO && (
-              <Btn color="white" onClick={() => onOpenInvoice(job.id)}>
-                🧾 請求書を見る
-              </Btn>
-            )}
-            <Btn color="white" onClick={duplicate}>
-              複製
+            <Btn
+              color="white"
+              onClick={() => {
+                if (!confirm('見積書の明細と諸経費をすべて消して、白紙に戻します。お客様の情報と申請書の箇所・写真は残ります。よろしいですか？')) return;
+                setJob((j) => blankEstimate(j));
+                toast('見積書を白紙に戻しました');
+              }}
+            >
+              白紙に戻す
             </Btn>
           </>
         }
@@ -501,7 +478,6 @@ export function EstimateEditor({
       />
 
       {fixPrices && <ShikiriPriceDialog job={job} materials={data.materials} setJob={setJob} update={update} onClose={() => setFixPrices(false)} />}
-      {uriageOpen && <UriageDialog job={job} s={s} setJob={setJob} onClose={() => setUriageOpen(false)} />}
       {picker && pickPlace && picker.kind === 'material' && (
         <MaterialPicker
           place={pickPlace}

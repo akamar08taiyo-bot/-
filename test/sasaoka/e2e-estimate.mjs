@@ -217,7 +217,7 @@ await page.screenshot({path: path.join(outDir, '50-estimate-app.png'), fullPage:
 
 // ---------------- 保存：ボタンと Ctrl+S（見積書の欄に打ち込んでいる途中の値も入れて保存）。読み直しても同じ
 const savedToasts = () => page.locator('[aria-live] > div', {hasText: /^保存しました$/}).count();
-await (await openMore(page)).getByRole('button', {name: '💾 保存'}).click();
+await page.keyboard.press('Control+s'); // 💾 保存のボタンは「その他 ▼」ごと 2026-12-09 になくした
 await page.locator('[aria-live] > div', {hasText: /^保存しました$/}).first().waitFor();
 await cell('job:insuredNo').click();
 await page.keyboard.type('1111111111'); // Enter を押さずに Ctrl+S
@@ -373,17 +373,17 @@ log('一覧からExcelで保存（広域連合用）OK');
 
 // ---------------- 複製（今月分の請求書に入れて作る）→ 削除（ゴミ箱に移る。完全に消すのはゴミ箱のタブから＝e2e-trash.mjs）
 // 複製は一度「不要」で外したが、ユーザーの指示「複製するボタン削除してもらいましたが、やはり残してください」（2026-10-26）で戻した（見積書の上の段・一覧の行とも）
-await page.getByRole('cell', {name: /（サンプル）山田様邸/}).click();
-await (await openMore(page)).getByRole('button', {name: '複製', exact: true}).click();
+// 様邸の画面の「その他 ▼」（複製・削除）は 2026-12-09 になくしたので、一覧の行の 複製・削除 から
+await sampleRow.getByRole('button', {name: '複製', exact: true}).click();
+if (!(await page.getByRole('heading', {level: 1}).count())) await page.getByRole('cell', {name: /（コピー）/}).click();
 await page.getByRole('heading', {level: 1, name: '（サンプル）山田（コピー）様邸'}).waitFor();
+if ((await page.getByRole('tab', {name: /工事見積書/}).getAttribute('aria-selected')) !== 'true') await page.getByRole('tab', {name: /工事見積書/}).click();
 assert.equal(await page.getByLabel(/工務店の請求書に入れる/).isChecked(), true);
 await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
 const copyRow = page.getByRole('row', {name: /（コピー）/});
 assert.ok((await copyRow.innerText()).includes(thisMonthLabel)); // 今月の一覧に出る（工務店の請求書に入れるかは、上で見積書の画面で確かめた）
 assert.ok((await sampleRow.innerText()).includes(thisMonthLabel));
-assert.equal(await copyRow.getByRole('button', {name: '複製', exact: true}).count(), 1); // 一覧の行にも
-await page.getByRole('cell', {name: /（コピー）/}).click();
-await (await openMore(page)).getByRole('button', {name: '削除', exact: true}).click();
+await copyRow.getByRole('button', {name: '削除', exact: true}).click();
 await page.getByRole('row', {name: /（コピー）/}).waitFor({state: 'detached'});
 assert.equal(await page.locator('tbody tr').count(), 1);
 assert.equal((await (await navItem(page, /ゴミ箱/)).innerText()).replace(/\s+/g, ' ').trim(), '🗑 ゴミ箱 1');

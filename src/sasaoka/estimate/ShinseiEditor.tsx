@@ -9,7 +9,7 @@
 
 import {Fragment, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import type {KeyboardEvent, ReactNode, RefObject} from 'react';
-import {isBlankRow, jobName} from '../calc.ts';
+import {hasEstimateRows, isBlankRow, jobName} from '../calc.ts';
 import {Btn, KanaInput, TextInput, useToast} from '../components/ui.tsx';
 import {canImportOitaEstimate, circled, eraOf, INSURER_IDS, INSURER_INFO, insurerForAddress, jobInsurer, KINDS, MARK_INFO, NO_SHINSEI, offEstimate, photoNumbers, renumberPlace} from '../estimateForms.ts';
 import {placeFromDims, plateFromText, withBrackets} from '../cutLink.ts';
@@ -45,7 +45,7 @@ import type {PreviewPhotos, PreviewPlan} from './ShinseiPreview.tsx';
 import {ShinseiPrint} from './ShinseiPrint.tsx';
 import {estimateDateOf} from '../print/docMeta.ts';
 import {CardFill} from '../components/CardReader.tsx';
-import {JobHeader, JobTitle, RemoveJobButton} from './JobHeader.tsx';
+import {JobHeader, JobTitle} from './JobHeader.tsx';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 import {telWithHyphens} from '../tel.ts';
 import {DEMO} from '../demo/flag.ts';
@@ -137,6 +137,7 @@ export function ShinseiEditor({
   update,
   onBack,
   docs,
+  onOpenOrder,
   onRiyu,
 }: {
   job: Job;
@@ -144,6 +145,7 @@ export function ShinseiEditor({
   update: Update;
   onBack: () => void;
   docs?: JobDocs | null; // 「📗 Excelで保存」「✉ メールで送付」（どのタブも同じ。App.tsx の DocsDialog.tsx）
+  onOpenOrder?: () => void; // この様邸の部材の発注書を開く（工事見積書のタブと同じ）
   // 理由書だけの項目（大分市の理由書（表）の現地確認日・身体状況など）をプレビューで押したとき：理由書のタブのその項目へ（App.tsx）
   onRiyu?: (field: Field) => void;
 }) {
@@ -601,10 +603,16 @@ export function ShinseiEditor({
             </Btn>
           </>
         }
-        remove={(className) => <RemoveJobButton job={job} settings={s} update={update} onBack={onBack} className={className} />}
-        secondary={
+        // 「その他 ▼」と削除はなくし、メールで送付・発注書を作成をいつも出す（ユーザーの指示「住宅改修申請書と、工事見積書の場合は、赤枠の部分を常時表示する。
+        // その他はなくす」2026-12-09。発注書を作成は工事見積書のタブと同じ：見積書に部材を入れてから）
+        after={
           <>
             {docs?.mail}
+            {onOpenOrder && (
+              <Btn color="white" onClick={onOpenOrder} disabled={!hasEstimateRows(job)} title={hasEstimateRows(job) ? undefined : '見積書に部材を入れると作れます'}>
+                🛒 発注書を作成
+              </Btn>
+            )}
             {setupUsed && <Btn color="white" onClick={() => setEditingSetup(true)}>{setupNeeded ? '共通情報を初回登録' : '共通情報を変更'}</Btn>}
           </>
         }

@@ -79,7 +79,7 @@ log('お客様名を見積書の欄に打ち込むOK');
 // ---------------- いちばん下の行：改修内容 → 改修場所 → 内容（候補から） → 数量（60cm）
 // 行を入れるまでは笹岡工務店の請求書・発注書は出さない（申請書だけの様邸＝ほかの工務店の工事を入れないため）。行を入れると入る
 assert.equal(await page.getByLabel('工務店の請求書に入れる').count(), 0);
-assert.equal(await page.getByRole('menu', {name: 'その他', includeHidden: true}).getByRole('button', {name: '🛒 発注書を作成', includeHidden: true}).isDisabled(), true); // 上の段の「その他 ▼」の中
+assert.equal(await page.getByRole('group', {name: 'そのほかの操作'}).getByRole('button', {name: '🛒 発注書を作成'}).isDisabled(), true); // 上の段の「その他 ▼」の中
 await cell('new:work').click();
 await page.keyboard.type('1');
 await page.keyboard.press('Tab');
@@ -101,7 +101,7 @@ let rail = await tds('木の手すり 35φ 4m');
 assert.deepEqual(rail.slice(0, 7), ['手すりの取り付け', '①浴室', 'サンプル S-TS35 木の手すり 35φ 4m', '0.15', '本', '16,000', '2,400'], rail.join('|'));
 assert.ok(rail[12].includes('定価20,000円（4m）×0.8') && rail[12].includes('600mm÷4000mm＝0.15'), rail[12]);
 assert.equal(await page.getByLabel('工務店の請求書に入れる').isChecked(), true); // 行を入れたので請求書に入る
-assert.equal(await page.getByRole('menu', {name: 'その他', includeHidden: true}).getByRole('button', {name: '🛒 発注書を作成', includeHidden: true}).isDisabled(), false); // 発注書も作れる
+assert.equal(await page.getByRole('group', {name: 'そのほかの操作'}).getByRole('button', {name: '🛒 発注書を作成'}).isDisabled(), false); // 発注書も作れる
 log('改修内容・改修場所・内容（候補から）・数量 60cm＝0.15本・行を入れると請求書に入るOK');
 
 // 1行目を入れた直後も、Ctrl+Z 1回で1つ前に戻る（前は見積もり作成日の付いた見積書を外の変更とみて、2回押さないと戻らなかった）
@@ -619,7 +619,9 @@ log('同上施工費を選んで挿入すると部材と同上施工費の間OK'
 
 // ---------------- 「請求書を確認する」で開くと、同じ入力から仕切り計算表ができている（同じデータ）
 await page.waitForTimeout(600); // 自動保存を待つ
-await (await openMore(page)).getByRole('button', {name: '🧾 請求書を見る'}).click(); // 上の段の「その他 ▼」の中（2026-11-03）
+// 「🧾 請求書を見る」は「その他 ▼」ごと 2026-12-09 になくした。工務店の請求書の一覧から開く
+await (await navItem(page, '🧾 工務店請求書を確認する')).click();
+await page.getByRole('cell', {name: '見本 太郎様邸', exact: true}).click();
 await page.waitForURL(/#tab=invoice&job=/);
 await page.getByRole('heading', {level: 1, name: '見本 太郎様邸'}).waitFor();
 const shikiri = await page.locator('aside table').innerText();
@@ -709,10 +711,12 @@ log('箇所の2行目からの改修場所に打つと、その行から別の�
 // ---------------- 上の段：Excelで保存・見積書を印刷・その他 ▼（メールで送付・保存・売上伝票を作成・発注書・複製、最後に削除）。白紙に戻すはない
 // （ユーザーの指示「ここの部分がごちゃごちゃしているので、プルダウンにする」2026-11-03。前は2段目に並べていた）
 const row1 = (await page.getByRole('group', {name: '保存・印刷'}).getByRole('button', {includeHidden: false}).allInnerTexts()).map((t) => t.trim());
-assert.deepEqual(row1, ['📗 Excelで保存', '🖨 見積書を印刷', 'その他 ▼']);
+assert.deepEqual(row1, ['📗 Excelで保存', '🖨 見積書を印刷']);
 // 工務店の請求書に入れる様邸は「🧾 請求書を見る」も（ユーザーの指示「請求書を見るの機能はプルダウンに含める」2026-11-03）
-assert.deepEqual(await moreItems(page), ['✉ メールで送付', '💾 保存', '🧾 売上伝票を作成', '🛒 発注書を作成', '🧾 請求書を見る', '複製', '削除']);
-assert.equal(await page.getByRole('button', {name: '📄 白紙に戻す'}).count(), 0);
+// 「その他 ▼」はなくし、メールで送付・発注書を作成（と白紙に戻す）をいつも出す（ユーザーの指示「赤枠の部分を常時表示する。その他はなくす」2026-12-09）
+assert.deepEqual(await moreItems(page), ['✉ メールで送付', '🛒 発注書を作成', '白紙に戻す']);
+assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0);
+for (const gone of ['💾 保存', '🧾 売上伝票を作成', '🧾 請求書を見る', '複製', '削除']) assert.equal(await page.getByRole('main').getByRole('button', {name: gone, exact: true}).filter({visible: true}).count(), 0, gone);
 log('上の段の並び（Excel・印刷・メールで送付など・最後に削除）・白紙に戻すはない OK');
 
 // ---------------- 見積書の左のボタン（Excelで保存・見積書を印刷・マツ六・TOTO・介援隊）は、見えているページの表の横（ユーザーの指示「２ページ目にいっても、

@@ -1522,7 +1522,7 @@ assert.equal(await page.getByRole('heading', {level: 1}).innerText(), '見本 �
 const est = await sheet.locator('.form-page').first().innerText();
 for (const t of ['見本 一郎', '0000366989', '福岡県京都郡苅田町富久町2-2', '①玄関', '②トイレ']) assert.ok(est.includes(t), `見積書に「${t}」がない`);
 const inInvoice = page.getByLabel('工務店の請求書に入れる');
-const orderBtn = page.getByRole('button', {name: '🛒 発注書を作成', includeHidden: true}); // 上の段の「その他 ▼」の中（閉じていて見えない）
+const orderBtn = page.getByRole('button', {name: '🛒 発注書を作成'}); // 上の段の「その他 ▼」の中（閉じていて見えない）
 assert.equal(await inInvoice.count(), 0); // 見積書に行がないうちは出さない（申請書だけの様邸＝ほかの工務店の工事）
 assert.equal(await orderBtn.isDisabled(), true);
 await typeIn('new:text', '取付金具', 'Tab');
@@ -1576,9 +1576,11 @@ log('申請書だけ（みやこ町。見積書なしで Excel・請求書に入
 // ---------------- 上の段のまん中は Excelで保存・申請書を印刷・削除 の並び、その真下に メールで送付（前は まとめて保存。2026-10-30）（ユーザーの指示「基本的な並びは、申請書をEXCELで保存、
 // 申請書（見積書を印刷）、削除（白紙に戻すは不要） それ以外の独自の機能…は行を変えて、真下に統一して設置する」2026-10-28。前は Excel・まとめて保存・印刷の並びで、右に白紙に戻す）
 const centerButtons = await page.getByRole('group', {name: '保存・印刷'}).getByRole('button').filter({visible: true}).allInnerTexts();
-assert.deepEqual(centerButtons.map((t) => t.trim()), ['📗 Excelで保存', '🖨 申請書を印刷', 'その他 ▼']);
+assert.deepEqual(centerButtons.map((t) => t.trim()), ['📗 Excelで保存', '🖨 申請書を印刷']);
 // 「その他 ▼」の中：メールで送付、削除はいちばん最後（ユーザーの指示「…メールで送付…それから最後に、削除」2026-11-02・「プルダウンにする」2026-11-03）
-assert.deepEqual(await moreItems(page), ['✉ メールで送付', '削除']);
+// 2026-12-09 から「その他 ▼」と削除はなく、メールで送付・発注書を作成をいつも出す（ユーザーの指示「赤枠の部分を常時表示する。その他はなくす」）
+assert.deepEqual(await moreItems(page), ['✉ メールで送付', '🛒 発注書を作成']);
+assert.equal(await page.getByRole('button', {name: /^その他 [▼▲]$/}).count(), 0);
 assert.equal(await page.getByRole('button', {name: '📄 白紙に戻す'}).count(), 0);
 assert.ok((await offCenter('📗 Excelで保存')) < 2);
 await page.screenshot({path: path.join(outDir, '81d-header-shinsei-buttons.png'), clip: {x: 0, y: 0, width: 1366, height: 240}});

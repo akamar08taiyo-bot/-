@@ -233,10 +233,11 @@ for (const name of ['📝 住宅改修申請書', '📋 工事見積書', '🛁 
     continue;
   }
   // 2026-11-03 から、様邸のタブは上の帯（App.tsx の JobTabs）。🪪 の枠は様邸の画面の上の段（保存・印刷・その他 ▼ の段）の右の端（JobHeader.tsx の extra）
-  const more = page.getByRole('button', {name: /^その他 [▼▲]$/}).filter({visible: true}).first();
+  const more = page.getByRole('group', {name: '保存・印刷'}).getByRole('button', {name: /を印刷$/}).filter({visible: true}).first(); // 「その他 ▼」は 2026-12-09 になくした
   const [t, b] = [await boxOf(more), await boxOf(cardBtn)];
-  assert.ok(b.x >= t.x + t.width && b.x + b.width > 1366 - 60, `${name}：上の段の右の端 ${JSON.stringify({t, b})}`);
-  assert.ok(Math.abs(b.y + b.height / 2 - (t.y + t.height / 2)) < 8, `${name}：上の段と同じ段 ${JSON.stringify({t, b})}`);
+  assert.ok(b.x + b.width > 1366 - 60, `${name}：上の段の右の端 ${JSON.stringify({t, b})}`);
+  // 2026-12-09 から、メールで送付などのボタンをいつも出すので、1366px では枠が上の段の2行目（右の端）に回る
+  assert.ok(b.y + b.height / 2 - (t.y + t.height / 2) < 62, `${name}：上の段（2行目まで） ${JSON.stringify({t, b})}`);
   lefts.push(Math.round(b.x));
 }
 assert.equal(new Set(lefts).size, 1, `どのタブでも同じ位置 ${lefts}`);

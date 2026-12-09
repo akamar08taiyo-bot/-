@@ -1,9 +1,18 @@
 // 様邸の画面の上の段の「その他 ▼」（2026-11-03 からプルダウン。ユーザーの指示「ここの部分がごちゃごちゃしているので、プルダウンにする」）。
 // メールで送付・保存・売上伝票を作成・発注書を作成・複製・カタログを印刷・販売受注簿を作成・削除 は、これを開いてから押す（JobHeader.tsx の MoreMenu）
 
-/** 「その他 ▼」を開いて、その中（menu）を返す（開いていればそのまま） */
+// 2026-12-09 から、住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書のタブは「その他 ▼」をなくし、ボタンをいつも出す（group「そのほかの操作」。
+// ユーザーの指示「赤枠の部分を常時表示する。その他はなくす」）。理由書・平面図のタブは「その他 ▼」のまま。下の3つはどちらのタブでも使える
+const moreBtn = (page) => page.getByRole('button', {name: /^その他 [▼▲]$/});
+const always = (page) => page.getByRole('group', {name: 'そのほかの操作'});
+
+/** 「その他 ▼」を開いて、その中（menu）を返す（開いていればそのまま）。「その他 ▼」のないタブは、いつも出ているボタンの段 */
 export async function openMore(page) {
-  const btn = page.getByRole('button', {name: /^その他 [▼▲]$/});
+  const btn = moreBtn(page);
+  if (!(await btn.count())) {
+    await always(page).waitFor();
+    return always(page);
+  }
   if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click();
   const menu = page.getByRole('menu', {name: 'その他'});
   await menu.waitFor();
@@ -12,11 +21,11 @@ export async function openMore(page) {
 
 /** 「その他 ▼」を閉じる（開いていれば） */
 export async function closeMore(page) {
-  const btn = page.getByRole('button', {name: /^その他 [▼▲]$/});
+  const btn = moreBtn(page);
   if ((await btn.count()) && (await btn.getAttribute('aria-expanded')) === 'true') await btn.click();
 }
 
-/** 「その他 ▼」の中のボタン・リンクの名前（上から） */
+/** 「その他 ▼」の中（ないタブは、いつも出ている段）のボタン・リンクの名前（上から） */
 export async function moreItems(page) {
   const menu = await openMore(page);
   const names = (await menu.locator('button, a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());

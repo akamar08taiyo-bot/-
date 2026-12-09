@@ -31,7 +31,7 @@ export type PlanRow = {
 };
 
 /** 特定福祉用具のアプリが書いたまとめの1件（salesSummary.ts の SalesSummaryRow のうち使うもの） */
-export type TokuteiSale = {id: string; customer: string; jutakuJob: string; staff: string; status: string; month: string; amount: number; tax: number; total: number};
+export type TokuteiSale = {id: string; customer: string; jutakuJob: string; staff: string; insurer?: string; status: string; month: string; amount: number; tax: number; total: number};
 
 const MONTH = /^\d{4}-\d{2}$/;
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0);
@@ -146,6 +146,7 @@ export function readTokuteiSales(raw: string | null): {rows: TokuteiSale[]; upda
         customer: str(r.customer).trim(),
         jutakuJob: str(r.jutakuJob),
         staff: str(r.staff),
+        insurer: str(r.insurer), // 保険者（この案件のための様邸を新しく作るときに同じにする。前の版のまとめにはない＝空）
         status: str(r.status),
         month: MONTH.test(str(r.month)) ? str(r.month) : '',
         amount: num(r.amount),

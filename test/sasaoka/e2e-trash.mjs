@@ -336,6 +336,8 @@ log('読み直しても（ゴミ箱は空・一覧は2件）OK');
 // ---------------- 見積書の画面の「削除」・請求書の様邸の「削除」もゴミ箱へ
 await row('見本四様邸').getByRole('cell', {name: '見本四様邸'}).click();
 await page.getByRole('heading', {level: 1, name: '見本四様邸'}).waitFor();
+await page.getByRole('tab', {name: '📄 理由書'}).click(); // 住宅改修申請書・工事見積書のタブの削除は 2026-12-09 になくした（理由書のタブの「その他 ▼」には残る）
+await page.getByRole('tab', {name: '📄 理由書', selected: true}).waitFor();
 await (await openMore(page)).getByRole('button', {name: '削除', exact: true}).click();
 assert.equal(asked.pop(), '見本四様邸をゴミ箱に移しますか？');
 await row('見本二様邸').waitFor();

@@ -4,12 +4,14 @@
 // まとめを新しくする（特定福祉用具のアプリは開くたびに書き直す。書いたら storage のできごとで読み直す）
 import {useEffect, useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
-import {duplicateEstimate, removeEstimate, saveEstimateExcel} from '../estimate/EstimateList.tsx';
+import {duplicateEstimate, newEstimate, removeEstimate, saveEstimateExcel} from '../estimate/EstimateList.tsx';
+import {INSURER_IDS} from '../estimateForms.ts';
+import {defaultStaff} from '../lastStaff.ts';
 import {hasEstimateRows} from '../calc.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
 import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiDone, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {PlanRow, PlanSums} from '../salesPlan.ts';
-import {TOKUTEI_URL} from '../tokuteiLink.ts';
+import {adoptTokutei, TOKUTEI_URL} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
 import type {Update} from '../useStore.ts';
 import {addMonths, monthLabel, yen} from '../util.ts';
@@ -126,6 +128,25 @@ export function SalesPlanPage({
     toast(step > 0 ? `${picked.length}件を${monthLabel(next)}に回しました` : `${picked.length}件を${monthLabel(next)}に戻しました`);
   };
 
+  // 特定福祉用具の行を押す：住宅改修の行と同じ、様邸のタブの画面（販売見積書のタブ）で開く（ユーザーの指示「特定福祉用具のこちらから開いた場合も、
+  // 住宅改修と同様のタブを表示する」2026-12-09。前は、特定福祉用具のアプリでじかに作った案件は、特定福祉用具のアプリを新しいタブで開いていた）。
+  // 様邸とつながっていない案件は、同じお客様名（空白と「様」を除いて比べる。monthPlan の both と同じ）の様邸があればそこに、なければその名前の様邸を作ってつなぐ
+  // （つなぐのは特定福祉用具のアプリ。tokuteiLink.ts の adoptTokutei。どの案件を開くかも同じ id で決まる）
+  const openTokutei = (r: PlanRow) => {
+    const who = (name: string) => name.replace(/[\s　]/g, '');
+    const src = tokutei.rows.find((t) => t.id === r.id);
+    const customer = (src?.customer ?? '').trim();
+    let jobId = r.jobId || (customer ? data.jobs.find((j) => !j.trashedAt && who(j.customer) === who(customer))?.id : undefined);
+    if (!jobId) {
+      const insurer = INSURER_IDS.find((i) => i === src?.insurer) ?? INSURER_IDS.find((i) => i === 'yukuhashi') ?? INSURER_IDS[0];
+      const j = {...newEstimate(insurer, src?.staff || data.settings.applicationStaff || defaultStaff(data.settings)), customer};
+      update('jobs', (jobs) => [...jobs, j]);
+      jobId = j.id;
+    }
+    adoptTokutei(jobId, r.id);
+    onOpenJob(jobId, 'hanbai');
+  };
+
   return (
     <div className="space-y-4">
       {/* 特定福祉用具のまとめを新しくする（見えない枠。特定福祉用具のアプリが開くとまとめを書く） */}
@@ -162,7 +183,7 @@ export function SalesPlanPage({
             target="_blank"
             rel="noreferrer"
             title="受注残・進捗管理を開きます。お知らせの「転記」を押すと、新規案件登録にお客様名・居宅名・金額が入ります"
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-blue-700 bg-blue-600 px-6 py-2.5 text-lg font-bold text-white shadow hover:bg-blue-700"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-[#3f5f8a] bg-[#4d6f9e] px-6 py-2.5 text-lg font-bold text-white shadow-sm hover:bg-[#3f5f8a]"
           >
             📋 受注残に転記する
           </a>
@@ -184,7 +205,7 @@ export function SalesPlanPage({
         checked={checked}
         rowKey={key}
         onToggle={toggle}
-        onOpen={(r) => (r.jobId ? onOpenJob(r.jobId, 'hanbai') : window.open(`${TOKUTEI_URL}#tab=sales&sale=${encodeURIComponent(r.id)}`, '_blank'))}
+        onOpen={openTokutei}
         empty={tokutei.updatedAt ? 'この月の特定福祉用具の見積もりはありません' : '特定福祉用具の金額を読み込んでいます…'}
         done="納品済"
         onDone={setDone}
@@ -199,9 +220,10 @@ export function SalesPlanPage({
  */
 type Tone = 'jutaku' | 'tokutei' | 'all';
 const TONES: Record<Tone, {card: string; badge: string; head: string; title: string}> = {
-  jutaku: {card: 'border-orange-300 border-l-8 border-l-orange-500 bg-orange-50/60', badge: 'bg-orange-500 text-white', head: 'bg-orange-50 border-orange-200', title: 'text-orange-800'},
-  tokutei: {card: 'border-sky-300 border-l-8 border-l-sky-600 bg-sky-50/60', badge: 'bg-sky-600 text-white', head: 'bg-sky-50 border-sky-200', title: 'text-sky-800'},
-  all: {card: 'border-teal-300 border-l-8 border-l-teal-600 bg-white', badge: 'bg-teal-700 text-white', head: 'bg-teal-50 border-slate-200', title: 'text-[#115e59]'},
+  // 色みはそのままで、少し落ち着いた色（ユーザーの指示「全体的な色はいいが、少し落ち着いた色にする」2026-12-09。前は orange-500・sky-600・teal-700 のあざやかな色）
+  jutaku: {card: 'border-[#e5cdb8] border-l-8 border-l-[#c07a45] bg-[#fbf7f2]', badge: 'bg-[#c07a45] text-white', head: 'bg-[#fbf7f2] border-[#ecdccb]', title: 'text-[#87502a]'},
+  tokutei: {card: 'border-[#c3d3e0] border-l-8 border-l-[#4f7fa3] bg-[#f4f7fa]', badge: 'bg-[#4f7fa3] text-white', head: 'bg-[#f4f7fa] border-[#d5e0e9]', title: 'text-[#335770]'},
+  all: {card: 'border-[#bdd3cf] border-l-8 border-l-[#44796f] bg-white', badge: 'bg-[#44796f] text-white', head: 'bg-[#f3f8f7] border-slate-200', title: 'text-[#2d5a52]'},
 };
 
 function SumCard({title, sums, strong = false, tone, done}: {title: string; sums: PlanSums; strong?: boolean; tone: Tone; done?: '施工済' | '納品済'}) {
@@ -282,7 +304,7 @@ function PlanList({
                     （ユーザーの指示「特福 みたいなアイコンのような漢字でわかるようにする」2026-12-09。前は「特定福祉用具あり」と長く書いていた） */}
                 {r.both && (
                   <span
-                    className={`ml-2 inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-xs font-bold leading-none text-white ${r.kind === 'jutaku' ? 'bg-sky-600' : 'bg-orange-500'}`}
+                    className={`ml-2 inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-xs font-bold leading-none text-white ${r.kind === 'jutaku' ? 'bg-[#4f7fa3]' : 'bg-[#c07a45]'}`}
                     title={r.kind === 'jutaku' ? '特定福祉用具もあります' : '住宅改修もあります'}
                     aria-label={r.kind === 'jutaku' ? '特定福祉用具あり' : '住宅改修あり'}
                   >

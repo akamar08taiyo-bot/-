@@ -331,15 +331,42 @@ await (await navItem(page, /請求書を確認する/)).click();
 await nameCell('見本二様邸').waitFor();
 log('読み直しても次月に回したまま・請求する月は変わらないOK');
 
-// 特定福祉用具の行を押すと、特定福祉用具のアプリでその案件を開く（新しいタブ）
+// 特定福祉用具の行を押すと、住宅改修の行と同じ、様邸のタブの画面（販売見積書のタブ）で開く（ユーザーの指示「特定福祉用具のこちらから開いた場合も、
+// 住宅改修と同様のタブを表示する」「同じお客様名の様邸があればその様邸につないで開く。なければ、その名前で新しい様邸を作ってつなぐ」2026-12-09。
+// 前は、特定福祉用具のアプリでじかに作った案件は、特定福祉用具のアプリを新しいタブで開いていた）。見本 花子の様邸はないので、新しく作ってつなぐ
 await (await navItem(page, '📈 売上見込みを確認する')).click(); // 売上見込みの月は次の月のまま
-const [popup] = await Promise.all([ctx.waitForEvent('page'), tokutei.getByRole('button', {name: /見本 花子様/}).click()]);
-watch(popup, '特定福祉用具');
-await popup.waitForLoadState();
-assert.match(popup.url(), /tokutei\/index\.html#tab=sales&sale=s-mihon/);
-await popup.getByText('見本 花子').first().waitFor();
-await popup.close();
-log('特定福祉用具の行から特定福祉用具のアプリを開くOK');
+const pagesBefore = ctx.pages().length;
+await tokutei.getByRole('button', {name: /見本 花子様/}).click();
+await page.getByRole('heading', {level: 1, name: '見本 花子様邸'}).waitFor();
+await page.getByRole('tab', {name: '🏷 販売見積書', selected: true}).waitFor();
+assert.equal(ctx.pages().length, pagesBefore); // 新しいタブは開かない
+const inner = page.frameLocator('iframe[data-tokutei]');
+await inner.getByLabel('商品名').first().waitFor({timeout: 20000});
+assert.equal(await inner.getByLabel('商品名').first().inputValue(), '見本のシャワーチェア'); // 新しい案件ではなく、もとの案件
+await page.waitForTimeout(1500); // 特定福祉用具の保存を待つ
+const readSales = () =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open('taiyo-tokutei', 1);
+        req.onsuccess = () => {
+          const get = req.result.transaction('kv').objectStore('kv').get('sales');
+          get.onsuccess = () => resolve(get.result.map((x) => ({id: x.id, customer: x.customer, job: x.jutakuJob ?? ''})));
+        };
+      }),
+  );
+const linkedJob = new URL(page.url()).hash.match(/job=([^&]+)/)[1];
+assert.deepEqual(await readSales(), [{id: 's-mihon', customer: '見本 花子', job: linkedJob}]); // 案件は増えない・様邸とつながった
+await page.screenshot({path: path.join(outDir, 'sales-06-tokutei-open.png')});
+// もう一度 売上見込みから開いても、同じ様邸・同じ案件（様邸も案件も増えない）
+await (await navItem(page, '📈 売上見込みを確認する')).click();
+await tokutei.getByRole('button', {name: /見本 花子様/}).click();
+await page.getByRole('heading', {level: 1, name: '見本 花子様邸'}).waitFor();
+assert.equal(new URL(page.url()).hash.match(/job=([^&]+)/)[1], linkedJob);
+await inner.getByLabel('商品名').first().waitFor({timeout: 20000});
+await page.waitForTimeout(1000);
+assert.equal((await readSales()).length, 1);
+log('特定福祉用具の行から、様邸のタブの画面（販売見積書）で開く・様邸を作ってつなぐ・案件は増えない OK');
 
 // ---------------- スマホの幅
 const phone = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, locale: 'ja-JP', hasTouch: true, isMobile: true});

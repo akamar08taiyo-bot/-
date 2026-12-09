@@ -140,9 +140,13 @@ log('白紙に戻す → 同じ見積書をもう一度取り込める OK');
 
 // 複製した様邸（もとの様邸に取り込んだファイルの目印も写る）でも、白紙に戻してから同じ見積書を取り込める
 // （ユーザーの指摘「一度削除してしまったため、2回目に申請書を作成しようとすると、見積もりの添付ができないので、できるようにする」2026-12-07。前は「取り込み済み」で止めた）
-await page.getByRole('button', {name: /^その他/}).click();
-await page.getByRole('button', {name: /複製/}).click();
+// 複製は一覧から（様邸の画面の「その他 ▼」は 2026-12-09 になくした）
+await page.getByRole('button', {name: '← 一覧へ戻る'}).click();
+await page.getByRole('row', {name: /（サンプル）山田様邸/}).getByRole('button', {name: '複製', exact: true}).click();
+if (!(await page.getByRole('heading', {level: 1, name: /コピー/}).count())) await page.getByRole('cell', {name: /コピー/}).first().click();
 await page.getByRole('heading', {name: /コピー/}).first().waitFor();
+if ((await estimateTab.getAttribute('aria-selected')) !== 'true') await estimateTab.click();
+await sheet.waitFor();
 await page.getByRole('button', {name: '白紙に戻す', exact: true}).click();
 await page.getByText('見積書を白紙に戻しました').first().waitFor();
 assert.deepEqual(await names(), []);
