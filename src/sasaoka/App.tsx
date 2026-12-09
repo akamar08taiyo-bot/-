@@ -503,7 +503,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
     setTab('estimate');
   };
   // 売上見込みから開く：住宅改修は工事見積書、特定福祉用具は販売見積書のタブ
-  const openFromSales = (id: string, view: 'estimate' | 'hanbai') => {
+  const openFromSales = (id: string, view: 'estimate' | 'hanbai' | 'shinsei') => {
     setEstimateId(id);
     setJobView(view);
     setTab('estimate');

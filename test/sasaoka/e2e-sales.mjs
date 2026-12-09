@@ -173,13 +173,38 @@ const tokutei = page.getByRole('region', {name: '特定福祉用具', exact: tru
 await jutaku.getByRole('button', {name: /見本二様邸/}).waitFor();
 // 特定福祉用具のまとめは、見えない枠で開いた特定福祉用具のアプリが書く（storage のできごとで読み直す）
 await tokutei.getByRole('button', {name: /見本 花子様/}).waitFor({timeout: 20000});
-const names = (region) => region.locator('li button').evaluateAll((els) => els.map((e) => e.firstChild?.textContent?.trim() ?? '')); // 名前（うしろの状態・担当を除く）
+const names = (region) => region.locator('li > button').evaluateAll((els) => els.map((e) => e.firstChild?.textContent?.trim() ?? '')); // 名前（うしろの状態・担当を除く）
 assert.deepEqual(await names(jutaku), [...['見本三様邸', '見本二様邸'].sort((a, b) => a.localeCompare(b, 'ja')), '見本四様邸']); // 見本一は次の月に回した。見積もり待ち（見本四）は下
 const waitingRow = jutaku.locator('li', {hasText: '見本四様邸'});
 assert.match(await waitingRow.innerText(), /見積もり待ち/);
 assert.match(await waitingRow.innerText(), /金額はまだありません/);
 assert.doesNotMatch(await waitingRow.innerText(), /税込/);
 assert.match(await jutaku.innerText(), /見積もり待ち 1件（合計に入れていません）/);
+// 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
+const ops = jutaku.getByRole('group', {name: '見本二様邸の操作'});
+assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['📝 申請書', '🖨 印刷', '📗 Excel', '複製', '削除']);
+assert.equal(await tokutei.getByRole('group').count(), 0);
+// 🖨 印刷：その様邸の見積書の印刷の画面
+await ops.getByRole('button', {name: '🖨 印刷'}).click();
+await page.getByRole('button', {name: '✕ 閉じる'}).waitFor();
+assert.ok((await page.locator('body').innerText()).includes('見本二'));
+await page.getByRole('button', {name: '✕ 閉じる'}).click();
+// 📗 Excel：見積書の Excel を保存
+const [dl] = await Promise.all([page.waitForEvent('download'), ops.getByRole('button', {name: '📗 Excel'}).click()]);
+assert.ok(dl);
+await page.getByText(/Excel ファイル「.*見本二.*\.xlsx」を保存しました/).first().waitFor();
+// 📝 申請書：その様邸の申請書のタブが開く → 売上見込みに戻る
+await ops.getByRole('button', {name: '📝 申請書'}).click();
+await page.getByRole('tab', {name: /申請書/, selected: true}).first().waitFor();
+await (await navItem(page, '📈 売上見込みを確認する')).click();
+await jutaku.getByRole('button', {name: /見本二様邸/}).first().waitFor();
+// 複製 → 複製した様邸（〇〇（コピー）様邸）が開く。売上見込みに戻ると行が増えている → 削除（ゴミ箱へ）で元どおり
+await ops.getByRole('button', {name: '複製'}).click();
+await (await navItem(page, '📈 売上見込みを確認する')).click();
+await jutaku.getByRole('button', {name: /見本二（コピー）様邸/}).first().waitFor();
+await jutaku.getByRole('group', {name: '見本二（コピー）様邸の操作'}).getByRole('button', {name: '削除'}).click();
+await jutaku.getByRole('button', {name: /見本二（コピー）様邸/}).first().waitFor({state: 'detached'});
+log('住宅改修の行のボタン（申請書・印刷・Excel・複製・削除）OK');
 assert.deepEqual(await names(tokutei), ['見本 花子様']);
 assert.match(await tokutei.locator('li').innerText(), /納品/);
 const tokuText = await tokutei.innerText();
@@ -224,7 +249,7 @@ await noOverflow(page, '売上見込み');
 log('売上見込み：住宅改修と特定福祉用具を別々に・税抜・税込の合計・受注残へのリンクOK');
 
 // 印刷
-await page.getByRole('button', {name: '🖨 印刷'}).click();
+await page.getByRole('group', {name: '売上見込みの印刷・受注残'}).getByRole('button', {name: '🖨 印刷'}).click();
 const planPrint = await page.locator('.print-root').innerText();
 for (const s of ['売上見込み', '住宅改修', '特定福祉用具', '見本二', '見本三', '見本四', '見積もり待ち', '見本 花子', (8800).toLocaleString('en-US')]) assert.ok(planPrint.includes(s), `売上見込みの印刷に「${s}」がない`);
 assert.ok(!planPrint.includes('見本一'), '次の月に回した見本一が印刷に出ている');
@@ -305,7 +330,7 @@ await sp.screenshot({path: path.join(outDir, 'sales-04-invoice-390.png'), fullPa
 await (await navItem(sp, '📈 売上見込みを確認する')).click();
 await sp.getByRole('region', {name: '特定福祉用具', exact: true}).getByRole('button', {name: /見本 花子様/}).waitFor({timeout: 20000});
 // 名前は1行（金額は次の行へ回る）
-for (const h of await sp.locator('section li button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 30, `名前が折り返している（高さ ${h}）`);
+for (const h of await sp.locator('section li > button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 30, `名前が折り返している（高さ ${h}）`);
 await noOverflow(sp, 'スマホ 売上見込み');
 await sp.screenshot({path: path.join(outDir, 'sales-05-plan-390.png'), fullPage: true});
 log('スマホの幅（横にはみ出さない）OK');

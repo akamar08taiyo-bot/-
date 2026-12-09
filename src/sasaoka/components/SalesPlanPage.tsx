@@ -3,6 +3,9 @@
 // 特定福祉用具の金額は、特定福祉用具のアプリが書いたまとめ（taiyo-tokutei-sales-v1）。この画面を開いているあいだ、見えない枠で特定福祉用具のアプリを開いて
 // まとめを新しくする（特定福祉用具のアプリは開くたびに書き直す。書いたら storage のできごとで読み直す）
 import {useEffect, useMemo, useState} from 'react';
+import type {ReactNode} from 'react';
+import {duplicateEstimate, removeEstimate, saveEstimateExcel} from '../estimate/EstimateList.tsx';
+import {hasEstimateRows} from '../calc.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
 import {monthPlan, planRows, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {PlanRow, PlanSums} from '../salesPlan.ts';
@@ -36,7 +39,7 @@ export function SalesPlanPage({
   update: Update;
   month: string;
   setMonth: (m: string) => void;
-  onOpenJob: (id: string, view: 'estimate' | 'hanbai') => void;
+  onOpenJob: (id: string, view: 'estimate' | 'hanbai' | 'shinsei') => void;
   onPrint: (r: PrintRequest) => void;
 }) {
   const toast = useToast();
@@ -61,6 +64,38 @@ export function SalesPlanPage({
       return n;
     });
   const picked = [...plan.jutaku, ...plan.tokutei].filter((r) => checked.has(key(r)));
+  /** 住宅改修の行のボタン（見積書の一覧の行と同じ：申請書・印刷・Excel・複製・削除。ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09） */
+  const jobActions = (r: PlanRow): ReactNode => {
+    const job = data.jobs.find((j) => j.id === r.jobId);
+    if (!job) return null;
+    return (
+      <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm" role="group" aria-label={`${r.name}の操作`}>
+        <Btn small color="white" onClick={() => onOpenJob(job.id, 'shinsei')}>
+          📝 申請書
+        </Btn>
+        <Btn small color="softSky" onClick={() => onPrint({kind: 'estimate', jobId: job.id})}>
+          🖨 印刷
+        </Btn>
+        <Btn small color="softGreen" onClick={() => saveEstimateExcel(job, data.settings, toast)}>
+          📗 Excel
+        </Btn>
+        <Btn
+          small
+          color="white"
+          onClick={() => {
+            // 一覧の「複製」と同じ：複製したものを開く（申請書だけなら申請書のタブ）
+            const c = duplicateEstimate(job, update, toast);
+            onOpenJob(c.id, !c.estDate && !hasEstimateRows(c) ? 'shinsei' : 'estimate');
+          }}
+        >
+          複製
+        </Btn>
+        <Btn small color="white" onClick={() => removeEstimate(job, data.settings, update, toast)}>
+          削除
+        </Btn>
+      </span>
+    );
+  };
 
   /** ☑ した行を次の月（step=1）・前の月（step=-1）の売上見込みへ（住宅改修は様邸の売上見込みの月、特定福祉用具はこのアプリの設定に持つ。請求する月・特定福祉用具のデータは変えない）。
    *  前月に戻すはユーザーの指示「次月に回す、前月に戻すの2つを作成する」2026-12-03 */
@@ -127,7 +162,7 @@ export function SalesPlanPage({
         <SumCard title="合計" sums={plan.all} strong tone="all" />
       </section>
 
-      <PlanList tone="jutaku" title="住宅改修" rows={plan.jutaku} sums={plan.jutakuSum} checked={checked} rowKey={key} onToggle={toggle} onOpen={(r) => onOpenJob(r.jobId, 'estimate')} empty="この月の住宅改修の見積書はありません" />
+      <PlanList tone="jutaku" title="住宅改修" rows={plan.jutaku} sums={plan.jutakuSum} checked={checked} rowKey={key} onToggle={toggle} onOpen={(r) => onOpenJob(r.jobId, 'estimate')} empty="この月の住宅改修の見積書はありません" actions={jobActions} />
       <PlanList
         tone="tokutei"
         title="特定福祉用具"
@@ -179,6 +214,7 @@ function PlanList({
   onOpen,
   empty,
   tone,
+  actions,
 }: {
   tone: Tone;
   title: string;
@@ -189,6 +225,7 @@ function PlanList({
   onToggle: (r: PlanRow) => void;
   onOpen: (r: PlanRow) => void;
   empty: string;
+  actions?: (r: PlanRow) => ReactNode; // 行の右のボタン（住宅改修だけ）
 }) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-label={title}>
@@ -222,6 +259,7 @@ function PlanList({
                   <span className="w-32 text-right font-bold tabular-nums text-slate-900">税込 {yen(r.total)}円</span>
                 </span>
               )}
+              {actions && <span className="w-full lg:w-auto">{actions(r)}</span>}
             </li>
           ))}
         </ul>
