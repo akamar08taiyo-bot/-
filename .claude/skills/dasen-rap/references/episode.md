@@ -4,18 +4,21 @@
 
 ```
 baseball-rap/episodes/<番号>-<名前>/
-  kaigi.md         制作前会議の議事録(dasen-kaigi)
-  episode.json     打線、成績、能力値、色、タイトル、概要欄
-  lyrics.txt       歌詞
-  alignment.json   歌詞の時刻(Sunoの時刻合わせの結果)
-  shots.json       カットの一覧と状態(dasen-real の plan_shots.py が作る)
-  prompts.md       画像のプロンプト(人が読む用)
-  images/          合格した画像(NN.png、NN_2.png …)
-  clips/           動画の素材(あれば画像より優先)
-  incoming/ rejected/ check/ logs/   画像づくりの作業用(リポジトリには入れない)
+  kaigi.md           制作前会議の議事録(dasen-kaigi)。方向が変わったら、新しい版を上に足す
+  episode.json       打線、成績、特殊能力、評価、色、絵の指示、タイトル、概要欄
+  lyrics.txt         歌詞
+  alignment.json     歌詞の時刻(Sunoの時刻合わせの結果)
+  sprites.json       選手の絵の進行表(dasen-real の plan_sprites.py が作る)
+  sprite-prompts.md  絵の指示文(人が読む用)
+  sprites_src/       できた絵(緑の背景のまま)
+  sprites/           切り抜いた絵(動画が使う)
+  incoming/ rejected/ check/ logs/   絵づくりの作業用(リポジトリには入れない)
 baseball-rap/out/<id>/
-  video.mp4  thumbnail.jpg  lyrics.ass  timing.json   完成品(リポジトリには入れない)
+  video.mp4  timing.json   完成品(リポジトリには入れない)
+baseball-rap/NOW.md        いまの作業の現在地(長い作業のあいだ、区切りごとに書きかえる)
 ```
+
+横長の旧方式の回には、`shots.json`、`prompts.md`、`images/` がある。
 
 番号は3けたの通し番号。名前は英数字とハイフン(例:`005-kouda-since-1995`)。
 
@@ -47,7 +50,9 @@ baseball-rap/out/<id>/
 | `youtube` | ○ | `description`、`tags`、`category_id`、`draft_id`、公開後は `url` |
 | `sources` | ○ | 成績の出典のURL |
 
-映像の項目(`faces`、`uniform`、`layout`、`grade`、`ai_note`)は `dasen-real` の SKILL.md の表を見る。
+映像の項目(`layout`、`format`、`suno.end_at`、`suno.bpm`、`tease_lines`、`sprite_check`)は `dasen-real` の SKILL.md の表を見る。
+
+横長の旧方式だけで使う項目:`short_title`、`title_sub`、`badge`、`header_right`、`thumbnail`、`outro`、`outro_cue`、`outro_at`、`ab_show`、`ab_trajectory`、`faces`、`uniform`、`grade`、`ai_note`。縦長版は読まない。
 
 能力の項目は、テーマに合わせて選ぶ(巧打の回なら巧打・長打・走力)。毎回6項目を同じ並びで出すと、ゲームの画面をまねたように見える。
 
@@ -61,21 +66,29 @@ baseball-rap/out/<id>/
 | `name` | ○ | 画面に出す名前(球団の表記に合わせる) |
 | `stats` | ○ | 画面に出す成績。3行まで。**確認済みの事実だけ**。テーマに合う成績を先に書く |
 | `thumb` | | サムネの打順表で、名前の右に出す決め手の数字(例:`.387`、`216安打`) |
-| `ab` | | 野手の能力値:[弾道(1〜4), ミート, パワー, 走力, 肩力, 守備力, 捕球](1〜100) |
-| `pit` | | 投手の能力値:[球速km/h, コントロール, スタミナ] |
-| `visual` | | 画像用:`hand`(L/R)、`build`(体格、英語)、`face`、`foreign`、`feat`、`action`、`uniform`。`face` に本人の特徴を写さない |
+| `color`、`accent` | | その選手の場面の色あい(`#RRGGBB`)。球団を連想する色まで。ロゴや書体は使わない |
+| `key_text` | | サビの帯「◯◯は だれ?」に出す決め手(例:`打率.387`、`216安打`)。名前の手がかりにならない言葉にする |
+| `params` | ○(縦長) | 独自評価5項目。`{"巧打":99,"長打":74,"走力":92,"守備":94,"選球眼":84}`(投手は 制球・奪三振・スタミナ・変化球・安定感)。1〜100。画面ではS〜Gの文字 |
+| `abilities` | ○(縦長) | 特殊能力の札。`{"kind":"plus/minus/gold","name":"俊足","basis":"1995年 49盗塁で盗塁王"}` を6〜8個 |
+| `chara.hand`(または `visual.hand`) | ○ | `"L"` / `"R"`。打席(投手は投げる手) |
+| `sprite` | ○(縦長) | 絵の指示(体つき・顔・ユニホーム・用具・背番号・3ポーズ)。書き方は `dasen-real/references/sprite.md` |
+| `ab`、`pit`、`visual`、`thumb` | | 横長の旧方式の項目 |
 
-## 能力値の付け方(独自の評価)
-- 画面ではS〜Gのランクとゲージで出る。**公式のデータではない**ことを、画面と概要欄に書く。
-- 成績と食い違わないようにする。目安:
-  - ミート:首位打者・高打率の年がある選手は85以上。
-  - パワー:本塁打王や40本の年がある選手は85以上。巧打者は50〜70。
-  - 走力:盗塁王や30盗塁の年がある選手は78以上。
-  - 守備力:ゴールデングラブの常連は85以上。
-- 能力値は、画像の見せ場(本塁打、全力疾走、好守備、鋭い打球)の自動の選び方にも使われる。見せ場を決めたいときは `visual.feat` に書く。
-- 選手を下げるための低い値(極端なG)を付けない。
+## 特殊能力と評価の付け方(独自の評価)
+
+依頼者の指示(2026-12-08):特殊能力をたくさん入れる。強みだけでなく、弱点も必ず入れる。
+
+- **特殊能力(`abilities`)**:1人6〜8個。
+  - `plus`(青・強み)4〜5個、`minus`(赤・弱点)1〜2個、`gold`(金・その人の決め手)1個。
+  - `name` は短く(10字くらいまで)。野球でふつうに使う言葉で付ける(アベレージヒッター、パワーヒッター、俊足、三振しない、など。依頼者の指示)。ゲームの能力の一覧をまるごと写す、アイコンや札の形をまねる、はしない。
+  - `basis` に、根拠の成績を書く(議事録の確認済みの事実から)。**根拠の無い能力は作らない。**
+  - 弱点は、数字の事実だけで書く(「四球は控えめ:1998年 43四球」)。人柄、けが、私生活、年齢を弱点にしない。選手を笑う名前にしない。
+  - `gold` は、その人ならではのもの(打法、記録)。最後に、いちばん大きく出る。
+- **評価(`params`)**:5項目。成績と食い違わないように付ける(首位打者なら巧打を高く。盗塁王なら走力を高く)。極端に低い値で選手を下げない。
+- 画面と概要欄に「成績をもとにした独自評価(非公式)」と書く。
+- 毎回同じ項目・同じ並びにしない(テーマに合わせて選ぶ)。
 
 ## 色の決め方
 - 球団の回:球団を連想する色(ロゴや書体は使わない)。
 - 球団が混ざる回:濃い紺、深い緑、黒など、どの球団でもない落ち着いた色に、金や白の強調。
-- ユニフォーム(`uniform`)は英語で、色だけを書く(例:`plain white jersey and pants with charcoal trim, charcoal helmet and cap`)。
+- ユニホームは、選手ごとに `sprite.uniform` に英語で書く(色と線の入り方だけ。球団名・ロゴ・胸の文字は書かない)。

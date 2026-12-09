@@ -1,23 +1,31 @@
 {
   "id": "000-name",
+  "status": "会議まで",
   "series": "最強打線ラップ",
-  "title": "<テーマ>最強打線 1-9+α【ラップ】異論は認める",
-  "short_title": "<テーマ>\n最強打線",
-  "title_sub": "<選んだ基準を1行で>",
+  "title": "<テーマ>最強打線 1-9+α【<売り>】異論は認める",
+  "title_candidates": [],
   "team_color": "#10243F",
   "accent_color": "#E9C46A",
-  "thumbnail": {
-    "top": "異論は認める",
-    "main": "<テーマ>\n最強打線",
-    "sub": "<一言>"
+  "layout": "shorts",
+  "format": {
+    "size": [
+      1080,
+      1920
+    ],
+    "aspect": "9:16",
+    "where": "YouTubeショート"
   },
-  "layout": "live",
-  "faces": "show",
-  "uniform": "plain white jersey and pants with charcoal trim, charcoal helmet and cap",
-  "hide_until_turn": ["4番", "代打"],
+  "hide_until_turn": [
+    "4番",
+    "代打"
+  ],
+  "ability_note_short": "能力は成績をもとにした独自評価(非公式)",
   "suno": {
     "clip_ids": [],
     "selected": "",
+    "duration": 0,
+    "bpm": 140,
+    "end_at": 0,
     "qa": "",
     "made_on": "",
     "plan": ""
@@ -29,19 +37,81 @@
       "pos": "中",
       "pos_full": "センター",
       "name": "<名前>",
-      "stats": ["<確認済みの事実1>", "<確認済みの事実2>"],
-      "ab": [2, 80, 60, 70, 65, 70, 65],
-      "visual": {"hand": "L", "build": "lean"}
-    },
-    {
-      "cue": "代打",
-      "label": "代打",
-      "pos": "",
-      "pos_full": "",
-      "name": "<名前>",
-      "stats": ["<確認済みの事実1>", "<確認済みの事実2>"],
-      "ab": [2, 80, 60, 55, 55, 55, 55],
-      "visual": {"hand": "L", "build": "compact"}
+      "stats": [
+        "<確認済みの事実1>",
+        "<確認済みの事実2>"
+      ],
+      "color": "#1E3A8A",
+      "accent": "#E8B923",
+      "key_text": "<決め手。例:打率.358>",
+      "chara": {
+        "role": "batter",
+        "hand": "L"
+      },
+      "params": {
+        "巧打": 90,
+        "長打": 60,
+        "走力": 80,
+        "守備": 75,
+        "選球眼": 70
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "<強み>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "plus",
+          "name": "<強み>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "minus",
+          "name": "<弱点>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "plus",
+          "name": "<強み>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "plus",
+          "name": "<強み>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "minus",
+          "name": "<弱点>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "gold",
+          "name": "<その人の決め手>",
+          "basis": "<根拠>"
+        }
+      ],
+      "sprite": {
+        "number": "<背番号>",
+        "body": "<体つき(英語)>",
+        "skin": "<肌(英語)>",
+        "face": "<髪・ひげ・目つき・表情(英語)>",
+        "uniform": "<色と線の入り方だけ(英語)。球団名・ロゴは書かない>",
+        "gear": "<ヘルメット・手袋・バットの色(英語)>",
+        "a": {
+          "ja": "<構えの一言>",
+          "pose": "<その人ならではの構え(英語)>"
+        },
+        "b": {
+          "ja": "<打った瞬間の一言>",
+          "pose": "<その人の打ち方(英語)>"
+        },
+        "c": {
+          "ja": "<決めの絵の一言>",
+          "pose": "<背番号が見える決めの絵(英語)>"
+        }
+      }
     },
     {
       "cue": "先発",
@@ -49,17 +119,72 @@
       "pos": "",
       "pos_full": "",
       "name": "<名前>",
-      "stats": ["<確認済みの事実1>", "<確認済みの事実2>"],
-      "pit": [150, 80, 80],
-      "visual": {"hand": "R", "build": "tall lean"}
+      "stats": [
+        "<確認済みの事実1>",
+        "<確認済みの事実2>"
+      ],
+      "color": "#7A1F1F",
+      "accent": "#F2F2F2",
+      "key_text": "<決め手。例:新人で20勝>",
+      "chara": {
+        "role": "pitcher",
+        "hand": "R"
+      },
+      "params": {
+        "制球": 90,
+        "奪三振": 85,
+        "スタミナ": 85,
+        "変化球": 88,
+        "安定感": 85
+      },
+      "abilities": [
+        {
+          "kind": "plus",
+          "name": "<強み>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "minus",
+          "name": "<弱点>",
+          "basis": "<根拠の成績>"
+        },
+        {
+          "kind": "gold",
+          "name": "<その人の決め手>",
+          "basis": "<根拠>"
+        }
+      ],
+      "sprite": {
+        "number": "<背番号>",
+        "body": "",
+        "skin": "",
+        "face": "",
+        "uniform": "",
+        "gear": "",
+        "a": {
+          "ja": "セット",
+          "pose": ""
+        },
+        "b": {
+          "ja": "投げた瞬間",
+          "pose": ""
+        },
+        "c": {
+          "ja": "決め",
+          "pose": ""
+        }
+      }
     }
   ],
+  "sprite_check": {
+    "note": "資料で確かめられなかった見た目。絵を量産する前に、依頼者に見てもらう",
+    "unverified": []
+  },
   "youtube": {
     "description": "",
     "tags": [],
     "category_id": 17,
     "draft_id": ""
   },
-  "sources": [],
-  "ability_note": "能力値は制作者の独自評価(公式データではありません)"
+  "sources": []
 }
