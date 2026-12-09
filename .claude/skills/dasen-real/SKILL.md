@@ -67,6 +67,7 @@ python3 $S/plan_sprites.py $E
 - `sprites.json`(40枚=基準の絵 `ref` +13人×3)と `sprite-prompts.md` ができる。
 - 番号は `NNa`、`NNb`、`NNc`(NNは打線の並び順。01〜13)。
 - 作り直しても、できている絵の状態(合格など)は引きつぐ。合格済みの絵の指示文が変わったら `prompt_changed` が付く。
+- 手で貼って作るとき(ChatGPT など)は `--paste ref,03a`(全部なら `--paste all`)を付けると、共通の文まで入った「そのまま貼れる指示文」`sprite-paste.md` もできる。
 
 ### STEP 2:絵を作る
 自宅PC(Codex):
@@ -144,7 +145,7 @@ python3 $S/render_shorts.py --episode-dir $E --audio <曲> --out baseball-rap/ou
 
 | 項目 | 状況 |
 |---|---|
-| 絵の指示文(plan_sprites.py) | 005で実行。40枚ぶんの進行表と指示文ができることを確認 |
+| 絵の指示文(plan_sprites.py) | 005で実行。40枚ぶんの進行表と指示文ができることを確認。`--paste` で貼る用の紙ができることも確認(その紙で実際に絵を作ることは未実行) |
 | 環境の確認(check_env.py) | クラウドの作業場で実行(Codex が無い、と正しく出る)。自宅PC・Windowsでは未実行 |
 | 切り抜き(sprite.py)・自動検品・一覧シート・合否の記録 | **試験用の仮の絵**(プログラムが描いた人形を緑の上に置いたもの)で確認 |
 | 縦長の動画(render_shorts.py) | 仮の絵で、コマと18.5秒の試し書き出し(960p)を確認。**本物の絵では未実行** |

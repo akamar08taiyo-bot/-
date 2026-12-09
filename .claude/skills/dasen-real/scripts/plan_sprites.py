@@ -7,6 +7,7 @@ episode.json の各 slot にある "sprite"(体つき・顔・ユニホーム・
 を作る。作り直しても、できている絵の状態(合格など)は引きつぐ。
 
   python3 plan_sprites.py <episode_dir>
+  python3 plan_sprites.py <episode_dir> --paste ref,03a   # そのまま貼れる指示文(sprite-paste.md)も作る。all で全部
 
 絵の決まり:
   - 2.3頭身のデフォルメ3Dフィギュア(自作デザイン。既存ゲームのキャラの形はまねない)。
@@ -171,7 +172,39 @@ def build(ep_dir):
     print(json.dumps(dict(plan=plan_p, total=len(shots), **n), ensure_ascii=False))
 
 
+def paste_sheet(ep_dir, ids):
+    """手で作るとき用: 共通の決まりまで入れた、そのまま貼れる指示文を sprite-paste.md に書く"""
+    plan = json.load(open(os.path.join(ep_dir, "sprites.json"), encoding="utf-8"))
+    by = {x["id"]: x for x in plan["shots"]}
+    if ids == ["all"]:
+        ids = [x["id"] for x in plan["shots"]]
+    miss = [i for i in ids if i not in by]
+    if miss:
+        sys.exit("進行表に無い番号: " + ", ".join(miss))
+    md = [f"# そのまま貼れる指示文({plan['episode']})", "",
+          "画像生成(ChatGPT など)に、1枚ずつ、枠の中身を全部そのまま貼る。Codex が使えないときや、見本だけ先に試すときに使う。", "",
+          "- `ref`(基準の絵)を最初に作る。ほかの絵を作るときは、その `ref` の画像を付ける。",
+          "- b・c を作るときは、同じ人の a の画像も付ける。",
+          "- 1回に1枚。できた画像は、書いてある名前で保存する。",
+          "- 緑の背景のまま保存する(切り抜きはこちらでやる)。ロゴや文字が入っていたら作り直す。", ""]
+    for i in ids:
+        x = by[i]
+        attach = "なし" if x.get("no_ref") else "基準の絵(ref)" + (" と、同じ人の a の絵" if x.get("refs") else "")
+        md += [f"## {i}  {x['name']}" + (f" — {x['label_ja']}" if x.get("label_ja") else ""), "",
+               f"- 付ける画像: {attach}", f"- 保存する名前: `{i}.png`", "", "```",
+               "Create ONE image, vertical 2:3 (1024x1536 or larger). Keep the background flat pure green " + KEY_COLOR + ".",
+               plan["style"], x["prompt"], "```", ""]
+    out = os.path.join(ep_dir, "sprite-paste.md")
+    open(out, "w", encoding="utf-8").write("\n".join(md))
+    print(json.dumps(dict(paste=out, count=len(ids)), ensure_ascii=False))
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     build(os.path.abspath(sys.argv[1]))
+    if "--paste" in sys.argv:
+        k = sys.argv.index("--paste")
+        if k + 1 >= len(sys.argv):
+            sys.exit("--paste のあとに番号を書く(例: --paste ref,03a / --paste all)")
+        paste_sheet(os.path.abspath(sys.argv[1]), [t.strip() for t in sys.argv[k + 1].split(",") if t.strip()])
