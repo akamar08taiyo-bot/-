@@ -22,6 +22,8 @@
 - [x] 005 の議事録に第4版(方針変更)を追記
 - [x] 縦長の画面の見本(仮の絵・3x3のコマ)を依頼者に送った(12-09)。歌われた数字が体を隠し続ける所は直した(大きく出て、足もとへ下がる)
 - [x] 要る物の確認の道具 `check_env.py`(PCをつないだら最初に動かす)。そのまま貼れる指示文 `sprite-paste.md`(基準の絵+見本3人。`plan_sprites.py --paste`)
+- [x] 仮の絵・音なしの試作(通し 1080x1920・101秒)を書き出して依頼者に送った(12-09)。置き場所: `baseball-rap/out/005_shisaku_kari_otonashi.mp4`(Gitには入れていない。消えたら下の「試作の作り直し方」)
+- [x] 別の担当に説明書と道具を突き合わせてもらい、指摘13項目を直した(12-09)。重いもの: 公開不可の表示もれ、目視前の絵が既定で使われる、PCで書体が見つからない。くわしくは `dasen-real/references/lessons.md`
 - [ ] **自宅PCの接続待ち**(依頼者の操作)。つながったら下の「画像の作り方」へ。12-09 に2回見たが、まだ一覧に出ていない
 - [ ] 見本(基準の絵+3人ぶん)→ 依頼者に絵柄と似せ方を見てもらう → 残りを量産 → 目視検品
 - [ ] 本番の絵で動画を書き出す → 別担当の目視検品 → 依頼者に見せる
@@ -39,6 +41,7 @@
 E=<005のフォルダ>
 python3 gen_images.py gen $E --plan sprites.json --only ref            # まず基準の絵1枚
 python3 gen_images.py gen $E --plan sprites.json --only 03a,07a,13a    # 見本3人(a)
+python3 gen_images.py gen $E --plan sprites.json --only 03b,03c        # 1人ぶんの b・c(同じ人に見えるかを先に見る)
 python3 gen_images.py check $E --plan sprites.json                     # 切り抜きと一覧(check/sprites.jpg)
 python3 gen_images.py approve|reject $E --plan sprites.json --only ...  # 目視のあと
 python3 gen_images.py gen $E --plan sprites.json                       # 残り(a→b→c の順)。上限の表示が出たら止まる
@@ -51,11 +54,19 @@ python3 gen_images.py gen $E --plan sprites.json                       # 残り(
 ## 動画の書き出し方(縦長)
 
 ```
-cd .claude/skills/dasen-real/scripts && bash fetch_fonts.sh
+cd .claude/skills/dasen-real/scripts && python3 fetch_fonts.py
 E=/home/user/-/baseball-rap/episodes/005-kouda-since-1995
-python3 render_shorts.py --episode-dir $E [--audio 曲.mp3] --out <出力先> --jobs 4
+python3 render_shorts.py --episode-dir $E [--audio 曲.mp3] --out <出力先のフォルダ> --jobs 4     # <出力先>/video.mp4 と timing.json ができる
 # 確認用: --stills 9.6,12.3 / --start 7 --length 18 --height 960
-# 絵が無い人は「画像待ち」の影になり、画面に「仮の絵(公開不可)」と出る
+# 使われるのは、目視で合格(approved)にした絵だけ。試し見は --allow-pending(画面に「公開不可」と出る)
+# 絵が無い人は「画像待ち」の影になり、1コマ目から「公開不可」と出る
+```
+
+### 試作の作り直し方(仮の絵・音なし。依頼者に送った物)
+```
+SP=<一時フォルダ>; cp -r $E $SP/ep                                   # 本番のフォルダでやらない
+python3 sprite.py mock $SP/ep && python3 gen_images.py gen $SP/ep --plan sprites.json --engine mock --from $SP/ep/sprites_mock
+python3 render_shorts.py --episode-dir $SP/ep --out $SP/full --crf 22 --jobs 4 --allow-pending   # 約75秒でできた
 ```
 
 試験用の仮の絵: `python3 sprite.py mock <コピーしたフォルダ>` → `gen_images.py gen <同> --plan sprites.json --engine mock --from <同>/sprites_mock`
@@ -72,7 +83,7 @@ python3 render_chara.py --episode $E/episode.json --lyrics $E/lyrics.txt \
 
 ## 作り直し方(作業場が新しくなったとき)
 
-- フォント: `.claude/skills/dasen-real/scripts/fetch_fonts.sh`(できたら)で取り直す。無ければ Noto Sans CJK で代用できる。
+- フォント: `python3 .claude/skills/dasen-real/scripts/fetch_fonts.py` で取り直す(Gitには入れていない)。足りない字はOSの日本語ゴシック体を道具が探す。
 - 001〜004 の曲の音声は一時フォルダにしか無い(ダウンロードクレジットを使って取った物)。消えていたら、取り直す前に依頼者に聞く。
 - 動画の書き出し先 `baseball-rap/out/` は Git に入れていない。必要なら書き出し直す。
 
@@ -80,6 +91,7 @@ python3 render_chara.py --episode $E/episode.json --lyrics $E/lyrics.txt \
 
 - **自宅PCの接続**(Claude デスクトップアプリ → 設定 → Claude Code → Remote Control でフォルダを選ぶ)。これが無いと、本物の絵が作れない
 - 青木の背番号(23 か 1 か)、ひげなどの見た目の未確認点
+- 試作(仮の絵・音なし)を見ての感想(画面の流れ、演出)
 - 曲(テイクD)を聴いてもらう: https://suno.com/song/45b54411-9780-47b4-9372-e57bf5ee420f (動画では100.58秒で切る)
 
 - Suno のダウンロードクレジット(残り5)を使うかどうか

@@ -62,7 +62,7 @@ python3 $S/gen_images.py ingest $E --plan sprites.json --from <フォルダ>   #
 python3 $S/gen_images.py check  $E --plan sprites.json                    # 自動検品と一覧(check/sprites.jpg)
 python3 $S/gen_images.py approve $E --plan sprites.json --only 03a,03b,03c
 python3 $S/gen_images.py reject  $E --plan sprites.json --only 07b --reason "バットが2本"
-bash $S/fetch_fonts.sh                                                    # フォント(初回)
+python3 $S/fetch_fonts.py                                                  # フォント(初回)
 python3 $S/render_shorts.py --episode-dir $E --audio <曲> --out baseball-rap/out/<id> --jobs 4
 python3 $S/render_shorts.py --episode-dir $E --duration 101 --out <確認用> --stills 9.6,12.3   # コマだけ見る
 ```
@@ -84,7 +84,8 @@ python3 $S/render_shorts.py --episode-dir $E --duration 101 --out <確認用> --
 ## 必要な環境
 
 - Python 3、Pillow、numpy、ffmpeg
-- フォント:`fetch_fonts.sh` で取る(Dela Gothic One ほか。SIL Open Font License)。取れないときは Noto Sans CJK JP で代用
+- フォント:`python3 fetch_fonts.py` で取る(Dela Gothic One ほか5個。SIL Open Font License。Windows は `python`)。それに加えて、OSの日本語ゴシック体が要る(小さい字と、表示用の書体に無い字に使う。Linux=Noto Sans CJK、Windows=游ゴシック/メイリオ、Mac=ヒラギノを道具が探す。Windows・Macでは未実行)
+- そろっているかは `python3 .claude/skills/dasen-real/scripts/check_env.py` で分かる(何も入れない・何も変えない)
 - 絵の生成:Codex CLI(ChatGPTログイン)またはChatGPT。クラウドのセッションにはCodexが無いので、自宅PCをRemote Controlでつないで動かす。
 
 ## 今の状況(2026-12-09)
@@ -95,7 +96,7 @@ python3 $S/render_shorts.py --episode-dir $E --duration 101 --out <確認用> --
 | 002 | 2000年以降生まれ最強打線 | 同上 |
 | 003 | 井口ジャパン 応援歌ラップ | 同上 |
 | 004 | サッカー日本代表 応援歌ラップ | 同上 |
-| 005 | 1995年以降 巧打の最強打線 | 曲は完成(Suno・テイクD)。縦長の動画の道具と、13人の絵の指示文(40枚ぶん)まで。**本物の絵はまだ無い(自宅PCの接続待ち)**。曲の音声ファイルもまだ(ダウンロードは依頼者に聞いてから) |
+| 005 | 1995年以降 巧打の最強打線 | 曲はテイクDを選定(**依頼者の試聴待ち**。AIの採点と時刻合わせだけで選んだ)。縦長の動画の道具と、13人の絵の指示文(40枚ぶん)まで。仮の絵・音なしの試作(通し)を依頼者に送った(12-09)。**本物の絵はまだ無い(自宅PCの接続待ち)**。曲の音声ファイルもまだ(ダウンロードは依頼者に聞いてから) |
 
 - 001〜004 の下書きは旧版(横長、打順表つき、一部は文字が切れている)。新しい形に作り直すかどうかは、依頼者と決める。
 - 選手フィギュアの絵を使った動画は、まだ1本も完成していない(Codexでの絵の生成が未検証)。くわしい現在地は `NOW.md`。
