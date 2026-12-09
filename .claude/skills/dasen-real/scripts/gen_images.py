@@ -185,7 +185,9 @@ def gen_codex(ep, sj, shot):
             cmd += ["-i", rp]
     t0 = time.time()
     try:
-        p = subprocess.run(cmd + [prompt], capture_output=True, text=True, timeout=600, env=env)
+        # 「--」で区切ってから指示文を渡す(-i は画像をいくつでも受けるので、区切らないと指示文まで画像あつかいされるおそれ。未検証)。
+        # 入力は閉じておく(指示文が届かなかったとき、入力待ちで10分とまらないように)。
+        p = subprocess.run(cmd + ["--", prompt], capture_output=True, text=True, timeout=600, env=env, stdin=subprocess.DEVNULL)
         out = (p.stdout or "") + (p.stderr or "")
     except subprocess.TimeoutExpired:
         return None, "時間切れ(10分)", False

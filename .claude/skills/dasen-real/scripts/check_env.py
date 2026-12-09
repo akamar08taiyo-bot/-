@@ -49,7 +49,14 @@ for tool in ("ffmpeg", "ffprobe"):
 
 fonts = os.path.join(os.path.dirname(HERE), "assets", "fonts")
 n = len([f for f in os.listdir(fonts) if f.lower().endswith((".ttf", ".otf"))]) if os.path.isdir(fonts) else 0
-add("表示用フォント", n >= 1, f"{n}個(無ければ fetch_fonts.sh。それも無理なら Noto Sans CJK で代用)", need="動画")
+add("表示用フォント(5個)", n >= 5, f"{n}個" + ("" if n >= 5 else "。python fetch_fonts.py で取る(無料)。取れない分はOSの書体で代用"), need="動画")
+try:                                             # 小さい字と、表示用フォントに無い字(﨑 など)に使う、OSの日本語ゴシック体
+    sys.path.insert(0, HERE)
+    import gfx
+    jp = gfx.system_font("black")
+    add("日本語のゴシック体(OS)", bool(jp), jp or "見つからない。環境変数 DASEN_FONT_BLACK に書体ファイルの場所を入れる", need="動画")
+except Exception as e:
+    add("日本語のゴシック体(OS)", False, f"調べられなかった({type(e).__name__})", need="動画")
 
 path = shutil.which(CODEX) or shutil.which("codex")
 if not path:

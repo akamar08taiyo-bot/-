@@ -74,9 +74,12 @@ def side_words(role, hand):
     else:
         glove = "right" if hand == "L" else "left"
         throw = "left" if hand == "L" else "right"
-        front = (f"View: three-quarter front view, his chest and face visible. "
+        away = "LEFT" if hand == "L" else "RIGHT"          # 打者と同じ決まり: 相手は、左利きなら絵の左、右利きなら絵の右
+        front = (f"View: three-quarter front view from the open side — his chest and face are visible. "
                  f"He throws {'LEFT' if hand == 'L' else 'RIGHT'}-handed: the baseball is in his {throw} hand, "
-                 f"the leather glove is on his {glove} hand. He wears a cloth cap (not a helmet). "
+                 f"the leather glove is on his {glove} hand. "
+                 f"The batter is off-frame on the {away} side of the image, so he faces and throws toward the {away} side of the image, "
+                 f"his glove-side ({glove}) shoulder pointing that way. He wears a cloth cap (not a helmet). "
                  "Front of the jersey is plain: no number, no letters.")
     return front
 
@@ -145,7 +148,7 @@ def build(ep_dir):
         x["file"] = o.get("file") or f"sprites_src/{x['id']}.png"
         x["status"] = o.get("status", "pending")
         x["attempts"] = o.get("attempts", 0)
-        for k in ("note", "flip", "hit", "scale", "dy"):
+        for k in ("note", "flip", "hit", "head", "scale", "dy", "src", "mock"):   # 人が書いた直しと、道具が付けたしるしは残す
             if k in o and k not in x:
                 x[k] = o[k]
         if o and o.get("prompt") != x["prompt"] and x["status"] in ("auto_ok", "approved"):

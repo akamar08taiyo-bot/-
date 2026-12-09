@@ -118,7 +118,7 @@ View: three-quarter front view from the open side — his chest faces the camera
 Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. 
 THIS CHARACTER — a right-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, lively expressive face, fiery eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: very dark navy (almost black) cloth cap, tan leather glove.
 Pose: start of a no-windup delivery — standing square on the mound, glove and ball together in front of his chest, chin tucked, burning eyes fixed on the batter.
-View: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
+View: three-quarter front view from the open side — his chest and face are visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. The batter is off-frame on the RIGHT side of the image, so he faces and throws toward the RIGHT side of the image, his glove-side (left) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
 ```
 
 ## 12a  中継ぎ 宮西尚生 — セットポジション
@@ -127,7 +127,7 @@ View: three-quarter front view, his chest and face visible. He throws RIGHT-hand
 Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. 
 THIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.
 Pose: set position on the mound — standing sideways, glove at his belt hiding the ball, shoulders loose, calm eyes glancing toward the batter.
-View: three-quarter front view, his chest and face visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
+View: three-quarter front view from the open side — his chest and face are visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. The batter is off-frame on the LEFT side of the image, so he faces and throws toward the LEFT side of the image, his glove-side (right) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
 ```
 
 ## 13a  抑え 佐々木主浩 — 仁王立ちのセット
@@ -136,7 +136,7 @@ View: three-quarter front view, his chest and face visible. He throws LEFT-hande
 Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. 
 THIS CHARACTER — a right-handed pitcher. Body: very tall, huge and broad — the biggest figure of all, wide shoulders and a thick trunk. Skin: light warm skin tone. Head and face: short black hair, a moustache and a short beard around the mouth, heavy eyebrows, intimidating glare. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: bright royal-blue cloth cap, dark brown leather glove.
 Pose: set position on the mound — standing tall and enormous, glove at his chest, glaring over the top of the glove at the batter.
-View: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
+View: three-quarter front view from the open side — his chest and face are visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. The batter is off-frame on the RIGHT side of the image, so he faces and throws toward the RIGHT side of the image, his glove-side (left) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
 ```
 
 ## 01b  1番 青木宣親 — 水平に振って流し打ち
@@ -235,7 +235,7 @@ View: three-quarter front view from the open side — his chest faces the camera
 Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. 
 THIS CHARACTER — a right-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, clean-shaven, lively expressive face, fiery eyes. Uniform: white jersey and white pants with black piping and a thin orange line, black undershirt, black belt, black socks, black shoes. Gear: very dark navy (almost black) cloth cap, tan leather glove.
 Pose: the instant of release — a quick three-quarter arm action with a short stride, throwing arm snapping forward, the white baseball just leaving his fingertips, glove pulled tight to his chest, teeth bared.
-View: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
+View: three-quarter front view from the open side — his chest and face are visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. The batter is off-frame on the RIGHT side of the image, so he faces and throws toward the RIGHT side of the image, his glove-side (left) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
 ```
 
 ## 12b  中継ぎ 宮西尚生 — 深く沈む左のサイドスロー
@@ -244,7 +244,7 @@ View: three-quarter front view, his chest and face visible. He throws RIGHT-hand
 Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. 
 THIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.
 Pose: the instant of release of a left-handed sidearm pitch — body sunk very low over a deep stride, the LEFT arm sweeping out flat to the side at waist height, the white baseball just leaving his fingers, glove tucked at his right hip.
-View: three-quarter front view, his chest and face visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
+View: three-quarter front view from the open side — his chest and face are visible. He throws LEFT-handed: the baseball is in his left hand, the leather glove is on his right hand. The batter is off-frame on the LEFT side of the image, so he faces and throws toward the LEFT side of the image, his glove-side (right) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
 ```
 
 ## 13b  抑え 佐々木主浩 — フォークを投げ下ろす
@@ -253,7 +253,7 @@ View: three-quarter front view, his chest and face visible. He throws LEFT-hande
 Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. 
 THIS CHARACTER — a right-handed pitcher. Body: very tall, huge and broad — the biggest figure of all, wide shoulders and a thick trunk. Skin: light warm skin tone. Head and face: short black hair, a moustache and a short beard around the mouth, heavy eyebrows, intimidating glare. Uniform: white jersey and white pants with thin bright-blue pinstripes, bright royal-blue undershirt, blue belt, blue socks, black shoes. Gear: bright royal-blue cloth cap, dark brown leather glove.
 Pose: the instant of release of a forkball — a big overhand delivery throwing downhill, the white baseball leaving from between his widely spread index and middle fingers, front leg planted hard, face fierce.
-View: three-quarter front view, his chest and face visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
+View: three-quarter front view from the open side — his chest and face are visible. He throws RIGHT-handed: the baseball is in his right hand, the leather glove is on his left hand. The batter is off-frame on the RIGHT side of the image, so he faces and throws toward the RIGHT side of the image, his glove-side (left) shoulder pointing that way. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.
 ```
 
 ## 01c  1番 青木宣親 — 一塁へ走り出す(背番号23)

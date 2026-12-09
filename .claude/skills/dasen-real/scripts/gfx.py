@@ -18,8 +18,29 @@ HOT = (255, 84, 112)
 TEAL = (46, 196, 182)
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(HERE, "..", "assets", "fonts")
-NOTO = {"black": "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc",
-        "bold": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"}
+# 日本語の太いゴシック体(小さい字と、見出し用の書体に無い字に使う)。OSごとに入っている場所がちがうので探す
+_LINUX_DIRS = ("/usr/share/fonts/opentype/noto", "/usr/share/fonts/noto-cjk", "/usr/share/fonts/google-noto-cjk",
+               "/usr/share/fonts/google-noto-sans-cjk-fonts", "/usr/share/fonts/truetype/noto")
+_MAC = ("/System/Library/Fonts/ヒラギノ角ゴシック W8.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc",
+        "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc",
+        "/System/Library/Fonts/Hiragino Sans GB.ttc")
+_WIN = ("YuGothB.ttc", "meiryob.ttc", "BIZ-UDGothicB.ttc", "YuGothM.ttc", "meiryo.ttc", "msgothic.ttc")
+
+
+@functools.lru_cache(maxsize=None)
+def system_font(weight="black"):
+    """日本語のゴシック体のファイルを探す。weight は black(いちばん太い)か bold。無ければ None。
+    順番: 環境変数 DASEN_FONT_BLACK / DASEN_FONT_BOLD → assets/fonts に置いた Noto Sans JP → OSに入っている書体"""
+    order = ("Black", "Bold", "Medium", "Regular") if weight == "black" else ("Bold", "Medium", "Black", "Regular")
+    cands = [os.environ.get("DASEN_FONT_" + weight.upper())]
+    for w in order:
+        cands += [os.path.join(FONT_DIR, f"NotoSansJP-{w}{ext}") for ext in (".ttf", ".otf")]
+    for w in order:
+        cands += [os.path.join(d, f"NotoSansCJK-{w}.ttc") for d in _LINUX_DIRS]
+    cands += list(_MAC if weight == "black" else _MAC[2:] + _MAC[:2])
+    win = os.path.join(os.environ.get("WINDIR") or os.environ.get("SystemRoot") or "C:\\Windows", "Fonts")
+    cands += [os.path.join(win, n) for n in _WIN]
+    return next((c for c in cands if c and os.path.exists(c)), None)
 FONT_FILES = {"dela": "DelaGothicOne-Regular.ttf",      # 太い見出し・数字・名前
               "rock": "RocknRollOne-Regular.ttf",       # 歌詞・札の文字
               "reggae": "ReggaeOne-Regular.ttf",        # 書き文字(カキーン など)
@@ -75,7 +96,15 @@ def font(key, size):
     p = os.path.join(FONT_DIR, FONT_FILES.get(key, ""))
     if key in FONT_FILES and os.path.exists(p):
         return ImageFont.truetype(p, size)
-    return ImageFont.truetype(NOTO["bold" if key in ("bold", "dot") else "black"], size, index=0)
+    sp = system_font("bold" if key in ("bold", "dot") else "black")
+    if sp:
+        return ImageFont.truetype(sp, size, index=0)
+    for name in ("RocknRollOne-Regular.ttf", "DelaGothicOne-Regular.ttf"):      # 最後の手(無い字は □ になる)
+        q = os.path.join(FONT_DIR, name)
+        if os.path.exists(q):
+            return ImageFont.truetype(q, size)
+    raise SystemExit("日本語のゴシック体が見つからない。fetch_fonts.py で表示用の書体を取るか、"
+                     "環境変数 DASEN_FONT_BLACK に日本語の書体ファイルの場所を入れる(check_env.py で確かめられる)。")
 
 
 def _glyph_bytes(key, ch):

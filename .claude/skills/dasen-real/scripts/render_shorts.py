@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from gfx import (INK, PAPER, GOLD, HOT, rgb, mix, lum, clamp, ease, ease_out, back_out,  # noqa: E402
-                 text_sprite, put, outline_sprite, silhouette, burst)
+                 text_sprite, text_width, put, outline_sprite, silhouette, burst)
 from render_chara import build_timeline, load_words, audio_args, big_of, ease_in  # noqa: E402
 from render_video import lyric_lines, probe_duration  # noqa: E402
 
@@ -257,23 +257,46 @@ def head_center(img, fig):
 class Sprites:
     """切り抜いた選手の絵を読んで、大きさと足もとをそろえる"""
 
-    def __init__(self, ep_dir, allow=("auto_ok", "approved")):
+    def __init__(self, ep_dir, allow=("approved",)):
         self.dir = os.path.join(ep_dir, "sprites")
         p = os.path.join(ep_dir, "sprites.json")
         self.plan = {x["id"]: x for x in json.load(open(p, encoding="utf-8"))["shots"]} if os.path.exists(p) else {}
         self.allow, self.raw_cache, self.cache = allow, {}, {}
-        self.mock, self.missing = False, set()
+        self.mock, self.missing, self.unchecked = False, set(), False
+
+    def usable(self, sid):
+        """その絵を使ってよいか。完成品は目視で合格(approved)した絵だけ。進行表が無いフォルダは、ある絵をそのまま使う"""
+        shot = self.plan.get(sid) or {}
+        ok = os.path.exists(os.path.join(self.dir, sid + ".png")) and (not self.plan or shot.get("status") in self.allow)
+        return ok, shot
+
+    def scan(self, n):
+        """書き出す前に全員ぶんを調べる(仮の絵・絵が無い人・目視前の絵が混じるかを、1コマ目から分かるようにする)"""
+        for i in range(n):
+            if not self.usable(f"{i + 1:02d}a")[0]:
+                self.missing.add(i)
+            for pose in "abc":
+                ok, shot = self.usable(f"{i + 1:02d}{pose}")
+                if ok:
+                    self.mock = self.mock or bool(shot.get("mock"))
+                    self.unchecked = self.unchecked or (bool(self.plan) and shot.get("status") != "approved")
+
+    def warning(self):
+        """公開に使えない絵が混じっているときの、画面に出す一言(無ければ空)"""
+        if self.mock:
+            return "仮の絵(試験用・公開不可)"
+        if self.missing or self.unchecked:
+            return "検品前の絵あり(試し見用・公開不可)"
+        return ""
 
     def raw(self, sid):
         if sid not in self.raw_cache:
-            shot = self.plan.get(sid) or {}
-            p = os.path.join(self.dir, sid + ".png")
+            ok, shot = self.usable(sid)
             spr = None
-            if os.path.exists(p) and (not self.plan or shot.get("status") in self.allow):
-                spr = Image.open(p).convert("RGBA")
+            if ok:
+                spr = Image.open(os.path.join(self.dir, sid + ".png")).convert("RGBA")
                 if shot.get("flip"):
                     spr = ImageOps.mirror(spr)
-                self.mock = self.mock or bool(shot.get("mock"))
             self.raw_cache[sid] = (spr, shot)
         return self.raw_cache[sid]
 
@@ -444,6 +467,22 @@ def rank_chip(label, value, w=192, h=58):
     return img
 
 
+NOTE_SIZE, NOTE_W = 24, 250                    # 注記(独自評価)の字の大きさと、1行の幅の上限
+
+
+@functools.lru_cache(maxsize=8)
+def note_lines(text):
+    """注記を、評価の文字の列におさまる幅で2行までに分ける(改行が書いてあれば、そこで分ける)"""
+    if "\n" in text:
+        return tuple(x.strip() for x in text.split("\n") if x.strip())
+    if text_width(text, "black", NOTE_SIZE) <= NOTE_W:
+        return (text,)
+    mid = len(text) / 2
+    cands = [i + 1 for i, ch in enumerate(text[:-1]) if ch in "、。はのをたでが・ "] or [int(mid)]
+    k = min(cands, key=lambda i: (abs(i - mid), -i))
+    return (text[:k].strip(), text[k:].strip())
+
+
 def band(img, y0, y1, color, u=1.0, slant=50, alpha=238):
     if u <= 0:
         return
@@ -479,10 +518,12 @@ class VSlot:
 
 # ------------------------------------------------------------------ 描く人
 class Renderer:
-    def __init__(self, ep, ep_dir, secs, dur, beat=0.43, beat0=0.0, allow=("auto_ok", "approved")):
+    def __init__(self, ep, ep_dir, secs, dur, beat=0.43, beat0=0.0, allow=("approved",)):
         self.ep, self.secs, self.dur, self.beat, self.beat0 = ep, secs, dur, beat, beat0
         self.slots = [VSlot(i, d) for i, d in enumerate(ep["slots"])]
         self.spr = Sprites(ep_dir, allow)
+        self.spr.scan(len(self.slots))
+        self.warn = self.spr.warning()
         self.stage = VStage()
         self.theme = rgb(ep.get("team_color", "#12324A"))
         self.note = ep.get("ability_note_short", "能力は成績をもとにした独自評価(非公式)")
@@ -738,10 +779,8 @@ class Renderer:
         if dock > 0:
             hd = self.header(s)
             img.paste(hd, (int(-(1 - ease_out(dock / 0.3)) * hd.width), SAFE_T + 6), hd)
-            nt = text_sprite(self.note, "black", 22, PAPER, stroke=4)
-            put(img, nt, CX, 150, alpha=0.85)
+        left = s.away > 0                          # 相手がいない側(バットが伸びない側)に置く
         if s.params and dock > 0.1:
-            left = s.away > 0                      # 相手がいない側(バットが伸びない側)に置く
             for k, (lab, val) in enumerate(s.params.items()):
                 u = (dock - 0.1 - k * 0.06) / 0.18
                 if u <= 0:
@@ -750,6 +789,12 @@ class Renderer:
                 off = (1 - ease_out(u)) * 260
                 xx = 24 - off if left else W - 24 - rc.width + off
                 img.paste(rc, (int(xx), 322 + k * 66), rc)
+        if dock > 0.4:                             # 注記(独自評価)は、評価の文字のすぐ下。上の端・下の端は、ショートの画面で隠れる
+            ny = 322 + len(s.params) * 66 + 20
+            for k, row in enumerate(note_lines(self.note)):
+                nt = text_sprite(row, "black", NOTE_SIZE, PAPER, stroke=5)
+                nx = 26 + nt.width / 2 if left else W - 26 - nt.width / 2
+                put(img, nt, nx, ny + k * (NOTE_SIZE + 8), alpha=0.92 * clamp((dock - 0.4) / 0.2))
 
         # 名乗り(打順・守備位置・名前を大きく)
         if tl < sec["t_cue1"] + 0.2:
@@ -1073,8 +1118,8 @@ class Renderer:
                 img = Image.blend(img, Image.new("RGB", (W, H), (255, 255, 255)), 0.45 * (1 - u / 0.07))
         if nxt is not None and sec["kind"] == "hook" and nxt["kind"] == "slot" and nxt["t0"] - t < WIPE / 2:
             img = self.wipe(img, None, 0.5 - (nxt["t0"] - t) / WIPE, self.slots[nxt["slot"]].color)
-        if self.spr.mock or self.spr.missing:      # 仮の絵が混じっているときは、はっきり書く(公開に使わない)
-            wm = text_sprite("仮の絵(試験用・公開不可)", "black", 30, (255, 255, 255), stroke=5, stroke_fill=(200, 30, 40))
+        if self.warn:                              # 公開に使えない絵が混じっているときは、最初のコマからはっきり書く
+            wm = text_sprite(self.warn, "black", 30, (255, 255, 255), stroke=5, stroke_fill=(200, 30, 40))
             put(img, wm, CX, 1590)
         return img
 
@@ -1106,7 +1151,8 @@ def main():
     ap.add_argument("--length", type=float, default=0.0)
     ap.add_argument("--stills", default="", help="この秒の絵だけを PNG で出す(カンマ区切り)")
     ap.add_argument("--jobs", type=int, default=1)
-    ap.add_argument("--allow-pending", action="store_true", help="検品していない絵も使う(試し見用)")
+    ap.add_argument("--allow-pending", action="store_true",
+                    help="目視で合格していない絵(自動検品だけ・検品前)も使う(試し見用。画面に「公開不可」と出る)")
     ap.add_argument("--part", default="", help="(内部用)区間だけを音なしで書き出す先")
     a = ap.parse_args()
 
@@ -1139,6 +1185,9 @@ def main():
     if end_at and end_at < src_dur:
         words = [w for w in words if w_start(w) < end_at - 0.05]
     else:
+        if end_at:                               # 切る位置が曲より後ろ。だまって無視しない
+            print(f"注意: 曲を切る位置 {end_at}秒 が、曲の長さ {src_dur}秒 より後ろ。切らずに最後まで書き出す"
+                  "(--duration を短く指定していないか確かめる)。", file=sys.stderr)
         end_at = 0.0
     cut = 0.0
     if words and a.lead >= 0:
@@ -1155,10 +1204,18 @@ def main():
     bpm = a.bpm or float(suno.get("bpm") or 140)
     beat = 60.0 / bpm
     beat0 = (min(w_start(w) for w in words) % beat) if words else 0.0
-    allow = ("auto_ok", "approved", "pending", "rejected") if a.allow_pending else ("auto_ok", "approved")
+    # 完成品は、目視で合格(approved)した絵だけ。--allow-pending は試し見用で、自動検品だけの絵・検品前の絵も使う(不合格の絵は使わない)
+    allow = ("approved", "auto_ok", "pending") if a.allow_pending else ("approved",)
     r = Renderer(ep, ed, secs, dur, beat, beat0, allow)
     if not a.part:
+        unused = []                              # 場面が短くて一度も出ない絵(作らなくてよい)
+        for x in secs:
+            if x["kind"] == "slot":
+                shown = {p for _, p in x.get("plan", [])}
+                unused += [f"{x['slot'] + 1:02d}{p}" for p in "bc" if p not in shown]
         json.dump({"duration": round(dur, 3), "cut_head": round(cut, 3), "end_at": end_at, "bpm": bpm, "size": [W, H],
+                   "warning": r.warn, "unused_poses": unused,
+                   "no_picture": [r.slots[i].label for i in sorted(r.spr.missing)],
                    "sections": [{"kind": x["kind"], "t0": round(x["t0"], 3), "t1": round(x["t1"], 3),
                                  "who": (ep["slots"][x["slot"]]["label"] + " " + ep["slots"][x["slot"]]["name"]) if "slot" in x else "",
                                  "poses": [[round(tt, 2), p] for tt, p in x.get("plan", [])],
@@ -1215,8 +1272,9 @@ def main():
             if ff.poll() is None:
                 ff.kill()
     if not a.part:
-        if r.spr.mock or r.spr.missing:
-            print("注意: 仮の絵(または絵が無い人)が混じっている。公開には使えない。", file=sys.stderr)
+        if r.warn:
+            who = "、".join(r.slots[i].label for i in sorted(r.spr.missing))
+            print("注意: " + r.warn + "。この動画は公開に使えない。" + (f" 絵が無い人: {who}" if who else ""), file=sys.stderr)
         print(out_mp4)
 
 

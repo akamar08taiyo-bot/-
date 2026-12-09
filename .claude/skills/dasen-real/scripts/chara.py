@@ -21,7 +21,6 @@ SS = 2                                   # なめらかに見せるための拡�
 INK = (26, 24, 38)
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(HERE, "..", "assets", "fonts")
-NOTO_BLACK = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
 SKIN = {"light": (247, 211, 178), "tan": (228, 178, 136), "deep": (176, 122, 88)}
 
 # 体の寸法(単位は「u」。立った高さがおよそ86u)
@@ -69,7 +68,8 @@ def chara_font(size):
     try:
         return ImageFont.truetype(p, size)
     except OSError:
-        return ImageFont.truetype(NOTO_BLACK, size, index=0)
+        import gfx                                 # 日本語のゴシック体をOSから探す(同じフォルダの gfx.py)
+        return gfx.font("black", size)
 
 
 # ------------------------------------------------------------------ 図形
