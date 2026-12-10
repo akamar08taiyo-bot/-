@@ -123,7 +123,10 @@ function fitScale(t: PvText): number {
     });
   }
   for (let k = 1; k > 0.3; k -= 0.05) {
-    const rows = widths.reduce((n, w) => n + Math.max(1, Math.ceil((w * k) / Math.max(1, avail - size * k))), 0);
+    // 1行に入る行は1行（折り返すときだけ1文字分の余りを見る）。前はどの行も余りを引いて数えていて、短い文字（2けたの日付など）の欄を
+    // 1行に入るのに2行と数え、原本の大きさより小さくしていた（住宅改修の福岡市の完了届出書の「11」が 11pt → 7pt ほど。
+    // ユーザーの指示「文字の大きさの変更などは行わないようにする」2026-12-08。2026-12-10 に直した）
+    const rows = widths.reduce((n, w) => n + (w * k <= avail ? 1 : Math.ceil((w * k) / Math.max(1, avail - size * k))), 0);
     if (rows * size * k * 1.2 <= t.h) return k;
   }
   return 0.3;
