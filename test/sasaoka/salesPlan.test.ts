@@ -142,7 +142,7 @@ test('受注残・進捗管理に渡すまとめ（taiyo-jutaku-sales-v1）：�
   const sum = jutakuSalesSummary([a, none], {...S, officeName: '行橋営業所'}, 7);
   assert.equal(sum.updatedAt, 7);
   const t = estimateTotals(a, S).all;
-  assert.deepEqual(sum.rows, [{id: 'A', customer: '見本A', staff: '見本 次郎', careOffice: '見本地域包括支援センター', careManager: '見本 三郎', month: '2026-11', amount: t.subtotal + t.overhead, tax: t.tax, total: t.total, office: '行橋営業所'}]);
+  assert.deepEqual(sum.rows, [{id: 'A', customer: '見本A', staff: '見本 次郎', careOffice: '見本地域包括支援センター', careManager: '見本 三郎', month: '2026-11', amount: t.subtotal + t.overhead, tax: t.tax, total: t.total, office: '行橋営業所', done: false, doneAt: 0}]);
   // 理由書の作成者がなければ事業所名は空
   assert.equal(jutakuSalesSummary([job('B', [mat(10000)])], {...S, officeName: '行橋営業所'}).rows[0].careOffice, '');
   // 書く（仕切・利益は入れない）

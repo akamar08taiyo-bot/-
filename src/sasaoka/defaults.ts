@@ -84,6 +84,7 @@ export function defaultSettings(): Settings {
     tesuri: false,
     tokuteiSalesMonths: {},
     tokuteiDone: {},
+    tokuteiDoneAt: {},
     rev: SETTINGS_REV,
   };
   return settingsForOffice(base, office);

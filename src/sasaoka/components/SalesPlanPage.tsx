@@ -8,6 +8,7 @@ import {duplicateEstimate, newEstimate, removeEstimate, saveEstimateExcel} from 
 import {INSURER_IDS} from '../estimateForms.ts';
 import {withJobCost} from '../jobCost.ts';
 import {defaultStaff} from '../lastStaff.ts';
+import {withSekoDone} from '../progressDone.ts';
 import {hasEstimateRows} from '../calc.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
 import {monthPlan, planRows, profitRate, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiDone, withTokuteiSalesMonth} from '../salesPlan.ts';
@@ -69,19 +70,15 @@ export function SalesPlanPage({
       return n;
     });
   const picked = [...plan.jutaku, ...plan.tokutei].filter((r) => checked.has(key(r)));
-  /** 施工済（住宅改修＝様邸に持つ）・納品済（特定福祉用具＝このアプリの設定に持つ。特定福祉用具のデータは変えない）のチェック。2026-12-09 */
+  /** 施工済（住宅改修＝様邸に持つ）・納品済（特定福祉用具＝このアプリの設定に持つ。特定福祉用具のデータは変えない）のチェック。2026-12-09。
+   *  変えた時刻も覚える（受注残・進捗管理の売上済とどちらが新しいかくらべる。progressDone.ts。2026-12-10） */
   const setDone = (r: PlanRow, done: boolean) => {
+    const now = Date.now();
     if (r.kind === 'jutaku') {
-      update('jobs', (list) =>
-        list.map((j) => {
-          if (j.id !== r.id) return j;
-          const {sekoDone: _old, ...rest} = j;
-          return {...rest, ...(done ? {sekoDone: true as const} : {}), updatedAt: Date.now()};
-        }),
-      );
+      update('jobs', (list) => list.map((j) => (j.id === r.id ? {...withSekoDone(j, done, now), updatedAt: now} : j)));
     } else {
       const src = tokutei.rows.find((t) => t.id === r.id);
-      if (src) update('settings', (s) => ({...s, tokuteiDone: withTokuteiDone(s.tokuteiDone ?? {}, src, done)}));
+      if (src) update('settings', (s) => ({...s, tokuteiDone: withTokuteiDone(s.tokuteiDone ?? {}, src, done), tokuteiDoneAt: {...(s.tokuteiDoneAt ?? {}), [r.id]: now}}));
     }
   };
   /** 住宅改修の行のボタン（印刷・Excel保存・複製・削除。ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09） */

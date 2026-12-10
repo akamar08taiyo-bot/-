@@ -24,6 +24,7 @@ import {SalesPlanPage} from './components/SalesPlanPage.tsx';
 import {SettingsPage} from './components/SettingsPage.tsx';
 import {TrashPage} from './components/TrashPage.tsx';
 import {Btn, ToastProvider, useTouchUi} from './components/ui.tsx';
+import {ProgressDoneSync} from './components/ProgressDoneSync.tsx';
 import {LABOR_REV} from './defaults.ts';
 import {EstimateEditor} from './estimate/EstimateEditor.tsx';
 import {EstimateHome, EstimateList, NewMenu, newEstimate} from './estimate/EstimateList.tsx';
@@ -555,6 +556,8 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   };
   return (
     <ToastProvider>
+      {/* 受注残・進捗管理の売上済を、施工済・納品済に合わせる（progressDone.ts。2026-12-10）。同期を始めた端末は、クラウドを読み終えてから */}
+      {all && !DEMO && <ProgressDoneSync data={all} update={store.update} ready={!cloudOn || (cloud.view.state !== 'starting' && cloud.view.state !== 'syncing')} />}
       {newVersion && (
         // 新しい版が出ている（スマホなどで前の版が出たままのとき）。打ち込んだ内容を保存してから読み込み直す
         <div role="status" className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-center gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-sm font-bold text-slate-900 shadow">

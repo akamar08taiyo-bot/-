@@ -532,6 +532,7 @@ export function cleanJobs(raw: unknown): Job[] {
       // 売上見込みの月＝売上月（2026-10-25）。請求する月と同じなら持たない（請求する月と一緒に変わるように。前の版は一覧の ◀ ▶ で同じ月も持った。2026-10-26）
       ...(/^\d{4}-\d{2}$/.test(str(j.salesMonth)) && str(j.salesMonth) !== str(j.month) ? {salesMonth: str(j.salesMonth)} : {}),
       ...(j.sekoDone === true ? {sekoDone: true as const} : {}), // 施工済（売上見込みのチェック。2026-12-09）
+      ...(numv(j.sekoDoneAt) > 0 ? {sekoDoneAt: Math.round(numv(j.sekoDoneAt))} : {}), // 施工済を変えた時刻（受注残とくらべる。2026-12-10）
       ...(typeof j.salesCost === 'number' && Number.isFinite(j.salesCost) && j.salesCost > 0 ? {salesCost: Math.round(j.salesCost)} : {}), // 仕入金額（売上見込み。2026-12-09）
       ...(isObj(j.uriage) ? {uriage: cleanUriage(j.uriage)} : {}), // 売上伝票の顧客区分・請求区分（2026-10-27）
       ...(j.showSelfPay === false ? {showSelfPay: false} : {}), // 見積書に介護保険の内訳を書かない（2026-10-28。careLines.ts。書くときは持たない）
@@ -645,6 +646,9 @@ export function cleanSettings(raw: unknown): Settings {
     ? Object.fromEntries(Object.entries(raw.tokuteiSalesMonths).filter((e): e is [string, string] => typeof e[1] === 'string' && /^\d{4}-\d{2}$/.test(e[1])))
     : {};
   s.tokuteiDone = isObj(raw.tokuteiDone) ? Object.fromEntries(Object.entries(raw.tokuteiDone).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')) : {};
+  s.tokuteiDoneAt = isObj(raw.tokuteiDoneAt)
+    ? Object.fromEntries(Object.entries(raw.tokuteiDoneAt).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]) && e[1] >= 0).map(([k, v]) => [k, Math.round(v)]))
+    : {};
   // 版2より前の設定：請求書の消費税は「すべての様邸の合計に最後に消費税率をかける」形に直す
   if (numv(raw.rev, 1) < 2) s.invoiceTaxMode = 'monthly';
   // 版4より前の設定：名字だけの担当者の候補をフルネームにする（見積書に出す）

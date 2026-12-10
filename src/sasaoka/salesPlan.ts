@@ -281,14 +281,17 @@ export function monthPlan(rows: PlanRow[], month: string): MonthPlan {
  * 金額は売上見込みと同じ（税抜＝小計＋諸経費）、月は売上見込みの月、事業所名は理由書の作成者の事業所（居宅・包括）。仕切・利益は入れない。形を変えるときは受注残の index.html の taiyo-link も直す。
  * tokuteiMonths：このアプリで月を変えた特定福祉用具の案件（案件の id → 月）。受注残は特定福祉用具のまとめ（taiyo-tokutei-sales-v1）の月より、こちらを使う
  * （一覧の売上月・売上見込みの次月に回すで変えた月で受注残に入るように。2026-10-26）
+ * done・doneAt：施工済か・施工済のチェックを変えた時刻（前の版のデータは 0）。tokuteiDone・tokuteiDoneAt：納品済のチェックを手で変えた特定福祉用具の案件（設定のまま）と変えた時刻。
+ * 受注残が、転記した行の売上済・未売上を合わせる（ユーザーの指示「申請書で済みにした分は、受注残管理表で施工済み・納品済みにする」2026-12-10。progressDone.ts）
  */
 export const JUTAKU_SALES_KEY = 'taiyo-jutaku-sales-v1';
-export type JutakuSalesRow = {id: string; customer: string; staff: string; careOffice: string; careManager: string; month: string; amount: number; tax: number; total: number; office: string};
+export type JutakuSalesRow = {id: string; customer: string; staff: string; careOffice: string; careManager: string; month: string; amount: number; tax: number; total: number; office: string; done: boolean; doneAt: number};
+type SummarySettings = EstimateSettings & Pick<Settings, 'officeName'> & Partial<Pick<Settings, 'tokuteiSalesMonths' | 'tokuteiDone' | 'tokuteiDoneAt'>>;
 export function jutakuSalesSummary(
   jobs: Job[],
-  s: EstimateSettings & Pick<Settings, 'officeName'> & Partial<Pick<Settings, 'tokuteiSalesMonths'>>,
+  s: SummarySettings,
   now = Date.now(),
-): {v: 1; updatedAt: number; rows: JutakuSalesRow[]; tokuteiMonths: Record<string, string>} {
+): {v: 1; updatedAt: number; rows: JutakuSalesRow[]; tokuteiMonths: Record<string, string>; tokuteiDone: Record<string, boolean>; tokuteiDoneAt: Record<string, number>} {
   const rows = jobs.flatMap((j): JutakuSalesRow[] => {
     const t = jutakuSales(j, s);
     if (!t) return [];
@@ -302,14 +305,16 @@ export function jutakuSalesSummary(
         month: jutakuSalesMonth(j),
         ...t,
         office: s.officeName.trim(),
+        done: !!j.sekoDone,
+        doneAt: j.sekoDoneAt ?? 0,
       },
     ];
   });
   const tokuteiMonths = Object.fromEntries(Object.entries(s.tokuteiSalesMonths ?? {}).filter(([, m]) => MONTH.test(m)));
-  return {v: 1, updatedAt: now, rows, tokuteiMonths};
+  return {v: 1, updatedAt: now, rows, tokuteiMonths, tokuteiDone: {...(s.tokuteiDone ?? {})}, tokuteiDoneAt: {...(s.tokuteiDoneAt ?? {})}};
 }
 /** 書く（書けなくても困らない：受注残に住宅改修が届かないだけ）。ゴミ箱の様邸は渡さない（呼ぶ所でゴミ箱を除いた様邸を渡す） */
-export function writeJutakuSalesSummary(jobs: Job[], s: EstimateSettings & Pick<Settings, 'officeName'> & Partial<Pick<Settings, 'tokuteiSalesMonths'>>, store: Pick<Storage, 'setItem'> = localStorage): void {
+export function writeJutakuSalesSummary(jobs: Job[], s: SummarySettings, store: Pick<Storage, 'setItem'> = localStorage): void {
   try {
     store.setItem(JUTAKU_SALES_KEY, JSON.stringify(jutakuSalesSummary(jobs, s)));
   } catch {

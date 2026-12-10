@@ -232,6 +232,8 @@ export type Job = {
   salesMonth?: string;
   // 施工済（売上見込みの行の「施工済」のチェック。2026-12-09。していなければ持たない）
   sekoDone?: true;
+  // 施工済のチェックを変えた時刻（ミリ秒）。受注残・進捗管理の売上済とどちらが新しいかくらべる（progressDone.ts。2026-12-10。前の版のデータはない）
+  sekoDoneAt?: number;
   salesCost?: number; // 仕入金額（税込・任意。2026-12-09 の「仕入れ（税込）にする」から。売上見込みの住宅改修の行で入れる。入れた行だけ利益率を出す。2026-12-09）
   // 売上伝票発行依頼書（「🧾 売上伝票依頼書」の窓。uriage.ts）で選んだ顧客区分・請求区分。次に出すときに選び直さなくてよいように覚える。複製では引き継がない
   // cost は窓で手で入れる仕切り金額（工務店に払う額・税込）。自動では入れない（ユーザーの指示「ここは自動で入れない」
@@ -423,6 +425,8 @@ export type Settings = {
   tokuteiSalesMonths: Record<string, string>;
   // 売上見込みの「納品済」のチェックを手で変えた特定福祉用具の案件（案件の id → 納品済か）。なければ案件の状態（納品・集金なら納品済）。salesPlan.ts
   tokuteiDone: Record<string, boolean>;
+  // 納品済のチェックを変えた時刻（案件の id → ミリ秒）。受注残・進捗管理の売上済とどちらが新しいかくらべる（progressDone.ts。2026-12-10）
+  tokuteiDoneAt?: Record<string, number>;
   rev: number; // 設定の版（古い版で保存した設定を読み込むときの直し方に使う）
 };
 
