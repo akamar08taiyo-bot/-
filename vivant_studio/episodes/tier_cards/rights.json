@@ -1,0 +1,12 @@
+{
+  "episode": "VIVANT キャラカード格付け 第1弾（本編＋ショート3本）",
+  "items": [
+    {"what": "カードの絵（シルエット・紋章・枠）", "source": "自作（このリポジトリのコードで生成）", "status": "cleared"},
+    {"what": "BGM（仮BGM）", "source": "自作（studio/tier_audio.py で合成）", "status": "cleared"},
+    {"what": "効果音", "source": "自作（studio/sfx.py・tier_audio.py で合成）", "status": "cleared"},
+    {"what": "文字（人物名・俳優名・作品名・所属）", "source": "公開情報。所属・立場は複数サイトで一致したものだけ", "status": "cleared"},
+    {"what": "ドラマの映像・写真・音声・公式サウンドトラック", "source": "使用していない", "status": "not_used"}
+  ],
+  "publish_ok": false,
+  "publish_note": "ユーザー判断で投稿は保留中（2026-12-10）。投稿先は別チャンネルを接続予定、公開範囲は「すぐ公開」の希望。"
+}

@@ -293,7 +293,7 @@ SEG.board={
   for(const o of S.parts.all){if(!o.fresh){o.m.style.opacity=1;continue}const k=bk(lin(u,.3+o.i*.12,.3+o.i*.12+.45));o.m.style.opacity=clamp(k*3).toFixed(3);o.m.style.transform=`translateY(${(1-k)*-80}px) scale(${.6+.4*k})`}}};
 // 大きな文字（行ごとに出す）
 SEG.text={
- build(s,el){el.innerHTML=(s.lines||[]).map((l,i)=>`<div class="${l.cls||'big'}" style="top:${l.y}px;${l.size?`font-size:${l.size}px`:''}">${l.html}</div>`).join('')+(s.backs?`<div class="backs"></div>`:'')+(s.stamp?`<div class="stamp" style="left:${s.stamp.x}px;top:${s.stamp.y}px">${esc(s.stamp.text)}</div>`:'');
+ build(s,el){el.innerHTML=(s.lines||[]).map((l,i)=>`<div class="${l.cls||'big'}" style="top:${l.y}px;${l.x!=null?`left:${l.x}px;right:auto;text-align:left;white-space:nowrap;`:''}${l.size?`font-size:${l.size}px;`:''}${l.color?`color:${l.color};`:''}">${l.html}</div>`).join('')+(s.backs?`<div class="backs"></div>`:'')+(s.stamp?`<div class="stamp" style="left:${s.stamp.x}px;top:${s.stamp.y}px">${esc(s.stamp.text)}</div>`:'');
   const bb=el.querySelector('.backs');
   if(bb){bb.innerHTML=s.backs.map((b,i)=>`<div class="abs bk" style="left:${b.x}px;top:${b.y}px">${b.id?flipHTML(S.cards[b.id],b.w,b.lbl):cardBack(b.w,b.lbl)}</div>`).join('')}
   S.parts={ls:[...el.querySelectorAll('.big,.mid')],bk:[...el.querySelectorAll('.bk')],st:el.querySelector('.stamp')}},
