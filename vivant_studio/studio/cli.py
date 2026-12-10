@@ -133,6 +133,35 @@ def cmd_tier(a):
     print(json.dumps(rep, ensure_ascii=False, indent=1))
 
 
+def cmd_battle(a):
+    import subprocess
+
+    from . import battle as B
+    tv = tiervideo
+    d, _ = B._cards()
+    long_tl, short = B.build(), B.build_short()
+    jobs = ([("battle_long", long_tl)] if a.only in ("all", "long") else []) + \
+           ([(short["name"], short)] if a.only in ("all", "shorts") else [])
+    layout = {name: tv.layout_check(tl, name) for name, tl in jobs}
+    od = tv.stills(B.build_thumb(), "battle_thumb", [2.5])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(next(od.glob("*.png"))), "-vf", "scale=1280:720",
+                    "-q:v", "3", str(tv.OUT / "battle_thumbnail.jpg")], check=True)
+    results = {}
+    for name, tl in jobs:
+        t0 = time.time()
+        results[name] = tv.render(tl, name, workers=a.workers)
+        print(f"{name}: {results[name]['file']}  {time.time() - t0:.0f}s  {results[name]['loudness']}")
+    rep = B.qc(d, long_tl, short, results, layout)
+    md = ["# 検品レポート（組織対抗カードバトル：シンシー vs テント）", ""] + \
+         [f"- {'OK' if i['ok'] else 'NG'}：{i['check']}" + (f"（{i['detail']}）" if i['detail'] else "") for i in rep["items"]] + \
+         ["", "## 手で確認すること", "- 試合・特殊能力・能力値は創作。所属・立場は data/vivant_cards.json の出典で確認済みのものだけ",
+          "- カードの絵はシルエット（自作）。BGM・効果音も自作の仮のもの",
+          "- YouTubeへの投稿は手動。自動投稿はしない"]
+    (tv.OUT / "battle_qc_report.md").write_text("\n".join(md) + "\n")
+    (tv.OUT / "battle_youtube_meta.md").write_text(B.meta(long_tl, short))
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+
+
 def cmd_refhash(a):
     """参考動画を1秒1枚でハッシュ化し、同一素材の使用をQCで自動検出できるようにする."""
     import subprocess
@@ -172,6 +201,9 @@ def main(argv=None):
     s = sp.add_parser("tier-video", help="キャラカード格付け動画（本編＋ショート）")
     s.add_argument("--only", choices=["all", "long", "shorts"], default="all")
     s.add_argument("--workers", type=int, default=4); s.set_defaults(f=cmd_tier)
+    s = sp.add_parser("battle-video", help="組織対抗カードバトル（シンシー vs テント）本編＋ショート")
+    s.add_argument("--only", choices=["all", "long", "shorts"], default="all"); s.add_argument("--workers", type=int, default=4)
+    s.set_defaults(f=cmd_battle)
     s = sp.add_parser("ref-hash"); s.add_argument("video"); s.set_defaults(f=cmd_refhash)
     a = p.parse_args(argv)
     sys.exit(a.f(a) or 0)

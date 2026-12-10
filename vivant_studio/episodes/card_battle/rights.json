@@ -1,0 +1,12 @@
+{
+  "episode": "card_battle_01_xinxi_vs_tent",
+  "assets": [
+    {"kind": "video", "origin": "self-made (HTML render)", "license": "own"},
+    {"kind": "bgm", "origin": "self-made (numpy synth, temporary)", "license": "own"},
+    {"kind": "sfx", "origin": "self-made (numpy synth)", "license": "own"},
+    {"kind": "card art", "origin": "self-made silhouettes and faction emblems", "license": "own"}
+  ],
+  "facts": "affiliations/roles only from data/vivant_cards.json sources (2+ each); matches, abilities and stats are fiction and labeled as such",
+  "publish_ok": false,
+  "note": "User is holding YouTube posting until they say OK."
+}

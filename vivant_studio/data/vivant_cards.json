@@ -17,7 +17,14 @@
   "trendlabo": "https://trendlabo-media.com/vivant-season2-cast/",
   "webmoyou": "https://webmoyou.com/vivant-season1-cast/",
   "dorama-netabare": "https://dorama-netabare.com/archives/143096",
-  "kaigaidoramasityou": "https://kaigaidoramasityou.com/2023/08/20/vivant-8/"
+  "kaigaidoramasityou": "https://kaigaidoramasityou.com/2023/08/20/vivant-8/",
+  "ciatr_xinxi": "https://ciatr.jp/topics/340418",
+  "modelpress": "https://news.yahoo.co.jp/articles/c45183ada50ec895299bfbee0078db2d861ade2d",
+  "crankin": "https://news.yahoo.co.jp/articles/14be93e3c4ffe51333df854cca83265571a9a9d6",
+  "oricon_xinxi": "https://www.oricon.co.jp/news/2493697/full/",
+  "banger": "https://www.banger.jp/news/188616/",
+  "tataraworks": "https://tataraworks-lynx50.hatenablog.com/entry/drama-vivant2-cast",
+  "jprime": "https://www.jprime.jp/articles/-/44004"
  },
  "excluded": [
   {
@@ -31,6 +38,10 @@
   {
    "name": "原智彦",
    "why": "どの情報源でも確認できない"
+  },
+  {
+   "name": "シーズン2のシンシー以外の新キャラクター",
+   "why": "役名・立場の記述が情報源ごとに食い違うため、確認できた人物から順に追加する"
   }
  ],
  "tiers": [
@@ -795,6 +806,128 @@
    ],
    "fl": "すべての始まりの現場にいた人。",
    "cm": "出番は第1話。でも、この人から物語が動き出した。"
+  }
+ ],
+ "set2": "第2弾 シンシー（シーズン2・2026年放送）",
+ "cards2": [
+  {
+   "id": "han",
+   "name": "樊林杏",
+   "actor": "宮下今日子",
+   "fac": "シンシー",
+   "sil": "f",
+   "tier": "S",
+   "role": "中国の諜報組織「シンシー」の責任者",
+   "src": [
+    "tataraworks",
+    "ciatr_xinxi",
+    "webmoyou"
+   ],
+   "ab": "シンシーの長",
+   "eff": "相手の大将カードの効果を、1度だけ無効にする。",
+   "st": [
+    10,
+    4,
+    9,
+    9
+   ],
+   "fl": "静かな声で、組織のすべてを動かす。",
+   "cm": "相手の切り札を消す、まさに大将の1枚。"
+  },
+  {
+   "id": "ryu",
+   "name": "劉銘軒",
+   "actor": "堺雅人",
+   "fac": "シンシー",
+   "sil": "m",
+   "tier": "A",
+   "role": "シンシーの諜報員",
+   "src": [
+    "ciatr_xinxi",
+    "crankin"
+   ],
+   "ab": "二つの所属",
+   "eff": "1度だけ、勝負の種目を「隠密」に変えられる。",
+   "st": [
+    9,
+    7,
+    9,
+    6
+   ],
+   "fl": "どちらの側の人間か、最後まで読めない。",
+   "cm": "演じるのは堺雅人。相関図に堺雅人が2人並んだ衝撃。"
+  },
+  {
+   "id": "shen",
+   "name": "沈俊宇",
+   "actor": "髙﨑俊吾",
+   "fac": "シンシー",
+   "sil": "m",
+   "tier": "D",
+   "role": "シンシーの構成員。樊林杏の部下",
+   "src": [
+    "ciatr_xinxi",
+    "banger",
+    "modelpress"
+   ],
+   "ab": "拘束",
+   "eff": "相手の「テント」カード1枚を拘束し、能力値をすべて−2する。",
+   "st": [
+    4,
+    6,
+    7,
+    3
+   ],
+   "fl": "見張りは、絶対に目を離さない。",
+   "cm": "効果は強力。ただし、相手の所属をちゃんと確かめないと……。"
+  },
+  {
+   "id": "li",
+   "name": "李茗沢",
+   "actor": "木幡竜",
+   "fac": "シンシー",
+   "sil": "tall",
+   "tier": "C",
+   "role": "シンシーの構成員。樊林杏の部下",
+   "src": [
+    "ciatr_xinxi",
+    "modelpress"
+   ],
+   "ab": "実働部隊",
+   "eff": "同じ場に「シンシー」カードがいるとき、武力＋1。",
+   "st": [
+    5,
+    8,
+    7,
+    3
+   ],
+   "fl": "命令があれば、すぐ動く。",
+   "cm": "チームで戦うと伸びるタイプ。"
+  },
+  {
+   "id": "zhou",
+   "name": "周浩然",
+   "actor": "リンリン",
+   "fac": "シンシー",
+   "sil": "m",
+   "tier": "C",
+   "role": "シンシーの構成員。樊林杏の部下",
+   "src": [
+    "ciatr_xinxi",
+    "oricon_xinxi",
+    "modelpress",
+    "jprime"
+   ],
+   "ab": "先手",
+   "eff": "勝負の種目が「武力」のとき、武力＋2。",
+   "st": [
+    5,
+    8,
+    6,
+    3
+   ],
+   "fl": "不気味な笑みで、先に仕掛ける。",
+   "cm": "武力勝負なら、一気にエース級。"
   }
  ]
 }
