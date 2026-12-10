@@ -27,3 +27,5 @@
 {"url": "https://www2.jpx.co.jp/disc/39000/140120260514533991.pdf", "name": "crowdworks-2026-2q-kessan", "status": "OK", "at": "2026-12-06T13:01:29+00:00", "file": "crowdworks-2026-2q-kessan.txt"}
 {"url": "https://www2.jpx.co.jp/disc/215A0/140120250313593070.pdf", "name": "timee-2025-1q-kessan", "status": "OK", "at": "2026-12-06T13:01:30+00:00", "file": "timee-2025-1q-kessan.txt"}
 {"url": "https://blog.freelance-jp.org/wp-content/uploads/2025/04/FreelanceSurvey2025.pdf", "name": "freelance-hakusho-2025", "status": "OK", "at": "2026-12-06T13:01:33+00:00", "file": "freelance-hakusho-2025.txt"}
+{"url": "https://www.nber.org/papers/w26605.pdf", "name": "mas-pallais-2020-alternative-work", "status": "FAIL", "at": "2026-12-10T21:48:40+00:00", "reason": "本文が短すぎる（609文字）"}
+{"url": "https://www.nber.org/papers/w24732.pdf", "name": "cook-2018-gender-gap-uber", "status": "FAIL", "at": "2026-12-10T21:48:40+00:00", "reason": "本文が短すぎる（609文字）"}
