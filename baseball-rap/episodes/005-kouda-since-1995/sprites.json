@@ -219,7 +219,7 @@
     "sprites_src/12b"
    ],
    "file": "sprites_src/12a.png",
-   "status": "auto_ok",
+   "status": "approved",
    "attempts": 3,
    "note": "",
    "src": [
@@ -273,9 +273,9 @@
     "sprites_src/02a"
    ],
    "file": "sprites_src/02b.png",
-   "status": "auto_ok",
+   "status": "rejected",
    "attempts": 3,
-   "note": "",
+   "note": "3回目も頭が a・c より大きい(ヘルメット幅 a 約340px、b 約390px。足の長さは同じ)。ほかは合格",
    "src": [
     1024,
     1536
@@ -311,7 +311,7 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04b.png",
-   "status": "auto_ok",
+   "status": "approved",
    "attempts": 3,
    "note": "",
    "src": [
@@ -444,7 +444,7 @@
     "sprites_src/11a"
    ],
    "file": "sprites_src/11b.png",
-   "status": "auto_ok",
+   "status": "approved",
    "attempts": 3,
    "note": "",
    "src": [
@@ -558,9 +558,9 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04c.png",
-   "status": "auto_ok",
+   "status": "rejected",
    "attempts": 3,
-   "note": "",
+   "note": "3回目: 両手と振り終わりは直ったが、耳当てが右耳(左打者用)。a・b は左耳。cは反転不可",
    "src": [
     1024,
     1536
