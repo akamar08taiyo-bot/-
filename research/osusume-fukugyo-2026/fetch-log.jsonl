@@ -29,3 +29,17 @@
 {"url": "https://blog.freelance-jp.org/wp-content/uploads/2025/04/FreelanceSurvey2025.pdf", "name": "freelance-hakusho-2025", "status": "OK", "at": "2026-12-06T13:01:33+00:00", "file": "freelance-hakusho-2025.txt"}
 {"url": "https://www.nber.org/papers/w26605.pdf", "name": "mas-pallais-2020-alternative-work", "status": "FAIL", "at": "2026-12-10T21:48:40+00:00", "reason": "本文が短すぎる（609文字）"}
 {"url": "https://www.nber.org/papers/w24732.pdf", "name": "cook-2018-gender-gap-uber", "status": "FAIL", "at": "2026-12-10T21:48:40+00:00", "reason": "本文が短すぎる（609文字）"}
+{"url": "https://www.lancers.jp/renewal/img/research_news/docs/2024.pdf", "name": "lancers-2024-freelance-jittai", "status": "FAIL", "at": "2026-12-10T21:49:49+00:00", "reason": "HTTPError: HTTP Error 405: Not Allowed"}
+{"url": "https://www.stat.go.jp/data/shugyou/2022/pdf/kyouyaku.pdf", "name": "soumu-2022-shugyo-kozo-yoyaku", "status": "OK", "at": "2026-12-10T21:49:51+00:00", "file": "soumu-2022-shugyo-kozo-yoyaku.txt"}
+{"url": "https://www.mof.go.jp/public_relations/finance/2025010/202510e.pdf", "name": "mof-2025-fukugyo-bunseki", "status": "OK", "at": "2026-12-10T21:49:54+00:00", "file": "mof-2025-fukugyo-bunseki.txt"}
+{"url": "https://coconala.com/news/532", "name": "coconala-news-532", "status": "OK", "at": "2026-12-10T21:49:58+00:00", "file": "coconala-news-532.md"}
+{"url": "https://coconala.com/news/1138", "name": "coconala-news-1138", "status": "OK", "at": "2026-12-10T21:50:01+00:00", "file": "coconala-news-1138.md"}
+{"url": "https://www.jil.go.jp/institute/research/2024/documents/0245.pdf", "name": "jilpt-2024-fukugyosha-245", "status": "OK", "at": "2026-12-10T21:50:42+00:00", "file": "jilpt-2024-fukugyosha-245.txt"}
+{"url": "https://www.jpmorganchase.com/institute/all-topics/labor-markets-and-workforce/report-paychecks-paydays-and-the-online-platform-economy", "name": "jpmc-2016-paychecks-platform", "status": "OK", "at": "2026-12-10T21:50:44+00:00", "file": "jpmc-2016-paychecks-platform.md"}
+{"url": "https://crowdworks.jp/pages/guides/employee/fee", "name": "crowdworks-worker-fee-guide", "status": "OK", "at": "2026-12-10T21:51:27+00:00", "file": "crowdworks-worker-fee-guide.md"}
+{"url": "https://www.uber.com/jp/ja/deliver/earnings/delivery-fares", "name": "ubereats-delivery-fares", "status": "FAIL", "at": "2026-12-10T21:51:28+00:00", "reason": "HTTPError: HTTP Error 406: Not Acceptable"}
+{"url": "https://prtimes.jp/main/html/rd/p/000000465.000036375.html", "name": "timee-2026-quarterly-report", "status": "OK", "at": "2026-12-10T21:51:29+00:00", "file": "timee-2026-quarterly-report.md"}
+{"url": "https://www.keishicho.metro.tokyo.lg.jp/tetsuzuki/kobutsu/kaisetsu/kobutsu_shinsei.html", "name": "keishicho-kobutsu-shinsei", "status": "OK", "at": "2026-12-10T21:51:33+00:00", "file": "keishicho-kobutsu-shinsei.md"}
+{"url": "https://www.pref.aichi.jp/police/koan/kobutu/", "name": "aichi-kobutsu-homepage", "status": "FAIL", "at": "2026-12-10T21:51:34+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://researchonline.lse.ac.uk/id/eprint/60609/1/dp1316.pdf", "name": "stanton-thomas-2015-first-job", "status": "OK", "at": "2026-12-10T21:51:37+00:00", "file": "stanton-thomas-2015-first-job.txt"}
+{"url": "https://web.stanford.edu/~diamondr/OldUberPP.pdf", "name": "cook-diamond-uber-old", "status": "OK", "at": "2026-12-10T21:51:38+00:00", "file": "cook-diamond-uber-old.txt"}

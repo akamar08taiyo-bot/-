@@ -25,4 +25,10 @@ YouTube の公式ヘルプ（チャンネル収益化ポリシー）は、2025�
 
 ココナラは、メール・LINE・X など外部ツールでのやり取りと、直接会う取引（一部カテゴリを除く）を禁止している。持ちかける側だけでなく応じる側も措置の対象。
 
-根拠: research/osusume-fukugyo-2026/sources/youtube-help-reused-content.md 3行目・60〜82行目・85〜97行目、coconala-news-1263.md 94行目・101〜108行目、research/ai-side-hustle-2026/sources/techcrunch-2026-youtube-ai-slop.md 7・19行目。
+中古品を仕入れてフリマアプリやネットで売る副業（転売・せどり）は、古物商として許可を受けたうえで義務を守る必要があるかを、住所地の警察署で確かめてもらう。警視庁の案内では、古物商には次の義務がある。
+- 古物を買い受けるときは、相手の住所・氏名・職業・年齢を確かめる。リサイクルショップでの仕入れも、フリマアプリでの取引も同じ。
+- ネットで取引するときは、ホームページ上に「許可を受けた公安委員会名」「許可証番号」「氏名又は名称」を出す。古物商であることを示さずにオークションサイトやフリマアプリで取引することはできない。
+- ネットでの販売は特定商取引法の「通信販売」に当たり、個人の事業者でも表示の義務がある。
+許可が要るかどうかの線引き（自分の不用品を売るだけの場合など）は、調査で公式の原文を取れていない。決めつけずに警察署に確かめるよう伝える。転売の「サポート」や高額講座を勧められたら fukugyo-scam-check に回す（国民生活センターは転売ビジネスの相談を公表している）。
+
+根拠: research/osusume-fukugyo-2026/sources/keishicho-kobutsu-shinsei.md 39〜57行目、kokusen-2021-tenbai-business.md 17行目、youtube-help-reused-content.md 3行目・60〜82行目・85〜97行目、coconala-news-1263.md 94行目・101〜108行目、research/ai-side-hustle-2026/sources/techcrunch-2026-youtube-ai-slop.md 7・19行目。
