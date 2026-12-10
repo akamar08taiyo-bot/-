@@ -24,7 +24,8 @@ const LEG = {sizes: [4.2, 3.8, 3.4, 3.1, 2.8, 2.5], lh: 1.55, pad: 3, colGap: 6,
 /** いちばん上の「〇〇様邸」：字の大きさ（mm。9mm＝約 25pt）と、平面図の上に取る段の高さ（mm）。ユーザーの指示「〇〇様邸の部分を大きくする」2026-11-12（前は 6mm） */
 const TITLE = {fs: 9, h: 15};
 
-const escText = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// XML に書けない字（制御文字など）は除く：1字でもあると SVG が画像にならず、平面図のシートの絵が出なくなる（2026-12-10）
+const escText = (t: string) => t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** 申請書の箇所（Place.id）→ 写真番号・改修の内容（申請書と同じ文） */
 export function placeLookup(

@@ -652,7 +652,14 @@ export function PhotoMarkEditor({
   const H = Math.max(1, size.h);
   const V = {x: 0, y: 0, w: W, h: H};
   const [marks, setMarks] = useState<PhotoMark[]>(initial);
-  const [draft, setDraft] = useState<PhotoMark[] | null>(null);
+  const [draft, setDraftState] = useState<PhotoMark[] | null>(null);
+  // 描いている途中の図形は ref にも持つ：指・ペンを離したときは、画面の描き直しを待たずに最後に動かした所で決める
+  // （重い端末では、最後の動きの描き直しより先に「離した」が来て、最後の分（数画素）が抜けていた。2026-12-10）
+  const draftRef = useRef<PhotoMark[] | null>(null);
+  const setDraft = (v: PhotoMark[] | null) => {
+    draftRef.current = v;
+    setDraftState(v);
+  };
   const [sel, setSel] = useState<string[]>([]);
   const [tool, setTool] = useState<Tool | null>(startTool);
   const [editing, setEditing] = useState<string | null>(null);
@@ -1706,7 +1713,7 @@ export function PhotoMarkEditor({
       let [a, b] = shapeFrom(d.tool, d.p0, p, e.shiftKey, d.ctrl || e.ctrlKey || e.metaKey);
       // 直線・矢印：ほかの線の端に吸い付く・横と縦にそろえる（Ctrl のまん中からは、そのまま）
       if ((d.tool === 'line' || d.tool === 'arrow' || d.tool === 'arrow2') && !(d.ctrl || e.ctrlKey || e.metaKey)) b = endOf(a, b, e.shiftKey);
-      const m = byId(d.id, draft ?? []) ?? newMark(d.tool, a, b);
+      const m = byId(d.id, draftRef.current ?? []) ?? newMark(d.tool, a, b);
       setDraft([...marks, m.kind === 'line' ? withLine(m, W, H, a, b) : withBox(m, W, H, {x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), rot: 0})]);
       return;
     }
@@ -1801,7 +1808,7 @@ export function PhotoMarkEditor({
     drag.current = null;
     requestAnimationFrame(arm);
     if (!d) return;
-    const next = draft;
+    const next = draftRef.current;
     setDraft(null);
     if (d.type === 'vertex') {
       // 動かしたときだけ入れる（線の上を押しただけでは頂点を足さない）。動かした頂点を選んだまま

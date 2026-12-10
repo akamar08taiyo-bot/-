@@ -14,7 +14,8 @@ export const RED = '#e01b24';
 export const VRAIL = '#0070c0';
 const WALL_W = 60; // 壁の線の太さ（mm）
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// XML に書けない字（制御文字など）は除く：1字でもあると SVG が画像にならず、Excel・プレビューの平面図が出なくなる（貼り付けた名前に入ることがある。2026-12-10）
+const esc = (s: string) => s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 /** 文字の幅（mm）の見積もり：全角 1、半角 0.6 文字ぶん */

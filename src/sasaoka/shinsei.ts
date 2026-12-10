@@ -2893,9 +2893,11 @@ function fitTexts(files: Files, sheet: ShinseiSheet, cells: Map<string, CellValu
     if (!files[p]) continue;
     const before = strFromU8(files[p]);
     const lay = sheetLayout(before);
+    const name = [...sheetPaths(files)].find(([, q]) => q === p)?.[0];
+    const lastCol = name === undefined ? undefined : printArea(files, name)?.[2];
     let xml = before;
     for (const {ref, text, oneLine: single} of list) {
-      const style = fitStyle(files, xml, lay, ref, text, single, sheet.spillTo?.[ref]);
+      const style = fitStyle(files, xml, lay, ref, text, single, sheet.spillTo?.[ref], lastCol);
       if (style !== null) xml = setStyle(xml, ref, String(style));
     }
     if (xml !== before) files[p] = strToU8(xml);
@@ -2903,7 +2905,7 @@ function fitTexts(files: Files, sheet: ShinseiSheet, cells: Map<string, CellValu
 }
 
 /** 欄に文字が入らないときの書式（入るときは null） */
-function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text: string, oneLine: boolean, spillTo?: string): number | null {
+function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text: string, oneLine: boolean, spillTo?: string, lastCol?: number): number | null {
   const found = cellRe(ref).exec(xml);
   const at = /^([A-Z]+)(\d+)$/.exec(ref);
   if (!found || !at) return null;
@@ -2921,7 +2923,7 @@ function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text
     // はみ出さない側に大きめに数える emOf だけで見ると、入る字まで縮めていた。「文字の大きさの変更などは行わない」2026-12-08）
     const px0 = (st.size * 4) / 3;
     const prop = /[ＰP]/.test(st.font);
-    const fitsAsIs = lines.every((l) => [...l].reduce((n, ch) => n + charWidth(ch, prop), 0) * px0 + 4 <= box.w) && (lines.length === 1 || px0 * 1.2 + (lines.length - 1) * px0 * LINE_K <= box.h + 0.5);
+    const fitsAsIs = lines.every((l) => [...l].reduce((n, ch) => n + fitWidth(ch, prop), 0) * px0 + 4 <= box.w) && (lines.length === 1 || px0 * 1.2 + (lines.length - 1) * px0 * LINE_K <= box.h + 0.5);
     if (fitsAsIs) return null;
     // 折り返す欄でも、折り返さない欄（oneLine）に決めた2行以上の文字は、どの行も欄の幅で折れない大きさに（写真貼付用紙の施工業者名「太陽シルバーサービス㈱／行橋営業所」）
     const pt = fitLinesSize(lines, box.w, box.h, st.size, 4.5, oneLine && lines.length > 1, true);
@@ -2931,10 +2933,12 @@ function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text
   // 入るかどうかは原本の字体の幅で見る（ＭＳ Ｐ明朝の「（）・」は半分ほど。少し大きめに数える emOf だと、入る文字まで縮めていた）
   const px = (st.size * 4) / 3;
   const proportional = /[ＰP]/.test(st.font);
-  const need = [...text.replace(/\n/g, '')].reduce((n, ch) => n + charWidth(ch, proportional), 0) * px + CELL_PAD;
+  const need = [...text.replace(/\n/g, '')].reduce((n, ch) => n + fitWidth(ch, proportional), 0) * px + CELL_PAD;
   let avail = box.w;
   if (!merge) {
-    const maxCol = spillTo ? colNum(spillTo) : colNum(/<dimension ref="[A-Z]+\d+:([A-Z]+)\d+"/.exec(xml)?.[1] ?? 'A') || c;
+    // となりへはみ出せるのは印刷の範囲の右端まで（その先は印刷で切れる）。前はシートの使っている範囲（dimension）で見ていて、
+    // 大分市の理由書（表）（使っている範囲は IW 列・印刷は AC 列まで）の連絡先の電話番号などを縮めず、印刷で右が切れるところだった。2026-12-10
+    const maxCol = spillTo ? colNum(spillTo) : (lastCol ?? colNum(/<dimension ref="[A-Z]+\d+:([A-Z]+)\d+"/.exec(xml)?.[1] ?? 'A')) || c;
     const row = new RegExp(`<row r="${r}"[^>]*>([\\s\\S]*?)</row>`).exec(xml)?.[1] ?? '';
     const filled = new Set([...row.matchAll(/<c r="([A-Z]+)\d+"[^>]*?(?:\/>|>([\s\S]*?)<\/c>)/g)].filter((m) => /<v>[^<]|<is>/.test(m[2] ?? '')).map((m) => colNum(m[1])));
     const empty = (cc: number) => cc >= 1 && cc <= maxCol && !mergeOf(cc, r) && !filled.has(cc);
@@ -2954,9 +2958,10 @@ function fitStyle(files: Files, xml: string, lay: SheetLayout, ref: string, text
     const pt = Math.max(3, Math.floor(((st.size * (avail - CELL_PAD)) / safe) * 2) / 2);
     return pt < st.size ? sizedStyle(files, s, pt) : null;
   };
-  // 原本の字体なら入る：ほかの字体（原本の字体のない端末）でも入るように、はみ出さない欄は「縮小して全体を表示する」だけ（入れば Excel は縮めない）、
-  // はみ出せる欄は少しだけ小さく
-  if (need <= avail) return safe + CELL_PAD <= avail ? null : avail === box.w ? alignedStyle(files, s, {shrinkToFit: '1'}) : spillSize();
+  // 原本の字体なら入る：字の大きさは原本のまま。はみ出さない欄は「縮小して全体を表示する」だけ（入れば Excel は縮めない。原本の字体のない端末の用心）、
+  // はみ出せる欄はそのまま（Excel と同じに、となりの空いた欄へはみ出す）。前ははみ出せる欄を少しだけ小さくしていて、写真貼付用紙の見出し
+  // 「浴室（洗い場・浴槽まわり・出入口）」が 11pt から 10.5pt になっていた（ユーザーの指示「文字の大きさの変更などは行わないようにする」2026-12-08。2026-12-10 に直した）
+  if (need <= avail) return safe + CELL_PAD <= avail || avail > box.w ? null : alignedStyle(files, s, {shrinkToFit: '1'});
   // 入らない長い文字：原本で1行の欄は1行のまま（折り返しを足さない）、入る大きさまでだけ縮める（ユーザーの指示「勝手な改行…は行わないようにする」
   // 「絶対原本の形を一番に最優先」2026-12-08。前は1行だと3/4より小さくなるとき、勝手に折り返して2行にしていた）
   return avail === box.w ? alignedStyle(files, s, {shrinkToFit: '1'}) : spillSize();
@@ -3072,6 +3077,19 @@ export function sheetLayout(xml: string): SheetLayout {
 
 const A4_IN = {w: 210 / 25.4, h: 297 / 25.4};
 
+/** シートの印刷の範囲（ブックの名前の定義 _xlnm.Print_Area。localSheetId はシートの順番）。属性の順番は原本で違う
+ * （福岡市・飯塚市・久留米市・大分市は localSheetId が name の前。前は name が先の書き方しか読めず、この4つは印刷の範囲がないことになっていた） */
+function printArea(files: Files, sheet: string): [number, number, number, number] | null {
+  const wb = strFromU8(files['xl/workbook.xml']);
+  const index = [...wb.matchAll(/<sheet\b[^>]*>/g)].findIndex((m) => unesc(attrOf(m[0], 'name') ?? '') === sheet);
+  for (const m of wb.matchAll(/<definedName\b([^>]*)>([^<]*)<\/definedName>/g)) {
+    if (attrOf(m[1], 'name') !== '_xlnm.Print_Area' || Number(attrOf(m[1], 'localSheetId')) !== index) continue;
+    const r = /\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/.exec(unesc(m[2]).split(',')[0]);
+    if (r) return [colNum(r[1]), Number(r[2]), colNum(r[3]), Number(r[4])];
+  }
+  return null;
+}
+
 /**
  * シートの印刷の大きさ：印刷の範囲（Print_Area。なければシートの使っている範囲）が、今の倍率で A4 の余白の内側の何倍か（幅・高さの大きい方）。
  * 1 より大きいと Excel で印刷したときに2枚以上に分かれる。手動の改ページ・「ページに合わせる」があれば null（原本の決めたとおりに印刷する）
@@ -3081,12 +3099,10 @@ export function printOverflow(files: Files, sheet: string): number | null {
   if (!path || !files[path]) return null;
   const xml = strFromU8(files[path]);
   if (/<pageSetUpPr\b[^>]*fitToPage="(?:1|true)"/.test(xml) || /<(?:rowBreaks|colBreaks)\b/.test(xml)) return null;
-  const wb = strFromU8(files['xl/workbook.xml']);
-  const index = [...wb.matchAll(/<sheet\b[^>]*>/g)].findIndex((m) => unesc(attrOf(m[0], 'name') ?? '') === sheet);
-  const area = new RegExp(`<definedName\\b[^>]*name="_xlnm\\.Print_Area"[^>]*localSheetId="${index}"[^>]*>([^<]*)</definedName>`).exec(wb)?.[1] ?? '';
-  const range = /\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)(?!.*\$?[A-Z]+\$?\d+:)/.exec(unesc(area)) ?? /<dimension ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/.exec(xml);
-  if (!range) return null;
-  const [c1, r1, c2, r2] = [colNum(range[1]), Number(range[2]), colNum(range[3]), Number(range[4])];
+  const dim = /<dimension ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/.exec(xml);
+  const area = printArea(files, sheet) ?? (dim ? [colNum(dim[1]), Number(dim[2]), colNum(dim[3]), Number(dim[4])] : null);
+  if (!area) return null;
+  const [c1, r1, c2, r2] = area;
   const lay = sheetLayout(xml);
   let w = 0;
   for (let c = c1; c <= c2; c++) w += lay.colW(c);
@@ -3148,8 +3164,9 @@ export function fillPlanPage(files: Files, sheet: ShinseiSheet): void {
   if (index < 0) return;
   const quoted = `'${sheet.sheet.replace(/'/g, "''")}'`;
   const def = `<definedName name="_xlnm.Print_Area" localSheetId="${index}">${esc(quoted)}!$A$1:$${colName(c2)}$${r2}</definedName>`;
-  const re = new RegExp(`<definedName\\b[^>]*name="_xlnm\\.Print_Area"[^>]*localSheetId="${index}"[^>]*>[^<]*</definedName>`);
-  if (re.test(wb)) wb = wb.replace(re, def);
+  // 属性の順番は原本で違う（localSheetId が name の前の原本もある）。name が先の書き方だけを探すと、見つからずに同じシートの印刷の範囲が2つになる
+  const same = [...wb.matchAll(/<definedName\b([^>]*)>[^<]*<\/definedName>/g)].find((mm) => attrOf(mm[1], 'name') === '_xlnm.Print_Area' && Number(attrOf(mm[1], 'localSheetId')) === index);
+  if (same) wb = wb.replace(same[0], def);
   else if (/<definedNames>/.test(wb)) wb = wb.replace('<definedNames>', `<definedNames>${def}`);
   else wb = wb.replace('</sheets>', `</sheets><definedNames>${def}</definedNames>`);
   files['xl/workbook.xml'] = strToU8(wb);
@@ -3220,6 +3237,12 @@ function cellStyle(files: Files, xml: string, ref: string): CellStyle {
  */
 // 全角のかっこ（理由書の「要支援 （ １ ・２ ）」）はＭＳ Ｐ明朝では半分ほど。1文字で数えると丸が右へ1字ほどずれた（2026-10-22）
 const P_WIDTH: Record<string, number> = {'（': 0.5, '）': 0.5, '　': 0.75, ' ': 0.27, '・': 0.5, '０': 0.68, '１': 0.49, '２': 0.66, '３': 0.64, '４': 0.68, '５': 0.66, '６': 0.66, '７': 0.61, '８': 0.68, '９': 0.66};
+/**
+ * 欄に入るかを見るときの字の幅：半角の数字は、Excel が列の幅を決める数字の幅（ＭＳ Ｐゴシック 11pt で 8px＝0.55字）。
+ * ほかの半角と同じ 0.6 で数えると、2けたの日付の欄（幅 2.63）の「11」「28」が入らないことになり、原本の 11pt を 10pt にしていた
+ * （福岡市の完了届出書の月・日。ユーザーの指示「文字の大きさの変更などは行わないようにする」2026-12-08。2026-12-10 に直した）
+ */
+const fitWidth = (ch: string, proportional: boolean) => (proportional && ch >= '0' && ch <= '9' ? 0.55 : charWidth(ch, proportional));
 /** 文字の幅（全角＝1） */
 function charWidth(ch: string, proportional: boolean): number {
   if (proportional && P_WIDTH[ch] !== undefined) return P_WIDTH[ch];

@@ -89,6 +89,30 @@ assert.match(text(a, 'O27'), /092-111-2222/);
 const b = '完了届出書（受領委任用)';
 assert.deepEqual([text(b, 'P16'), text(b, 'V16'), text(b, 'X16'), text(b, 'P17'), text(b, 'V17'), text(b, 'X17')], ['令和　8', '11', '2', '令和　8', '11', '5']);
 assert.match(text(b, 'P29'), /^所長　/);
+// 月・日（幅 2.63 の欄の「11」）は Excel もプレビューも原本の 11pt のまま（前は Excel が 10pt、プレビューは1行に入るのに2行と数えて 7pt ほど。
+// ユーザーの指示「文字の大きさの変更などは行わないようにする」2026-12-08。2026-12-10 に直した）
+{
+  const xf = [...strFromU8(files['xl/styles.xml']).split('<cellXfs')[1].matchAll(/<xf\b[^>]*>/g)].map((m) => m[0]);
+  const fonts = [...strFromU8(files['xl/styles.xml']).split('<fonts')[1].split('</fonts>')[0].matchAll(/<font\b[\s\S]*?<\/font>/g)].map((m) => m[0]);
+  const sizeOf = (ref) => {
+    const st = Number(/\ss="(\d+)"/.exec(new RegExp(`<c r="${ref}"[^>]*>`).exec(sheets.get(b))?.[0] ?? '')?.[1] ?? 0);
+    return Number(/<sz val="([\d.]+)"/.exec(fonts[Number(/fontId="(\d+)"/.exec(xf[st])?.[1] ?? 0)])?.[1]);
+  };
+  assert.deepEqual(['V16', 'V17'].map(sizeOf), [11, 11]);
+  const px = await pageOf(b).evaluate((root) =>
+    [...root.querySelectorAll('[data-fit]')]
+      .filter((el) => el.innerText.trim() === '11')
+      .map((el) => {
+        const inner = el.querySelector(':scope > [data-fit-inner]');
+        const k = Number(/scale\(([\d.]+)\)/.exec(inner.style.transform)?.[1] ?? 1);
+        return parseFloat(getComputedStyle(inner.querySelector('span')).fontSize) * k;
+      }),
+  );
+  assert.equal(px.length, 2, JSON.stringify(px));
+  // 11pt＝14.7px（ＭＳ Ｐゴシックのある Windows はそのまま）。原本の字体がなく数字の広い字体になる端末（この作業環境）は、2けたが欄に入るだけ縮めて 12.5px。
+  // 前は 1行に入るのに2行と数えて 9.5px まで縮めていた
+  for (const v of px) assert.ok(v >= 12, `プレビューの月の字が小さい：${v}px`);
+}
 assert.match(text('写真貼付台紙（事前）', 'D6'), /■玄関・道路までの通路/);
 assert.match(text('写真貼付台紙（事前）', 'D24'), /■便所/); // 下の②トイレ
 assert.equal(sheets.size, 14); // 承諾書（2026-11-12 に足した。所有者が本人なら白紙）も

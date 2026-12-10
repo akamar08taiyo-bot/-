@@ -240,7 +240,14 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   const setJob = (fn: (j: Job) => Job) => update('jobs', (list) => list.map((j) => (j.id === job.id ? {...fn(j), updatedAt: Date.now()} : j)));
   const blank = useMemo(() => emptyMadori(), [job.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const base = job.madori ?? blank;
-  const [draft, setDraft] = useState<Madori | null>(null);
+  const [draft, setDraftState] = useState<Madori | null>(null);
+  // 動かしている途中の図は ref にも持つ：離したときは、画面の描き直しを待たずに最後に動かした所で決める
+  // （重い端末では、最後の動きの描き直しより先に「離した」が来て、最後の分が抜けていた。2026-12-10）
+  const draftRef = useRef<Madori | null>(null);
+  const setDraft = (v: Madori | null) => {
+    draftRef.current = v;
+    setDraftState(v);
+  };
   const m = draft ?? base;
   const [floorId, setFloorId] = useState(m.floors[0].id);
   const floor = m.floors.find((f) => f.id === floorId) ?? m.floors[0];
@@ -783,8 +790,8 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       setSel(it.id);
     } else if (d.mode === 'rotate' && !d.moved) {
       setItem(d.orig.id, (it) => turnedItem(it, step)); // 押しただけ：90° 回す（今までと同じ）
-    } else if ((d.mode === 'move' || d.mode === 'resize' || d.mode === 'under' || d.mode === 'rotate' || d.mode === 'label') && draft) {
-      save(draft, d.before);
+    } else if ((d.mode === 'move' || d.mode === 'resize' || d.mode === 'under' || d.mode === 'rotate' || d.mode === 'label') && draftRef.current) {
+      save(draftRef.current, d.before);
       setDraft(null);
     }
   };

@@ -2635,3 +2635,31 @@ test('平面図のシートは A4 いっぱいに印刷する：印刷の範囲�
     assert.match(xml, /<printOptions horizontalCentered="1"\/>|<printOptions\b/, key);
   }
 });
+
+test('原本の字の大きさのまま：福岡市の完了届出書の月・日（幅 2.63 の欄の「11」）は 11pt のまま（ユーザーの指示「文字の大きさの変更などは行わないようにする」2026-12-08）', () => {
+  const out = fillShinsei(FUKUOKA, SHINSEI.fukuoka!, shinseiValues(fukuokaJob({shinsei: {...fukuokaJob().shinsei!, start: '2026-11-12', end: '2026-11-28'}}), FUKUOKA_S));
+  const {files, byName} = sheets(out);
+  const b = byName.get('完了届出書（受領委任用)')!;
+  assert.deepEqual(['V16', 'X16', 'V17', 'X17'].map((r) => txt(b, r)), ['11', '12', '11', '28']);
+  // 原本も 11pt（Excel の数字の幅なら2けたが入る。前は 0.6字で数えて 10pt にしていた）
+  for (const r of ['V16', 'X16', 'V17', 'X17']) assert.equal(fontOf(files, b, r).size, 11, r);
+});
+
+test('原本の字の大きさのまま：大分市の写真の用紙の改修場所（となりの空いた欄へはみ出して入る長さ）は原本の 11pt のまま。印刷の範囲の外へははみ出さない（理由書（表）の連絡先）', () => {
+  const name = '浴室（洗い場・浴槽まわり・出入口）';
+  const base = otJob();
+  const j = otJob({places: [place(name, [mat('木の手すり')], {photo: 1}), ...base.places.slice(1)], riyu: {...base.riyu!, tel: '0930-00-0000(携帯 090-0000-0000)'}});
+  const out = fillShinsei(OITA, SHINSEI.oita!, shinseiBookValues(j, OT_S));
+  const {files, byName} = sheets(out);
+  const ph = byName.get('住改・写真 ①')!;
+  assert.match(stxt(files, ph, 'E4') || txt(ph, 'E4'), new RegExp(name.replace(/[（）]/g, '.')));
+  // 前は、はみ出して入る欄も小さくしていた（11pt → 9.5pt）
+  assert.equal(fontOf(files, ph, 'E4').size, 11);
+  // 理由書（表）は使っている範囲（dimension）が IW 列まで・印刷の範囲は AC 列まで。前は IW 列まではみ出せると数えて縮めず、印刷で右が切れた
+  const r = byName.get('理由書（表）')!;
+  assert.equal(cellTexts(files)(r, 'U8'), 'Tel　0930-00-0000(携帯 090-0000-0000)');
+  assert.ok(fontOf(files, r, 'U8').size < 11, String(fontOf(files, r, 'U8').size));
+  // 短い番号は原本の大きさのまま
+  const short = sheets(fillShinsei(OITA, SHINSEI.oita!, shinseiBookValues(otJob(), OT_S)));
+  assert.equal(fontOf(short.files, short.byName.get('理由書（表）')!, 'U8').size, 11);
+});

@@ -614,3 +614,17 @@ test('ベッドは寝室の中・キッチンは台所（K）の中：その部�
   assert.equal(fixInRoom('I型キッチン', [room('ldk', 0, 0, 4 * M, 4 * M, 'LDK')]), null);
   assert.equal(fixInRoom('I型キッチン', [k, k1.item]), null);
 });
+
+test('XML に書けない字（制御文字）は平面図の絵に書かない：1字でもあると SVG が画像にならず、平面図が出なくなる', () => {
+  const opts = {module: 910 as const, showArea: true, showDims: false, nums: new Map<string, number>(), pid: 't'};
+  const hall: MItem = {...room('h', 0, 0, 4 * M, 2 * M, '廊下'), label: '廊\u000b下\u0001'};
+  const ctl = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/;
+  const svg = floorSvg([hall], opts);
+  assert.match(svg, />廊下</);
+  assert.doesNotMatch(svg, ctl);
+  const tall: Madori = {...emptyMadori(), floors: [{id: 'f1', name: '1階', items: [hall]}]};
+  const lay = sheetLayout(tall.floors, ['①玄関\u000b　手すりの取り付け'], '見本\u0008花子様邸');
+  const page = pageSvg(tall, tall.floors, lay, ['①玄関\u000b　手すりの取り付け'], () => undefined, 'p', {}, '見本\u0008花子様邸');
+  assert.doesNotMatch(page, ctl);
+  assert.match(page, /見本花子様邸/);
+});
