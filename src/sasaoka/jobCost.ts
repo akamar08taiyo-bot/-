@@ -35,3 +35,8 @@ export function withJobCost<T extends CostJob>(job: T, cost: number | undefined)
     ...(uriage !== undefined || n !== undefined ? {uriage: nextUriage} : {}),
   } as T;
 }
+
+/** 税込の仕切り金額の税抜（見積書の左の仕切りの欄の〈〉。売上見込みの税込→税抜と同じ丸め） */
+export function costWithoutTax(cost: number, taxRate: number): number {
+  return Math.round(cost / (1 + taxRate));
+}

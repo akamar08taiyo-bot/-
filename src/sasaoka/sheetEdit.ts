@@ -7,7 +7,7 @@
 //   job:customer|insuredNo|address、overhead:all|target
 // 打ち込んだ値は、仕切り計算表・請求書と同じ行（部材・取付手間）に入る（見積書と請求書はいつも同じ入力から作る）。
 
-import {cutToLength, estimateAmount, estimatePlaceLines, estimateQty, estimateUnitPrice, isBlankRow, listPriceOf, overheadAuto, estimateTotals, rounddown, rowAmount, shikiriPrice} from './calc.ts';
+import {cutToLength, estimateAmount, estimatePlaceLines, estimateQty, estimateUnitPrice, isBlankRow, listPriceOf, overheadAuto, estimateTotals, rounddown} from './calc.ts';
 import type {EstimateRates} from './calc.ts';
 import {KINDS, autoNote, circled, formLines, jobForm, jobInsurer, lastEstimateIndex, lineNote, materialText, NO_SHINSEI, noteText, offEstimate, photoNumbers, renumberPlace, rowUnit} from './estimateForms.ts';
 import {fillAdded, placeAfterQty, withBrackets} from './cutLink.ts';
@@ -31,8 +31,7 @@ export type SheetCtx = {
 };
 
 /** 打ち込んだあとの様邸と、その値が入った欄（いちばん下の行に入れたら、増えた行の欄） */
-// warn：入れられなかったわけ（画面の下に知らせる。仕切の欄など）
-export type SheetResult = {job: Job; key: string | null; warn?: string};
+export type SheetResult = {job: Job; key: string | null};
 
 /** 広域連合用の「改修箇所毎工事名称」の短い名前（改修の種類と同じ順） */
 const KIND_SHORT = ['手すり', '段差', '床', '扉', '便器', '付帯'];
@@ -181,47 +180,6 @@ export function setWorkAmount(rows: Row[], headIndex: number, amount: number | n
   return [...rows.slice(0, headIndex), ...next, ...rows.slice(end)];
 }
 
-// ---------------------------------------------------------------- 仕切（見積書の画面の右の「仕切単価」の欄。印刷・Excel には出さない）
-// ユーザーの指示「この見積もりの中にも仕切り入力をできるようにしてください」2026-12-09。入れた値は様邸の行の仕切価格（Row.price）なので、
-// 仕切り計算表・工務店請求書・発注書・販売受注簿も同じ値になる（仕切り計算表の単価の欄で入れるのと同じ）
-
-/**
- * 見積書の1行の仕切：部材は仕切価格（1つ・1本あたり。空白の行は 0）、施工費のまとまりは手間の仕切の合計（仕切価格×箇所数＝仕切り計算表の手間の金額）
- */
-export function lineCost(rows: Row[], ri: number): number {
-  const r = rows[ri];
-  if (!r) return 0;
-  if (r.kind === 'material') return isBlankRow(r) ? 0 : shikiriPrice(r);
-  const head = workHead(rows, ri);
-  return rows.slice(head, workEnd(rows, head)).reduce((n, x) => n + rowAmount(x), 0);
-}
-
-/**
- * 仕切の欄に打ったとき。部材はその行の仕切価格。施工費のまとまりは、手間の仕切の合計がその金額になるように最初の手間の行の仕切価格を決める
- * （手間が1行なら 金額÷箇所数。2行より多いときは、ほかの行はそのままで最初の行で合わせる。ほかの行の合計より少ない金額は入れない）。
- * 空にしたら 0（空欄。部材は仕切り計算表でも「空欄」）。見積書の金額は、見積の単価を決めてある行（取り込んだ見積書・見積書で打った単価・定価のある部材）は変わらない。
- * 定価も見積の単価もない部材・見積の単価のない取付手間は、前からの決まりどおり 仕切から見積の単価を出す（定価＝仕切×1.25、手間＝仕切×施工費の率）
- */
-function setLineCost(job: Job, found: Found, text: string, key: string): SheetResult {
-  const n = parseNum(text);
-  if (n === null && text !== '') return {job, key, warn: '仕切は数字で入れてください'};
-  const value = Math.max(0, n ?? 0);
-  const rows = found.place.rows;
-  if (found.row.kind === 'material') {
-    if (isBlankRow(found.row)) return {job, key};
-    return {job: patchRow(job, found, {price: value}), key};
-  }
-  const head = workHead(rows, found.ri);
-  const end = workEnd(rows, head);
-  const others = rows.slice(head + 1, end).reduce((s, x) => s + rowAmount(x), 0);
-  const rest = value - others;
-  if (rest < 0) return {job, key, warn: `この施工費は手間が${end - head}行あり、2行目からの仕切の合計より少なくできません（仕切り計算表で1行ずつ直せます）`};
-  const h = rows[head];
-  const qty = Number.isFinite(h.qty) && h.qty > 0 ? h.qty : 1;
-  const price = Math.round((rest / qty) * 100) / 100;
-  return {job: setPlaceRows(job, found.pi, rows.map((x, i) => (i === head ? {...x, price} : x))), key};
-}
-
 /** 施工費のまとまりの今の金額（手で直した見積の金額があればそれ） */
 function workAmount(place: Place, headId: string, rates: EstimateRates): number {
   const w = estimatePlaceLines(place, rates).find((l) => l.kind === 'work' && l.rows[0].id === headId);
@@ -243,7 +201,6 @@ export const FIELD_NAMES: Record<string, string> = {
   kind: '改修の種類',
   photo: '写真番号',
   mark: '材／手',
-  cost: '仕切単価（印刷・Excel には出ません）',
   customer: 'お客様名',
   insuredNo: '介護保険被保険者番号',
   address: '工事場所（住所）',
@@ -317,10 +274,6 @@ export function sheetValue(job: Job, key: string, ctx: SheetCtx, date = ''): str
   if (!found) return '';
   const r = found.row;
   if (field === 'mark') return shownMark(found.place.rows, found.ri);
-  if (field === 'cost') {
-    const c = lineCost(found.place.rows, found.ri);
-    return c > 0 ? String(c) : '';
-  }
   if (r.kind === 'labor') {
     const amount = workAmount(found.place, r.id, rates);
     if (field === 'text') return r.estText ?? '';
@@ -546,8 +499,6 @@ export function applySheet(job: Job, key: string, input: string, ctx: SheetCtx):
   const found = findRow(job, id);
   if (!found) return {job, key};
   const r = found.row;
-
-  if (field === 'cost') return setLineCost(job, found, trimmed, key);
 
   if (field === 'mark') {
     // 材／手（ユーザーの指摘「材の部分が選択できない」2026-11-05）：見積書・Excel に出す字だけを変える（金額・仕切り計算表は変えない）。

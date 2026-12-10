@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {defaultSettings} from '../../src/sasaoka/defaults.ts';
 import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
-import {salesCostOf, uriageCostOf, withJobCost} from '../../src/sasaoka/jobCost.ts';
+import {costWithoutTax, salesCostOf, uriageCostOf, withJobCost} from '../../src/sasaoka/jobCost.ts';
 import {planRows} from '../../src/sasaoka/salesPlan.ts';
 import type {Job, Row} from '../../src/sasaoka/types.ts';
 import {uriageRequest} from '../../src/sasaoka/uriage.ts';
@@ -47,4 +47,11 @@ test('売上見込みの行の仕入・売上伝票の仕切りに出る', () =>
   assert.equal(r.cost, 2500);
   const req = uriageRequest(job({salesCost: 2600}), s, choice);
   assert.equal(req.sales.items[0].cost, 2600);
+});
+
+test('工事見積書の左の仕切り（税込）の〈税抜〉：税込÷1.1 を四捨五入（売上見込みと同じ丸め）', () => {
+  const rate = defaultSettings().taxRate;
+  assert.equal(costWithoutTax(55000, rate), 50000);
+  assert.equal(costWithoutTax(1000, rate), 909);
+  assert.equal(costWithoutTax(1001, rate), 910);
 });

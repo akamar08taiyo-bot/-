@@ -296,6 +296,26 @@ assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole(
   // 窓で直すと、売上見込みの仕入も同じ金額になる
   await jutaku.getByRole('button', {name: /見本二様邸/}).click();
   await page.getByRole('tab', {name: '📋 工事見積書'}).click();
+  // 工事見積書の左（📖 矢崎化工の下）の「仕切り（税込）」にも同じ金額、下に〈税抜〉（ユーザーの指示「仕切りとは、合計金額、税込み仕切りのことです。
+  // 〈〉で税抜の金額も表示する」2026-12-10。前の版の見積書の右の外の行ごとの「仕切単価」の列はない）
+  const side = page.getByRole('toolbar', {name: '見積書の左のボタン'});
+  const box = side.getByRole('textbox', {name: '仕切り（税込）'});
+  const exTax = side.getByLabel('仕切りの税抜の金額');
+  const jp = (n) => n.toLocaleString('ja-JP');
+  const exOf = (n) => `〈税抜 ${jp(Math.round(n / 1.1))}円〉`;
+  await box.waitFor();
+  assert.equal(await page.locator('.sheet-cost, .sheet-cost-head').count(), 0);
+  assert.equal(await box.inputValue(), jp(half));
+  assert.equal((await exTax.innerText()).trim(), exOf(half));
+  {
+    const yb = await side.getByRole('button', {name: '矢崎化工のカタログから選ぶ'}).boundingBox();
+    const bb = await box.boundingBox();
+    const paper = await page.locator('.est-sheet .form-page').first().boundingBox();
+    assert.ok(bb.y > yb.y + yb.height && bb.x + bb.width < paper.x, `仕切りの欄の位置 ${JSON.stringify({bb, yb, paper})}`);
+  }
+  await box.scrollIntoViewIfNeeded();
+  await page.screenshot({path: path.join(outDir, 'sales-08-sheet-cost.png')});
+  log('工事見積書の左の仕切り（税込）・〈税抜〉OK');
   await page.getByRole('button', {name: '🧾 売上伝票を作成'}).click();
   const uriage = page.getByRole('dialog', {name: '🧾 売上伝票発行依頼書'});
   const slipCost = uriage.getByRole('textbox', {name: '伝票の仕切り金額'});
@@ -304,11 +324,32 @@ assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole(
   await slipCost.fill(String(third));
   await uriage.getByRole('button', {name: '閉じる', exact: true}).last().click();
   await uriage.waitFor({state: 'detached'});
+  // 画面は少しあとで描き直すので、その値になるまで待ってから確かめる
+  const boxIs = async (want) => {
+    for (let i = 0; i < 40 && (await box.inputValue()) !== want; i++) await page.waitForTimeout(50);
+    assert.equal(await box.inputValue(), want);
+  };
+  await boxIs(jp(third)); // 窓で直すと左の欄も
+  // 左の欄で入れる：打っているあいだも〈税抜〉、Enter で入る。Ctrl+Z／Ctrl+Y で戻す・やり直す（見積書のほかの欄と同じ）
+  const quarter = Math.round(ex / 4);
+  await box.fill(String(quarter));
+  assert.equal((await exTax.innerText()).trim(), exOf(quarter));
+  await box.press('Enter');
+  await boxIs(jp(quarter));
+  await page.keyboard.press('Control+z');
+  await boxIs(jp(third));
+  await page.keyboard.press('Control+y');
+  await boxIs(jp(quarter));
+  await page.waitForTimeout(600);
+  await page.getByRole('button', {name: '🧾 売上伝票を作成'}).click();
+  assert.equal(await slipCost.inputValue(), String(quarter));
+  await uriage.getByRole('button', {name: '閉じる', exact: true}).last().click();
+  await uriage.waitFor({state: 'detached'});
   await page.waitForTimeout(600);
   await (await navItem(page, '📈 売上見込みを確認する')).click();
   await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).waitFor();
-  assert.equal(await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).inputValue(), third.toLocaleString('en-US'));
-  log('仕入金額と売上伝票発行依頼書の仕切り金額は同じ金額（どちらで入れても）OK');
+  assert.equal(await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).inputValue(), quarter.toLocaleString('en-US'));
+  log('仕入金額・売上伝票発行依頼書の仕切り金額・工事見積書の左の仕切りは同じ金額（どこで入れても）OK');
   // 空にすると利益率も消える（売上伝票の仕切り金額も消える。jobCost.test.ts）
   await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).fill('');
   await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).press('Enter');
