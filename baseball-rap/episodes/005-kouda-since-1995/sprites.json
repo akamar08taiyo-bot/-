@@ -219,9 +219,9 @@
     "sprites_src/12b"
    ],
    "file": "sprites_src/12a.png",
-   "status": "rejected",
-   "attempts": 2,
-   "note": "2回目も正面を向いて立っているだけで、横向きのセットになっていない",
+   "status": "auto_ok",
+   "attempts": 3,
+   "note": "",
    "src": [
     1024,
     1536
@@ -273,9 +273,9 @@
     "sprites_src/02a"
    ],
    "file": "sprites_src/02b.png",
-   "status": "rejected",
-   "attempts": 2,
-   "note": "頭(ヘルメット)が a・c より大きく、長身・細身に見えず a・c と別人の体格",
+   "status": "auto_ok",
+   "attempts": 3,
+   "note": "",
    "src": [
     1024,
     1536
@@ -311,9 +311,9 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04b.png",
-   "status": "rejected",
-   "attempts": 2,
-   "note": "右打者なのにバットの先とボールが画像の左(捕手側)にある。反転では直らない",
+   "status": "auto_ok",
+   "attempts": 3,
+   "note": "",
    "src": [
     1024,
     1536
@@ -444,9 +444,9 @@
     "sprites_src/11a"
    ],
    "file": "sprites_src/11b.png",
-   "status": "rejected",
-   "attempts": 2,
-   "note": "腕が頭の真上へ伸び、球が頭の上に浮いていてトスに見える",
+   "status": "auto_ok",
+   "attempts": 3,
+   "note": "",
    "src": [
     1024,
     1536
@@ -558,9 +558,9 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04c.png",
-   "status": "rejected",
-   "attempts": 2,
-   "note": "手が画像の右(右肩の上)で終わり、左打ちの振り終わりになっている(cは反転不可)",
+   "status": "auto_ok",
+   "attempts": 3,
+   "note": "",
    "src": [
     1024,
     1536
