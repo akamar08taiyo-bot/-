@@ -219,9 +219,9 @@
     "sprites_src/12b"
    ],
    "file": "sprites_src/12a.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "横向きのセットでなく正面の棒立ち。黒い脇のパネルが右脇で12bと合わない",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -274,9 +274,9 @@
     "sprites_src/02a"
    ],
    "file": "sprites_src/02b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "打撃手袋に黒い謎の記号(Yのような形)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -293,9 +293,9 @@
     "sprites_src/03a"
    ],
    "file": "sprites_src/03b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "握りが逆(下の手がノブ側でない。反転では直らない)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -312,9 +312,9 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "握りが逆(反転では直らない)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -371,9 +371,9 @@
     "sprites_src/07a"
    ],
    "file": "sprites_src/07b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "握りが逆。前足が上がったまま球に当てている",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -410,9 +410,9 @@
     "sprites_src/09a"
    ],
    "file": "sprites_src/09b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "握りが逆(反転では直らない)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "かたまりが2つ以上(2体いる? 道具が離れている?)",
    "src": [
     1024,
     1536
@@ -429,9 +429,9 @@
     "sprites_src/10a"
    ],
    "file": "sprites_src/10b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "握りが逆(反転では直らない)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -448,9 +448,9 @@
     "sprites_src/11a"
    ],
    "file": "sprites_src/11b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "腕が肩の高さで前に突き出す形で、スリークォーターの投球に見えない",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -486,9 +486,9 @@
     "sprites_src/13a"
    ],
    "file": "sprites_src/13b.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "フォークの指を開く形が無い。腕を振る前に球が離れていて投球の瞬間に見えない",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -505,9 +505,9 @@
     "sprites_src/01a"
    ],
    "file": "sprites_src/01c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "背中向きなのに首が約130度回って顔が正面。手を離れたバットが宙に浮く",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -524,9 +524,9 @@
     "sprites_src/02a"
    ],
    "file": "sprites_src/02c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "バットは右打ちの側、足は左打ちの形で上下が合わない",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -543,9 +543,9 @@
     "sprites_src/03a"
    ],
    "file": "sprites_src/03c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "一塁へ走りながらバットを持ったまま",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -562,9 +562,9 @@
     "sprites_src/04a"
    ],
    "file": "sprites_src/04c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "左右がまるごと逆で左打ちの決めになっている(cは反転不可)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -581,9 +581,9 @@
     "sprites_src/05a"
    ],
    "file": "sprites_src/05c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "落としたバットが手から離れて宙に浮く",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -620,9 +620,9 @@
     "sprites_src/07a"
    ],
    "file": "sprites_src/07c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "右打ちなのにバットが右側で左打ちに見える。髪がa・bより長い巻き毛",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "かたまりが2つ以上(2体いる? 道具が離れている?)",
    "src": [
     1024,
     1536
@@ -639,9 +639,9 @@
     "sprites_src/08a"
    ],
    "file": "sprites_src/08c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "左打ちなのに右打ちの決めになっている(cは反転不可)",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -658,9 +658,9 @@
     "sprites_src/09a"
    ],
    "file": "sprites_src/09c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "一塁へ走りながらバットを持ったまま",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
@@ -677,9 +677,9 @@
     "sprites_src/10a"
    ],
    "file": "sprites_src/10c.png",
-   "status": "rejected",
-   "attempts": 1,
-   "note": "背中向きなのに首が約160度ねじれて顔が正面。走りながらバットを持ったまま",
+   "status": "auto_ok",
+   "attempts": 2,
+   "note": "",
    "src": [
     1024,
     1536
