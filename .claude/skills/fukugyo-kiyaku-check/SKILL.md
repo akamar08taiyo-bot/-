@@ -22,6 +22,13 @@ YouTube の公式ヘルプ（チャンネル収益化ポリシー）は、2025�
 - 同じ型で作ること自体は問題にしていない。「動画のイントロとエンディングは同じだが、コンテンツの大部分は異なる」ものは許可される例に入っている。見られるのは、動画ごとの中身が実質的に違うか。
 - 他人の内容の再利用は、独自の解説や実質的な変更が無いと対象になる。この方針はチャンネル全体に適用され、チャンネル全体で収益化が止まることがある。
 量産型のAI動画を副業の柱にする計画なら、先にこれを伝える。方針は更新されるので、始める前に公式ヘルプの今の文面を確かめる。
+- 収益化とは別に、本物に見える AI 生成・改変（実在の人物が言っていないことを言う、起きていない出来事をリアルに描く）は、アップロード時の開示が要る。非現実的な内容や軽い編集は開示不要。
+
+AIで作ったものを売る売り場（Amazon KDP・Shutterstock・PIXTA・ココナラ・LINE スタンプ・Suno・Spotify・Deezer）の扱いは、公式で確かめた表を fukugyo-ai-kanketsu-check に置いた。要点:
+- KDP は AI 生成の申告が要る（AIで作ってから大きく直しても「AI生成」）。
+- Shutterstock は投稿者の AI 生成コンテンツを受け付けない。PIXTA は2026年5月22日に AI 生成素材の販売を終えた。
+- Suno の無料プランで作った曲は非商用のみ。
+- Adobe Stock・Etsy・TuneCore は公式ページを取得できず未確認。
 
 ココナラは、メール・LINE・X など外部ツールでのやり取りと、直接会う取引（一部カテゴリを除く）を禁止している。持ちかける側だけでなく応じる側も措置の対象。
 
@@ -31,4 +38,4 @@ YouTube の公式ヘルプ（チャンネル収益化ポリシー）は、2025�
 - ネットでの販売は特定商取引法の「通信販売」に当たり、個人の事業者でも表示の義務がある。
 許可が要るかどうかの線引き（自分の不用品を売るだけの場合など）は、調査で公式の原文を取れていない。決めつけずに警察署に確かめるよう伝える。転売の「サポート」や高額講座を勧められたら fukugyo-scam-check に回す（国民生活センターは転売ビジネスの相談を公表している）。
 
-根拠: research/osusume-fukugyo-2026/sources/keishicho-kobutsu-shinsei.md 39〜57行目、kokusen-2021-tenbai-business.md 17行目、youtube-help-reused-content.md 3行目・60〜82行目・85〜97行目、coconala-news-1263.md 94行目・101〜108行目、research/ai-side-hustle-2026/sources/techcrunch-2026-youtube-ai-slop.md 7・19行目。
+根拠: research/osusume-fukugyo-2026/sources/keishicho-kobutsu-shinsei.md 39〜57行目、kokusen-2021-tenbai-business.md 17行目、youtube-help-reused-content.md 3行目・60〜82行目・85〜97行目、coconala-news-1263.md 94行目・101〜108行目、research/ai-side-hustle-2026/sources/techcrunch-2026-youtube-ai-slop.md 7・19行目、research/ai-kanketsu-fukugyo-2026/sources/youtube-altered-synthetic-disclosure.md 5〜13・31行目、kdp-content-guidelines.md 711〜715行目、shutterstock-ai-policy.md 21・37行目、pixta-2026-ai-sozai-shuryo.md 13行目、suno-ownership.md 35行目。
