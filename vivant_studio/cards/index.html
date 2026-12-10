@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIVANT キャラカードティア</title>
+<meta name="claude:search" content="ドラマの登場人物をトレーディングカードにして、SSからEまでのティア表に振り分ける遊べるページ。カードはランクごとにレア度の枠と光沢が変わり、特殊能力や能力値が書かれている。ドラッグやタップでランクを入れ替え、発表モードで1枚ずつめくってお披露目できる。カードに手持ちの写真を入れることもできる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a card game, loud where the rarity is, calm in the binder
+   IDEA a collector's binder page of trading cards, sorted into tier sleeves
+   PICTURE the tier board itself, full of foil-framed cards, with a big card reveal
+   COLOUR desert sand ground, oxblood red, rarity metals (rainbow, gold, silver, blue, green, bronze, grey)
+   TYPE Dela Gothic One for tiers and names + Noto Sans JP
+   LAYOUT title + tools on one line, tier rows full width; phone: same rows, cards wrap smaller */
+:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#15110d);--ink:light-dark(#1b1510,#f1e7d6);--soft:light-dark(#6b5d4b,#b9a993);--row:light-dark(#e4d6bc,#1f1913);--line:light-dark(#cdbb98,#3a2f24);--red:light-dark(#9b1c1c,#d04242);--panel:light-dark(#fbf6ec,#221b15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(28px,4.2vw,46px)/1.05 "Dela Gothic One",sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 b{color:var(--red);font-weight:400}
+.sub{margin:6px 0 0;color:var(--soft);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input,textarea{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:700}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.card:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.board{display:grid;gap:8px;margin-top:18px}
+.row{display:grid;grid-template-columns:clamp(56px,8vw,92px) minmax(0,1fr);background:var(--row);border-radius:14px;overflow:hidden;min-height:150px}
+.row.over{outline:3px dashed var(--red);outline-offset:-3px}
+.tag{display:grid;place-items:center;align-content:center;gap:2px;color:#fff;text-align:center;padding:6px}
+.tag b{font:400 clamp(26px,4vw,40px)/1 "Dela Gothic One",sans-serif}
+.tag small{font-size:12px;opacity:.9}
+.slots{display:flex;flex-wrap:wrap;gap:10px;padding:10px;align-content:flex-start}
+.empty{align-self:center;color:var(--soft);font-size:14px;padding:0 8px}
+.t-SS{--m1:#ff3d7f;--m2:#ffd23f;--m3:#3fe0c5;--m4:#6a7dff}
+.tag.t-SS{background:linear-gradient(160deg,#c2185b,#7b1fa2 40%,#1565c0 70%,#00897b)}
+.tag.t-S{background:linear-gradient(160deg,#c99412,#8a5a00)}
+.tag.t-A{background:linear-gradient(160deg,#8f9bab,#56606d)}
+.tag.t-B{background:#2f6fb3}.tag.t-C{background:#3c8a4a}.tag.t-D{background:#9a6332}.tag.t-E{background:#6e6a64}
+.card{--w:124px;width:var(--w);aspect-ratio:63/88;border-radius:calc(var(--w)*.07);padding:calc(var(--w)*.045);position:relative;cursor:pointer;flex:none;background:var(--frame);box-shadow:0 2px 0 rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;border:0;color:#1b1510;text-align:left;display:block;font:inherit}
+.card .in{position:relative;height:100%;border-radius:calc(var(--w)*.04);background:#f6efe2;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:calc(var(--w)*.03) calc(var(--w)*.05);background:#1b1510;color:#f6efe2;font-size:calc(var(--w)*.085);line-height:1.2}
+.card .nm{font-family:"Dela Gothic One",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .rk{font-weight:700;white-space:nowrap;color:var(--hi,#f6efe2)}
+.card .pic{position:relative;overflow:hidden;background:#2a211a}
+.card .pic img,.card .pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .bot{padding:calc(var(--w)*.03) calc(var(--w)*.05);font-size:calc(var(--w)*.07);line-height:1.3;background:#f6efe2}
+.card .ab{font-weight:700;color:#9b1c1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .stars{color:#b8860b;letter-spacing:-.05em;white-space:nowrap;overflow:hidden}
+.card .foil{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0}
+.card.t-SS{--frame:conic-gradient(from 210deg,#ff3d7f,#ffd23f,#3fe0c5,#6a7dff,#ff3d7f);--hi:#ffd23f}
+.card.t-SS .foil{opacity:.55;background:linear-gradient(115deg,transparent 25%,rgba(255,61,127,.45) 38%,rgba(255,210,63,.45) 46%,rgba(63,224,197,.45) 54%,rgba(106,125,255,.45) 62%,transparent 75%);background-size:300% 100%;animation:sheen 3.6s linear infinite}
+.card.t-S{--frame:linear-gradient(145deg,#f7d774,#b8860b 45%,#fff1b8 55%,#a87400);--hi:#f7d774}
+.card.t-S .foil{opacity:.45;background:linear-gradient(115deg,transparent 35%,rgba(255,245,200,.7) 50%,transparent 65%);background-size:300% 100%;animation:sheen 4.8s linear infinite}
+.card.t-A{--frame:linear-gradient(145deg,#e8edf3,#8d99a8 45%,#ffffff 55%,#6d7887);--hi:#e8edf3}
+.card.t-B{--frame:#2f6fb3}.card.t-C{--frame:#3c8a4a}.card.t-D{--frame:#9a6332}.card.t-E{--frame:#8a857e}
+@keyframes sheen{from{background-position:150% 0}to{background-position:-150% 0}}
+.card:hover{transform:translateY(-3px)}
+.card.drag{opacity:.4}
+.note{color:var(--soft);font-size:13px;margin:14px 0 0}
+dialog{border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink);width:min(860px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,8,6,.72)}
+.dlg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;padding:22px;overflow:auto;max-height:92vh}
+.dlg .card{--w:min(300px,80vw);cursor:default}
+.dlg .card:hover{transform:none}
+.big .bot{font-size:13px}
+.side h2{font:400 30px/1.1 "Dela Gothic One",sans-serif;margin:0}
+.side .role{color:var(--soft);margin:4px 0 12px}
+.eff{background:var(--row);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.eff b{color:var(--red)}
+.stats{display:grid;gap:6px;margin:10px 0}
+.stat{display:grid;grid-template-columns:3.5em minmax(0,1fr) 1.8em;gap:8px;align-items:center;font-size:14px}
+.bar{height:10px;background:var(--row);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.tiers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.tiers button{min-width:52px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:400 18px "Dela Gothic One",sans-serif;cursor:pointer}
+.tiers button.on{background:var(--red);border-color:var(--red);color:#fff}
+.fld{display:grid;gap:4px;margin-bottom:10px;font-size:14px;font-weight:700}
+.fld input,.fld textarea,.fld select{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.reveal{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,#3a1212,#0b0806 70%);display:none;place-items:center;color:#f6efe2;padding:16px}
+.reveal.on{display:grid}
+.stage{display:grid;justify-items:center;gap:14px;text-align:center}
+.stage h3{font:400 clamp(30px,6vw,64px)/1 "Dela Gothic One",sans-serif;margin:0}
+.stage p{margin:0;color:#d9c9ae}
+.flip{perspective:1200px}
+.flip .card{--w:min(280px,62vw,calc((100svh - 260px)*.716));cursor:default}
+.flip .card:hover{transform:none}
+.flip.go .card{animation:turn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes turn{from{transform:rotateY(180deg) scale(.7);filter:brightness(.2)}to{transform:none;filter:none}}
+.burst{position:absolute;inset:-30%;border-radius:50%;background:conic-gradient(from 0deg,#ff3d7f55,#ffd23f55,#3fe0c555,#6a7dff55,#ff3d7f55);filter:blur(30px);z-index:-1;animation:spin 6s linear infinite}
+.flip{position:relative;isolation:isolate}
+@keyframes spin{to{transform:rotate(1turn)}}
+.rv-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rv-bar .btn{border-color:#f6efe2;color:#f6efe2}
+.rv-bar .main{background:#d04242;border-color:#d04242}
+@media (prefers-reduced-motion:reduce){.card .foil,.burst,.flip.go .card{animation:none}}
+@media (max-width:600px){.dlg{grid-template-columns:minmax(0,1fr);justify-items:center}.side{width:100%}.card{--w:96px}.row{min-height:120px}.slots{gap:8px;padding:8px}}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+  <div>
+    <h1><b>VIVANT</b> キャラカード ティア表</h1>
+    <p class="sub">カードをドラッグ、またはタップしてランクを変更。発表モードで1枚ずつめくってお披露目。</p>
+  </div>
+  <div class="tools">
+    <label class="btn" style="display:flex;align-items:center;gap:6px;font-weight:700">発表順
+      <select id="order" style="border:0;background:transparent;color:inherit;font-weight:700">
+        <option value="up">E → SS</option><option value="down">SS → E</option><option value="fromA">A から</option>
+      </select></label>
+    <button class="btn main" id="play">発表モード</button>
+    <button class="btn" id="add">カードを追加</button>
+    <button class="btn" id="reset">初期状態に戻す</button>
+  </div>
+</header>
+<div class="board" id="board"></div>
+<p class="note">ランク・能力値・特殊能力はこのページ用の創作で、所属や関係は本編と照らし合わせる前の目安です。写真はこの端末のブラウザにだけ保存されます。ドラマの公式写真には著作権があるため、カードを公開する場合は自作のイラストを使ってください。</p>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<div class="reveal" id="rv">
+  <div class="stage">
+    <p id="rvCount"></p>
+    <h3 id="rvTier"></h3>
+    <div class="flip" id="rvFlip"></div>
+    <div class="rv-bar">
+      <button class="btn main" id="rvNext">めくる</button>
+      <button class="btn" id="rvClose">閉じる</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+{
+const TIERS=[
+  {k:'SS',r:'SEC',name:'シークレット',star:7},
+  {k:'S',r:'UR',name:'ウルトラレア',star:6},
+  {k:'A',r:'SR',name:'スーパーレア',star:5},
+  {k:'B',r:'R',name:'レア',star:4},
+  {k:'C',r:'UC',name:'アンコモン',star:3},
+  {k:'D',r:'C',name:'コモン',star:2},
+  {k:'E',r:'N',name:'ノーマル',star:1}];
+const TIER=Object.fromEntries(TIERS.map(t=>[t.k,t]));
+const STAT=['知略','武力','隠密','影響'];
+const BASE=[
+ {id:'nogi',name:'乃木憂助',tier:'SS',role:'丸菱商事の社員／別班',ab:'二つの顔',eff:'場に出るとき「F」と入れ替えてもよい。正体が明かされるまで、相手はこのカードを対象にできない。',st:[10,9,10,8],fl:'穏やかな商社マンの顔の裏に、もう一つの任務。'},
+ {id:'beki',name:'ノゴーン・ベキ',tier:'SS',role:'テントのリーダー／乃木の実の父',ab:'テントの長',eff:'自分の場の「テント」カードの影響を＋2。乃木憂助と同じ場にいるとき、互いの能力を打ち消し合う。',st:[10,8,8,10],fl:'砂漠に築いた組織の頂点に立つ男。'},
+ {id:'f',name:'F',tier:'S',role:'乃木の内にいるもう一つの人格',ab:'内なる声',eff:'乃木憂助が相手の効果を受けるとき、1度だけその効果を無効にする。',st:[8,9,9,3],fl:'冷静で辛辣。迷う乃木の背中を押す声。'},
+ {id:'nozaki',name:'野崎守',tier:'S',role:'警視庁公安部',ab:'執念の追跡',eff:'相手の伏せカード1枚を表にする。ドラムが同じ場にいれば2枚。',st:[9,7,6,8],fl:'一度つかんだ糸は、決して離さない。'},
+ {id:'nokoru',name:'ノコル',tier:'S',role:'ベキの養子／テントの中枢',ab:'兄弟の宿命',eff:'乃木憂助が場に出たとき、このカードの能力値をすべて＋1する。',st:[9,7,7,9],fl:'父の組織を支える、もう一人の息子。'},
+ {id:'kurosu',name:'黒須駿',tier:'A',role:'別班',ab:'忠誠の刃',eff:'乃木憂助が場にいる間、武力＋3。乃木を狙う効果を代わりに受けられる。',st:[7,9,8,5],fl:'任務と忠誠のはざまで揺れる若き隊員。'},
+ {id:'kaoru',name:'柚木薫',tier:'A',role:'医師',ab:'医師の手',eff:'味方1枚にかかった効果をすべて取り除く。ジャミーンが同じ場にいれば、カードを1枚引く。',st:[8,3,5,7],fl:'砂漠の診療所で、命と向き合う。'},
+ {id:'drum',name:'ドラム',tier:'A',role:'野崎の現地協力者',ab:'陽気な相棒',eff:'野崎守の効果を1度だけコピーできる。',st:[6,6,7,6],fl:'異国の地で野崎を支える頼れる相棒。'},
+ {id:'ota',name:'太田梨歩',tier:'B',role:'ハッカー',ab:'電脳の鍵',eff:'相手の情報系カード1枚の効果を、次のターンまで無効にする。',st:[9,2,8,4],fl:'画面の向こうの扉を開ける天才。'},
+ {id:'jamyang',name:'ジャミーン',tier:'B',role:'薫が見守る少女',ab:'小さな祈り',eff:'柚木薫の効果を2回使えるようにする。',st:[4,1,6,8],fl:'その瞳が、大人たちを動かす。'},
+ {id:'chinggis',name:'チンギス',tier:'C',role:'バルカの警察官',ab:'砂漠の猟犬',eff:'逃走中のカード1枚を、次のターンまで動けなくする。',st:[6,8,4,5],fl:'国境の砂漠まで追ってくる。'},
+ {id:'shinjo',name:'新庄浩太郎',tier:'C',role:'警視庁公安部',ab:'影の捜査',eff:'野崎守が同じ場にいるとき、知略＋2。',st:[6,5,7,4],fl:'野崎のそばで動くもう一人の捜査員。'},
+ {id:'yamamoto',name:'山本巧',tier:'D',role:'丸菱商事の社員',ab:'裏の顔',eff:'場に出たとき、自分の所属を1度だけ相手に隠せる。',st:[5,3,7,3],fl:'同僚の顔の下に、何かを隠している。'},
+ {id:'staff',name:'丸菱商事の同僚たち',tier:'E',role:'群像カード',ab:'日常の盾',eff:'乃木憂助の正体を明かす効果を1度だけ防ぐ。',st:[3,2,4,3],fl:'何も知らない日常こそ、最高の隠れ蓑。'}];
+
+const KEY='vv-cards-v1',PK='vv-photo-';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let cards;
+function load(d){const raw=d&&d.cards?d.cards:(()=>{try{return JSON.parse(store.get(KEY))}catch(e){return null}})();cards=Array.isArray(raw)&&raw.length?raw:BASE.map(c=>({...c,st:[...c.st]}))}
+function save(){store.set(KEY,JSON.stringify(cards))}
+const photo=id=>store.get(PK+id);
+
+function art(c){
+  const t=c.tier,col={SS:['#7b1fa2','#1565c0'],S:['#8a5a00','#3a2600'],A:['#56606d','#22272e'],B:['#1f4f86','#0f2640'],C:['#2a6436','#12301a'],D:['#6e4422','#2e1c0e'],E:['#55514c','#262422']}[t]||['#555','#222'];
+  const g='g'+c.id.replace(/\W/g,'');
+  let dots='';for(let y=8;y<140;y+=10)for(let x=(y/10%2)*5+5;x<100;x+=10)dots+=`<circle cx="${x}" cy="${y}" r="${1+y/140*1.6}"/>`;
+  return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${g}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></radialGradient></defs><rect width="100" height="140" fill="url(#${g})"/><g fill="#fff" opacity=".08">${dots}</g><text x="50" y="92" text-anchor="middle" font-family="Dela Gothic One,sans-serif" font-size="78" fill="#fff" opacity=".12">${esc([...c.name][0])}</text><circle cx="50" cy="62" r="20" fill="#120d09"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="#120d09"/><path d="M36 54 C40 44 60 44 64 54" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none"/></svg>`}
+
+function cardHTML(c,big){
+  const T=TIER[c.tier]||TIER.E,p=photo(c.id);
+  return `<div class="card t-${T.k}${big?' big':''}" ${big?'':`tabindex="0" draggable="true" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.name)} ${T.k}ティア"`}><div class="in"><div class="top"><span class="nm">${esc(c.name)}</span><span class="rk">${T.r}</span></div><div class="pic">${p?`<img alt="${esc(c.name)}" src="${esc(p)}">`:art(c)}</div><div class="bot"><div class="ab">${esc(c.ab)}</div>${big?`<div>${esc(c.eff)}</div>`:''}<div class="stars">${'★'.repeat(T.star)}</div></div></div><div class="foil"></div></div>`}
+
+const board=document.getElementById('board');
+function render(){
+  board.innerHTML=TIERS.map(t=>{const list=cards.filter(c=>c.tier===t.k);
+    return `<section class="row" data-tier="${t.k}"><div class="tag t-${t.k}"><b>${t.k}</b><small>${t.name}</small></div><div class="slots">${list.map(c=>cardHTML(c)).join('')||'<span class="empty">ここにカードを移動</span>'}</div></section>`}).join('');
+}
+board.addEventListener('click',e=>{const el=e.target.closest('.card');if(el)openCard(el.dataset.id)});
+board.addEventListener('keydown',e=>{const el=e.target.closest('.card');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCard(el.dataset.id)}});
+let dragId=null;
+board.addEventListener('dragstart',e=>{const el=e.target.closest('.card');if(!el)return;dragId=el.dataset.id;el.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+board.addEventListener('dragend',()=>{dragId=null;board.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+board.addEventListener('dragover',e=>{const r=e.target.closest('.row');if(!r||!dragId)return;e.preventDefault();board.querySelectorAll('.over').forEach(x=>x!==r&&x.classList.remove('over'));r.classList.add('over')});
+board.addEventListener('drop',e=>{const r=e.target.closest('.row');if(!r||!dragId)return;e.preventDefault();setTier(dragId,r.dataset.tier)});
+function setTier(id,t){const c=cards.find(x=>x.id===id);if(!c)return;c.tier=t;save();render()}
+
+const dlg=document.getElementById('dlg'),body=document.getElementById('dlgBody'),file=document.getElementById('file');
+let cur=null;
+function openCard(id){cur=cards.find(x=>x.id===id);if(!cur)return;drawDlg();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+function drawDlg(){
+  const c=cur,T=TIER[c.tier];
+  body.innerHTML=`<div>${cardHTML(c,true)}</div><div class="side"><h2>${esc(c.name)}</h2><p class="role">${esc(c.role)}・${T.k}ティア（${T.name}）</p>
+  <div class="eff"><b>特殊能力「${esc(c.ab)}」</b><br>${esc(c.eff)}</div><p style="margin:0 0 6px;color:var(--soft);font-size:14px">${esc(c.fl)}</p>
+  <div class="stats">${STAT.map((s,i)=>`<div class="stat"><span>${s}</span><span class="bar"><i style="width:${(+c.st[i]||0)*10}%"></i></span><span>${+c.st[i]||0}</span></div>`).join('')}</div>
+  <div style="font-weight:700;font-size:14px">ランクを変える</div><div class="tiers">${TIERS.map(t=>`<button data-t="${t.k}" class="${t.k===c.tier?'on':''}">${t.k}</button>`).join('')}</div>
+  <details><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">カードを編集する</summary>
+   <label class="fld">名前<input id="f-name" value="${esc(c.name)}"></label>
+   <label class="fld">所属・立場<input id="f-role" value="${esc(c.role)}"></label>
+   <label class="fld">特殊能力の名前<input id="f-ab" value="${esc(c.ab)}"></label>
+   <label class="fld">効果<textarea id="f-eff" rows="3">${esc(c.eff)}</textarea></label>
+   <label class="fld">ひとこと<input id="f-fl" value="${esc(c.fl)}"></label>
+   <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${STAT.map((s,i)=>`<label class="fld">${s}<input id="f-s${i}" type="number" min="0" max="10" value="${+c.st[i]||0}"></label>`).join('')}</div>
+   <div class="acts"><button class="btn main" id="f-save">保存</button>${BASE.some(b=>b.id===c.id)?'':'<button class="btn" id="f-del">このカードを削除</button>'}</div>
+  </details>
+  <div class="acts"><button class="btn" id="ph">${photo(c.id)?'写真を変える':'写真を入れる'}</button>${photo(c.id)?'<button class="btn" id="phx">写真を外す</button>':''}<button class="btn" id="cls">閉じる</button></div>
+  <p id="msg" class="note" role="status"></p></div>`;
+}
+body.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){cur.tier=b.dataset.t;save();render();drawDlg();return}
+  if(b.id==='cls'){dlg.close();return}
+  if(b.id==='ph'){file.value='';file.click();return}
+  if(b.id==='phx'){store.del(PK+cur.id);render();drawDlg();return}
+  if(b.id==='f-save'){const v=id=>document.getElementById(id).value.trim();cur.name=v('f-name')||cur.name;cur.role=v('f-role');cur.ab=v('f-ab');cur.eff=v('f-eff');cur.fl=v('f-fl');cur.st=STAT.map((_,i)=>Math.max(0,Math.min(10,Math.round(+v('f-s'+i)||0))));save();render();drawDlg();return}
+  if(b.id==='f-del'){cards=cards.filter(x=>x!==cur);store.del(PK+cur.id);save();render();dlg.close()}
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+file.addEventListener('change',()=>{
+  const f=file.files[0];if(!f||!cur)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const W=360,H=504,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),s=Math.max(W/img.width,H/img.height);x.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/3,img.width*s,img.height*s);URL.revokeObjectURL(url);
+    const ok=store.set(PK+cur.id,cv.toDataURL('image/jpeg',.82));render();drawDlg();if(!ok)document.getElementById('msg').textContent='写真を保存できませんでした（ブラウザの保存領域がいっぱいか、使えません）。'};
+  img.onerror=()=>{document.getElementById('msg').textContent='この画像は読み込めませんでした。JPEGかPNGを選んでください。'};img.src=url});
+
+document.getElementById('add').addEventListener('click',()=>{const id='c'+Date.now().toString(36);cards.push({id,name:'新しいキャラ',tier:'C',role:'所属を入力',ab:'特殊能力',eff:'効果を入力',st:[5,5,5,5],fl:''});save();render();openCard(id);const d=body.querySelector('details');if(d)d.open=true});
+const resetBtn=document.getElementById('reset');let armed=false;
+resetBtn.addEventListener('click',()=>{if(!armed){armed=true;resetBtn.textContent='もう一度押すとリセット';setTimeout(()=>{armed=false;resetBtn.textContent='初期状態に戻す'},3000);return}armed=false;resetBtn.textContent='初期状態に戻す';store.del(KEY);load();render()});
+
+const rv=document.getElementById('rv'),flip=document.getElementById('rvFlip'),rvTier=document.getElementById('rvTier'),rvCount=document.getElementById('rvCount'),rvNext=document.getElementById('rvNext');
+let queue=[],qi=0,shownTier=null;
+function buildQueue(){const o=document.getElementById('order').value;let ks=TIERS.map(t=>t.k);if(o==='up')ks.reverse();if(o==='fromA')ks=['A','B','C','D','E','S','SS'];return ks.flatMap(k=>{const l=cards.filter(c=>c.tier===k);return l.length?[{tier:k},...l.map(c=>({card:c}))]:[]})}
+function step(){
+  if(qi>=queue.length){rvTier.textContent='全カード公開';rvCount.textContent='';flip.innerHTML='';rvNext.textContent='もう一度';return}
+  const it=queue[qi++];flip.classList.remove('go');
+  if(it.tier){shownTier=it.tier;const T=TIER[it.tier];rvTier.textContent=`${it.tier} ティア`;rvCount.textContent=`${T.name}・${cards.filter(c=>c.tier===it.tier).length}枚`;flip.innerHTML='';rvNext.textContent='めくる';return}
+  const c=it.card;flip.innerHTML=(c.tier==='SS'?'<div class="burst"></div>':'')+cardHTML(c,true);void flip.offsetWidth;flip.classList.add('go');
+  rvCount.textContent=`${c.role}`;rvTier.textContent=c.name;rvNext.textContent=qi>=queue.length?'おわり':'次へ'}
+document.getElementById('play').addEventListener('click',()=>{queue=buildQueue();qi=0;rv.classList.add('on');step();rvNext.focus()});
+rvNext.addEventListener('click',()=>{if(qi>=queue.length&&rvNext.textContent==='もう一度'){queue=buildQueue();qi=0}step()});
+document.getElementById('rvClose').addEventListener('click',()=>rv.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(!rv.classList.contains('on'))return;if(e.key==='Escape')rv.classList.remove('on');if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();rvNext.click()}});
+
+const start=d=>{load(d);render()};
+window.claude?.hot?.snapshot?.(()=>({cards}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
