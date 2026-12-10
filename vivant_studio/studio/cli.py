@@ -9,6 +9,7 @@
   python -m studio.cli analyze-bgm FILE             盛り上がり位置の推定
   python -m studio.cli render episodes/kaoru        音響→映像→検品を一括（--final で仮素材禁止 / --draft で半解像度）
   python -m studio.cli images episodes/kaoru --render 画像を自動生成（ChatGPTログインのCodex・追加課金なし）→動画化
+  python -m studio.cli tier-video                   VIVANTキャラカード格付け（本編5〜10分＋ショート3本）→検品→投稿メモ
   python -m studio.cli ref-hash 参考動画.mp4         参考動画のフレームを登録（同一素材の使用をQCで検出）
 """
 from __future__ import annotations
@@ -20,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import ROOT, db, mixer, pipeline, qc, video
+from . import ROOT, db, mixer, pipeline, qc, tiervideo, video
 
 
 def cmd_status(_):
@@ -108,6 +109,30 @@ def cmd_images(a):
         return cmd_render(a)
 
 
+def cmd_tier(a):
+    tv = tiervideo
+    d = tv.load()
+    long_tl, shorts = tv.build_long(d), tv.build_shorts(d)
+    jobs = ([("long", long_tl)] if a.only in ("all", "long") else []) + \
+           ([(s["name"], s) for s in shorts] if a.only in ("all", "shorts") else [])
+    layout = {name: tv.layout_check(tl, name) for name, tl in jobs}
+    results = {}
+    for name, tl in jobs:
+        t0 = time.time()
+        results[name] = tv.render(tl, name, workers=a.workers)
+        print(f"{name}: {results[name]['file']}  {time.time() - t0:.0f}s  {results[name]['loudness']}")
+    rep = tv.qc(d, long_tl, shorts, results, layout)
+    md = ["# 検品レポート（キャラカード格付け）", ""] + \
+         [f"- {'OK' if i['ok'] else 'NG'}：{i['check']}" + (f"（{i['detail']}）" if i['detail'] else "") for i in rep["items"]] + \
+         ["", "## 注意"] + [f"- {n}" for n in rep["notes"]] + \
+         ["", "## 手で確認すること", "- カードの絵はシルエット（自作）。肖像画に差し替えるなら assets/cards/<id>.png に置いて再出力",
+          "- BGMは仮BGM（自作）。公式サウンドトラックを使うなら権利確認のあと差し替え",
+          "- YouTubeへの投稿は手動。自動投稿はしない"]
+    (tv.OUT / "qc_report.md").write_text("\n".join(md) + "\n")
+    (tv.OUT / "youtube_meta.md").write_text(tv.meta(d, long_tl, shorts))
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+
+
 def cmd_refhash(a):
     """参考動画を1秒1枚でハッシュ化し、同一素材の使用をQCで自動検出できるようにする."""
     import subprocess
@@ -144,6 +169,9 @@ def main(argv=None):
     s.add_argument("episode"); s.add_argument("--only"); s.add_argument("--render", action="store_true")
     s.add_argument("--wait-on-limit", action="store_true", help="利用上限なら解除後に自動で再開（最大3回）")
     s.set_defaults(f=cmd_images)
+    s = sp.add_parser("tier-video", help="キャラカード格付け動画（本編＋ショート）")
+    s.add_argument("--only", choices=["all", "long", "shorts"], default="all")
+    s.add_argument("--workers", type=int, default=4); s.set_defaults(f=cmd_tier)
     s = sp.add_parser("ref-hash"); s.add_argument("video"); s.set_defaults(f=cmd_refhash)
     a = p.parse_args(argv)
     sys.exit(a.f(a) or 0)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIVANT キャラカードティア</title>
-<meta name="claude:search" content="ドラマの登場人物をトレーディングカードにして、SSからEまでのティア表に振り分ける遊べるページ。カードはランクごとにレア度の枠と光沢が変わり、特殊能力や能力値が書かれている。ドラッグやタップでランクを入れ替え、発表モードで1枚ずつめくってお披露目できる。カードに手持ちの写真を入れることもできる。">
+<meta name="claude:search" content="ドラマVIVANT第1シーズンの登場人物30人をトレーディングカードにして、SSからEまでのティア表に振り分ける遊べるページ。カードはランクごとにレア度の枠と光沢が変わり、特殊能力や能力値が書かれている。ドラッグやタップでランクを入れ替え、発表モードで1枚ずつめくってお披露目できる。カードに手持ちの写真を入れることもできる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +72,7 @@ dialog::backdrop{background:rgba(10,8,6,.72)}
 .big .bot{font-size:13px}
 .side h2{font:400 30px/1.1 "Dela Gothic One",sans-serif;margin:0}
 .side .role{color:var(--soft);margin:4px 0 12px}
+.fchip{display:inline-flex;align-items:center;gap:5px;color:#fff;font-size:13px;font-weight:700;padding:2px 10px 2px 7px;border-radius:999px;vertical-align:2px}
 .eff{background:var(--row);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 .eff b{color:var(--red)}
 .stats{display:grid;gap:6px;margin:10px 0}
@@ -109,7 +110,7 @@ dialog::backdrop{background:rgba(10,8,6,.72)}
 <header>
   <div>
     <h1><b>VIVANT</b> キャラカード ティア表</h1>
-    <p class="sub">カードをドラッグ、またはタップしてランクを変更。発表モードで1枚ずつめくってお披露目。</p>
+    <p class="sub">第1弾 シーズン1（2023年放送）・全30枚。カードをドラッグ、またはタップしてランクを変更。発表モードで1枚ずつめくってお披露目。</p>
   </div>
   <div class="tools">
     <label class="btn" style="display:flex;align-items:center;gap:6px;font-weight:700">発表順
@@ -122,7 +123,7 @@ dialog::backdrop{background:rgba(10,8,6,.72)}
   </div>
 </header>
 <div class="board" id="board"></div>
-<p class="note">ランク・能力値・特殊能力はこのページ用の創作で、所属や関係は本編と照らし合わせる前の目安です。写真はこの端末のブラウザにだけ保存されます。ドラマの公式写真には著作権があるため、カードを公開する場合は自作のイラストを使ってください。</p>
+<p class="note">所属・立場は複数の公開情報で一致したものだけを載せています。ランク・特殊能力・能力値はこのページ用の創作です。シーズン2の人物は情報源ごとに記述が食い違うため、第2弾で追加します。写真はこの端末のブラウザにだけ保存されます。ドラマの公式写真には著作権があるため、カードを公開する場合は自作のイラストを使ってください。</p>
 </div>
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
@@ -153,34 +154,75 @@ const TIERS=[
 const TIER=Object.fromEntries(TIERS.map(t=>[t.k,t]));
 const STAT=['知略','武力','隠密','影響'];
 const BASE=[
- {id:'nogi',name:'乃木憂助',tier:'SS',role:'丸菱商事の社員／別班',ab:'二つの顔',eff:'場に出るとき「F」と入れ替えてもよい。正体が明かされるまで、相手はこのカードを対象にできない。',st:[10,9,10,8],fl:'穏やかな商社マンの顔の裏に、もう一つの任務。'},
- {id:'beki',name:'ノゴーン・ベキ',tier:'SS',role:'テントのリーダー／乃木の実の父',ab:'テントの長',eff:'自分の場の「テント」カードの影響を＋2。乃木憂助と同じ場にいるとき、互いの能力を打ち消し合う。',st:[10,8,8,10],fl:'砂漠に築いた組織の頂点に立つ男。'},
- {id:'f',name:'F',tier:'S',role:'乃木の内にいるもう一つの人格',ab:'内なる声',eff:'乃木憂助が相手の効果を受けるとき、1度だけその効果を無効にする。',st:[8,9,9,3],fl:'冷静で辛辣。迷う乃木の背中を押す声。'},
- {id:'nozaki',name:'野崎守',tier:'S',role:'警視庁公安部',ab:'執念の追跡',eff:'相手の伏せカード1枚を表にする。ドラムが同じ場にいれば2枚。',st:[9,7,6,8],fl:'一度つかんだ糸は、決して離さない。'},
- {id:'nokoru',name:'ノコル',tier:'S',role:'ベキの養子／テントの中枢',ab:'兄弟の宿命',eff:'乃木憂助が場に出たとき、このカードの能力値をすべて＋1する。',st:[9,7,7,9],fl:'父の組織を支える、もう一人の息子。'},
- {id:'kurosu',name:'黒須駿',tier:'A',role:'別班',ab:'忠誠の刃',eff:'乃木憂助が場にいる間、武力＋3。乃木を狙う効果を代わりに受けられる。',st:[7,9,8,5],fl:'任務と忠誠のはざまで揺れる若き隊員。'},
- {id:'kaoru',name:'柚木薫',tier:'A',role:'医師',ab:'医師の手',eff:'味方1枚にかかった効果をすべて取り除く。ジャミーンが同じ場にいれば、カードを1枚引く。',st:[8,3,5,7],fl:'砂漠の診療所で、命と向き合う。'},
- {id:'drum',name:'ドラム',tier:'A',role:'野崎の現地協力者',ab:'陽気な相棒',eff:'野崎守の効果を1度だけコピーできる。',st:[6,6,7,6],fl:'異国の地で野崎を支える頼れる相棒。'},
- {id:'ota',name:'太田梨歩',tier:'B',role:'ハッカー',ab:'電脳の鍵',eff:'相手の情報系カード1枚の効果を、次のターンまで無効にする。',st:[9,2,8,4],fl:'画面の向こうの扉を開ける天才。'},
- {id:'jamyang',name:'ジャミーン',tier:'B',role:'薫が見守る少女',ab:'小さな祈り',eff:'柚木薫の効果を2回使えるようにする。',st:[4,1,6,8],fl:'その瞳が、大人たちを動かす。'},
- {id:'chinggis',name:'チンギス',tier:'C',role:'バルカの警察官',ab:'砂漠の猟犬',eff:'逃走中のカード1枚を、次のターンまで動けなくする。',st:[6,8,4,5],fl:'国境の砂漠まで追ってくる。'},
- {id:'shinjo',name:'新庄浩太郎',tier:'C',role:'警視庁公安部',ab:'影の捜査',eff:'野崎守が同じ場にいるとき、知略＋2。',st:[6,5,7,4],fl:'野崎のそばで動くもう一人の捜査員。'},
- {id:'yamamoto',name:'山本巧',tier:'D',role:'丸菱商事の社員',ab:'裏の顔',eff:'場に出たとき、自分の所属を1度だけ相手に隠せる。',st:[5,3,7,3],fl:'同僚の顔の下に、何かを隠している。'},
- {id:'staff',name:'丸菱商事の同僚たち',tier:'E',role:'群像カード',ab:'日常の盾',eff:'乃木憂助の正体を明かす効果を1度だけ防ぐ。',st:[3,2,4,3],fl:'何も知らない日常こそ、最高の隠れ蓑。'}];
+ {"id": "nogi", "name": "乃木憂助", "actor": "堺雅人", "fac": "別班", "sil": "m", "tier": "SS", "role": "丸菱商事の社員。その正体は自衛隊の非公式組織「別班」の一員", "ab": "二つの顔", "eff": "場に出るとき「F」と入れ替えてもよい。正体が明かされるまで、相手はこのカードを対象にできない。", "st": [10, 9, 10, 8], "fl": "穏やかな商社マンの顔の裏に、もう一つの任務。"},
+ {"id": "beki", "name": "ノゴーン・ベキ", "actor": "役所広司", "fac": "テント", "sil": "elder", "tier": "SS", "role": "テントのリーダー。本名は乃木卓で、乃木憂助の実の父", "ab": "テントの長", "eff": "自分の場の「テント」カードの影響を＋2。乃木憂助と同じ場にいるとき、互いの能力を打ち消し合う。", "st": [10, 8, 8, 10], "fl": "砂漠に築いた組織の頂点に立つ男。"},
+ {"id": "f", "name": "F", "actor": "堺雅人", "fac": "別班", "sil": "mirror", "tier": "S", "role": "乃木の中にいる、もう一つの人格", "ab": "内なる声", "eff": "乃木憂助が相手の効果を受けるとき、1度だけその効果を無効にする。", "st": [8, 9, 9, 3], "fl": "冷静で辛辣。迷う乃木の背中を押す声。"},
+ {"id": "nozaki", "name": "野崎守", "actor": "阿部寛", "fac": "公安", "sil": "tall", "tier": "S", "role": "警視庁公安部・外事第4課の捜査官", "ab": "執念の追跡", "eff": "相手の伏せカード1枚を表にする。ドラムが同じ場にいれば2枚。", "st": [9, 7, 6, 8], "fl": "一度つかんだ糸は、決して離さない。"},
+ {"id": "nokoru", "name": "ノコル", "actor": "二宮和也", "fac": "テント", "sil": "m", "tier": "S", "role": "ベキの養子で、テントのナンバー2", "ab": "兄弟の宿命", "eff": "乃木憂助が場に出たとき、このカードの能力値をすべて＋1する。", "st": [9, 7, 7, 9], "fl": "父の組織を支える、もう一人の息子。"},
+ {"id": "kurosu", "name": "黒須駿", "actor": "松坂桃李", "fac": "別班", "sil": "m", "tier": "A", "role": "別班の一員。乃木の相棒", "ab": "忠誠の刃", "eff": "乃木憂助が場にいる間、武力＋3。乃木を狙う効果を代わりに受けられる。", "st": [7, 9, 8, 5], "fl": "任務と忠誠のはざまで揺れる若き隊員。"},
+ {"id": "kaoru", "name": "柚木薫", "actor": "二階堂ふみ", "fac": "医療", "sil": "f", "tier": "A", "role": "バルカで働く日本人医師", "ab": "医師の手", "eff": "味方1枚にかかった効果をすべて取り除く。ジャミーンが同じ場にいれば、カードを1枚引く。", "st": [8, 3, 5, 7], "fl": "砂漠の病院で、命と向き合う。"},
+ {"id": "drum", "name": "ドラム", "actor": "富栄ドラム", "fac": "公安", "sil": "big", "tier": "A", "role": "野崎の協力者。スマホの音声アプリで会話する（声：林原めぐみ）", "ab": "かわいい声のアプリ", "eff": "野崎守の効果を1度だけコピーできる。このカードの発言はすべて場を和ませる。", "st": [6, 7, 7, 7], "fl": "異国の地で野崎を支える頼れる相棒。"},
+ {"id": "sakurai", "name": "櫻井里美", "actor": "キムラ緑子", "fac": "別班", "sil": "f", "tier": "A", "role": "別班の司令", "ab": "司令の一声", "eff": "自分の場の「別班」カードを好きな順に並べ替える。このターン、別班カードの隠密＋1。", "st": [9, 3, 9, 8], "fl": "表に出ずに、すべてを動かす。"},
+ {"id": "taku", "name": "乃木卓（若き日）", "actor": "林遣都", "fac": "乃木家", "sil": "m", "tier": "A", "role": "若き日のベキ。かつては公安の捜査官だった", "ab": "失われた家族", "eff": "このカードが場を離れるとき、「ノゴーン・ベキ」を山札から場に出してよい。", "st": [8, 7, 7, 6], "fl": "すべては、この男の過去から始まった。"},
+ {"id": "shinjo", "name": "新庄浩太郎", "actor": "竜星涼", "fac": "公安", "sil": "m", "tier": "B", "role": "公安部・外事第4課で野崎の部下。実はテントのモニター", "ab": "二重の名札", "eff": "場では「公安」として扱う。正体が明かされたとき、所属を「テント」に変える。", "st": [6, 5, 8, 4], "fl": "いちばん近くにいた者が、いちばん遠かった。"},
+ {"id": "ota", "name": "太田梨歩", "actor": "飯沼愛", "fac": "丸菱", "sil": "f", "tier": "B", "role": "丸菱商事の財務部員。正体はハッカー「ブルーウォーカー」", "ab": "ブルーウォーカー", "eff": "相手の情報系カード1枚の効果を、次のターンまで無効にする。", "st": [9, 2, 8, 4], "fl": "画面の向こうの扉を開ける天才。"},
+ {"id": "uehara", "name": "上原史郎", "actor": "橋爪功", "fac": "政府", "sil": "elder", "tier": "B", "role": "政府の要人。元公安部外事課の課長で、若き日の乃木卓の上司", "ab": "過去の決断", "eff": "相手の山札の一番下のカードを見て、山札の一番上に置く。", "st": [8, 2, 6, 9], "fl": "40年前の選択が、今を動かす。"},
+ {"id": "piyo", "name": "ピヨ", "actor": "吉原光夫", "fac": "テント", "sil": "big", "tier": "B", "role": "テントの幹部", "ab": "幹部の圧", "eff": "自分の場に「ノゴーン・ベキ」がいるとき、武力＋2。", "st": [6, 8, 6, 6], "fl": "ベキのそばに立つ、テントの幹部。"},
+ {"id": "batoraka", "name": "バトラカ", "actor": "林泰文", "fac": "テント", "sil": "m", "tier": "B", "role": "テントの幹部", "ab": "前線の守り", "eff": "「テント」カードが攻撃を受けるとき、代わりにこのカードが受けてもよい。", "st": [6, 8, 5, 6], "fl": "テントの守りを固める幹部。"},
+ {"id": "ali", "name": "アリ", "actor": "山中崇", "fac": "テント", "sil": "m", "tier": "B", "role": "GFL社の社長。裏の顔はテントの幹部", "ab": "表の会社", "eff": "場に出たとき、所属を1度だけ「一般企業」と偽れる。", "st": [7, 4, 8, 6], "fl": "会社の看板の裏で、別の仕事をする男。"},
+ {"id": "jamyang", "name": "ジャミーン", "actor": "Nandin-Erdene Khongorzul", "fac": "バルカ", "sil": "kid", "tier": "C", "role": "薫が面倒を見ているバルカの少女。アディエルの娘", "ab": "小さな祈り", "eff": "柚木薫の効果を2回使えるようにする。", "st": [4, 1, 6, 8], "fl": "その瞳が、大人たちを動かす。"},
+ {"id": "chinggis", "name": "チンギス", "actor": "Barslkhagva Batbold", "fac": "バルカ", "sil": "m", "tier": "C", "role": "バルカ共和国の警察官", "ab": "砂漠の猟犬", "eff": "逃走中のカード1枚を、次のターンまで動けなくする。", "st": [6, 8, 4, 5], "fl": "国境の砂漠まで追ってくる。"},
+ {"id": "sano", "name": "佐野雄太郎", "actor": "坂東彌十郎", "fac": "公安", "sil": "elder", "tier": "C", "role": "警視庁公安部長。野崎の上司", "ab": "部長決裁", "eff": "「公安」カード1枚の効果をもう一度使わせる。", "st": [7, 2, 4, 7], "fl": "野崎の背中を預かる上司。"},
+ {"id": "nishioka", "name": "西岡英子", "actor": "檀れい", "fac": "政府", "sil": "f", "tier": "C", "role": "駐バルカ共和国・日本大使", "ab": "大使館の門", "eff": "日本人カード1枚を、1ターンだけどの効果からも守る。", "st": [7, 1, 5, 7], "fl": "異国の地の、日本の窓口。"},
+ {"id": "wanizu", "name": "ワニズ", "actor": "河内大和", "fac": "バルカ", "sil": "m", "tier": "C", "role": "バルカ共和国の外務大臣", "ab": "国家の権力", "eff": "相手の「日本」関連カード1枚を、1ターン行動不能にする。", "st": [7, 3, 5, 8], "fl": "国の力を背にした男。"},
+ {"id": "akemi", "name": "乃木明美", "actor": "高梨臨", "fac": "乃木家", "sil": "f", "tier": "C", "role": "乃木憂助の母", "ab": "母の記憶", "eff": "乃木憂助と乃木卓（若き日）の影響を、それぞれ＋1する。", "st": [5, 1, 3, 9], "fl": "乃木家の物語の、いちばん奥にいる人。"},
+ {"id": "hirose", "name": "廣瀬瑞稀", "actor": "珠城りょう", "fac": "別班", "sil": "f", "tier": "C", "role": "別班の一員", "ab": "潜入", "eff": "このカードは場に出たターン、相手から見えない。", "st": [7, 6, 8, 3], "fl": "別班の一角を担う隊員。"},
+ {"id": "takada", "name": "高田明敏", "actor": "市川笑三郎", "fac": "別班", "sil": "m", "tier": "C", "role": "別班の一員。表の顔は資源エネルギー庁の官僚", "ab": "官僚の顔", "eff": "場に出たとき、所属を1度だけ「省庁」と偽れる。", "st": [7, 4, 8, 4], "fl": "霞が関に紛れる別班員。"},
+ {"id": "yamamoto", "name": "山本巧", "actor": "迫田孝也", "fac": "丸菱", "sil": "m", "tier": "D", "role": "丸菱商事の課長。正体はテントのモニター", "ab": "裏の顔", "eff": "場に出たとき、自分の所属を1度だけ相手に隠せる。", "st": [5, 3, 7, 3], "fl": "同僚の顔の下に、何かを隠している。"},
+ {"id": "nagano", "name": "長野利彦", "actor": "小日向文世", "fac": "丸菱", "sil": "elder", "tier": "D", "role": "丸菱商事の専務", "ab": "専務の一言", "eff": "「丸菱」カード1枚の能力値を、1ターンだけ＋1する。", "st": [6, 1, 2, 6], "fl": "丸菱商事を率いる専務。"},
+ {"id": "kumagai", "name": "熊谷一輝", "actor": "西山潤", "fac": "別班", "sil": "m", "tier": "D", "role": "別班の一員", "ab": "援護", "eff": "「別班」カード1枚の武力を、1ターンだけ＋1する。", "st": [5, 6, 7, 2], "fl": "チームを支える若手の別班員。"},
+ {"id": "wada", "name": "和田貢", "actor": "平山祐介", "fac": "別班", "sil": "tall", "tier": "D", "role": "別班の一員", "ab": "現場の腕", "eff": "「別班」カードと同じ場にいるとき、武力＋1。", "st": [5, 7, 7, 2], "fl": "現場を知る別班員。"},
+ {"id": "usami", "name": "宇佐美", "actor": "市川猿弥", "fac": "丸菱", "sil": "big", "tier": "E", "role": "丸菱商事の部長", "ab": "部長の小言", "eff": "「丸菱」カード1枚を、1ターンだけ行動不能にする。", "st": [4, 1, 1, 4], "fl": "丸菱商事の部長。"},
+ {"id": "adiel", "name": "アディエル", "actor": "ツァスチヘル・ハタンゾリグ", "fac": "バルカ", "sil": "m", "tier": "E", "role": "ジャミーンの父。第1話の爆破事件に巻き込まれる", "ab": "最初の火種", "eff": "このカードが場を離れたとき、「ジャミーン」と「柚木薫」の影響を＋1する。", "st": [3, 3, 3, 6], "fl": "すべての始まりの現場にいた人。"}];
 
-const KEY='vv-cards-v1',PK='vv-photo-';
+const KEY='vv-cards-v2',OLD='vv-cards-v1',PK='vv-photo-';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let cards;
-function load(d){const raw=d&&d.cards?d.cards:(()=>{try{return JSON.parse(store.get(KEY))}catch(e){return null}})();cards=Array.isArray(raw)&&raw.length?raw:BASE.map(c=>({...c,st:[...c.st]}))}
+function load(d){const read=k=>{try{return JSON.parse(store.get(k))}catch(e){return null}};const raw=d&&d.cards?d.cards:read(KEY);
+  if(Array.isArray(raw)&&raw.length){cards=raw;return}
+  cards=BASE.map(c=>({...c,st:[...c.st]}));
+  const old=read(OLD);if(Array.isArray(old)){for(const o of old){const c=cards.find(x=>x.id===o.id);if(c){if(TIER[o.tier])c.tier=o.tier}else if(/^c/.test(o.id))cards.push(o)}save()}}
 function save(){store.set(KEY,JSON.stringify(cards))}
 const photo=id=>store.get(PK+id);
 
+const FAC={
+ '別班':{c:'#b71c1c',p:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5.5l1.8 4.3h4.6l-3.7 2.8 1.4 4.5L12 14.4l-4.1 2.7 1.4-4.5-3.7-2.8h4.6z"/>'},
+ '公安':{c:'#1e4e8c',p:'<path d="M12 2l8 3.5V11c0 5-3.4 8.6-8 10.5C7.4 19.6 4 16 4 11V5.5z"/>'},
+ 'テント':{c:'#8d6e2b',p:'<path d="M1.5 21L12 3l10.5 18z"/><path d="M12 9l-3.5 12h7z" fill="#00000066"/>'},
+ '丸菱':{c:'#546e7a',p:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3" fill="none" stroke="currentColor" stroke-width="2"/>'},
+ 'バルカ':{c:'#c77d2e',p:'<circle cx="15" cy="8.5" r="4"/><path d="M1 21c4-6.5 8-6.5 12-3.5s6.5 2 10 0V21z"/>'},
+ '医療':{c:'#2e7d6b',p:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'},
+ '政府':{c:'#4a4a8a',p:'<path d="M2.5 9L12 3l9.5 6z"/><path d="M5 10h2.5v8H5zM10.75 10h2.5v8h-2.5zM16.5 10H19v8h-2.5zM3 19h18v2.5H3z"/>'},
+ '乃木家':{c:'#7b4a6a',p:'<path d="M2.5 11.5L12 3l9.5 8.5V21h-6.5v-6.5h-6V21H2.5z"/>'}};
+const facSvg=(f,fill)=>`<svg viewBox="0 0 24 24" fill="${fill}" aria-hidden="true" style="width:18px;height:18px;flex:none">${(FAC[f]||FAC['政府']).p}</svg>`;
+function silhouette(v){
+  const D='#120d09';
+  const rim='stroke="#fff" stroke-opacity=".22" stroke-width="1.6" fill="none"';
+  switch(v){
+  case 'f':return `<path d="M30 72 C26 44 38 36 50 36 C62 36 74 44 70 72 C69 84 66 92 62 96 L38 96 C34 92 31 84 30 72Z" fill="${D}"/><circle cx="50" cy="60" r="17.5" fill="${D}"/><path d="M16 140 C18 108 32 94 50 94 C68 94 82 108 84 140Z" fill="${D}"/><path d="M36 50 C40 40 60 40 64 50" ${rim}/>`;
+  case 'kid':return `<circle cx="50" cy="76" r="17" fill="${D}"/><path d="M33 70 C33 56 67 56 67 70" fill="${D}"/><path d="M24 140 C26 116 36 104 50 104 C64 104 74 116 76 140Z" fill="${D}"/><path d="M37 66 C41 58 59 58 63 66" ${rim}/>`;
+  case 'big':return `<circle cx="50" cy="62" r="21.5" fill="${D}"/><path d="M6 140 C8 102 26 88 50 88 C74 88 92 102 94 140Z" fill="${D}"/><path d="M34 54 C39 43 61 43 66 54" ${rim}/>`;
+  case 'tall':return `<circle cx="50" cy="54" r="18" fill="${D}"/><rect x="44" y="68" width="12" height="16" fill="${D}"/><path d="M18 140 C20 102 32 82 50 82 C68 82 80 102 82 140Z" fill="${D}"/><path d="M37 47 C41 38 59 38 63 47" ${rim}/>`;
+  case 'elder':return `<circle cx="50" cy="61" r="19" fill="${D}"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="${D}"/><path d="M34 52 C38 40 62 40 66 52" stroke="#d9c9ae" stroke-opacity=".45" stroke-width="3" fill="none"/>`;
+  case 'mirror':return `<circle cx="50" cy="62" r="20" fill="${D}"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="${D}"/><path d="M50 42 A20 20 0 0 1 50 82 Z" fill="#e0453a" opacity=".55"/><path d="M50 90 C70 90 84 104 86 140 L50 140Z" fill="#e0453a" opacity=".35"/><line x1="50" y1="30" x2="50" y2="140" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
+  default:return `<circle cx="50" cy="62" r="20" fill="${D}"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="${D}"/><path d="M36 54 C40 44 60 44 64 54" ${rim}/>`;}
+}
 function art(c){
   const t=c.tier,col={SS:['#7b1fa2','#1565c0'],S:['#8a5a00','#3a2600'],A:['#56606d','#22272e'],B:['#1f4f86','#0f2640'],C:['#2a6436','#12301a'],D:['#6e4422','#2e1c0e'],E:['#55514c','#262422']}[t]||['#555','#222'];
-  const g='g'+c.id.replace(/\W/g,'');
-  let dots='';for(let y=8;y<140;y+=10)for(let x=(y/10%2)*5+5;x<100;x+=10)dots+=`<circle cx="${x}" cy="${y}" r="${1+y/140*1.6}"/>`;
-  return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${g}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></radialGradient></defs><rect width="100" height="140" fill="url(#${g})"/><g fill="#fff" opacity=".08">${dots}</g><text x="50" y="92" text-anchor="middle" font-family="Dela Gothic One,sans-serif" font-size="78" fill="#fff" opacity=".12">${esc([...c.name][0])}</text><circle cx="50" cy="62" r="20" fill="#120d09"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="#120d09"/><path d="M36 54 C40 44 60 44 64 54" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none"/></svg>`}
+  const g='g'+c.id.replace(/\W/g,'');const F=FAC[c.fac]||null;
+  let dots='';for(let y=8;y<140;y+=10)for(let x=(y/10%2)*5+5;x<100;x+=10)dots+=`<circle cx="${x}" cy="${y}" r="${(1+y/140*1.6).toFixed(2)}"/>`;
+  return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${g}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></radialGradient></defs><rect width="100" height="140" fill="url(#${g})"/><g fill="#fff" opacity=".08">${dots}</g>${F?`<g transform="translate(60 26) scale(1.45)" fill="#fff" opacity=".16">${F.p}</g>`:''}<text x="50" y="96" text-anchor="middle" font-family="Dela Gothic One,sans-serif" font-size="74" fill="#fff" opacity=".13">${esc([...c.name][0]||'?')}</text>${silhouette(c.sil)}</svg>`}
 
 function cardHTML(c,big){
   const T=TIER[c.tier]||TIER.E,p=photo(c.id);
@@ -205,7 +247,7 @@ let cur=null;
 function openCard(id){cur=cards.find(x=>x.id===id);if(!cur)return;drawDlg();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 function drawDlg(){
   const c=cur,T=TIER[c.tier];
-  body.innerHTML=`<div>${cardHTML(c,true)}</div><div class="side"><h2>${esc(c.name)}</h2><p class="role">${esc(c.role)}・${T.k}ティア（${T.name}）</p>
+  body.innerHTML=`<div>${cardHTML(c,true)}</div><div class="side"><h2>${esc(c.name)}</h2><p class="role">${c.fac&&FAC[c.fac]?`<span class="fchip" style="background:${FAC[c.fac].c}">${facSvg(c.fac,'#fff')}${esc(c.fac)}</span> `:''}${c.actor?`演：${esc(c.actor)}・`:''}${T.k}ティア（${T.name}）<br>${esc(c.role)}</p>
   <div class="eff"><b>特殊能力「${esc(c.ab)}」</b><br>${esc(c.eff)}</div><p style="margin:0 0 6px;color:var(--soft);font-size:14px">${esc(c.fl)}</p>
   <div class="stats">${STAT.map((s,i)=>`<div class="stat"><span>${s}</span><span class="bar"><i style="width:${(+c.st[i]||0)*10}%"></i></span><span>${+c.st[i]||0}</span></div>`).join('')}</div>
   <div style="font-weight:700;font-size:14px">ランクを変える</div><div class="tiers">${TIERS.map(t=>`<button data-t="${t.k}" class="${t.k===c.tier?'on':''}">${t.k}</button>`).join('')}</div>

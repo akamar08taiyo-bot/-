@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>VIVANT tier video scene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=block" rel="stylesheet">
+<style>
+/* 1コマ描画用ステージ。CSSアニメーションは使わず、renderAt(t) がすべての状態を決める（再現性のため）。 */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+body{font-family:"Noto Sans JP",sans-serif;color:#f6efe2}
+#stage{position:relative;overflow:hidden;background:#0b0806}
+#stage.land{width:1920px;height:1080px}
+#stage.port{width:1080px;height:1920px}
+#bg{position:absolute;inset:0}
+#seg{position:absolute;inset:0}
+.abs{position:absolute}
+.dela{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#warm{position:absolute;left:-9999px;top:0;width:4000px;font-size:20px}
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none}
+.hud-l{position:absolute;left:48px;top:34px;display:flex;gap:14px;align-items:center}
+.hud-l .logo{font:400 30px/1 "Dela Gothic One";letter-spacing:.02em}
+.hud-l .logo b{color:#e0453a;font-weight:400}
+.hud-l .set{font-size:20px;font-weight:700;color:#d9c9ae;border:1.5px solid #d9c9ae66;border-radius:8px;padding:4px 10px}
+.hud-r{position:absolute;right:48px;top:30px;text-align:right}
+.hud-r .cnt{font:400 34px/1 "Dela Gothic One"}
+.hud-r .cnt small{font-size:20px;color:#d9c9ae}
+.hud-r .pb{width:260px;height:8px;border-radius:5px;background:#ffffff22;margin-top:10px;overflow:hidden}
+.hud-r .pb i{display:block;height:100%;background:#e0453a}
+.port .pname{font-size:84px!important;margin-top:12px}.port .prole{font-size:30px;margin-top:10px}.port .actor{font-size:26px;margin-top:8px}.port .abox{margin-top:16px;padding:14px 20px}.port .abox b{font-size:30px}.port .abox span{font-size:25px}.port .rare .chip{font-size:34px}.port .rare .nm2,.port .rare .st{font-size:26px}
+.port .hud-l{left:40px;top:40px}.port .hud-r{right:40px;top:36px}
+/* カード（ページと同じ意匠） */
+.card{--w:300px;width:var(--w);height:calc(var(--w)*88/63);border-radius:calc(var(--w)*.07);padding:calc(var(--w)*.045);position:relative;background:var(--frame);color:#1b1510;box-shadow:0 calc(var(--w)*.04) calc(var(--w)*.09) rgba(0,0,0,.55)}
+.card .in{position:relative;height:100%;border-radius:calc(var(--w)*.04);background:#f6efe2;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:calc(var(--w)*.03) calc(var(--w)*.05);background:#1b1510;color:#f6efe2;font-size:calc(var(--w)*.075);line-height:1.25}
+.card .nm{font-family:"Dela Gothic One";white-space:nowrap;overflow:hidden}
+.card .rk{font-weight:900;white-space:nowrap;color:var(--hi,#f6efe2)}
+.card .pic{position:relative;overflow:hidden;background:#2a211a}
+.card .pic svg,.card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .bot{padding:calc(var(--w)*.03) calc(var(--w)*.05);font-size:calc(var(--w)*.055);line-height:1.35;background:#f6efe2}
+.card .ab{font-weight:900;color:#9b1c1c;font-size:calc(var(--w)*.065);white-space:nowrap;overflow:hidden}
+.card .ef{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#3a2e22}
+.card .stars{color:#b8860b;letter-spacing:-.04em;white-space:nowrap}
+.card .foil{position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
+.card.t-SS{--frame:conic-gradient(from 210deg,#ff3d7f,#ffd23f,#3fe0c5,#6a7dff,#ff3d7f);--hi:#ffd23f}
+.card.t-SS .foil{opacity:.55;background:linear-gradient(115deg,transparent 25%,rgba(255,61,127,.45) 38%,rgba(255,210,63,.45) 46%,rgba(63,224,197,.45) 54%,rgba(106,125,255,.45) 62%,transparent 75%);background-size:300% 100%}
+.card.t-S{--frame:linear-gradient(145deg,#f7d774,#b8860b 45%,#fff1b8 55%,#a87400);--hi:#f7d774}
+.card.t-S .foil{opacity:.5;background:linear-gradient(115deg,transparent 35%,rgba(255,245,200,.75) 50%,transparent 65%);background-size:300% 100%}
+.card.t-A{--frame:linear-gradient(145deg,#e8edf3,#8d99a8 45%,#ffffff 55%,#6d7887);--hi:#e8edf3}
+.card.t-A .foil{opacity:.35;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);background-size:300% 100%}
+.card.t-B{--frame:#2f6fb3}.card.t-C{--frame:#3c8a4a}.card.t-D{--frame:#9a6332}.card.t-E{--frame:#8a857e}
+/* 裏面 */
+.back{width:var(--w);height:calc(var(--w)*88/63);border-radius:calc(var(--w)*.07);padding:calc(var(--w)*.045);background:linear-gradient(145deg,#5b1414,#2a0a0a);box-shadow:0 calc(var(--w)*.04) calc(var(--w)*.09) rgba(0,0,0,.55);position:relative}
+.back .in{height:100%;border-radius:calc(var(--w)*.04);border:calc(var(--w)*.012) solid #d9b46a;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#3a0d0d 0 calc(var(--w)*.03),#320b0b calc(var(--w)*.03) calc(var(--w)*.06));position:relative;overflow:hidden}
+.back .emb{width:62%;aspect-ratio:1;border-radius:50%;border:calc(var(--w)*.012) solid #d9b46a;display:grid;place-items:center;background:radial-gradient(circle,#4a1212,#250707)}
+.back .q{font:400 calc(var(--w)*.3)/1 "Dela Gothic One";color:#d9b46a}
+.back .lbl{position:absolute;bottom:7%;left:0;right:0;text-align:center;font:400 calc(var(--w)*.06)/1 "Dela Gothic One";color:#d9b46a;letter-spacing:.12em}
+.back .lbl2{position:absolute;top:7%;left:0;right:0;text-align:center;font-weight:900;font-size:calc(var(--w)*.05);color:#d9b46a;letter-spacing:.3em}
+.flipbox{position:absolute;perspective:2200px}
+.flipper{position:relative;transform-style:preserve-3d}
+.flipper>.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flipper>.face.b{position:absolute;inset:0;transform:rotateY(180deg)}
+/* 発表パネル */
+.panel{position:absolute}
+.rare{display:flex;align-items:center;gap:16px}
+.rare .chip{font:400 40px/1 "Dela Gothic One";padding:10px 18px;border-radius:12px;color:#fff}
+.rare .nm2{font-size:30px;font-weight:900}
+.rare .st{color:#ffcf4d;font-size:30px;letter-spacing:-.02em}
+.pname{font:400 112px/1.05 "Dela Gothic One";white-space:nowrap;margin-top:18px;letter-spacing:-.01em}
+.actor{font-size:30px;color:#d9c9ae;margin-top:12px;display:flex;align-items:center;gap:14px;font-weight:700}
+.fchip{display:inline-flex;align-items:center;gap:8px;font-size:26px;font-weight:900;padding:6px 14px;border-radius:999px;color:#fff}
+.fchip svg{width:28px;height:28px}
+.prole{font-size:32px;line-height:1.5;margin-top:16px;font-weight:700;color:#f6efe2}
+.abox{margin-top:22px;background:#f6efe2;color:#1b1510;border-radius:16px;padding:18px 24px;border-left:12px solid #c62828}
+.abox b{display:block;font-size:34px;color:#9b1c1c;font-weight:900}
+.abox span{display:block;font-size:27px;line-height:1.5;margin-top:4px}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:12px 36px;margin-top:22px}
+.pstat{display:grid;grid-template-columns:72px 1fr 52px;align-items:center;gap:12px;font-size:28px;font-weight:900}
+.pstat .bar{height:18px;border-radius:9px;background:#ffffff22;overflow:hidden}
+.pstat .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e0453a,#ffb347)}
+.pstat .v{font-family:"Dela Gothic One";font-size:32px;text-align:right}
+.cm{margin-top:24px;font-size:34px;font-weight:900;line-height:1.45;color:#ffe9b0}
+.cm::before{content:"ひとこと ";color:#e0453a;font-size:26px}
+/* ティア紹介 */
+.tier-big{position:absolute;left:0;right:0;text-align:center}
+.tier-big .L{font:400 380px/1 "Dela Gothic One";letter-spacing:-.04em}
+.tier-big .n{font-size:58px;font-weight:900;letter-spacing:.12em}
+.tier-big .s{font-size:40px;color:#e9dcc4;margin-top:18px;font-weight:700}
+.tier-big .c{display:inline-block;margin-top:26px;font:400 44px/1 "Dela Gothic One";padding:14px 30px;border-radius:14px;background:#00000066;border:2px solid #ffffff44}
+/* ボード */
+.brd{position:absolute;display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:110px 1fr;background:#1f1913cc;border-radius:12px;overflow:hidden;height:var(--rh)}
+.btag{display:grid;place-items:center;align-content:center;color:#fff}
+.btag b{font:400 44px/1 "Dela Gothic One"}
+.btag small{font-size:16px;font-weight:700}
+.bslots{display:flex;gap:10px;padding:8px 12px;align-items:center}
+.mini{--w:84px;width:var(--w);height:calc(var(--rh) - 16px);border-radius:10px;padding:4px;background:var(--frame);position:relative;flex:none}
+.mini .in{height:100%;border-radius:7px;overflow:hidden;position:relative;background:#2a211a}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini .lb{position:absolute;left:0;right:0;bottom:0;background:#000000b0;color:#fff;font-size:15px;font-weight:900;text-align:center;line-height:1.2;padding:3px 2px;white-space:nowrap;overflow:hidden}
+.tg-SS{background:linear-gradient(160deg,#c2185b,#7b1fa2 40%,#1565c0 70%,#00897b)}
+.tg-S{background:linear-gradient(160deg,#c99412,#8a5a00)}.tg-A{background:linear-gradient(160deg,#8f9bab,#56606d)}
+.tg-B{background:#2f6fb3}.tg-C{background:#3c8a4a}.tg-D{background:#9a6332}.tg-E{background:#6e6a64}
+.ttl{position:absolute;left:0;right:0;text-align:center;font:400 64px/1.15 "Dela Gothic One"}
+.ttl small{display:block;font:700 30px/1.4 "Noto Sans JP";color:#d9c9ae;margin-top:8px}
+/* テキスト類 */
+.big{position:absolute;left:0;right:0;text-align:center;font:400 96px/1.2 "Dela Gothic One";text-shadow:0 6px 24px rgba(0,0,0,.6)}
+.big em{font-style:normal;color:#ff5a4a}
+.mid{position:absolute;left:0;right:0;text-align:center;font-size:44px;font-weight:900;line-height:1.5;color:#f6efe2}
+.stamp{position:absolute;font:400 64px/1 "Dela Gothic One";color:#fff;background:#c62828;padding:14px 28px;border-radius:12px;transform:rotate(-4deg)}
+.lad{position:absolute;display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:120px 130px 1fr;align-items:center;gap:20px;font-size:34px;font-weight:900}
+.lrow .k{font:400 52px/1 "Dela Gothic One";color:#fff;border-radius:12px;text-align:center;padding:8px 0}
+.lrow .r{font:400 36px/1 "Dela Gothic One"}
+.cap{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;font-weight:900;color:#fff;background:#000000c0;border-radius:16px;padding:12px 26px;line-height:1.35;white-space:pre-line}
+.land .cap{bottom:70px;font-size:44px}
+.port .cap{top:110px;font-size:54px}
+.cta{position:absolute;left:0;right:0;text-align:center}
+.cta .box{display:inline-block;font:400 58px/1.2 "Dela Gothic One";background:#c62828;color:#fff;border-radius:22px;padding:24px 40px}
+.cta .arw{font:400 90px/1 "Dela Gothic One";color:#ffcf4d;margin-top:20px}
+.es-box{position:absolute;border:4px dashed #ffffff55;border-radius:18px;display:grid;place-items:center;color:#ffffff99;font-size:30px;font-weight:900}
+.rays{position:absolute;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.32) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+.rainbow{position:absolute;border-radius:50%;background:conic-gradient(#ff3d7f,#ffd23f,#3fe0c5,#6a7dff,#ff3d7f);-webkit-mask:radial-gradient(circle,transparent 34%,#000 42%,transparent 70%);mask:radial-gradient(circle,transparent 34%,#000 42%,transparent 70%)}
+</style>
+</head>
+<body>
+<div id="stage" class="land">
+  <canvas id="bg"></canvas>
+  <div id="seg"></div>
+  <div id="hud"></div>
+  <div id="capL"></div>
+  <div id="vig"></div>
+  <div id="flash"></div>
+</div>
+<div id="warm"></div>
+<script>
+"use strict";
+const S={tl:null,W:1920,H:1080,port:false,cur:null,cards:{},tiers:{},parts:{},assets:{}};
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin=(u,a,b)=>clamp((u-a)/(b-a));
+const eo=x=>1-Math.pow(1-clamp(x),3);
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const bk=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rnd(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+
+const TCOL={SS:'#9c27b0',S:'#c99412',A:'#8f9bab',B:'#2f6fb3',C:'#3c8a4a',D:'#9a6332',E:'#6e6a64'};
+const TBG={SS:'linear-gradient(160deg,#c2185b,#7b1fa2 40%,#1565c0 70%,#00897b)',S:'linear-gradient(160deg,#c99412,#8a5a00)',A:'linear-gradient(160deg,#8f9bab,#56606d)',B:'#2f6fb3',C:'#3c8a4a',D:'#9a6332',E:'#6e6a64'};
+const FAC={
+ '別班':{c:'#b71c1c',p:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5.5l1.8 4.3h4.6l-3.7 2.8 1.4 4.5L12 14.4l-4.1 2.7 1.4-4.5-3.7-2.8h4.6z"/>'},
+ '公安':{c:'#1e4e8c',p:'<path d="M12 2l8 3.5V11c0 5-3.4 8.6-8 10.5C7.4 19.6 4 16 4 11V5.5z"/>'},
+ 'テント':{c:'#8d6e2b',p:'<path d="M1.5 21L12 3l10.5 18z"/><path d="M12 9l-3.5 12h7z" fill="#00000066"/>'},
+ '丸菱':{c:'#546e7a',p:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3" fill="none" stroke="currentColor" stroke-width="2"/>'},
+ 'バルカ':{c:'#c77d2e',p:'<circle cx="15" cy="8.5" r="4"/><path d="M1 21c4-6.5 8-6.5 12-3.5s6.5 2 10 0V21z"/>'},
+ '医療':{c:'#2e7d6b',p:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'},
+ '政府':{c:'#4a4a8a',p:'<path d="M2.5 9L12 3l9.5 6z"/><path d="M5 10h2.5v8H5zM10.75 10h2.5v8h-2.5zM16.5 10H19v8h-2.5zM3 19h18v2.5H3z"/>'},
+ '乃木家':{c:'#7b4a6a',p:'<path d="M2.5 11.5L12 3l9.5 8.5V21h-6.5v-6.5h-6V21H2.5z"/>'}};
+const facSvg=(f,fill='currentColor')=>`<svg viewBox="0 0 24 24" fill="${fill}" style="color:${fill}">${(FAC[f]||FAC['政府']).p}</svg>`;
+
+function silhouette(v){
+  const D='#120d09';
+  const rim='stroke="#fff" stroke-opacity=".22" stroke-width="1.6" fill="none"';
+  switch(v){
+  case 'f':return `<path d="M30 72 C26 44 38 36 50 36 C62 36 74 44 70 72 C69 84 66 92 62 96 L38 96 C34 92 31 84 30 72Z" fill="${D}"/><circle cx="50" cy="60" r="17.5" fill="${D}"/><path d="M16 140 C18 108 32 94 50 94 C68 94 82 108 84 140Z" fill="${D}"/><path d="M36 50 C40 40 60 40 64 50" ${rim}/>`;
+  case 'kid':return `<circle cx="50" cy="76" r="17" fill="${D}"/><path d="M33 70 C33 56 67 56 67 70" fill="${D}"/><path d="M24 140 C26 116 36 104 50 104 C64 104 74 116 76 140Z" fill="${D}"/><path d="M37 66 C41 58 59 58 63 66" ${rim}/>`;
+  case 'big':return `<circle cx="50" cy="62" r="21.5" fill="${D}"/><path d="M6 140 C8 102 26 88 50 88 C74 88 92 102 94 140Z" fill="${D}"/><path d="M34 54 C39 43 61 43 66 54" ${rim}/>`;
+  case 'tall':return `<circle cx="50" cy="54" r="18" fill="${D}"/><rect x="44" y="68" width="12" height="16" fill="${D}"/><path d="M18 140 C20 102 32 82 50 82 C68 82 80 102 82 140Z" fill="${D}"/><path d="M37 47 C41 38 59 38 63 47" ${rim}/>`;
+  case 'elder':return `<circle cx="50" cy="61" r="19" fill="${D}"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="${D}"/><path d="M34 52 C38 40 62 40 66 52" stroke="#d9c9ae" stroke-opacity=".45" stroke-width="3" fill="none"/>`;
+  case 'mirror':return `<circle cx="50" cy="62" r="20" fill="${D}"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="${D}"/><path d="M50 42 A20 20 0 0 1 50 82 Z" fill="#e0453a" opacity=".55"/><path d="M50 90 C70 90 84 104 86 140 L50 140Z" fill="#e0453a" opacity=".35"/><line x1="50" y1="30" x2="50" y2="140" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
+  default:return `<circle cx="50" cy="62" r="20" fill="${D}"/><path d="M14 140 C16 104 30 90 50 90 C70 90 84 104 86 140Z" fill="${D}"/><path d="M36 54 C40 44 60 44 64 54" ${rim}/>`;}
+}
+function art(c){
+  if(S.assets[c.id])return `<img src="${S.assets[c.id]}" alt="">`;
+  const col={SS:['#7b1fa2','#1565c0'],S:['#8a5a00','#3a2600'],A:['#56606d','#22272e'],B:['#1f4f86','#0f2640'],C:['#2a6436','#12301a'],D:['#6e4422','#2e1c0e'],E:['#55514c','#262422']}[c.tier]||['#555','#222'];
+  const g='g'+c.id.replace(/\W/g,'')+Math.floor(Math.random()*1e6);
+  let dots='';for(let y=8;y<140;y+=10)for(let x=(y/10%2)*5+5;x<100;x+=10)dots+=`<circle cx="${x}" cy="${y}" r="${(1+y/140*1.6).toFixed(2)}"/>`;
+  const F=FAC[c.fac]||FAC['政府'];
+  return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${g}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></radialGradient></defs><rect width="100" height="140" fill="url(#${g})"/><g fill="#fff" opacity=".08">${dots}</g><g transform="translate(60 26) scale(1.45)" fill="#fff" opacity=".16">${F.p}</g><text x="50" y="96" text-anchor="middle" font-family="Dela Gothic One" font-size="74" fill="#fff" opacity=".13">${esc([...c.name][0])}</text>${silhouette(c.sil)}</svg>`}
+function cardFront(c,w){const T=S.tiers[c.tier];return `<div class="card t-${c.tier}" style="--w:${w}px"><div class="in"><div class="top"><span class="nm">${esc(c.name)}</span><span class="rk">${T.r}</span></div><div class="pic">${art(c)}</div><div class="bot"><div class="ab">${esc(c.ab)}</div><div class="ef">${esc(c.eff)}</div><div class="stars">${'★'.repeat(T.star)}</div></div></div><div class="foil"></div></div>`}
+function cardBack(w,lbl='第1弾'){return `<div class="back" style="--w:${w}px"><div class="in"><div class="lbl2">TIER CARD</div><div class="emb"><div class="q">?</div></div><div class="lbl">${esc(lbl)}</div></div></div>`}
+function flipHTML(c,w,lbl){return `<div class="flipper" style="width:${w}px;height:${w*88/63}px"><div class="face f">${cardFront(c,w)}</div><div class="face b">${cardBack(w,lbl)}</div></div>`}
+function mini(c){const T=S.tiers[c.tier];return `<div class="mini" style="--frame:${c.tier==='SS'?'conic-gradient(from 210deg,#ff3d7f,#ffd23f,#3fe0c5,#6a7dff,#ff3d7f)':c.tier==='S'?'linear-gradient(145deg,#f7d774,#b8860b 45%,#fff1b8 55%,#a87400)':c.tier==='A'?'linear-gradient(145deg,#e8edf3,#8d99a8 45%,#fff 55%,#6d7887)':TCOL[c.tier]}" data-id="${c.id}"><div class="in">${art(c)}<div class="lb">${esc(c.short||c.name)}</div></div></div>`}
+function fitText(el,min){let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>min){fs-=2;el.style.fontSize=fs+'px'}}
+
+/* ---------- 背景 ---------- */
+let bgc,bx;
+function drawBg(t,seg){
+  const W=S.W,H=S.H;bx.globalAlpha=1;
+  const tier=seg&&seg.tier||null;
+  const g=bx.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,Math.max(W,H)*.75);
+  g.addColorStop(0,'#2b100d');g.addColorStop(.55,'#160b08');g.addColorStop(1,'#070504');
+  bx.fillStyle=g;bx.fillRect(0,0,W,H);
+  if(tier){const c=TCOL[tier];const g2=bx.createRadialGradient(W*.5,H*1.05,0,W*.5,H*1.05,H*.95);g2.addColorStop(0,c+'88');g2.addColorStop(1,c+'00');bx.fillStyle=g2;bx.fillRect(0,0,W,H)}
+  // 砂丘（3層・ゆっくり流れる）
+  const layers=[[.80,.05,'#1d120b',14],[.86,.07,'#140c07',22],[.93,.05,'#0d0805',34]];
+  for(const [yb,amp,col,sp] of layers){bx.fillStyle=col;bx.beginPath();bx.moveTo(0,H);
+    for(let x=0;x<=W;x+=16){const ph=(x+t*sp)/W;const y=H*yb-H*amp*(Math.sin(ph*5.1)*.6+Math.sin(ph*11.3+1.3)*.25+Math.sin(ph*2.2+.5)*.4);bx.lineTo(x,y)}
+    bx.lineTo(W,H);bx.closePath();bx.fill()}
+  // 砂ぼこり
+  const r=rnd(7);bx.fillStyle='#f3d9a6';
+  for(let i=0;i<70;i++){const x0=r()*W,y0=r()*H,sp=10+r()*40,sz=1+r()*2.6,a=.06+r()*.18;
+    const x=((x0+t*sp)%W+W)%W,y=(y0+Math.sin(t*.6+i)*14);bx.globalAlpha=a;bx.beginPath();bx.arc(x,y,sz,0,6.283);bx.fill()}
+  bx.globalAlpha=1;
+}
+
+/* ---------- 部品 ---------- */
+function setFlash(a){$('#flash').style.opacity=clamp(a).toFixed(3)}
+function hud(t,seg){
+  const h=$('#hud');const show=seg.hud!==false&&S.tl.hud;
+  if(!show){h.style.opacity=0;return}
+  h.style.opacity=1;
+  let n=0;for(const s of S.tl.segments){if(s.type==='card'&&s.start+(s.flip||0.5)<=t)n++}
+  const tot=S.tl.total_cards||30;
+  h.querySelector('.cnt').innerHTML=`開封 ${n}<small> / ${tot}</small>`;
+  h.querySelector('.pb i').style.width=(n/tot*100).toFixed(2)+'%';
+}
+function captions(t){
+  const box=$('#capL');let html='';
+  for(const c of S.tl.captions||[]){if(t>=c.t0&&t<c.t1){const a=Math.min(lin(t,c.t0,c.t0+.18),1-lin(t,c.t1-.18,c.t1));html+=`<div class="cap" style="opacity:${a.toFixed(3)}${c.y!=null?`;top:${c.y}px;bottom:auto`:''}">${esc(c.text)}</div>`}}
+  if(box.innerHTML!==html)box.innerHTML=html;
+}
+
+/* ---------- セグメント ---------- */
+const SEG={};
+// カード1枚の発表
+SEG.card={
+ build(s,el){
+  const c=S.cards[s.id],T=S.tiers[c.tier],P=S.port;
+  const w=P?520:500,cx=P?(S.W-w)/2:250,cy=P?300:(S.H-w*88/63)/2+20;
+  const F=FAC[c.fac]||FAC['政府'];
+  const big=c.tier==='SS'||c.tier==='S';
+  el.innerHTML=`${big?`<div class="rays abs" style="left:${cx+w/2-700}px;top:${cy+w*.7-700}px;width:1400px;height:1400px"></div>`:''}${c.tier==='SS'?`<div class="rainbow abs" style="left:${cx+w/2-560}px;top:${cy+w*.7-560}px;width:1120px;height:1120px"></div>`:''}
+  <div class="flipbox" style="left:${cx}px;top:${cy}px;width:${w}px;height:${w*88/63}px">${flipHTML(c,w,S.tl.pack||'第1弾')}</div>
+  <div class="panel" style="${P?`left:70px;right:150px;top:${cy+w*88/63+30}px`:'left:860px;width:1000px;top:150px'}">
+   <div class="rare p0"><span class="chip" style="background:${TBG[c.tier]}">${c.tier}</span><span class="chip" style="background:#00000088;border:2px solid ${TCOL[c.tier]}">${T.r}</span><span class="nm2">${T.name}</span><span class="st">${'★'.repeat(T.star)}</span></div>
+   <div class="pname p1" style="${P?'font-size:96px':''}">${esc(c.name)}</div>
+   <div class="actor p2"><span class="fchip" style="background:${F.c}">${facSvg(c.fac,'#fff')}${esc(c.fac)}</span><span>演：${esc(c.actor)}</span></div>
+   <div class="prole p3">${esc(c.role)}</div>
+   <div class="abox p4">${P?`<b>特殊能力「${esc(c.ab)}」</b><span>${esc(c.eff)}</span>`:`<b>特殊能力「${esc(c.ab)}」</b><span>${esc(c.eff)}</span>`}</div>
+   ${P?'':`<div class="pstats p5">${S.tl.stats.map((n,i)=>`<div class="pstat"><span>${n}</span><span class="bar"><i></i></span><span class="v">0</span></div>`).join('')}</div>
+   <div class="cm p6">${esc(c.cm)}</div>`}
+  </div>`;
+  const nm=el.querySelector('.pname');fitText(nm,56);
+  S.parts={fb:el.querySelector('.flipbox'),fl:el.querySelector('.flipper'),foil:el.querySelector('.foil'),rays:el.querySelector('.rays'),rb:el.querySelector('.rainbow'),
+   ps:[...el.querySelectorAll('.panel>*')],bars:[...el.querySelectorAll('.pstat i')],vals:[...el.querySelectorAll('.pstat .v')],cm:el.querySelector('.cm'),c};
+  S.parts.cmText=c.cm;
+ },
+ update(s,u){
+  const p=S.parts,c=p.c,f=s.flip,d=s.dur,P=S.port;
+  const enter=eo(lin(u,0,.45)),exit=lin(u,d-.4,d);
+  const shake=(c.tier==='SS'||c.tier==='S')&&u<f?Math.sin(u*55)*lin(u,.5,f)*6:0;
+  const fp=eio(lin(u,f,f+(c.tier==='SS'?.9:.6)));
+  const float=Math.sin(u*1.3)*6,tilt=Math.sin(u*.9)*5*lin(u,f+.6,f+1.4);
+  const sc=(1-.12*eo(exit))*(c.tier==='SS'?1+.04*Math.sin(clamp((u-f-.9)/.5)*Math.PI):1);
+  p.fb.style.transform=`translate(${shake}px,${(1-enter)*260+float}px) rotate(${(1-enter)*-8}deg) scale(${sc})`;
+  p.fb.style.opacity=(enter*(1-exit)).toFixed(3);
+  p.fl.style.transform=`rotateY(${180*(1-fp)+tilt}deg)`;
+  if(p.foil)p.foil.style.backgroundPosition=`${150-((u*40)%300)}% 0`;
+  if(p.rays){const a=lin(u,f+.3,f+1)*(1-exit);p.rays.style.opacity=(a*.9).toFixed(3);p.rays.style.transform=`rotate(${u*8}deg)`}
+  if(p.rb){const a=lin(u,f+.5,f+1.3)*(1-exit);p.rb.style.opacity=(a*.85).toFixed(3);p.rb.style.transform=`rotate(${-u*20}deg) scale(${.9+.1*Math.sin(u*2)})`}
+  const pk={SS:.9,S:.7,A:.55,B:.3,C:.2,D:.15,E:.12}[c.tier];
+  const fd=c.tier==='SS'?.9:.6;setFlash(pk*Math.max(0,1-Math.abs(u-(f+fd*.55))/.22));
+  const t0=f+.45,steps=[0,.15,.3,.45,.6,.85,1.6];
+  p.ps.forEach((e,i)=>{const a=eo(lin(u,t0+steps[i],t0+steps[i]+.35))*(1-exit);e.style.opacity=a.toFixed(3);e.style.transform=`translateX(${(1-a)*60}px)`});
+  const bt=t0+.95;
+  (p.bars||[]).forEach((b,i)=>{const k=eo(lin(u,bt+i*.12,bt+i*.12+.7));b.style.width=(c.st[i]*10*k).toFixed(2)+'%';p.vals[i].textContent=Math.round(c.st[i]*k)});
+  if(!p.cm)return;const ct=t0+1.6,cn=[...p.cmText].length,k=Math.floor(clamp((u-ct)/Math.max(1.0,cn*.045))*cn);
+  const want=[...p.cmText].slice(0,k).join('');if(p.cm.dataset.k!=k){p.cm.textContent=want;p.cm.dataset.k=k}
+ }};
+// ティア紹介
+SEG.tier={
+ build(s,el){const T=S.tiers[s.tier],P=S.port;const n=(S.tl.segments.filter(x=>x.type==='card'&&x.tier===s.tier)).length;
+  el.innerHTML=`<div class="tier-big" style="top:${P?520:150}px"><div class="L" style="background:${TBG[s.tier]};-webkit-background-clip:text;background-clip:text;color:transparent">${s.tier}</div><div class="n">${T.r}・${T.name}</div><div class="s">${esc(T.sub)}</div><div class="c">${n}枚</div></div>`;
+  S.parts={b:el.firstElementChild}},
+ update(s,u){const a=eo(lin(u,0,.35))*(1-lin(u,s.dur-.35,s.dur));const sc=1.5-.5*eo(lin(u,0,.5));
+  S.parts.b.style.opacity=a.toFixed(3);S.parts.b.style.transform=`scale(${sc})`;setFlash(.35*Math.max(0,1-Math.abs(u-.12)/.18))}};
+// ティア表（途中経過・完成）
+SEG.board={
+ build(s,el){const P=S.port;const order=['SS','S','A','B','C','D','E'];
+  const shown=new Set(s.show),fresh=new Set(s.fresh||[]);
+  const rh=P?150:(s.compact?108:118);const top=P?360:(s.compact?150:180);const w=P?1000:1180;const left=(S.W-w)/2;
+  el.innerHTML=`<div class="ttl" style="top:${P?150:(s.compact?28:60)}px;${s.compact?'font-size:54px':''}">${esc(s.title)}<small>${esc(s.sub||'')}</small></div><div class="brd" style="left:${left}px;top:${top}px;width:${w}px;--rh:${rh}px">${order.map(k=>`<div class="brow"><div class="btag tg-${k}"><b>${k}</b><small>${S.tiers[k].r}</small></div><div class="bslots">${S.order.filter(id=>S.cards[id].tier===k&&shown.has(id)).map(id=>mini(S.cards[id])).join('')}</div></div>`).join('')}</div>`;
+  S.parts={all:[...el.querySelectorAll('.mini')].map(m=>({m,fresh:fresh.has(m.dataset.id)})),ttl:el.querySelector('.ttl'),brd:el.querySelector('.brd')};
+  let i=0;for(const o of S.parts.all){if(o.fresh)o.i=i++}
+ },
+ update(s,u){const a=eo(lin(u,0,.3))*(1-lin(u,s.dur-.3,s.dur));S.parts.ttl.style.opacity=a;S.parts.brd.style.opacity=a;
+  const z=s.zoom?1+.03*lin(u,0,s.dur):1;S.parts.brd.style.transformOrigin='50% 0';S.parts.brd.style.transform=`scale(${z})`;
+  for(const o of S.parts.all){if(!o.fresh){o.m.style.opacity=1;continue}const k=bk(lin(u,.3+o.i*.12,.3+o.i*.12+.45));o.m.style.opacity=clamp(k*3).toFixed(3);o.m.style.transform=`translateY(${(1-k)*-80}px) scale(${.6+.4*k})`}}};
+// 大きな文字（行ごとに出す）
+SEG.text={
+ build(s,el){el.innerHTML=(s.lines||[]).map((l,i)=>`<div class="${l.cls||'big'}" style="top:${l.y}px;${l.size?`font-size:${l.size}px`:''}">${l.html}</div>`).join('')+(s.backs?`<div class="backs"></div>`:'')+(s.stamp?`<div class="stamp" style="left:${s.stamp.x}px;top:${s.stamp.y}px">${esc(s.stamp.text)}</div>`:'');
+  const bb=el.querySelector('.backs');
+  if(bb){bb.innerHTML=s.backs.map((b,i)=>`<div class="abs bk" style="left:${b.x}px;top:${b.y}px">${b.id?flipHTML(S.cards[b.id],b.w,b.lbl):cardBack(b.w,b.lbl)}</div>`).join('')}
+  S.parts={ls:[...el.querySelectorAll('.big,.mid')],bk:[...el.querySelectorAll('.bk')],st:el.querySelector('.stamp')}},
+ update(s,u){const ex=lin(u,s.dur-.3,s.dur);
+  S.parts.ls.forEach((e,i)=>{const L=s.lines[i],t0=(L.t||0);const a=eo(lin(u,t0,t0+.35))*(1-ex)*(L.t1!=null?1-lin(u,L.t1-.15,L.t1):1);e.style.opacity=a.toFixed(3);e.style.transform=`translateY(${(1-a)*30}px) scale(${s.lines[i].pop?1+.25*(1-eo(lin(u,t0,t0+.3))):1})`});
+  S.parts.bk.forEach((e,i)=>{const b=s.backs[i];const t0=b.t||0;const a=eo(lin(u,t0,t0+.4))*(1-ex);const sh=b.shake?Math.sin(u*48+i)*b.shake*lin(u,t0,s.dur):0;
+   const glow=b.glow?`drop-shadow(0 0 ${20+10*Math.sin(u*4)}px ${b.glow})`:'none';
+   e.style.opacity=a.toFixed(3);e.style.transform=`translate(${sh}px,${(1-a)*120}px) rotate(${(b.rot||0)}deg)`;e.style.filter=glow;
+   const fl=e.querySelector('.flipper');if(fl){const fp=b.flip!=null?eio(lin(u,b.flip,b.flip+.35)):0;fl.style.transform=`rotateY(${180*(1-fp)}deg)`}});
+  if(S.parts.st){const a=bk(lin(u,s.stamp.t||0,(s.stamp.t||0)+.4))*(1-ex);S.parts.st.style.opacity=clamp(a*2).toFixed(3);S.parts.st.style.transform=`rotate(-4deg) scale(${1.6-.6*a})`}
+  if(s.flash!=null)setFlash(.5*Math.max(0,1-Math.abs(u-s.flash)/.2));else setFlash(0)}};
+// ルール説明（ティアの階段）
+SEG.rules={
+ build(s,el){const P=S.port;el.innerHTML=`<div class="ttl" style="top:${P?160:70}px">${esc(s.title)}<small>${esc(s.sub)}</small></div><div class="lad" style="left:${P?110:440}px;top:${P?420:250}px">${['SS','S','A','B','C','D','E'].map(k=>`<div class="lrow"><span class="k tg-${k}">${k}</span><span class="r">${S.tiers[k].r}</span><span>${S.tiers[k].name}　<span style="color:#ffcf4d">${'★'.repeat(S.tiers[k].star)}</span></span></div>`).join('')}</div><div class="mid" style="top:${P?1300:900}px;font-size:${P?40:38}px">${esc(s.foot)}</div>`;
+  S.parts={t:el.querySelector('.ttl'),r:[...el.querySelectorAll('.lrow')],f:el.querySelector('.mid')}},
+ update(s,u){const ex=lin(u,s.dur-.3,s.dur);S.parts.t.style.opacity=eo(lin(u,0,.4))*(1-ex);
+  S.parts.r.forEach((e,i)=>{const a=eo(lin(u,.4+(6-i)*.35,.75+(6-i)*.35))*(1-ex);e.style.opacity=a;e.style.transform=`translateX(${(1-a)*-80}px)`});
+  S.parts.f.style.opacity=eo(lin(u,3.4,3.9))*(1-ex)}};
+// 終了画面（YouTubeの終了画面要素を置く場所）
+SEG.endscreen={
+ build(s,el){el.innerHTML=`<div class="ttl" style="top:90px">${esc(s.title)}<small>${esc(s.sub)}</small></div><div class="es-box" style="left:250px;top:330px;width:880px;height:495px">次の動画</div><div class="es-box" style="left:1290px;top:410px;width:340px;height:340px;border-radius:50%">チャンネル登録</div>`;S.parts={el}},
+ update(s,u){S.parts.el.style.opacity=eo(lin(u,0,.5));setFlash(0)}};
+
+/* ---------- 実行 ---------- */
+function segAt(t){const a=S.tl.segments;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m].start<=t)lo=m;else hi=m-1}return a[lo]}
+window.init=async function(tl,assets){
+  S.tl=tl;S.port=tl.layout==='port';S.W=S.port?1080:1920;S.H=S.port?1920:1080;S.assets=assets||{};
+  const st=$('#stage');st.className=S.port?'port':'land';
+  bgc=$('#bg');bgc.width=S.W;bgc.height=S.H;bx=bgc.getContext('2d');
+  for(const c of tl.cards)S.cards[c.id]=c;for(const t of tl.tiers)S.tiers[t.k]=t;S.order=tl.cards.map(c=>c.id);
+  $('#hud').innerHTML=`<div class="hud-l"><span class="logo"><b>VIVANT</b> キャラカード格付け</span><span class="set">${esc(tl.pack||'第1弾')}</span></div><div class="hud-r"><div class="cnt"></div><div class="pb"><i></i></div></div>`;
+  // 使う文字をすべて一度描いて、フォントの分割ファイルを先に読み込ませる
+  const all=JSON.stringify(tl);$('#warm').innerHTML=`<span class="dela">${esc(all)}</span><span style="font-weight:400">${esc(all)}</span><span style="font-weight:700">${esc(all)}</span><span style="font-weight:900">${esc(all)}</span>`;
+  await document.fonts.ready;await new Promise(r=>setTimeout(r,300));await document.fonts.ready;
+  $('#warm').innerHTML='';
+  return {dela:document.fonts.check('40px "Dela Gothic One"','あ'),noto:document.fonts.check('900 40px "Noto Sans JP"','あ')};
+};
+window.renderAt=function(t){
+  const s=segAt(t);drawBg(t,s);
+  if(s!==S.cur){S.cur=s;const el=$('#seg');el.innerHTML='';SEG[s.type].build(s,el)}
+  SEG[s.type].update(s,t-s.start);hud(t,s);captions(t);
+};
+window.layoutCheck=function(){ // 文字のはみ出し検査（QC用）
+  const bad=[];document.querySelectorAll('#seg .pname,#seg .prole,#seg .abox,#seg .cm,#seg .lb').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)bad.push(e.className+':'+e.textContent.slice(0,20))});
+  const pn=document.querySelector('#seg .panel');if(pn){const r=pn.getBoundingClientRect();if(r.bottom>S.H-20||r.right>S.W-20)bad.push('panel-out:'+Math.round(r.bottom)+'/'+Math.round(r.right))}
+  return bad};
+</script>
+</body>
+</html>
