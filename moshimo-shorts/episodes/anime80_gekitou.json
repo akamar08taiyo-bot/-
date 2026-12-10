@@ -1,0 +1,771 @@
+{
+ "style": "vhs",
+ "speed": true,
+ "cap_delay": 0.08,
+ "top": [
+  "VIVANT 劇場アニメ版",
+  "映画『VIVANT』が80年代アニメだったら?"
+ ],
+ "logo": {
+  "big": "VIVANT",
+  "sub": "劇場版 予告 激闘篇",
+  "sub_size": 100
+ },
+ "card_bg": [
+  8,
+  10,
+  32
+ ],
+ "card_line": [
+  255,
+  70,
+  160
+ ],
+ "card_col": [
+  255,
+  240,
+  250
+ ],
+ "title_glow": [
+  255,
+  60,
+  150
+ ],
+ "thumb": {
+  "img": "assets/anime80/key.png",
+  "cover_t": 0.5,
+  "lines": [
+   [
+    "もしも",
+    70,
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   [
+    "VIVANT が",
+    90,
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   [
+    "80年代",
+    120,
+    [
+     255,
+     90,
+     180
+    ]
+   ],
+   [
+    "アニメ",
+    110,
+    [
+     90,
+     220,
+     255
+    ]
+   ],
+   [
+    "だったら?",
+    80,
+    [
+     255,
+     255,
+     255
+    ]
+   ]
+  ]
+ },
+ "beat": {
+  "bpm": 160,
+  "offset": 0.05,
+  "total": 50.0,
+  "track": "VIVANT <Aggressive>"
+ },
+ "timeline": [
+  {
+   "img": "assets/anime80/key.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.03,
+   "focus": [
+    0.5,
+    0.32
+   ],
+   "dur": 1,
+   "cover": [
+    "劇場アニメ",
+    "VIVANT",
+    "劇場版 予告 激闘篇"
+   ]
+  },
+  {
+   "card": [
+    "提　供",
+    "御赤飯本舗",
+    ""
+   ],
+   "beats": 4,
+   "dur": 1,
+   "wipe": true
+  },
+  {
+   "card": [
+    "提　供",
+    "馬留加國際銀行",
+    ""
+   ],
+   "beats": 4,
+   "dur": 1
+  },
+  {
+   "img": "assets/anime80/kesui.png",
+   "beats": 2,
+   "z0": 2.6,
+   "z1": 2.7,
+   "focus": [
+    0.62,
+    0.27
+   ],
+   "dur": 1,
+   "cap": "「最後は僕が 決着をつけます」"
+  },
+  {
+   "img": "assets/anime80/kesui.png",
+   "beats": 2,
+   "z0": 1.25,
+   "z1": 1.35,
+   "focus": [
+    0.55,
+    0.33
+   ],
+   "dur": 1,
+   "cap": "「最後は僕が 決着をつけます」"
+  },
+  {
+   "img": "assets/anime80/kesui.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.06,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "dur": 1,
+   "cap": "「最後は僕が 決着をつけます」"
+  },
+  {
+   "img": "assets/anime80/muzzle.png",
+   "beats": 1,
+   "z0": 1.1,
+   "z1": 1.2,
+   "focus": [
+    0.55,
+    0.26
+   ],
+   "dur": 1,
+   "flash": true,
+   "shake": 10
+  },
+  {
+   "img": "assets/anime80/bakuha.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.12,
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "dur": 1,
+   "flash": true,
+   "shake": 14,
+   "wipe": true
+  },
+  {
+   "img": "assets/anime80/sabaku.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.1,
+   "focus": [
+    0.5,
+    0.38
+   ],
+   "dur": 1,
+   "f1": [
+    0.5,
+    0.52
+   ],
+   "cap": "あの砂漠から――"
+  },
+  {
+   "img": "assets/anime80/sabaku.png",
+   "beats": 2,
+   "z0": 2.2,
+   "z1": 2.35,
+   "focus": [
+    0.36,
+    0.48
+   ],
+   "dur": 1,
+   "cap": "あの砂漠から――"
+  },
+  {
+   "img": "assets/anime80/jeep.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.15,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "dur": 1,
+   "action": true,
+   "shake": 8
+  },
+  {
+   "img": "assets/anime80/jeep.png",
+   "beats": 1,
+   "z0": 1.8,
+   "z1": 2.0,
+   "focus": [
+    0.42,
+    0.57
+   ],
+   "dur": 1,
+   "shake": 12
+  },
+  {
+   "card": [
+    "",
+    "世界中に散らばった",
+    "謎を解け。"
+   ],
+   "beats": 4,
+   "dur": 1,
+   "wipe": true
+  },
+  {
+   "img": "assets/anime80/futari.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.06,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "{乃木憂助|のぎゆうすけ}と{野崎守|のざきまもる}、最後の冒険へ。"
+  },
+  {
+   "img": "assets/anime80/futari.png",
+   "beats": 2,
+   "z0": 2.6,
+   "z1": 2.7,
+   "focus": [
+    0.25,
+    0.2
+   ],
+   "dur": 1,
+   "cap": "{乃木憂助|のぎゆうすけ}と{野崎守|のざきまもる}、最後の冒険へ。"
+  },
+  {
+   "img": "assets/anime80/futari.png",
+   "beats": 2,
+   "z0": 2.6,
+   "z1": 2.7,
+   "focus": [
+    0.71,
+    0.21
+   ],
+   "dur": 1,
+   "cap": "{乃木憂助|のぎゆうすけ}と{野崎守|のざきまもる}、最後の冒険へ。"
+  },
+  {
+   "img": "assets/anime80/run.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.12,
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "dur": 1,
+   "action": true,
+   "shake": 6
+  },
+  {
+   "img": "assets/anime80/drum.png",
+   "beats": 2,
+   "z0": 1.1,
+   "z1": 1.2,
+   "focus": [
+    0.5,
+    0.3
+   ],
+   "dur": 1,
+   "cap": "相棒 ドラム"
+  },
+  {
+   "img": "assets/anime80/drum.png",
+   "beats": 1,
+   "z0": 2.0,
+   "z1": 2.1,
+   "focus": [
+    0.5,
+    0.32
+   ],
+   "dur": 1,
+   "cap": "相棒 ドラム"
+  },
+  {
+   "img": "assets/anime80/nokoru.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.1,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "ノコル"
+  },
+  {
+   "img": "assets/anime80/nokoru.png",
+   "beats": 1,
+   "z0": 2.4,
+   "z1": 2.5,
+   "focus": [
+    0.57,
+    0.225
+   ],
+   "dur": 1,
+   "cap": "ノコル"
+  },
+  {
+   "img": "assets/anime80/beki.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.1,
+   "focus": [
+    0.4,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "ノゴーン・ベキ"
+  },
+  {
+   "img": "assets/anime80/beki.png",
+   "beats": 1,
+   "z0": 2.6,
+   "z1": 2.7,
+   "focus": [
+    0.55,
+    0.34
+   ],
+   "dur": 1,
+   "cap": "ノゴーン・ベキ"
+  },
+  {
+   "img": "assets/anime80/kakuyugo.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.1,
+   "focus": [
+    0.5,
+    0.35
+   ],
+   "dur": 1,
+   "cap": "狙われた、核融合の技術。"
+  },
+  {
+   "img": "assets/anime80/kakuyugo.png",
+   "beats": 2,
+   "z0": 1.9,
+   "z1": 2.0,
+   "focus": [
+    0.55,
+    0.3
+   ],
+   "dur": 1,
+   "cap": "狙われた、核融合の技術。"
+  },
+  {
+   "img": "assets/anime80/beppan.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.12,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "f1": [
+    0.5,
+    0.46
+   ],
+   "shake": 6
+  },
+  {
+   "img": "assets/anime80/jusen.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.1,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "dur": 1,
+   "flash": true,
+   "shake": 12
+  },
+  {
+   "img": "assets/anime80/nozaki_gun.png",
+   "beats": 2,
+   "z0": 1.05,
+   "z1": 1.15,
+   "focus": [
+    0.4,
+    0.4
+   ],
+   "dur": 1
+  },
+  {
+   "img": "assets/anime80/gun.png",
+   "beats": 2,
+   "z0": 1.0,
+   "z1": 1.1,
+   "focus": [
+    0.45,
+    0.4
+   ],
+   "dur": 1,
+   "flash": true
+  },
+  {
+   "img": "assets/anime80/film.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "鍵は、一片のフィルム。"
+  },
+  {
+   "img": "assets/anime80/film.png",
+   "beats": 2,
+   "z0": 2.0,
+   "z1": 2.1,
+   "focus": [
+    0.6,
+    0.33
+   ],
+   "dur": 1,
+   "cap": "鍵は、一片のフィルム。"
+  },
+  {
+   "img": "assets/anime80/damdin.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "謎の男、ダムディン。"
+  },
+  {
+   "img": "assets/anime80/damdin.png",
+   "beats": 2,
+   "z0": 2.6,
+   "z1": 2.7,
+   "focus": [
+    0.52,
+    0.37
+   ],
+   "dur": 1,
+   "cap": "謎の男、ダムディン。"
+  },
+  {
+   "img": "assets/anime80/efu.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.06,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "乃木と、もう一人の自分 F。"
+  },
+  {
+   "img": "assets/anime80/efu.png",
+   "beats": 2,
+   "z0": 2.2,
+   "z1": 2.3,
+   "focus": [
+    0.72,
+    0.38
+   ],
+   "dur": 1,
+   "cap": "乃木と、もう一人の自分 F。"
+  },
+  {
+   "img": "assets/anime80/kaoru.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.45,
+    0.35
+   ],
+   "dur": 1,
+   "cap": "そして、{柚木薫|ゆずきかおる}。"
+  },
+  {
+   "img": "assets/anime80/kaoru.png",
+   "beats": 2,
+   "z0": 2.4,
+   "z1": 2.5,
+   "focus": [
+    0.42,
+    0.345
+   ],
+   "dur": 1,
+   "cap": "そして、{柚木薫|ゆずきかおる}。"
+  },
+  {
+   "img": "assets/anime80/sakura.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "dur": 1,
+   "cap": "桜の下の、二人。"
+  },
+  {
+   "img": "assets/anime80/sakura.png",
+   "beats": 2,
+   "z0": 1.4,
+   "z1": 1.48,
+   "focus": [
+    0.45,
+    0.36
+   ],
+   "dur": 1,
+   "cap": "桜の下の、二人。"
+  },
+  {
+   "img": "assets/anime80/scarf.png",
+   "beats": 3,
+   "z0": 1.0,
+   "z1": 1.08,
+   "focus": [
+    0.5,
+    0.35
+   ],
+   "dur": 1,
+   "cap": "その眼は、何を見ている。"
+  },
+  {
+   "img": "assets/anime80/scarf.png",
+   "beats": 2,
+   "z0": 2.1,
+   "z1": 2.2,
+   "focus": [
+    0.6,
+    0.38
+   ],
+   "dur": 1,
+   "cap": "その眼は、何を見ている。"
+  },
+  {
+   "img": "assets/anime80/jusen.png",
+   "beats": 2,
+   "z0": 2.0,
+   "z1": 2.15,
+   "focus": [
+    0.6,
+    0.55
+   ],
+   "dur": 1,
+   "flash": true,
+   "shake": 12,
+   "wipe": true
+  },
+  {
+   "img": "assets/anime80/bakuha.png",
+   "beats": 2,
+   "z0": 2.2,
+   "z1": 2.35,
+   "focus": [
+    0.62,
+    0.3
+   ],
+   "dur": 1,
+   "flash": true,
+   "shake": 16
+  },
+  {
+   "img": "assets/anime80/nozaki_gun.png",
+   "beats": 1,
+   "z0": 2.0,
+   "z1": 2.1,
+   "focus": [
+    0.42,
+    0.25
+   ],
+   "dur": 1
+  },
+  {
+   "img": "assets/anime80/muzzle.png",
+   "beats": 1,
+   "z0": 1.8,
+   "z1": 1.9,
+   "focus": [
+    0.62,
+    0.3
+   ],
+   "dur": 1,
+   "flash": true,
+   "shake": 10
+  },
+  {
+   "img": "assets/anime80/beppan.png",
+   "beats": 1,
+   "z0": 2.2,
+   "z1": 2.3,
+   "focus": [
+    0.3,
+    0.36
+   ],
+   "dur": 1,
+   "shake": 8
+  },
+  {
+   "img": "assets/anime80/jeep.png",
+   "beats": 1,
+   "z0": 2.4,
+   "z1": 2.5,
+   "focus": [
+    0.75,
+    0.65
+   ],
+   "dur": 1,
+   "action": true
+  },
+  {
+   "img": "assets/anime80/run.png",
+   "beats": 1,
+   "z0": 2.4,
+   "z1": 2.5,
+   "focus": [
+    0.55,
+    0.25
+   ],
+   "dur": 1,
+   "shake": 10
+  },
+  {
+   "img": "assets/anime80/jusen.png",
+   "beats": 1,
+   "z0": 2.4,
+   "z1": 2.5,
+   "focus": [
+    0.8,
+    0.2
+   ],
+   "dur": 1,
+   "flash": true
+  },
+  {
+   "img": "assets/anime80/key.png",
+   "beats": 1,
+   "z0": 1.5,
+   "z1": 1.6,
+   "focus": [
+    0.5,
+    0.3
+   ],
+   "flash": true,
+   "dur": 1
+  },
+  {
+   "img": "assets/anime80/gun.png",
+   "beats": 2,
+   "z0": 2.1,
+   "z1": 2.2,
+   "focus": [
+    0.55,
+    0.22
+   ],
+   "dur": 1
+  },
+  {
+   "img": "assets/anime80/gun.png",
+   "beats": 8,
+   "z0": 2.2,
+   "z1": 2.2,
+   "focus": [
+    0.55,
+    0.22
+   ],
+   "dur": 1,
+   "freeze": [
+    [
+     255,
+     130,
+     205
+    ],
+    [
+     22,
+     6,
+     30
+    ]
+   ],
+   "cap": "乃木は、決着を つけられるのか――",
+   "cap_size": 66
+  },
+  {
+   "card": [
+    "提　供",
+    "新思",
+    "シンシー"
+   ],
+   "beats": 4,
+   "dur": 1,
+   "wipe": true
+  },
+  {
+   "card": [
+    "提　供",
+    "劉銘軒",
+    "リュウ・ミンシュエン"
+   ],
+   "beats": 4,
+   "dur": 1
+  },
+  {
+   "card": [
+    "昭和六十二年 冬",
+    "ロードショー",
+    "原作:映画『VIVANT』"
+   ],
+   "size": 150,
+   "cinema": true,
+   "dur": 1
+  }
+ ]
+}

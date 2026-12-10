@@ -32,18 +32,12 @@ def mtext(d,xy,s,size,base,anchor='mm',**kw):
     if len(rs)==1: d.text(xy,s,font=F(size,rs[0][1]),anchor=anchor,**kw); return
     x=xy[0]-mlen(d,s,size,base)/2 if anchor[0]=='m' else xy[0]
     for p,f in rs: d.text((x,xy[1]),p,font=F(size,f),anchor='l'+anchor[1],**kw); x+=d.textlength(p,font=F(size,f))
-if cfg.get('beat'):
-    # 曲の拍に場面の切り替えを合わせる: 切り替え時刻を拍の位置に寄せ、全体の長さは total に固定
-    B=cfg['beat']; per=60/B['bpm']; off=B['offset']; tot=B.get('total',sum(x['dur'] for x in TL))
-    sc=tot/sum(x['dur'] for x in TL); acc=0; prev=0
-    for k,x in enumerate(TL):
-        acc+=x['dur']*sc
-        if k==len(TL)-1: end=tot
-        else:
-            end=off+round((acc-off)/per)*per
-            while end-prev<max(per*1.5,1.0 if k==0 else 0): end+=per
-        x['dur']=end-prev; prev=end
+# 曲の拍に場面の切り替えを合わせる: 切り替え時刻を拍の位置に寄せ、全体の長さは total に固定(beatsync.py)
+import beatsync; beatsync.sync(cfg)
 TOTAL=sum(x['dur'] for x in TL)
+# 高速カット版(speed): 切り替えの頭で寄って揺れる、黒からのフェードなし、続く字幕は出し直さない
+SPEED=bool(cfg.get('speed'))
+for k,x in enumerate(TL): x['_capcont']=k>0 and bool(x.get('cap')) and TL[k-1].get('cap')==x.get('cap')
 GLOW=tuple(cfg['title_glow']) if cfg.get('title_glow') else None
 logo=cfg['logo']; lc=tuple(logo.get('color',[215,25,30]))
 cache={}
@@ -83,7 +77,15 @@ def window(sh,lt,hh=IH):
         # 横長の絵(集合写真)を切らずに全員入れる
         g=Image.new('RGB',(IH,hh),(0,0,0)); h2=int(IH*im.height/S); g.paste(im.resize((IH,h2),Image.LANCZOS),(0,70 if sh.get('cover') else (hh-h2)//2)); return g
     z=sh.get('z0',1.0)+(sh.get('z1',1.1)-sh.get('z0',1.0))*p; fx,fy=sh.get('focus',[0.5,0.5])
-    Hh=im.height; ar=hh/IH; cw=min(S,Hh/ar)/z; ch=cw*ar; cx=fx*S-cw/2; cy=fy*Hh-ch/2
+    if sh.get('freeze'): z=sh.get('z0',1.0)   # 止め絵は動かさない
+    if 'f1' in sh: fx+=(sh['f1'][0]-fx)*p; fy+=(sh['f1'][1]-fy)*p   # カメラを横・縦に振る
+    dx=dy=0
+    if SPEED and not sh.get('freeze') and not sh.get('cover'):   # 表紙(最初のコマ=サムネ)は揺らさない
+        # 切り替えの頭で一瞬寄って揺れる(パンチ)。shake を書いた場面はずっと小さく揺れる
+        k=max(0.0,1-lt/0.16); z*=1+0.07*k*k
+        r=random.Random(int(lt*FPS+0.5)*7919+len(sh['img'])); amp=22*k+sh.get('shake',0)
+        dx=r.uniform(-amp,amp); dy=r.uniform(-amp,amp)
+    Hh=im.height; ar=hh/IH; cw=min(S,Hh/ar)/z; ch=cw*ar; cx=fx*S-cw/2+dx*cw/IH; cy=fy*Hh-ch/2+dy*cw/IH
     cx=max(0,min(S-cw,cx)); cy=max(0,min(Hh-ch,cy))
     return im.crop((int(cx),int(cy),int(cx+cw),int(cy+ch))).resize((IH,hh),Image.BILINEAR)
 def card(sh,t):
@@ -139,6 +141,40 @@ def crt(g,t,i):
     if rng.random()<0.22:
         y=rng.integers(0,a.shape[0]-8); a[y:y+4,:]=np.roll(a[y:y+4,:],rng.integers(-40,40),axis=1)+40
     return Image.fromarray(np.clip(a,0,255).astype(np.uint8)).convert('RGB')
+def wipe(g,lt,dur=0.25):
+    # ネオンの斜めワイプ: マゼンタの太い光とシアンの細い線が、左上から右下へ斜めに横切る
+    if lt>=dur: return g
+    w,h=g.size; c=-0.3*(w+h)+lt/dur*1.6*(w+h)
+    def band(d,c0,wd,col): d.polygon([(c0-wd/2,0),(c0+wd/2,0),(c0+wd/2-h,h),(c0-wd/2-h,h)],fill=col)
+    gl=Image.new('RGBA',(w,h),(0,0,0,0)); band(ImageDraw.Draw(gl),c,240,(255,79,163,200)); gl=gl.filter(ImageFilter.GaussianBlur(30))
+    d=ImageDraw.Draw(gl); band(d,c,70,(255,90,170,235)); band(d,c+120,14,(120,230,255,255))
+    g=g.convert('RGBA'); g.alpha_composite(gl); return g.convert('RGB')
+def drain(g,lt,col,dark):
+    # 止め絵: 0.4秒で色が抜け、ひと色に染まる(セル画の止め絵)
+    q=min(1.0,lt/0.4); a=np.asarray(g).astype(np.float32)
+    L=np.clip((a.mean(axis=2,keepdims=True)-128)*1.25+128,0,255)/255
+    dk=np.array(dark,np.float32); tint=dk+(np.array(col,np.float32)-dk)*L
+    return Image.fromarray(np.clip(a*(1-q)+tint*q,0,255).astype(np.uint8))
+_th={}
+SB=(170,100,910,662)  # 劇場のスクリーンの位置(絵の枠 1080x1080 の中)
+def cinema(g,lt):
+    # 劇場の暗がり。札がスクリーンへ縮んで収まり、手前に客席の頭が並ぶ(0.6秒)
+    if not _th:
+        bg=Image.new('RGB',(IH,IH),(10,8,18)); m=Image.new('L',(IH,IH),0); ImageDraw.Draw(m).rectangle(SB,fill=150)
+        bg.paste(Image.new('RGB',(IH,IH),(80,90,135)),(0,0),m.filter(ImageFilter.GaussianBlur(110)))
+        fg=Image.new('RGBA',(IH,IH),(0,0,0,0)); d=ImageDraw.Draw(fg); r=random.Random(5)
+        for row,(y,s) in enumerate([(800,70),(905,92),(1020,118)]):
+            x=-r.uniform(0,s)
+            while x<IH+s:
+                hw=s*r.uniform(0.42,0.5); hy=y+r.uniform(-8,8)
+                d.ellipse((x-hw,hy-s*0.62,x+hw,hy+s*0.55),fill=(34,36,58,255)); d.ellipse((x-hw+3,hy-s*0.6+5,x+hw-3,hy+s*0.6),fill=(5,4,9,255))
+                d.rounded_rectangle((x-s*1.05,hy+s*0.38,x+s*1.05,IH+40),radius=int(s*0.5),fill=(5,4,9,255)); x+=s*r.uniform(2.0,2.4)
+        _th['bg']=bg; _th['fg']=fg
+    q=min(1.0,lt/0.6); e=1-(1-q)**3; src=g.crop((0,130,IH,950))
+    a=(0,130,IH,950); b=SB; box=[int(a[j]+(b[j]-a[j])*e) for j in range(4)]
+    out=_th['bg'].copy(); out.paste(src.resize((box[2]-box[0],box[3]-box[1]),Image.LANCZOS),(box[0],box[1]))
+    fg=_th['fg'] if e>=1 else Image.fromarray((np.asarray(_th['fg'])*np.array([1,1,1,e])).astype(np.uint8))
+    out=out.convert('RGBA'); out.alpha_composite(fg); return out.convert('RGB')
 def frame(i):
     t=i/FPS; acc=0
     for sh in TL:
@@ -149,20 +185,31 @@ def frame(i):
     hh=IH if full else TH
     if 'card' in sh or 'list' in sh:
         g=card(sh,t)
+        if sh.get('cinema'): g=cinema(g,lt)
+        elif SPEED and lt<0.16:
+            s=1+0.07*(1-lt/0.16)**2; g2=g.resize((int(IH*s),int(IH*s)),Image.BILINEAR); o=(g2.width-IH)//2; g=g2.crop((o,o,o+IH,o+IH))
         if not full: g2=Image.new('RGB',(IH,TH),tuple(cfg.get('card_bg',[10,10,10]))); g2.paste(g,(0,(TH-IH)//2)); g=g2
+        if sh.get('wipe'): g=wipe(g,lt)
     else:
-        g=window(sh,lt,hh); d=ImageDraw.Draw(g,'RGBA')
-        if sh.get('action') and not BW:
+        g=window(sh,lt,hh)
+        if sh.get('freeze'): g=drain(g,lt,*sh['freeze'])
+        d=ImageDraw.Draw(g,'RGBA')
+        if sh.get('action') and (not BW or VHS):
+            # 集中線(アニメの効果線)。絵の中心から外へ
             random.seed(i//2)
             for _ in range(26):
                 a=random.random()*2*math.pi; r0=random.uniform(380,520)
-                d.line((IH/2+r0*math.cos(a),IH/2+r0*math.sin(a),IH/2+900*math.cos(a),IH/2+900*math.sin(a)),fill=(255,255,255,150),width=random.randint(2,6))
+                d.line((IH/2+r0*math.cos(a),hh/2+r0*math.sin(a),IH/2+900*math.cos(a),hh/2+900*math.sin(a)),fill=(255,255,255,150),width=random.randint(2,6))
+        if sh.get('flash'):
+            fi=int(lt*FPS+1e-6)
+            if fi<3: d.rectangle((0,0,IH,hh),fill=(255,250,235,(235,140,55)[fi]))   # 撃った・爆ぜた瞬間の白い光
+        if sh.get('wipe') and lt<0.25: g=wipe(g,lt); d=ImageDraw.Draw(g,'RGBA')
         if not BW:
             for sx,sy,r,v in snow:
                 x=(sx*W+30*math.sin(t*1.3+sx*20))%W; y=((sy+v*t*2)%1)*IH
                 d.ellipse((x-r,y-r,x+r,y+r),fill=(255,255,255,200))
             for y in range(0,IH,4): d.line((0,y,W,y),fill=(0,0,0,28))
-        if sh.get('cap') and lt>0.4:
+        if sh.get('cap') and (sh['_capcont'] or lt>cfg.get('cap_delay',0.4)):
             # YouTubeショートの画面部品(下の投稿者名・曲名、右のボタン)に重ならない位置と幅に収める
             fs=sh.get('cap_size',62); cap=sh['cap']; MAXW=760; cxp=470
             # {漢字|よみ} と書くと、その漢字の上に小さくふりがなを出す
@@ -196,7 +243,7 @@ def frame(i):
                 mtext(d,(IH/2,840),cv[1],cs,TF,fill=(255,255,255,255),anchor='mm',stroke_width=6,stroke_fill=(255,255,255,255))
             else: mtext(d,(IH/2,840),cv[1],cs,TF,fill=(255,255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0,255))
             if cv[2]: d.text((IH/2,985),cv[2],font=F(58),fill=(255,225,110,255),anchor='mm',stroke_width=5,stroke_fill=(0,0,0,255))
-        elif lt<0.3: d.rectangle((0,0,IH,hh),fill=(0,0,0,int(200*(1-lt/0.3))))
+        elif lt<0.3 and not SPEED: d.rectangle((0,0,IH,hh),fill=(0,0,0,int(200*(1-lt/0.3))))
     fr=Image.new('RGB',(W,H),(0,0,0))
     if BW: fr.paste((vhs if VHS else crt)(g,t,i),(0,IY if full else TY),mask if full else maskT)
     else: fr.paste(g,(0,IY))

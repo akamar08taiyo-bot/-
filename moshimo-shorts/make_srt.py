@@ -9,19 +9,15 @@ def real(s):
     for a,b in REAL.items(): s=s.replace(a,b)
     return s
 cfg=json.load(open(sys.argv[1])); TL=cfg['timeline']
-if cfg.get('beat'):   # make_short.py と同じ拍合わせ
-    B=cfg['beat']; per=60/B['bpm']; off=B['offset']; tot=B.get('total',sum(x['dur'] for x in TL)); sc=tot/sum(x['dur'] for x in TL); acc=0; prev=0
-    for k,x in enumerate(TL):
-        acc+=x['dur']*sc
-        if k==len(TL)-1: end=tot
-        else:
-            end=off+round((acc-off)/per)*per
-            while end-prev<max(per*1.5,1.0 if k==0 else 0): end+=per
-        x['dur']=end-prev; prev=end
+import beatsync; beatsync.sync(cfg)   # make_short.py と同じ拍合わせ
 ts=lambda t:'%02d:%02d:%02d,%03d'%(t//3600,t%3600//60,t%60,round(t%1*1000)%1000)
-out=[];t=0;n=0
+rows=[];t=0
 for x in TL:
     txt=x.get('cap') or (' '.join(p for p in x['card'] if p).replace('　','') if x.get('card') else (' '.join(x['cover']) if x.get('cover') else ''))
-    if txt: n+=1; out.append(f"{n}\n{ts(t)} --> {ts(t+x['dur']-0.05)}\n{real(txt)}\n")
+    if txt:
+        txt=real(txt)
+        if rows and rows[-1][2]==txt and abs(rows[-1][1]-t)<1e-6: rows[-1][1]=t+x['dur']   # 速いカットで同じ字幕が続くときは1行にまとめる
+        else: rows.append([t,t+x['dur'],txt])
     t+=x['dur']
-open(sys.argv[2],'w').write('\n'.join(out)); print(sys.argv[2],n,'行',round(t,2),'秒')
+out=[f"{n}\n{ts(a)} --> {ts(b-0.05)}\n{s}\n" for n,(a,b,s) in enumerate(rows,1)]
+open(sys.argv[2],'w').write('\n'.join(out)); print(sys.argv[2],len(out),'行',round(t,2),'秒')
