@@ -297,14 +297,14 @@ assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole(
   await jutaku.getByRole('button', {name: /見本二様邸/}).click();
   await page.getByRole('tab', {name: '📋 工事見積書'}).click();
   // 工事見積書の左（📖 矢崎化工の下）の「仕切り（税込）」にも同じ金額、下に〈税抜〉（ユーザーの指示「仕切りとは、合計金額、税込み仕切りのことです。
-  // 〈〉で税抜の金額も表示する」2026-12-10。前の版の見積書の右の外の行ごとの「仕切単価」の列はない）
+  // 〈〉で税抜の金額も表示する」2026-12-10）。この様邸は自分で作った見積書なので、右の外の行ごとの「仕切単価」の欄も出る（「やっぱり前の仕切りの形で、大丈夫です」2026-12-10）
   const side = page.getByRole('toolbar', {name: '見積書の左のボタン'});
   const box = side.getByRole('textbox', {name: '仕切り（税込）'});
   const exTax = side.getByLabel('仕切りの税抜の金額');
   const jp = (n) => n.toLocaleString('ja-JP');
   const exOf = (n) => `〈税抜 ${jp(Math.round(n / 1.1))}円〉`;
   await box.waitFor();
-  assert.equal(await page.locator('.sheet-cost, .sheet-cost-head').count(), 0);
+  assert.equal(await page.locator('.est-sheet th.sheet-cost-head').count(), 1);
   assert.equal(await box.inputValue(), jp(half));
   assert.equal((await exTax.innerText()).trim(), exOf(half));
   {

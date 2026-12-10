@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {defaultSettings} from '../../src/sasaoka/defaults.ts';
 import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
-import {costWithoutTax, salesCostOf, uriageCostOf, withJobCost} from '../../src/sasaoka/jobCost.ts';
+import {costWithoutTax, importedEstimate, salesCostOf, uriageCostOf, withJobCost} from '../../src/sasaoka/jobCost.ts';
 import {planRows} from '../../src/sasaoka/salesPlan.ts';
 import type {Job, Row} from '../../src/sasaoka/types.ts';
 import {uriageRequest} from '../../src/sasaoka/uriage.ts';
@@ -54,4 +54,13 @@ test('工事見積書の左の仕切り（税込）の〈税抜〉：税込÷1.1
   assert.equal(costWithoutTax(55000, rate), 50000);
   assert.equal(costWithoutTax(1000, rate), 909);
   assert.equal(costWithoutTax(1001, rate), 910);
+});
+
+test('ほかで作った見積書を取り込んで明細を入れた様邸か（行ごとの仕切単価の欄を出さない）', () => {
+  // ユーザーの指示「他から引っ張ってきた見積もりを添付した場合にはもうその部分は表示しなくて大丈夫です。合計金額だけ手入力できるようにしててください」2026-12-10
+  const doc = (kind: 'estimate' | 'shinsei', rows: boolean) => ({kind, file: 'x.xlsx', hash: kind + rows, total: null, tax: null, rows, at: 1});
+  assert.equal(importedEstimate({}), false); // 自分で作った見積書
+  assert.equal(importedEstimate({imported: [doc('shinsei', true)]}), false); // 申請書だけ取り込んだ
+  assert.equal(importedEstimate({imported: [doc('estimate', false)]}), false); // 見積書の合計だけ（明細は入れていない）
+  assert.equal(importedEstimate({imported: [doc('shinsei', true), doc('estimate', true)]}), true);
 });

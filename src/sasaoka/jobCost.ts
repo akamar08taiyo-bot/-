@@ -40,3 +40,12 @@ export function withJobCost<T extends CostJob>(job: T, cost: number | undefined)
 export function costWithoutTax(cost: number, taxRate: number): number {
   return Math.round(cost / (1 + taxRate));
 }
+
+/**
+ * ほかで作った見積書（Excel）を取り込んで明細を入れた様邸か。この様邸は見積書の右の外の行ごとの「仕切単価」の欄を出さず、
+ * 左の「仕切り（税込）」の合計だけを手で入れる（取り込んだ見積書には商品ごとの仕切が入っていない。ユーザーの指示「他から引っ張ってきた見積もりを添付した場合には
+ * もうその部分は表示しなくて大丈夫です。合計金額だけ手入力できるようにしててください」2026-12-10）。合計だけを取り込んだ見積書（rows なし）は数えない
+ */
+export function importedEstimate(job: Pick<Job, 'imported'>): boolean {
+  return (job.imported ?? []).some((d) => d.kind === 'estimate' && d.rows);
+}

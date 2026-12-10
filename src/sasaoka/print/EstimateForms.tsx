@@ -121,7 +121,14 @@ const gapNo = (page: (FormLine | undefined)[], i: number): number => {
  * 見積書に直接入力するとき：mark 広域連合用の「材／手」（いちばん下の行に施工費を入れるか）。
  * copied：コピーした行（印を付ける）、pasting：コピーした行がある
  */
-export type SheetOpts = {mark: '材' | '手'; copied?: string[]; pasting?: boolean};
+export type SheetOpts = {
+  mark: '材' | '手';
+  copied?: string[];
+  pasting?: boolean;
+  // 用紙の右の外に行ごとの「仕切単価」の欄を出すか：自分で作った見積書だけ。ほかで作った見積書を取り込んだ様邸は出さない
+  //（取り込んだ見積書には商品ごとの仕切がないので、左の「仕切り（税込）」の合計だけを手で入れる。ユーザーの指示 2026-12-10。jobCost.ts の importedEstimate）
+  cost?: boolean;
+};
 
 /** コピーした行の印（見積書に直接入力するときだけ） */
 /**
@@ -133,6 +140,70 @@ const placeKey = (l: FormLine, field: string): string | null =>
   l.first ? `place:${l.placeId}:${field}` : l.excludeId === l.rowId ? `split:${l.rowId}:${field}` : null;
 
 const copiedAttr = (sheet: SheetOpts | null | undefined, l: FormLine) => (sheet?.copied?.length && l.rowIds.some((id) => sheet.copied?.includes(id)) ? {'data-copied': ''} : {});
+
+// ---------------------------------------------------------------- 仕切単価の欄（見積書に直接入力する画面だけ）
+// ユーザーの指示「この見積もりの中にも仕切り入力をできるようにしてください」2026-12-09。用紙の右の外に、表の行とそろえて「仕切単価」の欄を出す。
+// 一度「合計の税込の仕切り」の欄に替えたが、「やっぱり前の仕切りの形で、大丈夫です。一応表示されるようにしてください」2026-12-10 で戻した。
+// 出すのは自分で作った見積書だけ（SheetOpts.cost）
+// （用紙の外なので印刷・Excel・PDF には出ない。印刷の HTML は sheet なしで作るので、この欄はそもそも出ない）。
+// 部材は仕切価格（1つ・1本あたり）、施工費は手間の仕切の合計（1式）。打った値は様邸の行の仕切価格（sheetEdit.ts の setLineCost）
+
+/** 用紙（300mm）の右に足す画面の幅（mm）：1.5mm の空き＋欄 18mm＋1mm。EstimateSheet.tsx の PAGE_W に足す（見積書が小さくなりすぎないよう細く） */
+export const SHEET_COST_OUT = 20.5;
+const COST_W = 18;
+/** 表の右の端から仕切の欄までの空き（mm）：用紙の右の端（300mm）より 1.5mm 外から欄を始める。padLeft は sasaoka.css の .est-sheet .form-page.yk・.kk の左の余白 */
+const costGap = (padLeft: number, tableW: number) => Math.max(0, Math.round((301.5 - padLeft - tableW) * 100) / 100);
+const YK_W = Object.values(YK).reduce((a, b) => a + b, 0);
+const KK_W = Object.values(KK).reduce((a, b) => a + b, 0);
+const YK_COST_GAP = costGap(28, YK_W);
+const KK_COST_GAP = costGap(29, KK_W);
+
+/** 仕切の金額の字（小数のある仕切価格は小数2けたまで） */
+const costText = (n: number) => (n > 0 ? (Number.isInteger(n) ? yen(n) : n.toLocaleString('ja-JP', {maximumFractionDigits: 2})) : '');
+
+/** 表の列に足す：空き・仕切単価（sheet のときだけ） */
+function CostCols({sheet, gap}: {sheet: SheetOpts | null | undefined; gap: number}) {
+  if (!sheet?.cost) return null;
+  return (
+    <>
+      <col style={{width: `${gap}mm`}} />
+      <col style={{width: `${COST_W}mm`}} />
+    </>
+  );
+}
+
+/** 見出しの「仕切単価」（rowSpan＝見出しの行の数） */
+function CostHead({sheet, rows}: {sheet: SheetOpts | null | undefined; rows: number}) {
+  if (!sheet?.cost) return null;
+  return (
+    <>
+      <th rowSpan={rows} className="sheet-gap" />
+      <th rowSpan={rows} className="sheet-cost-head" title="仕切単価（工務店への仕切価格）。印刷・Excel には出ません">
+        仕切単価
+        <br />
+        <span className="sheet-cost-note">印刷しない</span>
+      </th>
+    </>
+  );
+}
+
+/**
+ * 明細の行の右の仕切の欄。line がない・空白の行・介護保険の内訳・いちばん下の空いた行は、打てない空の欄（欄の帯がつながって見えるように）。
+ * 仕切価格の入っていない部材は「空欄」と薄く出す（定価から計算しない。business-rules.md の7）
+ */
+function CostCells({sheet, line: l}: {sheet: SheetOpts | null | undefined; line?: FormLine}) {
+  if (!sheet?.cost) return null;
+  const key = l && !l.blank && !l.memo && !l.isNew && l.rowId ? `line:${l.rowId}:cost` : null;
+  const cost = key ? (l?.cost ?? 0) : 0;
+  return (
+    <>
+      <td className="sheet-gap" />
+      <td className={`sheet-cost r${key && cost <= 0 && !l?.isWork ? ' missing' : ''}`} {...ed(true, key)}>
+        {key ? costText(cost) : ''}
+      </td>
+    </>
+  );
+}
 
 /** 書式の明細の行（sheet なら金額のない施工費の行と、打ち込める空いた行も） */
 function sheetLines(job: Job, s: Settings, form: 'yukuhashi' | 'kouiki', sheet: SheetOpts | null | undefined) {
@@ -175,11 +246,12 @@ export function YukuhashiForm({
             <div className="fm-head-right" {...ed(editable, 'date')}>
               作成日　令和{d ? d.y : '　'}年{d ? d.m : '　　'}月{d ? d.d : '　　'}日
             </div>
-            <table className="fm" style={{width: `${Object.values(YK).reduce((a, b) => a + b, 0)}mm`}}>
+            <table className="fm" style={{width: `${YK_W + (sheet?.cost ? YK_COST_GAP + COST_W : 0)}mm`}}>
               <colgroup>
                 {Object.values(YK).map((w, i) => (
                   <col key={i} style={{width: `${w}mm`}} />
                 ))}
+                <CostCols sheet={sheet} gap={YK_COST_GAP} />
               </colgroup>
               <tbody>
                 <tr style={{height: '10.05mm'}}>
@@ -275,6 +347,7 @@ export function YukuhashiForm({
                   <th rowSpan={2} className="mt mb mr">
                     備考（定価等）
                   </th>
+                  <CostHead sheet={sheet} rows={2} />
                 </tr>
                 <tr className="g head" style={{height: '5.03mm'}}>
                   <th colSpan={2} className="mb">
@@ -309,6 +382,7 @@ export function YukuhashiForm({
                         </td>
                         <td className={`mr${bottom}`} />
                         <td className={`mr${bottom}`} />
+                        <CostCells sheet={sheet} />
                       </tr>
                     );
                   }
@@ -343,6 +417,7 @@ function YkLine({line: l, gap, bottom, editable, sheet}: {line: FormLine | undef
           // 打ち込める行の下の空いた行も、打ち込める行と同じ欄に打てる（gap:何行下:欄）
           <td key={i} className={c + bottom} {...ed(editable && sheet !== null && gap > 0, YK_GAP[i] ? `gap:${gap}:${YK_GAP[i]}` : null)} />
         ))}
+        <CostCells sheet={sheet} />
       </tr>
     );
   }
@@ -357,6 +432,7 @@ function YkLine({line: l, gap, bottom, editable, sheet}: {line: FormLine | undef
         {['nr', 'nl', '', 'mr', 'nr', 'nl', '', 'mr', 'mr', 'mr'].map((c, i) => (
           <td key={i} className={c + bottom} />
         ))}
+        <CostCells sheet={sheet} />
       </tr>
     );
   }
@@ -375,6 +451,7 @@ function YkLine({line: l, gap, bottom, editable, sheet}: {line: FormLine | undef
           <td key={i} className={c + bottom} />
         ))}
         {cell('', YK.M, 11, 'mr', nk('note'))}
+        <CostCells sheet={sheet} />
       </tr>
     );
   }
@@ -412,6 +489,7 @@ function YkLine({line: l, gap, bottom, editable, sheet}: {line: FormLine | undef
       ) : (
         cell(note[0] ?? '', YK.M, 11, 'mr', k('note'))
       )}
+      <CostCells sheet={sheet} line={l} />
     </tr>
   );
 }
@@ -431,11 +509,12 @@ export function KouikiForm({job, settings: s, sheet = null}: {job: Job; settings
         const last = pi === pages.length - 1;
         return (
           <div key={pi} className="form-page kk">
-            <table className="fm" style={{width: `${Object.values(KK).reduce((a, b) => a + b, 0)}mm`}}>
+            <table className="fm" style={{width: `${KK_W + (sheet?.cost ? KK_COST_GAP + COST_W : 0)}mm`}}>
               <colgroup>
                 {Object.values(KK).map((w, i) => (
                   <col key={i} style={{width: `${w}mm`}} />
                 ))}
+                <CostCols sheet={sheet} gap={KK_COST_GAP} />
               </colgroup>
               <tbody className="mincho">
                 <tr style={{height: '4.35mm'}}>
@@ -467,6 +546,7 @@ export function KouikiForm({job, settings: s, sheet = null}: {job: Job; settings
                   <th colSpan={8} className="ml mt mb mr" style={{fontSize: '11pt'}}>
                     対象工事部分
                   </th>
+                  <CostHead sheet={sheet} rows={2} />
                 </tr>
                 <tr className="g head" style={{height: '28.05mm'}}>
                   <th className="ml mb">
@@ -540,6 +620,7 @@ export function KouikiForm({job, settings: s, sheet = null}: {job: Job; settings
                           {fitted(yen(target), KK.P, h, 11).body}
                         </td>
                         <td colSpan={2} className={`ml mr${bottom}`} />
+                        <CostCells sheet={sheet} />
                       </tr>
                     );
                   }
@@ -605,6 +686,7 @@ function KkLine({
         {['ml', '', '', 'mr', 'gap', 'ml', '', '', 'mr', 'gap', 'ml', '', 'ml', '', '', 'mr', 'ml', 'mr'].map((c, i) => (
           <td key={i} className={c + bottom} {...ed(editable && sheet !== null && gap > 0, KK_GAP[i] ? `gap:${gap}:${KK_GAP[i]}` : null)} />
         ))}
+        <CostCells sheet={sheet} />
       </tr>
     );
   }
@@ -619,6 +701,7 @@ function KkLine({
         {['gap', 'ml', '', '', 'mr', 'gap', 'ml', '', 'ml', '', '', 'mr', 'ml', 'mr'].map((c, i) => (
           <td key={i} className={c + bottom} />
         ))}
+        <CostCells sheet={sheet} />
       </tr>
     );
   }
@@ -646,6 +729,7 @@ function KkLine({
         ))}
         <td className={`ml${bottom}`} {...ed(editable, nk('note'))} />
         <td className={`mr${bottom}`} {...ed(editable, nk('note'))} />
+        <CostCells sheet={sheet} />
       </tr>
     );
   }
@@ -697,6 +781,7 @@ function KkLine({
       {cell(target ? price : '', KK.O, 11, 'r gothic', excl)}
       {cell(target ? amount : '', KK.P, 11, 'r mr gothic', excl)}
       {basis}
+      <CostCells sheet={sheet} line={l} />
     </tr>
   );
 }

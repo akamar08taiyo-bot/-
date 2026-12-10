@@ -24,10 +24,10 @@ import type {ChangeEvent, ClipboardEvent as ReactClipboardEvent, CSSProperties, 
 import {isBlankRow, rounddown, startEstimate} from '../calc.ts';
 import {circled, KINDS, materialText, offEstimate, photoNumbers} from '../estimateForms.ts';
 import {estimateDateOf} from '../print/docMeta.ts';
-import {KouikiForm, YukuhashiForm} from '../print/EstimateForms.tsx';
+import {KouikiForm, SHEET_COST_OUT, YukuhashiForm} from '../print/EstimateForms.tsx';
 import {applySheet, bindShinseiPlace, deleteLine, describeKey, dropEmptyPlaces, FIELD_NAMES, insertBeforeId, insertBlankBefore, isPlaceHeadKey, laborCountAt, lineRows, parseDate, parseMark, parsePlace, pasteLines, placeOfKey, removePlaceFromEstimate, SHINSEI_PLACE, sheetTarget, sheetValue, stepLaborAt, toggleExcluded, toolPlace} from '../sheetEdit.ts';
 import {getClip, setClip, useClip} from '../sheetClip.ts';
-import {withJobCost} from '../jobCost.ts';
+import {importedEstimate, withJobCost} from '../jobCost.ts';
 import {JobCostBox} from './JobCostBox.tsx';
 import type {EstimateForm, Job, LaborItem, Material, Settings} from '../types.ts';
 import {matchesAll, noHyphen, searchKey, todayIso, yen} from '../util.ts';
@@ -39,8 +39,11 @@ const isMarkKey = (k: string) => k.endsWith(':mark');
 /** 明細の下の介護保険の内訳の欄（print/EstimateForms.tsx の data-edit="care"。押して選び、Delete などで消す） */
 const CARE_KEY = 'care';
 
-/** 入力の画面の用紙の幅を px に（A4横 297mm に、行の左の「挿入」「✕」「コピー」の分 3mm を足す。sasaoka.css の .est-sheet .form-page と同じ） */
-const PAGE_W = (300 / 25.4) * 96;
+/**
+ * 入力の画面の幅を px に：用紙（A4横 297mm に、行の左の「挿入」「✕」「コピー」の分 3mm を足した 300mm。sasaoka.css の .est-sheet .form-page と同じ）と、
+ * 自分で作った見積書は用紙の右の外に出す「仕切単価」の欄（print/EstimateForms.tsx の CostCells。2026-12-09）の分
+ */
+const pageWidth = (cost: boolean) => ((300 + (cost ? SHEET_COST_OUT : 0)) / 25.4) * 96;
 const PAD = 12;
 
 type Sel = {key: string; occ: number};
@@ -138,6 +141,9 @@ export function EstimateSheet({
   focusRow?: {id: string | null; n: number; labor?: boolean} | null;
 }) {
   const estDate = estimateDateOf(job); // 見積もり作成日（右上の作成日）
+  // 行ごとの仕切単価の欄は自分で作った見積書だけ（取り込んだ見積書は左の仕切り（税込）の合計だけ。2026-12-10）
+  const showCost = !importedEstimate(job);
+  const PAGE_W = pageWidth(showCost);
   const toast = useToast();
   // お客様名がまだなければ、見積書のお客様名の欄を選んでおく（苅田町・行橋市・みやこ町用。すぐ打ち込める）
   const [sel, setSel] = useState<Sel | null>(() => (form === 'yukuhashi' && !job.customer.trim() ? {key: 'job:customer', occ: 0} : null));
@@ -208,7 +214,7 @@ export function EstimateSheet({
     ro.observe(el);
     ro.observe(inner);
     return () => ro.disconnect();
-  }, []);
+  }, [PAGE_W]);
 
   // ---------------------------------------------------------------- 欄を探す
   const cells = () => Array.from(innerRef.current?.querySelectorAll<HTMLElement>('[data-edit]') ?? []);
@@ -445,6 +451,7 @@ export function EstimateSheet({
       }
       const res = applySheet(jobRef.current, key, v, {...ctx, pick, labor: key.startsWith('new:') && mark === '手'});
       change(res.job);
+      if (res.warn) toast(res.warn, 'error');
       if (res.key && res.key !== key && !keepSel) setSel({key: res.key, occ: 0});
     }
     setEdit(null);
@@ -916,7 +923,8 @@ export function EstimateSheet({
       }
     }
     let el = t === inputRef.current ? findCell(sel) : t.closest<HTMLElement>('[data-edit]');
-    if (!el && t.closest('tr[data-blank]')) el = newRowCell(t.closest('td'));
+    // 空いた行の右の仕切の欄（打てない所）を押しても、ほかの欄へは移らない
+    if (!el && t.closest('tr[data-blank]') && !t.closest('.sheet-cost, .sheet-gap')) el = newRowCell(t.closest('td'));
     if (!el || !innerRef.current?.contains(el)) return;
     e.preventDefault(); // 入力欄から文字が消えないように（入力欄に入れたままにする）
     if (edit && sel && el === findCell(sel)) {
@@ -1192,7 +1200,7 @@ export function EstimateSheet({
   })();
 
   // コピーした行の印・行の左の「貼付」（コピーした行があるあいだ）
-  const sheetOpts = {mark, copied: clip && clip.jobId === job.id ? clip.sourceIds : [], pasting: clip !== null};
+  const sheetOpts = {mark, copied: clip && clip.jobId === job.id ? clip.sourceIds : [], pasting: clip !== null, cost: showCost};
 
   const selName = sel ? FIELD_NAMES[field] ?? (sel.key === CARE_KEY ? '介護保険の内訳' : sel.key.startsWith('excl:') ? '介護保険の対象／対象外' : sel.key.startsWith('overhead:') ? '諸経費' : sel.key === 'date' ? '作成日' : '') : '';
   const bar = editing ? edit.value : sel ? (sel.key === 'new:mark' ? mark : sheetValue(job, sel.key, ctx, estDate)) : '';

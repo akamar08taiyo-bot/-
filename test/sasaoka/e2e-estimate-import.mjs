@@ -74,6 +74,14 @@ assert.match(text, /今の見積書の明細は、取り込む見積書の内容
 assert.deepEqual(await names(), first);
 await sheet.screenshot({path: path.join(outDir, 'estimate-import-1.png')});
 log('A を取り込む：上書き（②トイレは1つだけ・①玄関が戻る）・窓に「置きかえます（上書き）」OK');
+// 取り込んだ見積書には商品ごとの仕切がないので、右の外の行ごとの「仕切単価」の欄は出さない。左の「仕切り（税込）」の合計だけ手で入れる
+// （ユーザーの指示「他から引っ張ってきた見積もりを添付した場合にはもうその部分は表示しなくて大丈夫です。合計金額だけ手入力できるようにしててください」2026-12-10）
+const costHead = sheet.locator('th.sheet-cost-head');
+const costBox = page.getByRole('toolbar', {name: '見積書の左のボタン'}).getByRole('textbox', {name: '仕切り（税込）'});
+assert.equal(await costHead.count(), 0);
+assert.equal(await sheet.locator('td.sheet-cost').count(), 0);
+await costBox.waitFor();
+log('取り込んだ見積書：行ごとの仕切単価の欄は出さない・左の仕切り（税込）はある OK');
 
 // B を取り込む：① は見積書から外れる（前は B の箇所がうしろに足された）
 await importFile(fileB);
@@ -132,11 +140,14 @@ log('申請書のタブで番号を選び直す → 入れ替わり・順番も�
 await page.getByRole('button', {name: '白紙に戻す', exact: true}).click();
 await page.getByText('見積書を白紙に戻しました').first().waitFor();
 assert.deepEqual(await names(), []);
+await costHead.waitFor(); // 白紙に戻したあとは自分で作る見積書：行ごとの仕切単価の欄が出る
+assert.equal(await costHead.count(), 1);
 const again = await importFile(fileA);
 assert.doesNotMatch(again, /取り込み済み/);
 assert.deepEqual(await names(), ['①玄関', '②トイレ']);
 assert.match(await sheet.innerText(), /ブラケット/);
-log('白紙に戻す → 同じ見積書をもう一度取り込める OK');
+assert.equal(await costHead.count(), 0); // 取り込み直したので、また出さない
+log('白紙に戻す → 仕切単価の欄が出る → 同じ見積書をもう一度取り込める（欄は出さない）OK');
 
 // 複製した様邸（もとの様邸に取り込んだファイルの目印も写る）でも、白紙に戻してから同じ見積書を取り込める
 // （ユーザーの指摘「一度削除してしまったため、2回目に申請書を作成しようとすると、見積もりの添付ができないので、できるようにする」2026-12-07。前は「取り込み済み」で止めた）
