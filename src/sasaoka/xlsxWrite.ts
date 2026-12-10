@@ -42,6 +42,8 @@ export type XSheet = {
   // 1ページに合わせて印刷する（改ページのないシートだけ。Excel は「1ページに合わせる」にすると手動の改ページを使わない）。
   // 字体のちがう PC（LibreOffice など）で列が広くなっても1枚に収まる（見取図。madori/xlsx.ts）
   fitPage?: boolean;
+  // 横だけ1ページに合わせる（縦は何ページでも。Excel の「すべての列を1ページに印刷」）。字体のちがう PC で列が少し広くなっても、右の列が次のページに行かない（売上表。salesXlsx.ts）
+  fitWidth?: boolean;
   center?: boolean; // 用紙の左右の中央に印刷する
 };
 
@@ -183,13 +185,13 @@ function sheetXml(sh: XSheet, styles: Styles): string {
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-    (sh.fitPage ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '') +
+    (sh.fitPage || sh.fitWidth ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '') +
     '<sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="100"/></sheetViews>' +
     `<sheetFormatPr defaultRowHeight="13.5"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${merges}` +
     (sh.center ? '<printOptions horizontalCentered="1"/>' : '') +
     `<pageMargins left="${inch(m.l)}" right="${inch(m.r)}" top="${inch(m.t)}" bottom="${inch(m.b)}" header="${inch(m.header)}" footer="${inch(m.footer)}"/>` +
     // A4（9）。倍率を決めて、改ページは書いたとおりにする（「1ページに合わせる」にすると、Excel は改ページを使わない）
-    `<pageSetup paperSize="9" scale="${sh.scale ?? 100}"${sh.fitPage ? ' fitToWidth="1" fitToHeight="1"' : ''} orientation="${sh.landscape ? 'landscape' : 'portrait'}"/>` +
+    `<pageSetup paperSize="9" scale="${sh.scale ?? 100}"${sh.fitPage ? ' fitToWidth="1" fitToHeight="1"' : sh.fitWidth ? ' fitToWidth="1" fitToHeight="0"' : ''} orientation="${sh.landscape ? 'landscape' : 'portrait'}"/>` +
     hf +
     breaks +
     (sh.images?.length ? '<drawing r:id="rId1"/>' : '') +

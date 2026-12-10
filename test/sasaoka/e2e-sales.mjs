@@ -10,11 +10,13 @@
 const {chromium} = await import(process.env.PLAYWRIGHT ?? '/opt/node-tools/node_modules/playwright/index.mjs');
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import {readFileSync} from 'node:fs';
+import {strFromU8, unzipSync} from 'fflate';
 import {navItem, oldList} from './more.mjs';
 
 const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
-const browser = await chromium.launch({ignoreDefaultArgs: ['--hide-scrollbars']});
+const browser = await chromium.launch({ignoreDefaultArgs: ['--hide-scrollbars'], env: {...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8'}}); // 日本語のファイル名で保存されるように（e2e-settings と同じ）
 const errors = [];
 const watch = (p, name) => {
   p.on('pageerror', (e) => errors.push(`${name} pageerror: ${e.message}`));
@@ -365,20 +367,22 @@ assert.equal(await page.getByRole('link', {name: '📋 受注残に転記する'
 // 印刷・受注残のボタンは上の段のまん中（ユーザーの指示「位置を少し中央にずらす」2026-10-28。前は右の端）
 //   1366px では左の月の欄・次月に回すにかぶらない所まで（まん中から 100px 以内）、ユーザーの画面の幅（1600px）ではちょうどまん中
 const midOf = () =>
-  page.getByRole('group', {name: '売上見込みの印刷・受注残'}).evaluate((g) => {
+  page.getByRole('group', {name: '売上見込みの印刷・Excel・受注残'}).evaluate((g) => {
     const b = g.parentElement.getBoundingClientRect();
     const kids = [...g.children].map((c) => c.getBoundingClientRect());
     const left = Math.max(...[...g.parentElement.children[0].children].map((c) => c.getBoundingClientRect().right));
     return {kids: (Math.min(...kids.map((k) => k.left)) + Math.max(...kids.map((k) => k.right))) / 2, row: (b.left + b.right) / 2, gap: Math.min(...kids.map((k) => k.left)) - left, top: Math.max(...kids.map((k) => k.top)) - b.top};
   });
 let mid = await midOf();
-//   「◀ 前月に戻す」を足して（ef78d1c）左の段が広くなった分、1366px ではまん中から 110px ほど右（左の段にはかぶらない＝gap > 0）
+//   「◀ 前月に戻す」を足して（ef78d1c）左の段が広くなった分、1366px ではまん中から 110px ほど右（左の段にはかぶらない＝gap > 0）。
+//   「📗 Excel保存」を足して（2026-12-10）170px ほど右。1行のまま・左の段にはかぶらない
 await page.screenshot({path: path.join(outDir, 'sales-02a-plan-1366-top.png')});
-assert.ok(Math.abs(mid.kids - mid.row) < 130 && mid.gap > 0 && mid.top < 10, JSON.stringify(mid));
+assert.ok(Math.abs(mid.kids - mid.row) < 190 && mid.gap > 0 && mid.top < 10, JSON.stringify(mid));
 await page.setViewportSize({width: 1600, height: 900});
 await page.waitForTimeout(200);
 mid = await midOf();
-assert.ok(Math.abs(mid.kids - mid.row) < 30 && mid.top < 10, JSON.stringify(mid));
+// 1600px：まん中から 50px ほど右（左の段が 1fr より広いので、Excel保存を足して少し右へ。2026-12-10）
+assert.ok(Math.abs(mid.kids - mid.row) < 60 && mid.top < 10, JSON.stringify(mid));
 await page.screenshot({path: path.join(outDir, 'sales-02b-plan-1600.png')});
 await page.setViewportSize({width: 1366, height: 900});
 await page.screenshot({path: path.join(outDir, 'sales-02-plan-1366.png'), fullPage: true});
@@ -386,7 +390,7 @@ await noOverflow(page, '売上見込み');
 log('売上見込み：住宅改修と特定福祉用具を別々に・税抜・税込の合計・受注残へのリンクOK');
 
 // 印刷
-await page.getByRole('group', {name: '売上見込みの印刷・受注残'}).getByRole('button', {name: '🖨 印刷'}).click();
+await page.getByRole('group', {name: '売上見込みの印刷・Excel・受注残'}).getByRole('button', {name: '🖨 印刷'}).click();
 const planPrint = await page.locator('.print-root').innerText();
 for (const s of ['住宅改修・特定福祉用具　売上表', '作成日', '住宅改修', '特定福祉用具', '見本二', '見本三', '見本四', '見積もり待ち', '見本 花子', (8800).toLocaleString('en-US')]) assert.ok(planPrint.includes(s), `売上見込みの印刷に「${s}」がない`);
 assert.ok(!planPrint.includes('見本一'), '次の月に回した見本一が印刷に出ている');
@@ -397,6 +401,28 @@ await page.locator('.print-root .sheet').screenshot({path: path.join(outDir, 'sa
 await page.screenshot({path: path.join(outDir, 'sales-03-plan-print.png'), fullPage: true});
 await page.getByRole('button', {name: '✕ 閉じる'}).click();
 log('売上見込みの印刷OK');
+
+// 📗 Excel保存（ユーザーの指示「EXCEL保存もつくる」2026-12-10）：印刷の横。印刷と同じ「住宅改修・特定福祉用具　売上表」。金額は式＋開いた時点の値
+{
+  const group = page.getByRole('group', {name: '売上見込みの印刷・Excel・受注残'});
+  assert.deepEqual((await group.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['🖨 印刷', '📗 Excel保存']);
+  const [xl] = await Promise.all([page.waitForEvent('download'), group.getByRole('button', {name: '📗 Excel保存'}).click()]);
+  const label = `${Number(month.slice(0, 4))}年${Number(month.slice(5))}月`;
+  assert.equal(xl.suggestedFilename(), `住宅改修・特定福祉用具売上表_${label}.xlsx`);
+  const xlPath = path.join(outDir, 'sales.xlsx');
+  await xl.saveAs(xlPath);
+  const sheet = strFromU8(unzipSync(readFileSync(xlPath))['xl/worksheets/sheet1.xml']);
+  for (const want of ['住宅改修・特定福祉用具　売上表', `${label}分`, '作成日', '担当　久保', '区分', '住宅改修', '特定福祉用具', '施工済', '未施工', '納品済', '未納品', '見本二', '見本三', '見本四', '見本 花子', '見積もり待ち', '合計']) assert.ok(sheet.includes(want), `売上見込みの Excel に「${want}」がない`);
+  assert.ok(!sheet.includes('見本一'), '次の月に回した見本一が Excel に出ている');
+  assert.ok(!sheet.includes('仕入'), '仕入は画面だけ（印刷と同じく Excel にも書かない）');
+  // 合計の税込（画面の合計の札と同じ）＝住宅改修＋特定福祉用具の式。表の合計は SUM、まとめの件数は COUNT、施工済は COUNTIF・SUMIF
+  const allTotal = yenOf((await page.getByRole('region', {name: '合計', exact: true}).locator('> div').nth(2).locator('div').nth(1).innerText()).replace(/^.*税込/, ''));
+  assert.ok(allTotal > 0);
+  assert.match(sheet, new RegExp(`<f>G\\d+\\+G\\d+</f><v>${allTotal}</v>`), '合計の税込の式');
+  for (const f of ['SUM\\(G\\d+:G\\d+\\)', 'COUNT\\(G\\d+:G\\d+\\)', 'COUNTIF\\(D\\d+:D\\d+,&quot;済&quot;\\)', 'SUMIF\\(D\\d+:D\\d+,&quot;済&quot;,G\\d+:G\\d+\\)']) assert.match(sheet, new RegExp(`<f>${f}</f>`), f);
+  await page.getByText(`「住宅改修・特定福祉用具売上表_${label}.xlsx」を保存しました`).waitFor();
+  log('売上見込みの Excel保存（印刷の横・印刷と同じ売上表・式と開いた時点の値）OK');
+}
 
 // ☑ して次月に回す（見本二・見本 花子）→ この月から消え、次の月に出る。請求する月は変えない
 const moveBtn = page.getByRole('button', {name: /次月に回す ▶/});

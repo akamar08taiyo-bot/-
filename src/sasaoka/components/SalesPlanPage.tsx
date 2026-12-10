@@ -16,7 +16,9 @@ import type {PlanRow, PlanSums} from '../salesPlan.ts';
 import {adoptTokutei, TOKUTEI_URL} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
 import type {Update} from '../useStore.ts';
-import {addMonths, monthLabel, yen} from '../util.ts';
+import {addMonths, downloadBlob, monthLabel, yen} from '../util.ts';
+import {XLSX_TYPE} from '../estimateXlsx.ts';
+import {salesXlsx} from '../salesXlsx.ts';
 import {Btn, useToast} from './ui.tsx';
 
 /** 受注残・進捗管理（太陽ポータルの別のアプリ。同じサイト） */
@@ -112,6 +114,16 @@ export function SalesPlanPage({
     );
   };
 
+  const saveExcel = () => {
+    try {
+      const {bytes, fileName} = salesXlsx(month, plan, data.settings);
+      downloadBlob(new Blob([bytes as BlobPart], {type: XLSX_TYPE}), fileName);
+      toast(`「${fileName}」を保存しました`);
+    } catch (e) {
+      toast(`Excelを作れませんでした（${e instanceof Error ? e.message : String(e)}）`, 'error');
+    }
+  };
+
   /** ☑ した行を次の月（step=1）・前の月（step=-1）の売上見込みへ（住宅改修は様邸の売上見込みの月、特定福祉用具はこのアプリの設定に持つ。請求する月・特定福祉用具のデータは変えない）。
    *  前月に戻すはユーザーの指示「次月に回す、前月に戻すの2つを作成する」2026-12-03 */
   const moveTo = (step: 1 | -1) => {
@@ -178,9 +190,13 @@ export function SalesPlanPage({
             次月に回す ▶{picked.length > 0 ? `（${picked.length}件）` : ''}
           </Btn>
         </div>
-        <div role="group" aria-label="売上見込みの印刷・受注残" className="ml-auto flex flex-wrap gap-2 lg:ml-0 lg:justify-center">
+        <div role="group" aria-label="売上見込みの印刷・Excel・受注残" className="ml-auto flex flex-wrap gap-2 lg:ml-0 lg:justify-center">
           <Btn color="softSky" disabled={plan.all.count + plan.all.waiting === 0} onClick={() => onPrint({kind: 'sales', month, plan})}>
             🖨 印刷
+          </Btn>
+          {/* 印刷と同じ「住宅改修・特定福祉用具　売上表」を Excel に（ユーザーの指示「EXCEL保存もつくる」2026-12-10。salesXlsx.ts） */}
+          <Btn color="softGreen" disabled={plan.all.count + plan.all.waiting === 0} onClick={saveExcel}>
+            📗 Excel保存
           </Btn>
           {/* 大きく分かりやすく（ユーザーの指示「大きくわかりやすくして、受注残に転記するにする」2026-12-04）。受注残のお知らせの「転記」で新規案件登録に入る */}
           <a
