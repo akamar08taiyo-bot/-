@@ -261,7 +261,8 @@
     },
     "b": {
      "ja": "内角をひじを抜いてさばく",
-     "pose": "the exact moment of contact on an inside pitch — front elbow tucked up and out of the way, hands kept close to the body, bat head whipping through to meet a white baseball in front of his hip, hips fully rotated. Keep his body exactly as in the attached image of this same character: tall, lean and long-legged, with the same head size — his head and helmet are NOT bigger than in that image"
+     "pose": "the exact moment of contact on an inside pitch — front elbow tucked up and out of the way, hands kept close to the body, bat head whipping through to meet a white baseball in front of his hip, hips fully rotated. Unlike the style sample, he is taller and slimmer, with a SMALLER head relative to his body: copy the head-to-body size of the two attached images of this same character (not the style sample). Tall, lean and long-legged; his head and helmet are NOT bigger than in those two images",
+     "refs": ["sprites_src/02c"]
     },
     "c": {
      "ja": "振り抜いて打球を見送る(背番号6)",

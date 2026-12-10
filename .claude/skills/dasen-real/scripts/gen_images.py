@@ -6,6 +6,7 @@
   sprites.json … 選手フィギュアの絵。緑の背景で作り、切り抜いて使う(plan_sprites.py が作る)。--plan sprites.json を付ける
 
   python3 gen_images.py gen     <episode_dir> [--engine codex|mock] [--only 04,04_2] [--max 5] [--from DIR]
+                                [--attempts 4]   作り直しの上限(既定3)。上げるのは依頼者が認めたときだけ
   python3 gen_images.py ingest  <episode_dir> --from <画像を保存したフォルダ>     ChatGPT などで作った画像を取り込む
   python3 gen_images.py check   <episode_dir>                                  自動検品をやり直し、一覧シートを作る
   python3 gen_images.py approve <episode_dir> [--only 04,04_2 | --all]         目視で合格にする
@@ -217,9 +218,15 @@ def gen_codex(ep, sj, shot):
     return (target, "ok", False) if os.path.exists(target) else (None, f"画像ができなかった(logs/codex_{shot['id']}.txt)", False)
 
 
+def attempts_limit():
+    """1枚の作り直しの上限。既定は3回。--attempts 4 のように上げるのは、依頼者が上限を超えるのを認めたときだけ
+    (12-10 に 02b・04c で初めて使った)。上げた値は残さない(その回の命令だけ)"""
+    return int(arg("--attempts", str(MAX_ATTEMPTS)))
+
+
 def pending(sj, only):
     return [x for x in sj["shots"] if (not only or x["id"] in only)
-            and x["status"] in ("pending", "rejected") and x.get("attempts", 0) < MAX_ATTEMPTS]
+            and x["status"] in ("pending", "rejected") and x.get("attempts", 0) < attempts_limit()]
 
 
 def cmd_gen(ep):
@@ -252,7 +259,7 @@ def cmd_gen(ep):
             stopped = note
             break
     left = [x["id"] for x in sj["shots"] if x["status"] in ("pending", "rejected")]
-    gave_up = [x["id"] for x in sj["shots"] if x["status"] in ("pending", "rejected") and x.get("attempts", 0) >= MAX_ATTEMPTS]
+    gave_up = [x["id"] for x in sj["shots"] if x["status"] in ("pending", "rejected") and x.get("attempts", 0) >= attempts_limit()]
     print(json.dumps(dict(engine=engine, made=done, remaining=left, gave_up=gave_up, stopped=stopped), ensure_ascii=False))
 
 

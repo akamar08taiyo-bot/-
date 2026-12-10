@@ -112,14 +112,20 @@ def grip_words(hand):
             f"(toward the pitcher); the knob end of the bat points toward the {back} side. Nothing about the swing points toward the catcher.")
 
 
-def back_words(number):
+def back_words(number, role="batter", hand="R"):
     """背番号の決め絵(c)の見え方。12-10 の検品で、首が130〜160度ねじれて顔が正面を向く絵と、
-    左右を取りちがえる絵が出たため、首は回しすぎない・背中から見たときの左右、を書く"""
-    return (f"View: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform "
+    左右を取りちがえる絵が出たため、首は回しすぎない・背中から見たときの左右、を書く。
+    打者は、ヘルメットの耳当て(投手側の耳)が背中から見て絵のどちら側かも書く(04c で耳当てだけ逆になったため)"""
+    text = (f"View: seen from behind at a three-quarter angle, so the BACK of his jersey is toward the camera and the large uniform "
             f"number {number} on his back is big, centred and fully readable (digits exactly \"{number}\", no name above it). "
             "Because we see his back, his LEFT side is on the LEFT of the image and his RIGHT side is on the RIGHT of the image. "
             "His head turns only a little, together with his shoulders: we see the back and side of his head and just his cheek "
             "and the side of his face in profile. His face does NOT turn to the camera and his neck is never twisted.")
+    if role == "batter":
+        ear = "right" if hand == "L" else "left"
+        text += (f" His batting helmet has its single ear flap on his {ear.upper()} ear only, so in this back view the ear flap is "
+                 f"on the {ear.upper()} side of the image; his other ear is not covered.")
+    return text
 
 
 def char_block(sp, role, hand):
@@ -164,7 +170,7 @@ def build(ep_dir):
             if isinstance(pz, str):
                 pz = {"pose": pz}
             text = pz.get("pose") or DEFAULT_POSES[role][pose]
-            view = pz.get("view") or (back_words(number) if pose == "c" and number else side_words(role, hand))
+            view = pz.get("view") or (back_words(number, role, hand) if pose == "c" and number else side_words(role, hand))
             prompt = WITH_REF + (WITH_SELF if pose != "a" else "") + "\n" + char_block(sp, role, hand) + \
                 "\nPose: " + text.rstrip(".") + ".\n" + view
             if role == "batter" and pose == "b" and not pz.get("view"):   # 握りの念押し(b だけ。a は検品で問題が無かった)
