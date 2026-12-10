@@ -442,6 +442,8 @@ export function EstimateEditor({
           <div className="space-y-2 text-sm text-slate-800">
             <p className="break-all font-bold">{estimateImport.file}</p>
             <p>{estimateImport.name}様の見積書　工事 {estimateImport.places.length}か所　税込 {yen(estimateImport.total ?? 0)}円</p>
+            {/* いちばん右の列（元請様入り）＝仕入れ（税込）。行ごとの仕切単価と、左の仕切り（税込）に入る（ユーザーの指示「その場合は転記するようにしてください」2026-12-10） */}
+            {estimateImport.cost ? <p>仕入れ（いちばん右の列）　税込 {yen(estimateImport.cost)}円</p> : null}
             <p>対象シート {estimateImport.sourceSheet}</p>
             {estimated && <p className="font-bold text-amber-800">今の見積書の明細は、取り込む見積書の内容に置きかえます（上書き）。申請書の箇所・写真・寸法はそのまま残ります。</p>}
             {job.customer.trim() && compactName(job.customer) !== compactName(estimateImport.name) && (

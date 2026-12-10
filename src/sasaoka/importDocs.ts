@@ -8,11 +8,12 @@
 //           ほかの形（ほかの工務店の見積書など）と、合計が合わない見積書は、お客様名・住所と合計の金額だけを読む
 // 売上見込み・受注残の金額は salesPlan.ts の jutakuSales（見積書の行 → 取り込んだ見積書の合計 → 申請書の改修費用）。工務店の請求書には入れない（shikiri: false）
 
-import {estimateAmount, estimateTotals, hasEstimateRows, isBlankRow, overheadAuto} from './calc.ts';
+import {cutToLength, estimateAmount, estimateTotals, hasEstimateRows, isBlankRow, overheadAuto, rowAmount} from './calc.ts';
 import {CARE_LINE} from './careLines.ts';
 import {plateFromText} from './cutLink.ts';
 import type {EstimateSettings} from './calc.ts';
 import {canImportOitaEstimate, jobInsurer, KINDS, NO_SHINSEI, offEstimate, photoNumbers, pinPhotoNumbers, sortByPhotoNumber} from './estimateForms.ts';
+import {salesCostOf, withJobCost} from './jobCost.ts';
 import {readRiyuBook, NO_RIYU} from './riyu.ts';
 import {manualRow, newPlace} from './rows.ts';
 import {withSlots} from './railSlots.ts';
@@ -48,6 +49,8 @@ export type ReadDoc = {
   riyu: Partial<RiyuInfo> | null;
   total: number | null; // 見積書の合計（税込）／申請書の改修費用
   tax: number | null; // 見積書の消費税（分かれば）
+  cost: number | null; // 見積書のいちばん右の「元請様入り」の列の合計（仕入れ＝仕切り・税込）。その列のない見積書は null（readEstimate の costColumn）
+  costs: boolean; // 明細の行の仕切価格を、いちばん右の列から入れたか（見積書の画面の行ごとの仕切単価の欄を出す。jobCost.ts の importedEstimate）
   photos: FramePhotos[]; // 申請書の写真貼付用紙・平面図の写真と書き込み（photoImport.ts。date は 'YYYY-MM-DD'）。様邸に入れるのは DocImport.tsx（写真は端末の中だけ）
   tokutei: TokuteiImportItem[]; // 特定福祉用具の申請書の福祉用具（readTokutei。ほかの書類は空）
 };
@@ -172,6 +175,8 @@ const base = (file: string, hash: string, kind: DocKind): ReadDoc => ({
   riyu: null,
   total: null,
   tax: null,
+  cost: null,
+  costs: false,
   photos: [],
   tokutei: [],
 });
@@ -185,7 +190,10 @@ type Grid = string[][];
 const cell = (r: string[] | undefined, c: number) => (r?.[c] ?? '').trim();
 const TOTAL_LABELS = ['小計', '諸経費', '消費税', '合計'] as const;
 type TotalLabel = (typeof TOTAL_LABELS)[number];
-type Totals = Partial<Record<TotalLabel, {all: number | null; target: number | null}>>;
+type Totals = Partial<Record<TotalLabel, {all: number | null; target: number | null; cost: number | null}>>;
+/** 明細の行のいちばん右の列（元請様入り）の値：行の ID → その値と見積書の数量（単価で書いた列なら数量を掛ける） */
+type LineCosts = Map<string, {cost: number; qty: number}>;
+type Parsed = {places: Place[]; totals: Totals; costs: LineCosts; costCol: number};
 
 /** 見積書の明細の1行を、様邸の行（部材か施工費）にする。金額は見積書の金額になるように（単価・数量・備考の定価と切って使う長さ） */
 function lineRow(text: string, qtyText: string, unit: string, priceText: string, amountText: string, note: string, excluded: boolean, labor: boolean): Row | null {
@@ -225,18 +233,79 @@ function lineRow(text: string, qtyText: string, unit: string, priceText: string,
   return row;
 }
 
-/** 合計の欄の行（小計・諸経費・消費税・合計）の金額 */
-function putTotal(totals: Totals, label: string, all: string, target: string): boolean {
+/** 合計の欄の行（小計・諸経費・消費税・合計）の金額（cost はいちばん右の「元請様入り」の列） */
+function putTotal(totals: Totals, label: string, all: string, target: string, cost = ''): boolean {
   const l = label.replace(/[\s　]/g, '') as TotalLabel;
   if (!TOTAL_LABELS.includes(l)) return false;
-  totals[l] = {all: money(all), target: money(target)};
+  totals[l] = {all: money(all), target: money(target), cost: money(cost)};
   return true;
 }
 
-/** 苅田町・行橋市・みやこ町用「工事費見積書兼工事費内訳書」（estimateXlsx.ts の yukuhashiSheet と同じ列） */
-function parseYukuhashi(rows: Grid): {places: Place[]; totals: Totals} | null {
+/**
+ * 工務店からいただく見積書のいちばん右の列（「利用者」の右の「元請様入り」）：工務店から見た、うち（元請）への仕切り＝うちの仕入れ価格
+ * （ユーザーの指示「Excel のシートの一番右に仕入れ価格が記載されている…工務店側がうちに対しての仕切りはいくらですっていうふうに分かるようにしている
+ * ものになりますので…転記するようにしてください」2026-12-10。苅田町・行橋市・みやこ町・築上町（広域連合）・北九州市）。
+ * 見出しの行（と2段目の見出し）で、備考の列より右にある見出しの列のうち、「元請」「仕入」「仕切」の字がある列、なければいちばん右の列。
+ * 備考より右に見出しがなければ -1（その見積書の仕入れ価格は手で入れる。大分市の下請け見積書もこれまでどおり手入力）
+ */
+function costColumn(rows: Grid, head: number, noteCol: number): number {
+  const cols: {c: number; label: string}[] = [];
+  for (const r of [rows[head], rows[head + 1]])
+    (r ?? []).forEach((v, c) => {
+      const label = compactName(v ?? '');
+      if (c > noteCol && label) cols.push({c, label});
+    });
+  if (!cols.length) return -1;
+  const named = cols.filter((x) => /元請|仕入|仕切/.test(x.label));
+  return Math.max(...(named.length ? named : cols).map((x) => x.c));
+}
+
+/**
+ * いちばん右の列の値を、明細の行の仕切価格（Row.price）にする。列は行ごとの金額（金額の列と同じく数量を掛けたもの）として読む。
+ * ただし小計の行の値が「列の合計」と合わず「単価×数量の合計」と合うときは、単価の列として読む。
+ * 部材は 仕切価格×数量（切って使う部材は使う長さ÷1本の長さの本数）がその金額になる仕切価格、施工費は金額をそのまま（1式）。
+ * 見積書の金額（見積の単価）は変えない（見積の単価のない部材の行は、仕切価格から見積の単価を出すので入れない）
+ */
+function withLineCosts(places: Place[], costs: LineCosts, subtotalCost: number | null): {places: Place[]; applied: boolean} {
+  if (!costs.size) return {places, applied: false};
+  const list = [...costs.values()];
+  const sumAmount = list.reduce((n, x) => n + x.cost, 0);
+  const sumUnit = list.reduce((n, x) => n + Math.round(x.cost * x.qty), 0);
+  const perUnit = subtotalCost !== null && Math.abs(sumAmount - subtotalCost) > 1 && Math.abs(sumUnit - subtotalCost) <= list.length;
+  let applied = false;
+  const priceFor = (row: Row, amount: number): number | null => {
+    const n = Number.isFinite(row.qty) ? row.qty : 0;
+    const eff = cutToLength(row) ? (n * row.lengthCm) / 100 / row.pieceLengthM : n;
+    if (!(eff > 0)) return null;
+    for (const d of [0, 1, 2, 3, 4]) {
+      const price = Math.round((amount / eff) * 10 ** d) / 10 ** d;
+      if (rowAmount({...row, price}) === amount) return price;
+    }
+    return amount / eff;
+  };
+  const out = places.map((p) => ({
+    ...p,
+    rows: p.rows.map((row) => {
+      const c = costs.get(row.id);
+      if (!c) return row;
+      const amount = perUnit ? Math.round(c.cost * c.qty) : c.cost;
+      if (row.kind === 'material' && row.estPrice === null) return row;
+      const price = row.kind === 'labor' ? amount / (row.qty > 0 ? row.qty : 1) : priceFor(row, amount);
+      if (price === null) return row;
+      applied = true;
+      return {...row, price};
+    }),
+  }));
+  return {places: out, applied};
+}
+
+/** 苅田町・行橋市・みやこ町用「工事費見積書兼工事費内訳書」（estimateXlsx.ts の yukuhashiSheet と同じ列。工務店の見積書は右に「利用者」「元請様入り」） */
+function parseYukuhashi(rows: Grid): Parsed | null {
   const isHead = (r: string[]) => cell(r, 0).startsWith('改修内容') && cell(r, 3) === '数量' && cell(r, 6) === '金額';
-  if (!rows.some(isHead)) return null;
+  const head = rows.findIndex(isHead);
+  if (head < 0) return null;
+  const costCol = costColumn(rows, head, 12);
+  const costs: LineCosts = new Map();
   const places: Place[] = [];
   const totals: Totals = {};
   let open = false;
@@ -252,7 +321,7 @@ function parseYukuhashi(rows: Grid): {places: Place[]; totals: Totals} | null {
       open = false; // 次のページの題名
       continue;
     }
-    if (putTotal(totals, cell(r, 2), cell(r, 6), cell(r, 10))) continue;
+    if (putTotal(totals, cell(r, 2), cell(r, 6), cell(r, 10), costCol >= 0 ? cell(r, costCol) : '')) continue;
     if (CARE_LINE.test(cell(r, 0))) continue; // 明細の下の介護保険の内訳（careLines.ts）
     const [work, where] = [cell(r, 0), cell(r, 1)];
     if (work || where) {
@@ -265,16 +334,21 @@ function parseYukuhashi(rows: Grid): {places: Place[]; totals: Totals} | null {
     const labor = isLaborText(text) || ['式', '時間'].includes(cell(r, 4));
     const row = lineRow(text, cell(r, 3), cell(r, 4), cell(r, 5), cell(r, 6), r[12] ?? '', excluded, labor);
     if (!row) continue;
+    const cost = costCol >= 0 ? money(cell(r, costCol)) : null;
+    if (cost !== null && cost >= 0) costs.set(row.id, {cost, qty: numOf(cell(r, 3)) ?? 1});
     if (!place) places.push((place = newPlace('')));
     place.rows.push(row);
   }
-  return {places, totals};
+  return {places, totals, costs, costCol};
 }
 
 /** 広域連合用「住宅改修内訳明細書」（estimateXlsx.ts の kouikiSheet と同じ列） */
-function parseKouiki(rows: Grid): {places: Place[]; totals: Totals} | null {
+function parseKouiki(rows: Grid): Parsed | null {
   const isHead = (r: string[]) => cell(r, 0).startsWith('改修箇所') && cell(r, 5) === '数量' && cell(r, 8) === '金額';
-  if (!rows.some(isHead)) return null;
+  const head = rows.findIndex(isHead);
+  if (head < 0) return null;
+  const costCol = costColumn(rows, head, 16);
+  const costs: LineCosts = new Map();
   const places: Place[] = [];
   const totals: Totals = {};
   let open = false;
@@ -289,7 +363,7 @@ function parseKouiki(rows: Grid): {places: Place[]; totals: Totals} | null {
       open = false; // 下の注意書き・次のページ
       continue;
     }
-    if (putTotal(totals, cell(r, 3), cell(r, 8), cell(r, 15))) continue;
+    if (putTotal(totals, cell(r, 3), cell(r, 8), cell(r, 15), costCol >= 0 ? cell(r, costCol) : '')) continue;
     if (CARE_LINE.test(cell(r, 0))) continue; // 明細の下の介護保険の内訳（careLines.ts）
     const [where, work, photo, kind] = [cell(r, 0), cell(r, 1), cell(r, 10), cell(r, 11)];
     if (where || work || photo || kind) {
@@ -300,10 +374,12 @@ function parseKouiki(rows: Grid): {places: Place[]; totals: Totals} | null {
     const labor = cell(r, 2) === '手' || isLaborText(cell(r, 3));
     const row = lineRow(r[3] ?? '', cell(r, 5), cell(r, 6), cell(r, 7), cell(r, 8), r[16] ?? '', excluded, labor);
     if (!row) continue;
+    const cost = costCol >= 0 ? money(cell(r, costCol)) : null;
+    if (cost !== null && cost >= 0) costs.set(row.id, {cost, qty: numOf(cell(r, 5)) ?? 1});
     if (!place) places.push((place = newPlace('')));
     place.rows.push(row);
   }
-  return {places, totals};
+  return {places, totals, costs, costCol};
 }
 
 /** 会社・事業所の名前（お客様名ではない） */
@@ -381,11 +457,17 @@ function readEstimate(sheets: Sheet[], file: string, hash: string, s: EstimateSe
     const trial = {places, overhead: t.諸経費?.all ?? null, overheadTarget: t.諸経費?.target ?? null};
     const got = estimateTotals(trial, s);
     if (doc.total !== null && got.all.total === doc.total && got.all.subtotal === (t.小計?.all ?? got.all.subtotal) && (got.excluded === 0 || t.合計?.target == null || got.target.total === t.合計.target)) {
-      doc.places = places;
+      // いちばん右の列（元請様入り）を行の仕切価格に。見積書の金額は変わらないこと（変わるなら入れない）も確かめる
+      const priced = withLineCosts(places, own.costs, t.小計?.cost ?? null);
+      const same = priced.applied && JSON.stringify(estimateTotals({...trial, places: priced.places}, s)) === JSON.stringify(got);
+      doc.places = same ? priced.places : places;
+      doc.costs = same;
       doc.rows = places.some((p) => p.rows.length > 0);
       doc.overhead = trial.overhead;
       doc.overheadTarget = got.excluded > 0 ? trial.overheadTarget : null;
     }
+    // いちばん右の列の合計の行（税込）＝このお客様の仕入れ（仕切り）。明細が合わない見積書でも、合計は入れる
+    if (own.costCol >= 0) doc.cost = t.合計?.cost ?? null;
     break;
   }
   // お客様名：このアプリの見積書は「〇〇　様邸　住宅改修」の欄・シートの名前（「〇〇様」。広域連合用は表に名前の欄がない）、ほかの形はラベル・「様」の欄
@@ -868,10 +950,13 @@ export function applyImport(baseJob: Job | null, docs: ReadDoc[], name: string, 
   let overheadTarget = hadRows && before ? before.target.overhead : 0;
   let addedRows = false;
   let costs = 0;
+  let estCost = 0; // 取り込んだ見積書のいちばん右の列（元請様入り）の合計＝仕入れ（仕切り・税込）
+
   const order: DocKind[] = ['estimate', 'shinsei', 'riyu', 'tokutei'];
   const sorted = [...docs].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   for (const d of sorted) {
     job = fill(job, {address: d.address, insuredNo: d.insuredNo, insurer: d.insurer || undefined, estDate: d.kind === 'estimate' ? d.date : undefined});
+    if (d.kind === 'estimate' && d.cost) estCost += d.cost;
     if (d.rows) {
       for (const p of d.places) {
         const i = job.places.findIndex((q) => !hasRows(q) && samePlace(q, p));
@@ -923,8 +1008,14 @@ export function applyImport(baseJob: Job | null, docs: ReadDoc[], name: string, 
     job.overheadTarget = t.excluded === 0 || overheadTarget === overheadAuto(t.target.subtotal, s) ? null : overheadTarget;
   }
   if (costs > 0 && !hasEstimateRows(job)) job.shinsei = {...NO_SHINSEI, ...job.shinsei, cost: (job.shinsei?.cost ?? 0) + costs};
+  // 見積書のいちばん右の列の合計を、この様邸の仕切り（税込。売上見込みの仕入・売上伝票の仕切り金額・工事見積書の左の欄）に入れる
+  // （ユーザーの指示「その利用者の仕入れ価格になると思いますので、その場合は転記するようにしてください」2026-12-10）。前からの見積書に足すときは合算
+  if (estCost > 0) job = withJobCost(job, (baseJob && hadRows ? salesCostOf(baseJob) ?? 0 : 0) + estCost);
   if (!job.insurer) job.insurer = jobInsurer({insurer: '', form: '', address: job.address}) || '';
-  job.imported = [...(job.imported ?? []), ...sorted.map((d): ImportedDoc => ({kind: d.kind, file: d.file, hash: d.hash, total: d.kind === 'estimate' || d.kind === 'shinsei' || d.kind === 'tokutei' ? d.total : null, tax: d.kind === 'estimate' ? d.tax : null, rows: d.rows, at: now}))];
+  job.imported = [
+    ...(job.imported ?? []),
+    ...sorted.map((d): ImportedDoc => ({kind: d.kind, file: d.file, hash: d.hash, total: d.kind === 'estimate' || d.kind === 'shinsei' || d.kind === 'tokutei' ? d.total : null, tax: d.kind === 'estimate' ? d.tax : null, rows: d.rows, ...(d.costs ? {costs: true} : {}), at: now})),
+  ];
   job.updatedAt = now;
   return job;
 }
@@ -960,8 +1051,10 @@ export function replaceEstimate(baseJob: Job, d: ReadDoc, s: EstimateSettings, n
   for (const q of baseJob.places) if (!used.has(q.id) && !offEstimate(q)) job = removePlaceFromEstimate(job, q.id);
   job = {...job, places: sortByPhotoNumber(job.places, s)};
   // お客様名・住所・作成日・申請書の項目（空いた所だけ）と、取り込んだ書類の目印。明細はもう入れたので、行のない書類として渡す
-  job = applyImport(job, [{...d, rows: false, places: []}], d.name, baseJob.month, s, now);
+  job = applyImport(job, [{...d, rows: false, places: [], cost: null}], d.name, baseJob.month, s, now);
   job.imported = (job.imported ?? []).map((x, i, a) => (i === a.length - 1 ? {...x, rows: d.rows} : x));
+  // いちばん右の列（元請様入り）の合計を、この様邸の仕切り（税込）に（上書き。その列のない見積書なら、今の仕切りのまま＝手で入れる）
+  if (d.cost) job = withJobCost(job, d.cost);
   // 諸経費：取り込んだ見積書の諸経費（自動の諸経費＝端数調整と同じなら手で入れたことにしない。applyImport と同じ）
   const t = estimateTotals({...job, overhead: null, overheadTarget: null}, s);
   const overhead = d.overhead ?? 0;

@@ -483,7 +483,7 @@ function cleanImported(raw: unknown[]): ImportedDoc[] {
   return raw.filter(isObj).flatMap((d): ImportedDoc[] => {
     const kind = d.kind === 'shinsei' || d.kind === 'estimate' || d.kind === 'riyu' || d.kind === 'tokutei' ? d.kind : null;
     if (!kind || !str(d.hash)) return [];
-    return [{kind, file: str(d.file), hash: str(d.hash), total: money(d.total), tax: money(d.tax), rows: d.rows === true, at: numv(d.at)}];
+    return [{kind, file: str(d.file), hash: str(d.hash), total: money(d.total), tax: money(d.tax), rows: d.rows === true, ...(d.costs === true ? {costs: true} : {}), at: numv(d.at)}];
   });
 }
 

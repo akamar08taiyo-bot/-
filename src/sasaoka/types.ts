@@ -258,7 +258,8 @@ export type Job = {
  * 見積書：total・tax＝見積書の合計（税込）と消費税。rows＝明細を様邸の行にしたか（したなら売上は行から計算し、total は使わない）。
  * 申請書の改修費用は申請書の項目（shinsei.cost）に入れる。理由書は金額なし
  */
-export type ImportedDoc = {kind: 'shinsei' | 'estimate' | 'riyu' | 'tokutei'; file: string; hash: string; total: number | null; tax: number | null; rows: boolean; at: number};
+/** costs：見積書のいちばん右の列（元請様入り）から明細の行の仕切価格を入れた（2026-12-10。jobCost.ts の importedEstimate） */
+export type ImportedDoc = {kind: 'shinsei' | 'estimate' | 'riyu' | 'tokutei'; file: string; hash: string; total: number | null; tax: number | null; rows: boolean; costs?: boolean; at: number};
 /**
  * 取り込んだ特定福祉用具の申請書の福祉用具（2026-10-29。importDocs.ts の readTokutei）。🛁 特定福祉用具申請書のタブを開いたとき、
  * 特定福祉用具の案件に福祉用具がまだなければ入れてもらう（tokuteiLink.ts）。amount は申請書の金額（taxIn＝消費税込み。北九州市の概要書は税抜）

@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {zipSync, strToU8, strFromU8, unzipSync} from 'fflate';
-import {estimateTotals} from '../../src/sasaoka/calc.ts';
+import {estimateTotals, rowAmount} from '../../src/sasaoka/calc.ts';
 import {DEFAULT_LABOR, defaultSettings} from '../../src/sasaoka/defaults.ts';
 import {NO_SHINSEI, offEstimate, photoNumbers} from '../../src/sasaoka/estimateForms.ts';
 import {estimateXlsx} from '../../src/sasaoka/estimateXlsx.ts';
 import {applyImport, cleanName, dateOf, importIntoJob, placeFromShinsei, planImport, readDoc, readEstimateToImport, replaceEstimate, replaceRiyu, surnameOf} from '../../src/sasaoka/importDocs.ts';
 import type {ReadDoc} from '../../src/sasaoka/importDocs.ts';
 import {NO_RIYU, RIYU_MAP, riyuValues} from '../../src/sasaoka/riyu.ts';
+import {importedEstimate, salesCostOf, uriageCostOf, withJobCost} from '../../src/sasaoka/jobCost.ts';
 import {laborRow, manualRow, newPlace} from '../../src/sasaoka/rows.ts';
 import {jutakuSales, jutakuSalesSummary, planRows} from '../../src/sasaoka/salesPlan.ts';
 import {fillShinsei, SHINSEI, shinseiValues, shinseiWorks} from '../../src/sasaoka/shinsei.ts';
@@ -90,6 +91,8 @@ test('このアプリの見積書（苅田町・行橋市・みやこ町用）�
   assert.equal(job.shikiri, false); // 工務店の請求書には入れない
   assert.equal(job.estDate, '2026-10-21');
   assert.equal(job.insurer, 'yukuhashi'); // 住所の市町村から
+  // このアプリの見積書には「元請様入り」の列がない：仕切りは入れず、行ごとの仕切単価の欄も出さない（左の合計だけ手で入れる）
+  assert.deepEqual([d.cost, d.costs, salesCostOf(job), importedEstimate(job)], [null, false, undefined, true]);
 });
 
 test('広域連合用の見積書（名前はシートの名前。対象外の行・時間の施工費）も読み戻せる', () => {
@@ -105,6 +108,7 @@ test('広域連合用の見積書（名前はシートの名前。対象外の�
   const job = applyImport(null, [d], d.name, '2026-10', S);
   const got = estimateTotals(job, S);
   assert.deepEqual([got.all, got.target, got.excluded], [want.all, want.target, want.excluded]);
+  assert.deepEqual([d.cost, d.costs], [null, false]); // 元請様入りの列はない
   assert.deepEqual(lines(job.places).map((p) => p.slice(0, 3)), [
     ['玄関', 1, 1],
     ['トイレ', 2, 1],
@@ -582,9 +586,21 @@ test('大分市以外の見積書の画面で取り込む工事費見積書兼�
   ]);
   const [rail] = d.places[0].rows;
   assert.deepEqual([rail.name, rail.qty, rail.unit, rail.estPrice, rail.listPrice], ['見本 木の手すり 35φ', 0.6, 'm', 2880, 3600]);
-  // 取り込んだ見積書の合計は Excel の「金額」の列と同じ（右の「元請様入り」の列は読まない）
+  // 取り込んだ見積書の合計は Excel の「金額」の列と同じ（右の「元請様入り」の列は見積書の金額には使わない）
   const job = applyImport(null, [d], d.name, '2026-11', S);
   assert.deepEqual(estimateTotals(job, S).all, {subtotal: 38708, overhead: 3870, tax: 4257, total: 46835});
+  // いちばん右の「元請様入り」（工務店からうちへの仕切り＝仕入れ）は、行の仕切価格と様邸の仕切り（税込）に入る
+  // （ユーザーの指示「その内容がちょうど商品の仕入れ価格…その利用者の仕入れ価格になると思いますので、その場合は転記するようにしてください」2026-12-10）。
+  // 列は行ごとの金額（小計の行の値＝列の合計）：部材は 仕切価格×数量＝その金額、施工費は金額のまま
+  assert.equal(d.costs, true);
+  assert.equal(d.cost, Math.floor(46835 * 0.8)); // 合計の行の元請様入り
+  assert.deepEqual(d.places.flatMap((p) => p.rows.map((r) => r.price)), [2303, 3200, 4800, 2976, 4000, 6720, 3200]);
+  assert.deepEqual(d.places.flatMap((p) => p.rows.map((r) => rowAmount(r))), details.map((r) => Number(r.find(([c]) => c === 14)?.[1])));
+  assert.equal(salesCostOf(job), 37468); // 売上見込みの仕入（税込）
+  assert.equal(uriageCostOf(job), 37468); // 売上伝票の仕切り金額
+  assert.equal(job.imported?.[0].costs, true);
+  assert.equal(importedEstimate(job), false); // 行ごとの仕切単価の欄を出す（入れた値が見えるように）
+  assert.equal(cleanJobs([job])[0].imported?.[0].costs, true); // 保存して読み直しても残る
   // 家の画面の「取り込む」（readDoc）は今までどおり。下請け見積書の印（sourceSheet）は付けない
   const home = readDoc(bytes, '見本.xlsx', S);
   assert.equal(home?.rows, true);
@@ -593,6 +609,70 @@ test('大分市以外の見積書の画面で取り込む工事費見積書兼�
   assert.equal(readEstimateToImport(book(3870, 38000), '見本.xlsx', S), null);
   assert.ok(readEstimateToImport(book(3000), '見本.xlsx', S)); // 諸経費を手で直した見積書は読む
   assert.equal(readEstimateToImport(new Uint8Array([1, 2, 3, 4, 5]), '見本.xlsx', S), null);
+});
+
+test('いちばん右の「元請様入り」の列：単価で書いた列・列のない見積書（手入力のまま）・広域連合用の内訳書・上書きと合算', () => {
+  // ユーザーの指示「Excel のシートの一番右に、仕入れ価格が現状記載されている…工務店側がうちに対しての仕切りはいくらです…その場合は転記するようにしてください」
+  // 「北九州市と苅田町、行橋市、みやこ町に関しては…工務店からもらった見積もりの一番右に仕入れ価格も書いてあります」2026-12-10（築上町＝広域連合も）。
+  // 部材の名前・金額はみな架空
+  const LIST5 = `定価：￥${(5000).toLocaleString('ja-JP')}`; // 架空の定価
+  const rows = (values: [number, string | number][][]) => values.map((row) => ({h: 5, cells: new Map(row.map(([c, v]) => [c, {v}]))}));
+  const sheet = (name: string, cols: number, data: [number, string | number][][]) => ({
+    cols: Array(cols).fill(10), merges: [], breaks: [], landscape: true, font: {name: 'Calibri', size: 11},
+    margins: {l: 5, r: 5, t: 5, b: 5, header: 0, footer: 0}, name, rows: rows(data),
+  });
+  // 苅田町・行橋市・みやこ町・北九州市の並び。withCost＝右に「利用者」「元請様入り」。元請様入りは単価（数量を掛けていない）で書いた見積書
+  const yukuhashi = (withCost: boolean) => {
+    const head: [number, string][] = [[0, '改修内容'], [1, '改修場所'], [2, '内容'], [3, '数量'], [5, '単価'], [6, '金額'], [12, '備考（定価等）'], ...(withCost ? ([[13, '利用者'], [14, '元請様入り']] as [number, string][]) : [])];
+    const c = (v: [number, string | number][]) => (withCost ? v : v.filter(([k]) => k < 13));
+    return writeXlsx([sheet('見積書', 15, [
+      [[0, '①　工事費見積書兼工事費内訳書']], [[0, '見本　次郎'], [2, '様邸　住宅改修']], head, [[7, '数量'], [9, '単価'], [10, '金額']],
+      c([[0, '手すりの取付'], [1, '玄関 ①'], [2, '見本 ブラケット'], [3, 2], [4, '個'], [5, 4000], [6, 8000], [7, 2], [8, '個'], [9, 4000], [10, 8000], [12, LIST5], [13, 8000], [14, 3200]]),
+      c([[2, '施工費'], [3, 1], [4, '式'], [5, 6000], [6, 6000], [7, 1], [8, '式'], [9, 6000], [10, 6000], [13, 6000], [14, 4800]]),
+      c([[2, '小計'], [6, 14000], [10, 14000], [13, 14000], [14, 11200]]),
+      c([[2, '諸経費'], [6, 1400], [10, 1400], [13, 1400], [14, 1120]]),
+      c([[2, '消費税'], [6, 1540], [10, 1540], [13, 1540], [14, 1232]]),
+      c([[2, '合計'], [6, 16940], [10, 16940], [13, 16940], [14, 13552]]),
+    ])]);
+  };
+  // 単価の列（小計の行＝単価×数量の合計）：ブラケットは1個の仕切（列の値のまま）、施工費は列の値×1式。合計の行は様邸の仕切り（税込）
+  const unit = readEstimateToImport(yukuhashi(true), '見本.xlsx', S);
+  assert.ok(unit);
+  assert.equal(unit.total, 16940);
+  assert.deepEqual([unit.costs, unit.cost], [true, 13552]);
+  assert.deepEqual(unit.places[0].rows.map((r) => [r.kind, r.price, rowAmount(r)]), [['material', 3200, 6400], ['labor', 4800, 4800]]);
+  // 列のない見積書：今までどおり（部材の仕切は空欄・仕切り（税込）は手で入れる・行ごとの仕切単価の欄は出さない）
+  const plain = readEstimateToImport(yukuhashi(false), '見本.xlsx', S);
+  assert.ok(plain);
+  assert.equal(plain.total, 16940);
+  assert.deepEqual([plain.costs, plain.cost, plain.places[0].rows[0].price], [false, null, 0]);
+
+  // 広域連合用（築上町など）の内訳書：備考の右に「利用者」「元請様入り」。行ごとの金額で書いた列
+  const kouiki = writeXlsx([sheet('見本　次郎様', 19, [
+    [[0, '住宅改修内訳明細書']],
+    [[0, '改修箇所'], [1, '改修の内容'], [3, '内容'], [5, '数量'], [6, '単位'], [7, '単価'], [8, '金額'], [10, '写真'], [11, '種類'], [15, '介護保険対象'], [16, '備考'], [17, '利用者'], [18, '元請様入り']],
+    [[0, '玄関'], [1, '手すりの取り付け'], [2, '材'], [3, '見本 I型手すり'], [5, 2], [6, '本'], [7, 4000], [8, 8000], [10, '①'], [11, '①'], [15, 8000], [16, LIST5], [17, 8000], [18, 6400]],
+    [[2, '手'], [3, '施工費'], [5, 1], [6, '式'], [7, 5000], [8, 5000], [15, 5000], [17, 5000], [18, 4000]],
+    [[3, '小計'], [8, 13000], [15, 13000], [17, 13000], [18, 10400]],
+    [[3, '諸経費'], [8, 1300], [15, 1300], [17, 1300], [18, 1040]],
+    [[3, '消費税'], [8, 1430], [15, 1430], [17, 1430], [18, 1144]],
+    [[3, '合計'], [8, 15730], [15, 15730], [17, 15730], [18, 12584]],
+  ])]);
+  const k = readEstimateToImport(kouiki, '見本.xlsx', S);
+  assert.ok(k);
+  assert.deepEqual([k.insurer, k.total, k.costs, k.cost], ['kouiki', 15730, true, 12584]);
+  assert.deepEqual(k.places[0].rows.map((r) => [r.kind, r.price, rowAmount(r)]), [['material', 3200, 6400], ['labor', 4000, 4000]]);
+
+  // 見積書の画面の「見積もりを取り込む」（上書き）：列のある見積書は仕切り（税込）も置きかえる。列のない見積書は、手で入れた仕切りをそのまま
+  const base = withJobCost(applyImport(null, [plain], plain.name, '2026-12', S), 5000);
+  assert.equal(importedEstimate(base), true);
+  const withCost = replaceEstimate(base, unit, S);
+  assert.deepEqual([salesCostOf(withCost), uriageCostOf(withCost), importedEstimate(withCost)], [13552, 13552, false]);
+  const back = replaceEstimate({...withJobCost(withCost, 5000), imported: withCost.imported?.filter((x) => x.hash !== plain.hash)}, plain, S);
+  assert.deepEqual([salesCostOf(back), importedEstimate(back)], [5000, true]);
+  // 一覧の「取り込む」で同じ方の見積書を2つ：見積書の金額と同じく、仕切りも合算
+  const both = applyImport(null, [unit, {...k, hash: 'k2'}], unit.name, '2026-12', S);
+  assert.equal(salesCostOf(both), 13552 + 12584);
 });
 
 test('見積書の画面の「見積もりを取り込む」は今の明細を上書きする：同じ写真番号の箇所は取り込んだ名前・行（申請書の写真・寸法はそのまま）、取り込んだ見積書にない箇所は見積書から外す', () => {
@@ -612,7 +692,7 @@ test('見積書の画面の「見積もりを取り込む」は今の明細を�
   });
   const doc = (hash: string, places: Place[], overhead: number): ReadDoc => ({
     file: `${hash}.xlsx`, hash, kind: 'estimate', name: '見本　花子', address: '', insuredNo: '', insurer: '', date: '2026-12-01', places, rows: true,
-    overhead, overheadTarget: null, info: {}, riyu: null, total: null, tax: null, photos: [], tokutei: [],
+    overhead, overheadTarget: null, info: {}, riyu: null, total: null, tax: null, cost: null, costs: false, photos: [], tokutei: [],
   });
   const outside = [
     {...newPlace('屋外', [bar('見本の手すりＡ', 8000), labor(DEFAULT_LABOR[0].name, 1)]), photo: 1},
@@ -647,7 +727,7 @@ test('見積書の画面の「見積もりを取り込む」は今の明細を�
 test('一覧の「取り込む」で見積書と申請書を一度に：申請書の寸法は同じ写真番号の見積書の箇所に入る（名前がちがっても）。前からの様邸の見積書は上書き', () => {
   // ユーザーの指示「見積もり・申請書を一気に取り込めるようにして下さい。見積もりなども」（2026-12-02）。部材の名前・金額は架空
   const bar = (name: string, price: number) => manualRow('material', {name, unit: '本', price, listPrice: Math.round(price / 0.8), qty: 1});
-  const blankDoc = {address: '', insuredNo: '', insurer: '' as const, date: '2026-12-02', overhead: null, overheadTarget: null, info: {}, riyu: null, total: null, tax: null, photos: [], tokutei: []};
+  const blankDoc = {address: '', insuredNo: '', insurer: '' as const, date: '2026-12-02', overhead: null, overheadTarget: null, info: {}, riyu: null, total: null, tax: null, cost: null, costs: false, photos: [], tokutei: []};
   const est: ReadDoc = {
     ...blankDoc, file: 'e.xlsx', hash: 'e1', kind: 'estimate', name: '見本　花子', rows: true, overhead: 1000,
     places: [{...newPlace('屋外', [bar('見本の手すりＡ', 8000)]), photo: 1}, {...newPlace('屋外', [bar('見本の手すりＢ', 6000)]), photo: 2}],

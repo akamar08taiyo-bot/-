@@ -272,8 +272,17 @@ Excelで保存・メールで送付の `tokuteiFiles`（見えない枠の `__ta
 **行ごとの「仕切単価」（自分で作った見積書だけ）**
 - 見積書の紙の右の外に、画面だけの列（`print/EstimateForms.tsx` の `CostCols`・`CostHead`・`CostCells`。`SheetOpts.cost` のときだけ描く＝印刷・Excel には出ない）。
   紙の右の余白（`costGap`）のあとに幅 18mm。列を出すときだけ画面の紙の幅が `SHEET_COST_OUT`（20.5mm）広い（`EstimateSheet.tsx` の `pageWidth`）。薄い黄色・茶色の字（`sasaoka.css` の `.sheet-cost`）。
-- 出すかどうか：`jobCost.ts` の `importedEstimate`（`Job.imported` に明細を入れた見積書の取り込み＝kind 'estimate'・rows がある）なら出さない。
+- 出すかどうか：`jobCost.ts` の `importedEstimate`（`Job.imported` に明細を入れた見積書の取り込み＝kind 'estimate'・rows がある、のうち最後のものに `costs` がない）なら出さない。
   取り込んだ見積書には商品ごとの仕切がないため。工事見積書の「白紙に戻す」（`sheetEdit.ts` の `blankEstimate`）はその目印を外す＝このあと自分で作る見積書には出る。
+- **工務店の見積書のいちばん右の「元請様入り」の列**（2026-12-10。ユーザーの指示「Excel のシートの一番右に、仕入れ価格が現状記載されている…工務店側がうちに対しての仕切りは
+  いくらですっていうふうに分かるようにしているもの…その利用者の仕入れ価格になると思いますので、その場合は転記するようにしてください」「北九州市と苅田町、行橋市、みやこ町に関しては…
+  工務店からもらった見積もりの一番右に仕入れ価格も書いてあります」。最初の文には築上町も。大分市は「どのような形になっているのか分からないので手入力」）：
+  `importDocs.ts` の `costColumn`（見出しの行と2段目で、備考の列＝苅田町などの並びは12・広域連合用は16 より右の見出しのある列のうち「元請」「仕入」「仕切」の字の列、なければいちばん右）・
+  `withLineCosts`（行ごとの金額として読む。小計の行の値が列の合計と合わず、単価×数量の合計と合うときは単価の列。部材は 仕切価格×数量（切って使う部材は本数）がその金額になる仕切価格、施工費は金額のまま。
+  見積書の金額が変わるなら入れない）。合計の行の値は `ReadDoc.cost` → `applyImport`・`replaceEstimate` で `withJobCost`（売上見込みの仕入・売上伝票の仕切り金額・左の仕切り（税込））。
+  行に入れたら `ReadDoc.costs`・`ImportedDoc.costs` → 行ごとの仕切単価の欄を出す（入れた値が見える）。列のない見積書で上書きしたときは、左の仕切りは今のまま（手で入れた値を消さない）。
+  取り込む前の窓（見積書のタブ）に「仕入れ（いちばん右の列）　税込 ○円」、一覧の取り込みの窓に「合計 ○円　仕入れ ○円」。実物の見積書は見ていない（テストは架空の見本。列の名前・位置がちがえば直す）。
+  テスト：`importDocs.test.ts`（行ごと・単価の列・列なし・広域連合用・上書きと合算）・`e2e-import-cost.mjs`。
 - 値は `estimateForms.ts` の `FormLine.cost`（部材＝`shikiriPrice`、施工費のまとまり＝手間の行の仕切の合計 `rowAmount`）。欄のキーは `line:<rowId>:cost`。
 - 書くのは `sheetEdit.ts` の `setLineCost`（読むのは `lineCost`）：部材は `Row.price`（仕切り計算表・仕切価格の窓と同じ所。定価・見積の単価は変えない）。
   施工費は手間が1行なら `price = 値 ÷ 数量`、2行以上なら先頭の行で差を持つ（2行目からの合計より少ない値は知らせて入れない）。数字でない字は知らせて入れない（`SheetResult.warn` → toast）。
@@ -287,7 +296,7 @@ Excelで保存・メールで送付の `tokuteiFiles`（見えない枠の `__ta
   欄から離れる・Enter で入れる。空にすると消える。見積書の欄と同じく Ctrl+Z／Ctrl+Y で戻せる（`EstimateSheet.tsx` の `change` を通す）。
 
 - テスト：`sheetEdit.test.ts`（仕切単価・白紙に戻すで目印を外す）・`jobCost.test.ts`（〈税抜〉・`importedEstimate`）・`e2e-cost.mjs`（自分で作った見積書の列：紙の外・入力・Delete と Ctrl+Z・印刷に出ない・広域連合・仕切り計算表）・
-  `e2e-estimate-import.mjs`（取り込んだ見積書は列なし・左の欄はある・白紙に戻すと列が出る）・`e2e-sales.mjs`（左の欄の位置・3か所が同じ金額・〈税抜〉・Ctrl+Z）。
+  `e2e-estimate-import.mjs`（取り込んだ見積書は列なし・左の欄はある・白紙に戻すと列が出る）・`e2e-import-cost.mjs`（元請様入りのある見積書は列あり・値が入る）・`e2e-sales.mjs`（左の欄の位置・3か所が同じ金額・〈税抜〉・Ctrl+Z）。
 
 ## 売上見込みの「仕入（税込）」＝売上伝票の「仕切り金額」（2026-12-10。ユーザーの指示「1枚目で仕切りを入力したら、販売受注簿にも連動されるようにする」）
 

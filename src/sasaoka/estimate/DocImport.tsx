@@ -32,7 +32,8 @@ const KIND_STYLE: Record<ReadDoc['kind'], string> = {
 };
 
 function amountText(d: ReadDoc): string {
-  if (d.kind === 'estimate' && d.total) return `合計 ${yen(d.total)}円`;
+  // 工務店の見積書のいちばん右の列（元請様入り）＝仕入れも（様邸の仕切り（税込）に入る。2026-12-10）
+  if (d.kind === 'estimate' && d.total) return `合計 ${yen(d.total)}円${d.cost ? `　仕入れ ${yen(d.cost)}円` : ''}`;
   if (d.kind === 'shinsei' && d.total) return `改修費用 ${yen(d.total)}円`;
   if (d.kind === 'tokutei' && d.total) return `福祉用具 ${d.tokutei.length}点 ${yen(d.total)}円`;
   return '';
