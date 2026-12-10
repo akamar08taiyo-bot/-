@@ -214,7 +214,7 @@
    "pose": "a",
    "name": "中継ぎ 宮西尚生",
    "label_ja": "セットポジション",
-   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.\nPose: set position on the mound — his body turned well to the side, his glove-side (right) shoulder pointing toward the batter on the LEFT side of the image, both hands together at his belt with the black glove hiding the ball, shoulders loose, calm eyes glancing toward the batter. Keep the uniform colours exactly as in the attached image of this same character: the royal-blue panel over his RIGHT shoulder and the black panel down his LEFT side.\nView: side view from his glove side, turned slightly toward the camera — he stands SIDEWAYS in profile, facing the LEFT edge of the image where the batter is. His right shoulder, right hip and right leg are nearest the camera and we see the side of his face; his chest faces the LEFT edge, NOT the camera, and his two feet are in a line pointing toward the LEFT edge. He throws LEFT-handed: the ball is in his left hand, hidden inside the black leather glove on his right hand, both hands together at his belt. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
+   "prompt": "Attached reference images: the figure in the plain light-grey uniform is the STYLE SAMPLE — match its rendering style, head-to-body proportions, materials, lighting and camera exactly, but do not copy its character. The other attached image shows THIS SAME CHARACTER in another pose — keep his face, hair, skin tone, body shape, uniform colours and gear exactly the same, and draw him in the new pose below. \nTHIS CHARACTER — a left-handed pitcher. Body: tall and lean with long arms. Skin: light warm skin tone. Head and face: short black hair, a short stubble beard on the chin, calm unreadable poker face. Uniform: white jersey and white pants with a royal-blue panel over the right shoulder and a black panel down the left side, thin gold accents, black undershirt, black belt, black socks, black shoes. Gear: black cloth cap with a thin gold line along the edge of the brim, black leather glove.\nPose: set position on the mound — his body turned well to the side, his glove-side (right) shoulder pointing toward the batter on the LEFT side of the image, both hands together at his belt with the black glove hiding the ball, shoulders loose, calm eyes glancing toward the batter. Keep the uniform colours exactly as in the attached image of this same character: the royal-blue panel over his RIGHT shoulder and the black panel down his LEFT side.\nView: seen from his open side, so his chest is toward the camera, but he is clearly in a pitcher's set stance, NOT standing at attention: his right (glove-side) shoulder points to the LEFT edge of the image, toward the batter; his feet are spread wider than his shoulders in a line running toward the LEFT edge, knees bent, weight sitting on his back (left) leg, upper body tilted a little; his head is turned over his right shoulder so his face, in three-quarter profile, looks toward the LEFT edge at the batter. He throws LEFT-handed: the ball is in his left hand, hidden inside the black leather glove on his right hand, both hands together at his belt. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
    "refs": [
     "sprites_src/12b"
    ],
@@ -260,8 +260,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "02b",
@@ -299,8 +298,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "04b",
@@ -338,8 +336,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "06b",
@@ -358,8 +355,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "07b",
@@ -378,8 +374,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "08b",
@@ -398,8 +393,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "09b",
@@ -418,8 +412,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "10b",
@@ -438,8 +431,7 @@
    "src": [
     1024,
     1536
-   ],
-   "prompt_changed": true
+   ]
   },
   {
    "id": "11b",
