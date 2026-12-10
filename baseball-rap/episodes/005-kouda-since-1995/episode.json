@@ -261,7 +261,7 @@
     },
     "b": {
      "ja": "内角をひじを抜いてさばく",
-     "pose": "the exact moment of contact on an inside pitch — front elbow tucked up and out of the way, hands kept close to the body, bat head whipping through to meet a white baseball in front of his hip, hips fully rotated"
+     "pose": "the exact moment of contact on an inside pitch — front elbow tucked up and out of the way, hands kept close to the body, bat head whipping through to meet a white baseball in front of his hip, hips fully rotated. Keep his body exactly as in the attached image of this same character: tall, lean and long-legged, with the same head size — his head and helmet are NOT bigger than in that image"
     },
     "c": {
      "ja": "振り抜いて打球を見送る(背番号6)",
@@ -501,11 +501,11 @@
     },
     "b": {
      "ja": "引きつけて右中間へ強打",
-     "pose": "the exact moment of contact — letting the ball travel deep and hammering it close to his body with a short powerful swing, hips driving, a white baseball flattening on the barrel"
+     "pose": "the exact moment of contact — a short, powerful swing, hammering the ball just in front of his front (left) hip, hips driving, a white baseball flattening on the barrel"
     },
     "c": {
      "ja": "大きく振り切って見送る(背番号23)",
-     "pose": "big two-handed follow-through of a RIGHT-handed batter: the bat wraps around behind his neck and finishes over his LEFT shoulder, so the bat is on the LEFT side of the image in this back view; weight on his front (left) leg, the back (right) foot up on its toes, watching a long drive carry away"
+     "pose": "big two-handed follow-through of a RIGHT-handed batter, seen from behind: BOTH HANDS finish high beside the LEFT side of his head, on the LEFT side of the image; from there the bat lies across the back of his neck and the BARREL points out past his RIGHT shoulder toward the RIGHT side of the image. Weight on his front (left) leg, the back (right) foot up on its toes, watching a long drive carry away"
     }
    }
   },
@@ -1300,7 +1300,7 @@
     },
     "b": {
      "ja": "小さなテイクバックから速い腕の振り",
-     "pose": "the instant of release — a quick three-quarter arm action with a short stride: his throwing arm comes over high on a diagonal, the elbow above shoulder height and the throwing hand above and in front of his head at about 45 degrees (NOT pushed straight out at shoulder height), the white baseball just leaving his fingertips, glove pulled tight to his chest, teeth bared"
+     "pose": "the instant of release — a quick three-quarter delivery with a short stride toward the RIGHT side of the image (toward the batter): his upper body leans forward over his front (left) leg, his throwing (right) arm reaches forward and upward toward the RIGHT edge at about 45 degrees, the throwing hand out in front of his face (NOT straight up above his head), and the white baseball has just left his fingertips and is a little in front of the hand toward the RIGHT edge (NOT floating above his head); glove pulled tight to his chest, teeth bared"
     },
     "c": {
      "ja": "雄たけびのガッツポーズ(背番号19)",
@@ -1398,7 +1398,8 @@
     "gear": "black cloth cap with a thin gold line along the edge of the brim, black leather glove",
     "a": {
      "ja": "セットポジション",
-     "pose": "set position on the mound — his body turned well to the side, his glove-side (right) shoulder pointing toward the batter on the LEFT side of the image, both hands together at his belt with the black glove hiding the ball, shoulders loose, calm eyes glancing toward the batter. Keep the uniform panels exactly as in the attached image of this same character: the royal-blue panel over his RIGHT shoulder and the black panel down his LEFT side",
+     "pose": "set position on the mound — his body turned well to the side, his glove-side (right) shoulder pointing toward the batter on the LEFT side of the image, both hands together at his belt with the black glove hiding the ball, shoulders loose, calm eyes glancing toward the batter. Keep the uniform colours exactly as in the attached image of this same character: the royal-blue panel over his RIGHT shoulder and the black panel down his LEFT side",
+     "view": "View: side view from his glove side, turned slightly toward the camera — he stands SIDEWAYS in profile, facing the LEFT edge of the image where the batter is. His right shoulder, right hip and right leg are nearest the camera and we see the side of his face; his chest faces the LEFT edge, NOT the camera, and his two feet are in a line pointing toward the LEFT edge. He throws LEFT-handed: the ball is in his left hand, hidden inside the black leather glove on his right hand, both hands together at his belt. He wears a cloth cap (not a helmet). Front of the jersey is plain: no number, no letters.",
      "refs": ["sprites_src/12b"]
     },
     "b": {

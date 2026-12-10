@@ -102,9 +102,14 @@ def gaze_words(role, hand, pose):
 def grip_words(hand):
     """打った瞬間(b)の握りの念押し。12-10 の検品で、b の5枚が「握りが逆」で不合格になったため"""
     lead, rear = ("right", "left") if hand == "L" else ("left", "right")
+    away = "LEFT" if hand == "L" else "RIGHT"
+    back = "RIGHT" if hand == "L" else "LEFT"
     return (f"Grip check: at contact BOTH hands are still on the handle, touching each other. His {lead} hand is the LOWER hand, "
             f"at the very end of the handle against the knob; his {rear} hand is the UPPER hand, directly above it toward the barrel. "
-            "The hands are not swapped and not apart.")
+            "The hands are not swapped and not apart. "
+            # 12-10 の2回目の検品で、握りは直ったが、バットの先と球が捕手側に出た絵(04b)があったため
+            f"Direction check: the barrel of the bat and the ball are out in front of him on the {away} side of the image "
+            f"(toward the pitcher); the knob end of the bat points toward the {back} side. Nothing about the swing points toward the catcher.")
 
 
 def back_words(number):
