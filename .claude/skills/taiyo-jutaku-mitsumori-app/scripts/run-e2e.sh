@@ -13,7 +13,7 @@ for t in "e2e.mjs http://localhost:5190/sasaoka/index.html" "e2e-settings.mjs ht
   "e2e-trash.mjs http://localhost:5190" "e2e-data.mjs http://localhost:5190" "e2e-drop.mjs http://localhost:5190" "e2e-photojump.mjs http://localhost:5190" \
   "e2e-bracket.mjs http://localhost:5190" "e2e-spots.mjs http://localhost:5190" "e2e-slots.mjs http://localhost:5190" "e2e-tokutei.mjs http://localhost:5190" "e2e-sales.mjs http://localhost:5190" \
   "e2e-photomark.mjs http://localhost:5190" "e2e-photoadd.mjs http://localhost:5190" "e2e-import-docs.mjs http://localhost:5190" "e2e-delete.mjs http://localhost:5190" "e2e-zip.mjs http://localhost:5190" \
-  "e2e-toolbar.mjs http://localhost:5190" "e2e-care.mjs http://localhost:5190" "e2e-estimate-import.mjs http://localhost:5190" \
+  "e2e-toolbar.mjs http://localhost:5190" "e2e-care.mjs http://localhost:5190" "e2e-estimate-import.mjs http://localhost:5190" "e2e-place-remove.mjs http://localhost:5190" \
   "e2e-import-photos.mjs http://localhost:5190" "e2e-fukuoka.mjs http://localhost:5190" "e2e-kitakyushu.mjs http://localhost:5190" \
   "e2e-import-tokutei.mjs http://localhost:5190" "e2e-docs.mjs http://localhost:5190" "e2e-share.mjs http://localhost:5190" "e2e-cloud.mjs http://localhost:5190" "e2e-login.mjs http://localhost:5190" "e2e-admin.mjs http://localhost:5190" "e2e-otherforms.mjs http://localhost:5190" "e2e-kurume.mjs http://localhost:5190" "e2e-iizuka.mjs http://localhost:5190" "e2e-oita.mjs http://localhost:5190" "e2e-makercatalog.mjs http://localhost:5190" "e2e-fit.mjs http://localhost:5190" "e2e-madori.mjs http://localhost:5190"; do
   set -- $t

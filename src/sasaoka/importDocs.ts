@@ -1048,7 +1048,7 @@ export function replaceEstimate(baseJob: Job, d: ReadDoc, s: EstimateSettings, n
   // ほかの箇所の番号は今のまま（手で入れた番号にしてから外す・並べる）。箇所は番号の順に並べる（前は名前で合わせた箇所に取り込んだ番号が入り、
   // ⑤浴室が先頭・①が⑦になった。ユーザーの指摘 2026-12-01）
   let job: Job = {...baseJob, places: pinPhotoNumbers([...places, ...added], s)};
-  for (const q of baseJob.places) if (!used.has(q.id) && !offEstimate(q)) job = removePlaceFromEstimate(job, q.id);
+  for (const q of baseJob.places) if (!used.has(q.id) && !offEstimate(q)) job = removePlaceFromEstimate(job, q.id, false); // 番号は詰めない（取り込んだ見積書の番号のまま）
   job = {...job, places: sortByPhotoNumber(job.places, s)};
   // お客様名・住所・作成日・申請書の項目（空いた所だけ）と、取り込んだ書類の目印。明細はもう入れたので、行のない書類として渡す
   job = applyImport(job, [{...d, rows: false, places: [], cost: null}], d.name, baseJob.month, s, now);

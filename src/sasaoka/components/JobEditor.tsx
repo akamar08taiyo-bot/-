@@ -4,6 +4,7 @@ import type {JobTotals} from '../calc.ts';
 import {offEstimate} from '../estimateForms.ts';
 import {XLSX_TYPE} from '../estimateXlsx.ts';
 import {jobXlsx} from '../jobXlsx.ts';
+import {removePlace as dropPlace} from '../placeRemove.ts';
 import {barRowMap, cutLabel, shikiriBars} from '../order.ts';
 import type {BarRow} from '../order.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
@@ -104,7 +105,7 @@ export function JobEditor({
     });
   const removePlace = (place: Place) => {
     if (place.rows.length > 0 && !confirm(`「${place.name || '箇所'}」と、その中の${place.rows.length}行を削除します。よろしいですか？`)) return;
-    setJob((j) => ({...j, places: j.places.filter((p) => p.id !== place.id)}));
+    setJob((j) => dropPlace(j, place.id, s)); // うしろの箇所の番号は詰める（placeRemove.ts）
   };
   // 削除＝ゴミ箱に移す（見積書も一緒。完全に消すのはゴミ箱のタブから。TrashPage.tsx）。この請求書に入れないだけなら「請求書から外す」
   const removeJob = () => {

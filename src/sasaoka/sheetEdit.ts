@@ -13,6 +13,7 @@ import {KINDS, autoNote, circled, formLines, jobForm, jobInsurer, lastEstimateIn
 import {fillAdded, placeAfterQty, withBrackets} from './cutLink.ts';
 import {guessPieceLengthM} from './priceImport.ts';
 import {withSlots} from './railSlots.ts';
+import {closePlaceGap, NUMBER_RATES, removePlace} from './placeRemove.ts';
 import {copyRows, laborCount, laborRange, laborSpot, manualRow, materialRow, newPlace, replaceRange, setLaborCount} from './rows.ts';
 import {padInsuredNo} from './shinsei.ts';
 import type {EstimateForm, Job, LaborItem, Material, Place, Row, Settings} from './types.ts';
@@ -923,11 +924,11 @@ export const isPlaceHeadKey = (key: string) => /^(place:[^:]+|new):(name|work|ki
 
 /**
  * 箇所を見積書からまるごと消す（行をすべて。ユーザーの指示「全て削除ボタンをつくる」「Deleteで全て削除できるようにする。申請書の内容と連動しなくて良い」2026-11-12）。
- * 申請書の箇所はそのまま（見積書から外すだけ。`leaveEstimate`）
+ * 申請書の箇所はそのまま（見積書から外すだけ。`leaveEstimate`）。名前も申請書の内容もなく箇所ごと消えるときは、うしろの番号を詰める（close。取り込みは false）
  */
-export function removePlaceFromEstimate(job: Job, placeId: string): Job {
+export function removePlaceFromEstimate(job: Job, placeId: string, close = true): Job {
   const pi = job.places.findIndex((p) => p.id === placeId);
-  return pi < 0 ? job : leaveEstimate(job, pi);
+  return pi < 0 ? job : leaveEstimate(job, pi, close);
 }
 
 /**
@@ -998,7 +999,7 @@ export function bindShinseiPlace(job: Job, key: string, placeId: string, ctx: Sh
   const moving = from?.rows.filter((r) => !isBlankRow(r) || !r.slot) ?? [];
   const t = j.places.find((p) => p.id === target.id)!;
   const shown = !offEstimate(t);
-  if (moving.length === 0 && shown && t.rows.length > 0) return {job: from && !keepFrom(from) && from.rows.length === 0 ? {...j, places: j.places.filter((p) => p.id !== from!.id)} : j, key: headKey};
+  if (moving.length === 0 && shown && t.rows.length > 0) return {job: from && !keepFrom(from) && from.rows.length === 0 ? removePlace(j, from.id, ctx.settings) : j, key: headKey};
   const {estimateOff: _off, ...rest} = t;
   const kept = shown ? t.rows.filter((r) => !isBlankRow(r)) : [];
   const bound: Place = moving.length || kept.length ? {...rest, rows: [...kept, ...moving]} : withSlots({...rest, rows: []});
@@ -1007,16 +1008,19 @@ export function bindShinseiPlace(job: Job, key: string, placeId: string, ctx: Sh
     if (from && p.id === from.id) return keepFrom(p) ? [{...p, rows: [], estimateOff: true}] : [];
     return [p];
   });
-  return {job: {...j, places}, key: headKey};
+  // 元の箇所が消えたら、うしろの箇所の番号を詰める（placeRemove.ts）
+  return {job: from ? closePlaceGap(j, {...j, places}, from.id, ctx.settings) : {...j, places}, key: headKey};
 }
 
 /**
  * 箇所を見積書から外す：行を消して `estimateOff`（申請書には残る。申請書の箇所の「見積書に入れる」で戻る）。
  * 改修場所の名前も申請書の内容もない箇所は、どこにも出ないので消す
  */
-function leaveEstimate(job: Job, pi: number): Job {
+function leaveEstimate(job: Job, pi: number, close = true): Job {
   const p = job.places[pi];
-  if (!keepsShinsei(p)) return {...job, places: job.places.filter((_, i) => i !== pi)};
+  // 箇所ごと消えるときは、うしろの箇所の番号を詰める（申請書の箇所の削除と同じ。placeRemove.ts。2026-12-10）。
+  // 見積書を取り込むときは詰めない（close＝false。取り込んだ見積書の番号＝写真番号のまま）
+  if (!keepsShinsei(p)) return close ? removePlace(job, p.id, NUMBER_RATES) : {...job, places: job.places.filter((_, i) => i !== pi)};
   return {...job, places: job.places.map((x, i) => (i === pi ? {...x, rows: [], estimateOff: true} : x))};
 }
 

@@ -47,6 +47,7 @@ import {estimateDateOf} from '../print/docMeta.ts';
 import {CardFill} from '../components/CardReader.tsx';
 import {JobHeader, JobTitle} from './JobHeader.tsx';
 import {blankShinseiForm} from '../sheetEdit.ts';
+import {planHasNumber, removePlace} from '../placeRemove.ts';
 import {JutakuSalesButtons} from './SalesButtons.tsx';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 import {telWithHyphens} from '../tel.ts';
@@ -1586,9 +1587,11 @@ function useWorks({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: 
       Object.values(p.dims ?? {}).some((v) => v?.trim()) || p.plateLength?.trim() ? '寸法' : '',
       p.shinseiText?.trim() ? 'そのほか' : '',
       p.photoNote?.trim() ? '写真に書く内容' : '',
+      planHasNumber(job, p.id, s) ? `平面図の${circled(photos.get(p.id) ?? 0)}` : '',
     ].filter(Boolean);
     if (has.length && !confirm(`「${p.name.trim() || '箇所'}」と、その${has.join('・')}を消します。元に戻せません。よろしいですか？`)) return;
-    setJob((j) => ({...j, places: j.places.filter((x) => x.id !== p.id)}));
+    // うしろの箇所の番号は1つずつ詰める（③を消すと④→③・⑤→④。見積書・写真貼付用紙・理由書・平面図の番号も。placeRemove.ts）
+    setJob((j) => removePlace(j, p.id, s));
   };
   // 箇所の番号（①②…）は選び直せる。ほかの箇所の番号なら入れ替え、順番も番号の順に動く（renumberPlace。ユーザーの指示「①が勝手に7番目に
   // 動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）

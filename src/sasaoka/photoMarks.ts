@@ -314,6 +314,32 @@ function numberOfText(text: string | undefined): number {
 /** 番号（番号の道具で置いた①②…のテキスト ボックス）か */
 export const isNumberMark = (m: PhotoMark): boolean => m.kind === 'text' && numberOfText(m.text) > 0;
 
+/** 番号の書き込みのその番号（①②…の道具で置いたもの。番号でなければ 0） */
+export const markNumber = (m: PhotoMark): number => (m.kind === 'text' ? numberOfText(m.text) : 0);
+
+/**
+ * 申請書の箇所を1つ消したとき（placeRemove.ts）の番号の書き込み：消した箇所の番号（gone）は消し、それより大きい番号は1つずつ詰める
+ * （①②③④⑤ で ③ を消すと ①②③④。ユーザーの指示「3番が不要になった場合 4番が3番になり、5番が4番になる」2026-12-10）。変わらなければ同じ配列
+ */
+export function closeNumberGap(marks: PhotoMark[], gone: number): PhotoMark[] {
+  let changed = false;
+  const out: PhotoMark[] = [];
+  for (const m of marks) {
+    const k = markNumber(m);
+    if (k > 0 && k === gone) {
+      changed = true;
+      continue;
+    }
+    if (k > gone) {
+      changed = true;
+      out.push({...m, text: k - 1 <= 20 ? String.fromCharCode(0x2460 + k - 2) : `(${k - 1})`});
+      continue;
+    }
+    out.push(m);
+  }
+  return changed ? out : marks;
+}
+
 /**
  * 重なりの順（うしろが前）：番号はいつもいちばん前、ほかは書き込みの順。あとから線・図形を描いても、平面図・写真の①②③が隠れない
  * （ユーザーの指示「平面図の中で①②③と番号をふる…貼り付けた平面図に簡単に番号をふれる。なので前面におく（番号）」2026-11-01）。
