@@ -6,6 +6,7 @@ import {useEffect, useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
 import {duplicateEstimate, newEstimate, removeEstimate, saveEstimateExcel} from '../estimate/EstimateList.tsx';
 import {INSURER_IDS} from '../estimateForms.ts';
+import {withJobCost} from '../jobCost.ts';
 import {defaultStaff} from '../lastStaff.ts';
 import {hasEstimateRows} from '../calc.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
@@ -130,15 +131,10 @@ export function SalesPlanPage({
     toast(step > 0 ? `${picked.length}件を${monthLabel(next)}に回しました` : `${picked.length}件を${monthLabel(next)}に戻しました`);
   };
 
-  // 仕入金額（住宅改修だけ・任意）：様邸に覚える（同期もされる）。空にすると消す
+  // 仕入金額（住宅改修だけ・任意）：様邸に覚える（同期もされる）。空にすると消す。
+  // 売上伝票発行依頼書の仕切り金額にも同じ金額が入る（ユーザーの指示「1枚目で仕切りを入力したら、販売受注簿にも連動されるようにする」2026-12-10。jobCost.ts）
   const setCost = (r: PlanRow, cost: number | undefined) =>
-    update('jobs', (jobs) =>
-      jobs.map((j) => {
-        if (j.id !== r.jobId) return j;
-        const {salesCost: _old, ...rest} = j;
-        return {...rest, ...(cost ? {salesCost: cost} : {}), updatedAt: Date.now()};
-      }),
-    );
+    update('jobs', (jobs) => jobs.map((j) => (j.id === r.jobId ? {...withJobCost(j, cost), updatedAt: Date.now()} : j)));
   // 特定福祉用具の行を押す：住宅改修の行と同じ、様邸のタブの画面（販売見積書のタブ）で開く（ユーザーの指示「特定福祉用具のこちらから開いた場合も、
   // 住宅改修と同様のタブを表示する」2026-12-09。前は、特定福祉用具のアプリでじかに作った案件は、特定福祉用具のアプリを新しいタブで開いていた）。
   // 様邸とつながっていない案件は、同じお客様名（空白と「様」を除いて比べる。monthPlan の both と同じ）の様邸があればそこに、なければその名前の様邸を作ってつなぐ

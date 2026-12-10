@@ -5,7 +5,7 @@
 // 備考・算出根拠は「定価8,000円（税抜）×0.8」。切って使う部材は 数量＝使う長さ÷1本の長さ（本）で書き、備考は「定価20,000円（4m）×0.8」、
 // 2行目に mm で計算を書く（例：600mm÷4000mm＝0.15）。
 
-import {cutToLength, estimatePlaceLines, estimateQty, isBlankRow, listPriceOf, priceRate} from './calc.ts';
+import {cutToLength, estimatePlaceLines, estimateQty, isBlankRow, listPriceOf, priceRate, rowAmount, shikiriPrice} from './calc.ts';
 import type {EstimateLine, EstimateRates} from './calc.ts';
 import {normalize} from './priceImport.ts';
 import {isOpenSlot} from './railSlots.ts';
@@ -412,6 +412,9 @@ export type FormLine = {
   slot?: string; // 空きの行の名前（「手すり」「施工費」など。空白の行のときだけ。見積書の画面に薄い字で出す。railSlots.ts）
   isNew?: boolean; // 見積書に直接入力するときの、いちばん下の空いた行
   memo?: {text: string; red: boolean; bold?: boolean}; // 明細の下の介護保険の内訳の行（careLines.ts）。文字だけを左の欄に書く。red は赤字（利用者負担）
+  // 仕切（見積書に直接入力する画面の右の「仕切単価」の欄だけ。印刷・Excel には出さない）：部材は仕切価格（1つ・1本あたり）、
+  // 施工費のまとまりは手間の仕切の合計（仕切り計算表の手間と同じ 仕切×箇所数）。0 なら空欄
+  cost?: number;
 };
 
 /** all：金額のない施工費の行も出す（見積書に直接入力するとき。まだ金額を入れていない行も直せるように） */
@@ -460,6 +463,7 @@ export function formLines(job: Pick<Job, 'places'> & Partial<Pick<Job, 'insurer'
           note: r.estNote,
           manualAmount: false,
           blank,
+          cost: blank ? 0 : shikiriPrice(r),
           ...(blank && r.slot ? {slot: r.slot} : {}),
         });
         return;
@@ -490,6 +494,7 @@ export function formLines(job: Pick<Job, 'places'> & Partial<Pick<Job, 'insurer'
         note: head.estNote,
         manualAmount: head.estAmount !== null,
         blank: false,
+        cost: l.rows.reduce((n, r) => n + rowAmount(r), 0),
       });
     });
   });

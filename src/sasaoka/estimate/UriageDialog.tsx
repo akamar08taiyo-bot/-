@@ -4,6 +4,7 @@
 import type {MouseEvent, ReactNode} from 'react';
 import {Btn, Modal, useToast} from '../components/ui.tsx';
 import {MARK_INFO, NO_SHINSEI} from '../estimateForms.ts';
+import {uriageCostOf, withJobCost} from '../jobCost.ts';
 import type {Job, Settings, ShinseiInfo} from '../types.ts';
 import {housingLimit, URIAGE_IMPORT_KEY, uriageAmounts, uriageMissing, uriageRequest, uriageUrl} from '../uriage.ts';
 import type {Billing, CustomerType} from '../uriage.ts';
@@ -100,17 +101,18 @@ export function UriageDialog({job, s, setJob, onClose}: {job: Job; s: Settings; 
           a.total <= 0,
         )}
         {/* 仕切り金額（工務店に払う額・税込）は手で入れる。自動では入れない（ユーザーの指示「ここは自動で入れない」
-            「工事金額の仕切り金額を入力できる部分も作成する」2026-11-12）。空なら売上伝票の仕切りの欄も空 */}
+            「工事金額の仕切り金額を入力できる部分も作成する」2026-11-12）。空なら売上伝票の仕切りの欄も空。
+            売上見込みの「仕入（税込）」と同じ金額（どちらで入れても両方に入る。ユーザーの指示「1枚目で仕切りを入力したら、販売受注簿にも連動されるようにする」2026-12-10。jobCost.ts） */}
         {row(
           '仕切り金額',
           <label className="flex items-center gap-1.5">
             <input
               type="text"
               inputMode="numeric"
-              value={job.uriage?.cost ? String(job.uriage.cost) : ''}
+              value={uriageCostOf(job) ? String(uriageCostOf(job)) : ''}
               onChange={(e) => {
                 const n = Number(e.target.value.normalize('NFKC').replace(/[^0-9]/g, ''));
-                setUriage({cost: n > 0 ? n : undefined});
+                setJob((j) => withJobCost(j, n > 0 ? n : undefined));
               }}
               placeholder="仕切り（税込）"
               aria-label="伝票の仕切り金額"

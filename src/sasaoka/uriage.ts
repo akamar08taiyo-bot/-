@@ -7,6 +7,7 @@
 // 特定福祉用具（src/tokutei/uriage.ts）も同じ口。形を変えるときは、受け取る側（売上伝票）を先に公開する。
 
 import {estimateTotals} from './calc.ts';
+import {uriageCostOf} from './jobCost.ts';
 import {NO_SHINSEI} from './estimateForms.ts';
 import type {Job, Settings} from './types.ts';
 import {staffFull} from './util.ts';
@@ -87,8 +88,8 @@ export function uriageRequest(job: Job, s: Settings, c: UriageChoice, now = Date
       careLevel: slipCareLevel(si.care),
       userRatio: Number(si.burden || 1) / 10,
       ...(covered < a.total ? {remaining: covered} : {}),
-      // 仕切りは窓で手で入れた金額（Job.uriage.cost）。入れていなければ 0 円＝売上伝票の欄は空のまま
-      items: [{amount: a.total, cost: job.uriage?.cost ?? 0, productName: '住宅改修工事', color: ''}],
+      // 仕切りは手で入れた金額（窓の仕切り金額か、売上見込みの仕入。jobCost.ts）。入れていなければ 0 円＝売上伝票の欄は空のまま
+      items: [{amount: a.total, cost: uriageCostOf(job) ?? 0, productName: '住宅改修工事', color: ''}],
       isSelfPay: false,
       welfare: si.welfare === true,
     },

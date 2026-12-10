@@ -8,6 +8,7 @@ import {estimateTotals, hasEstimateRows, jobName} from './calc.ts';
 import type {EstimateSettings} from './calc.ts';
 import {hasShinseiInfo} from './estimateForms.ts';
 import {hasMadori} from './madori/model.ts';
+import {salesCostOf} from './jobCost.ts';
 import {hasRiyuInfo} from './riyu.ts';
 import type {Job, Settings} from './types.ts';
 import {addMonths} from './util.ts';
@@ -216,7 +217,9 @@ export function planRows(jobs: Job[], s: EstimateSettings & Pick<Settings, 'toku
   const jutaku = jobs.flatMap((j): PlanRow[] => {
     const t = jutakuSales(j, s);
     const row = {kind: 'jutaku' as const, id: j.id, name: jobName(j), month: jutakuSalesMonth(j), status: '', staff: j.staff, jobId: j.id};
-    if (t) return [{...row, ...t, ...(j.sekoDone ? {done: true as const} : {}), ...(j.salesCost ? {cost: j.salesCost} : {})}];
+    // 仕入は売上伝票発行依頼書の仕切り金額と同じ金額（jobCost.ts。2026-12-10）
+    const cost = salesCostOf(j);
+    if (t) return [{...row, ...t, ...(j.sekoDone ? {done: true as const} : {}), ...(cost ? {cost} : {})}];
     return isWaitingEstimate(j, tokutei, linked) ? [{...row, amount: 0, tax: 0, total: 0, status: '見積もり待ち', waiting: true}] : [];
   });
   const ids = new Set(jobs.map((j) => j.id));

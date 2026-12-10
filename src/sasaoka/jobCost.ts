@@ -1,0 +1,37 @@
+// 住宅改修の仕切り金額（工務店に払う額・税込）。売上見込みの行の「仕入（税込）」（Job.salesCost）と、売上伝票発行依頼書の窓の「仕切り金額」
+// （Job.uriage.cost）は同じ金額：どちらで入れても、もう一方にも入る（ユーザーの指示「1枚目で仕切りを入力したら、販売受注簿にも連動されるようにする」2026-12-10。
+// 1枚目＝売上見込みの仕入の欄、2枚目＝売上伝票発行依頼書の仕切り金額の欄）。
+// 見積書や仕切り計算表からは自動で入れない（11-12 の指示「ここは自動で入れない」のまま。手で入れた金額だけをつなぐ）。
+// この版より前に片方だけ入れた様邸は、入れていない方にもその金額を出す。両方に別の金額を入れてあった様邸は、それぞれの画面で自分の金額を出す（どちらかで直すとそろう）
+import type {Job} from './types.ts';
+
+type CostJob = Pick<Job, 'salesCost' | 'uriage'>;
+
+const ok = (n: number | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
+
+/** 売上見込みの行に出す仕入（税込）。なければ売上伝票の仕切り金額 */
+export function salesCostOf(job: CostJob): number | undefined {
+  const a = job.salesCost;
+  const b = job.uriage?.cost;
+  return ok(a) ? a : ok(b) ? b : undefined;
+}
+
+/** 売上伝票発行依頼書に出す仕切り金額（税込）。なければ売上見込みの仕入 */
+export function uriageCostOf(job: CostJob): number | undefined {
+  const a = job.uriage?.cost;
+  const b = job.salesCost;
+  return ok(a) ? a : ok(b) ? b : undefined;
+}
+
+/** 仕切り金額を入れる（売上見込みの仕入と売上伝票の仕切り金額の両方）。0・空なら両方とも消す */
+export function withJobCost<T extends CostJob>(job: T, cost: number | undefined): T {
+  const n = ok(cost) ? Math.round(cost) : undefined;
+  const {salesCost: _old, uriage, ...rest} = job;
+  const {cost: _oldCost, ...u} = uriage ?? {};
+  const nextUriage = n !== undefined ? {...u, cost: n} : u;
+  return {
+    ...rest,
+    ...(n !== undefined ? {salesCost: n} : {}),
+    ...(uriage !== undefined || n !== undefined ? {uriage: nextUriage} : {}),
+  } as T;
+}

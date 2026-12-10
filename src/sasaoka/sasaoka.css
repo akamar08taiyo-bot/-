@@ -195,6 +195,49 @@ img {
 .est-sheet .form-page.kk {
   padding-left: 29mm;
 }
+/* 用紙の右の外の「仕切単価」の欄（EstimateForms.tsx の CostCells。2026-12-09 のユーザーの指示「この見積もりの中にも仕切り入力をできるようにしてください」）。
+   用紙からはみ出して見えるように、入力の画面だけ用紙の外も描く（印刷は sheet なしで作るので、この欄はない）。
+   空き（sheet-gap）は線なし・背景なし（border: none は隣の欄の線に負けるので、備考の右の太線は消えない） */
+.est-sheet .form-page {
+  overflow: visible;
+}
+.est-sheet table.fm .sheet-gap {
+  border: 0 none !important;
+  background: transparent !important;
+}
+.est-sheet table.fm .sheet-cost,
+.est-sheet table.fm .sheet-cost-head {
+  border: 0.75pt solid #d6b25e !important;
+  background-color: #fffbeb;
+  color: #78350f;
+  font-family: 'MS PGothic', 'ＭＳ Ｐゴシック', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  font-size: 10pt;
+}
+.est-sheet table.fm .sheet-cost-head {
+  background-color: #fef3c7;
+  font-size: 9.5pt;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: normal;
+}
+.est-sheet table.fm .sheet-cost-head .sheet-cost-note {
+  font-size: 7.5pt;
+  font-weight: 400;
+  color: #92400e;
+}
+/* 仕切価格の入っていない部材は「空欄」と薄く（打てば、その仕切価格。定価からは計算しない） */
+.est-sheet table.fm .sheet-cost.missing {
+  background-color: #fef3c7;
+}
+.est-sheet table.fm .sheet-cost.missing:empty::after {
+  content: '空欄';
+  color: #b45309;
+  font-size: 8pt;
+  opacity: 0.75;
+}
+.est-sheet table.fm .sheet-cost[data-edit]:hover {
+  background-color: #fde68a;
+}
 /* 行の挿入・削除・コピー・貼付は見積書の左のボタン（EstimateSheet.tsx。前は明細の行の左に1行ずつ出していた。2026-11-03） */
 /* コピー・切り取りした行（貼り付けるまで） */
 .est-sheet tr[data-copied] > td {

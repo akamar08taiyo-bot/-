@@ -1085,3 +1085,48 @@ test('改修場所の候補の「申請書の箇所」を選ぶ：申請書の�
   // 同じ箇所を選んでも何も変えない
   assert.equal(bindShinseiPlace(job, `place:${toilet.id}:name`, toilet.id, yk).job, job);
 });
+
+test('仕切単価の欄（画面だけ）：部材は仕切価格・施工費は手間の仕切の合計。打つと行の仕切価格、見積書の金額は変わらない（2026-12-09）', () => {
+  const lab = (id: string, price: number, qty: number, estPrice: number | null): Row => ({
+    id, kind: 'labor', refId: null, name: '取付', price, qty, code: '', maker: '', unit: '', listPrice: 0, lengthCm: 0, pieceLengthM: 0,
+    estPrice, excluded: false, estText: null, estNote: null, estAmount: null,
+  });
+  let {job} = type(emptyJob(), [
+    ['new:name', '玄関'],
+    ['new:text', 'インテリアバー', bar],
+    ['new:text', '見本のカバー'],
+  ]);
+  const [barRow, cover] = job.places[0].rows;
+  job = {...job, places: [{...job.places[0], rows: [barRow, lab('w1', 2000, 1, 3000), lab('w2', 500, 2, 800), cover]}]};
+  const before = estimateTotals(job, S).all.total;
+  // いま入っている値・formLines の cost
+  assert.equal(sheetValue(job, `line:${barRow.id}:cost`, yk), '5600');
+  assert.equal(sheetValue(job, 'line:w2:cost', yk), '3000'); // 2000×1＋500×2（まとまりのどの行でも同じ）
+  assert.equal(sheetValue(job, `line:${cover.id}:cost`, yk), ''); // 仕切価格のない部材は空
+  assert.deepEqual(formLines(job, S, 'yukuhashi').map((l) => [l.text, l.cost]), [['TOTO TS136GY6 インテリアバー', 5600], ['同上施工費', 3000], ['見本のカバー', 0]]);
+  assert.match(describeKey(job, `line:${cover.id}:cost`, S), /見本のカバー ／ 仕切単価/);
+  // 部材：打った値が行の仕切価格。定価のある部材は見積書の金額は変わらない
+  ({job} = type(job, [[`line:${barRow.id}:cost`, '5000']]));
+  assert.equal(job.places[0].rows[0].price, 5000);
+  assert.equal(estimateTotals(job, S).all.total, before);
+  // 施工費のまとまり（手間2行）：2行目はそのまま、最初の行で合計を合わせる（見積の単価のある手間なので見積書は変わらない）
+  ({job} = type(job, [['line:w1:cost', '4000']]));
+  assert.deepEqual(job.places[0].rows.slice(1, 3).map((r) => r.price), [3000, 500]);
+  assert.equal(jobTotals(job, S).labor, 4000);
+  assert.equal(estimateTotals(job, S).all.total, before);
+  // ほかの行の合計（1000）より少ない金額は入れない（知らせる）
+  const low = applySheet(job, 'line:w1:cost', '900', {...yk, pick: null});
+  assert.equal(low.job, job);
+  assert.match(low.warn ?? '', /手間が2行/);
+  // 手間が1行：金額÷箇所数
+  const one: Job = {...job, places: [{...job.places[0], rows: [barRow, lab('w3', 0, 2, 900)]}]};
+  assert.equal(applySheet(one, 'line:w3:cost', '3000', {...yk, pick: null}).job.places[0].rows[1].price, 1500);
+  // 文字は入れない・空にすると空欄（0）
+  const bad = applySheet(job, `line:${cover.id}:cost`, 'あ', {...yk, pick: null});
+  assert.equal(bad.job, job);
+  assert.ok(bad.warn);
+  ({job} = type(job, [[`line:${cover.id}:cost`, '1200']]));
+  assert.equal(job.places[0].rows[3].price, 1200);
+  ({job} = type(job, [[`line:${cover.id}:cost`, '']]));
+  assert.equal(job.places[0].rows[3].price, 0);
+});

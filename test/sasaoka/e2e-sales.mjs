@@ -292,7 +292,24 @@ assert.equal(await jutaku.locator('li', {hasText: '見本四様邸'}).getByRole(
   await (await navItem(page, '📈 売上見込みを確認する')).click();
   await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).waitFor();
   assert.equal(await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).inputValue(), half.toLocaleString('en-US')); // 読み直しても残る
-  // 空にすると利益率も消える
+  // 売上伝票発行依頼書の仕切り金額にも同じ金額（ユーザーの指示「1枚目で仕切りを入力したら、販売受注簿にも連動されるようにする」2026-12-10）。
+  // 窓で直すと、売上見込みの仕入も同じ金額になる
+  await jutaku.getByRole('button', {name: /見本二様邸/}).click();
+  await page.getByRole('tab', {name: '📋 工事見積書'}).click();
+  await page.getByRole('button', {name: '🧾 売上伝票を作成'}).click();
+  const uriage = page.getByRole('dialog', {name: '🧾 売上伝票発行依頼書'});
+  const slipCost = uriage.getByRole('textbox', {name: '伝票の仕切り金額'});
+  assert.equal(await slipCost.inputValue(), String(half));
+  const third = Math.round(ex / 3);
+  await slipCost.fill(String(third));
+  await uriage.getByRole('button', {name: '閉じる', exact: true}).last().click();
+  await uriage.waitFor({state: 'detached'});
+  await page.waitForTimeout(600);
+  await (await navItem(page, '📈 売上見込みを確認する')).click();
+  await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).waitFor();
+  assert.equal(await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).inputValue(), third.toLocaleString('en-US'));
+  log('仕入金額と売上伝票発行依頼書の仕切り金額は同じ金額（どちらで入れても）OK');
+  // 空にすると利益率も消える（売上伝票の仕切り金額も消える。jobCost.test.ts）
   await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).fill('');
   await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).press('Enter');
   await page.getByLabel('見本二様邸の利益率').waitFor({state: 'detached'});
