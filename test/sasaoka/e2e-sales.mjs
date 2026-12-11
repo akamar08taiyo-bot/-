@@ -199,10 +199,49 @@ assert.equal(await page.getByText(/見本[五六]/).count(), 0);
 assert.match(await page.evaluate(() => localStorage.getItem('taiyo-tokutei-sales-v1')), /"linked":\[[^\]]*"j6"/);
 // 両方ある人の印：この見本には同じ人がいないので出ない（出るほうは単体テスト salesPlan.test.ts）
 assert.equal(await page.getByText('特福有', {exact: true}).count() + (await page.getByText('住改有', {exact: true}).count()), 0);
-// 住宅改修の行には、見積書の一覧と同じボタン（申請書・印刷・Excel・複製・削除）。特定福祉用具の行にはない（ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）
+// 住宅改修の行には、見積書の一覧と同じボタン（印刷・Excel・複製・削除。ユーザーの指示「売上見込みを確認するのなかに、これをいれる」2026-12-09）。
+// 特定福祉用具の行にも同じボタン（ユーザーの指示「特定福祉用具も同様につくる」2026-12-11。下で確かめる）
 const ops = jutaku.getByRole('group', {name: '見本二様邸の操作'});
 assert.deepEqual((await ops.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['🖨 印刷', '📗 Excel保存', '複製', '削除']);
-assert.equal(await tokutei.getByRole('group').count(), 0);
+{
+  const tOps = tokutei.getByRole('group', {name: '見本 花子様の操作'});
+  assert.deepEqual((await tOps.getByRole('button').allInnerTexts()).map((t) => t.trim()), ['🖨 印刷', '📗 Excel保存', '複製', '削除']);
+  // ボタンは住宅改修の行と同じ右の端にそろう
+  const right = async (g) => (await g.boundingBox()).x + (await g.boundingBox()).width;
+  assert.ok(Math.abs((await right(tOps)) - (await right(ops))) < 2, '特定福祉用具の行のボタンが住宅改修の行のボタンとそろっていない');
+  await page.screenshot({path: path.join(outDir, 'sales-02e-tokutei-buttons.png')});
+  // 🖨 印刷：特定福祉用具の見積書の印刷の画面（特定福祉用具のアプリ）を画面いっぱいに重ねる。中の「閉じる」・Esc で売上見込みに戻る
+  const printFrame = page.frameLocator('iframe[title="特定福祉用具の見積書の印刷"]');
+  await tOps.getByRole('button', {name: '🖨 印刷'}).click();
+  await printFrame.getByLabel('見積書の印刷', {exact: true}).waitFor({timeout: 20000});
+  await printFrame.getByRole('button', {name: '🖨 印刷する'}).waitFor();
+  assert.match(await printFrame.locator('.print-root').innerText(), /見本のシャワーチェア/);
+  await page.screenshot({path: path.join(outDir, 'sales-02f-tokutei-print.png')});
+  await printFrame.getByRole('button', {name: '閉じる', exact: true}).click();
+  await page.locator('iframe[title="特定福祉用具の見積書の印刷"]').waitFor({state: 'detached'});
+  await tOps.getByRole('button', {name: '🖨 印刷'}).click();
+  await printFrame.getByLabel('見積書の印刷', {exact: true}).waitFor({timeout: 20000});
+  await page.keyboard.press('Escape');
+  await page.locator('iframe[title="特定福祉用具の見積書の印刷"]').waitFor({state: 'detached'});
+  // 📗 Excel保存：特定福祉用具の販売見積書の Excel（特定福祉用具のアプリが作ったもの）を保存
+  const [tdl] = await Promise.all([page.waitForEvent('download'), tOps.getByRole('button', {name: '📗 Excel保存'}).click()]);
+  assert.match(tdl.suggestedFilename(), /見本.*\.xlsx$/);
+  const tbook = unzipSync(new Uint8Array(readFileSync(await tdl.path())));
+  assert.ok(Object.values(tbook).some((b) => strFromU8(b).includes('見本のシャワーチェア')), 'Excel に商品名がない');
+  await page.getByText(`Excel ファイル「${tdl.suggestedFilename()}」を保存しました（ダウンロードのフォルダに入ります）`).first().waitFor();
+  // 複製 → 写し（状態は見積・売上の月は今月）が一覧に足される（開かない）。写しを削除（確かめの窓は受ける）で元どおり
+  await tOps.getByRole('button', {name: '複製'}).click();
+  await page.getByText('複製しました', {exact: true}).first().waitFor();
+  const copyRow = tokutei.locator('li', {hasText: '見積'});
+  await copyRow.waitFor({timeout: 10000});
+  assert.equal(await tokutei.locator('li').count(), 2);
+  assert.match(await copyRow.innerText(), /税込 8,800円/);
+  await copyRow.getByRole('button', {name: '削除'}).click();
+  await copyRow.waitFor({state: 'detached', timeout: 10000});
+  assert.equal(await tokutei.locator('li').count(), 1);
+  assert.match(await tokutei.locator('li').innerText(), /納品/); // もとの案件は残る
+  log('特定福祉用具の行のボタン（印刷・Excel・複製・削除）OK');
+}
 // 🖨 印刷：その様邸の見積書の印刷の画面
 await ops.getByRole('button', {name: '🖨 印刷'}).click();
 await page.getByRole('button', {name: '✕ 閉じる'}).waitFor();

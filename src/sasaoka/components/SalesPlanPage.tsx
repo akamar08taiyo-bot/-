@@ -2,7 +2,7 @@
 // ☑ した行を「次月に回す」「前月に戻す」、印刷、受注残・進捗管理（別のアプリ）を開く。
 // 特定福祉用具の金額は、特定福祉用具のアプリが書いたまとめ（taiyo-tokutei-sales-v1）。この画面を開いているあいだ、見えない枠で特定福祉用具のアプリを開いて
 // まとめを新しくする（特定福祉用具のアプリは開くたびに書き直す。書いたら storage のできごとで読み直す）
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {duplicateEstimate, newEstimate, removeEstimate, saveEstimateExcel} from '../estimate/EstimateList.tsx';
 import {INSURER_IDS} from '../estimateForms.ts';
@@ -13,7 +13,7 @@ import {hasEstimateRows} from '../calc.ts';
 import type {PrintRequest} from '../print/PrintView.tsx';
 import {monthPlan, planRows, profitRate, readTokuteiSales, TOKUTEI_SALES_KEY, withSalesMonth, withTokuteiDone, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {PlanRow, PlanSums} from '../salesPlan.ts';
-import {adoptTokutei, TOKUTEI_URL} from '../tokuteiLink.ts';
+import {adoptTokutei, TOKUTEI_PRINT_CLOSED, TOKUTEI_URL, tokuteiPrintUrl, tokuteiSaleAction} from '../tokuteiLink.ts';
 import type {AppData} from '../types.ts';
 import type {Update} from '../useStore.ts';
 import {addMonths, downloadBlob, monthLabel, yen} from '../util.ts';
@@ -114,6 +114,92 @@ export function SalesPlanPage({
     );
   };
 
+  // 特定福祉用具の行のボタン（印刷・Excel保存・複製・削除。ユーザーの指示「特定福祉用具も同様につくる」2026-12-11。住宅改修の行と同じ並び・色）。
+  // 特定福祉用具の案件は特定福祉用具のアプリが持つので、下の見えない枠のアプリに頼む（tokuteiLink.ts の tokuteiSaleAction）。
+  // 印刷は、特定福祉用具の見積書の印刷の画面だけを開いた枠を、画面いっぱいに重ねる（TokuteiPrint。閉じると売上見込みに戻る）
+  const tokuFrame = useRef<HTMLIFrameElement>(null);
+  const [tokuPrint, setTokuPrint] = useState<string | null>(null);
+  const closeTokuPrint = useCallback(() => setTokuPrint(null), []);
+  const [tokuBusy, setTokuBusy] = useState<string | null>(null); // 頼んでいる行（二度押しで2つ複製しないように）
+  const askTokutei = async (r: PlanRow, run: () => Promise<void>, fail: string) => {
+    setTokuBusy(r.id);
+    try {
+      await run();
+    } catch (e) {
+      toast(`${fail}（${e instanceof Error ? e.message : String(e)}）`, 'error');
+    } finally {
+      setTokuBusy(null);
+    }
+  };
+  const tokuActions = (r: PlanRow): ReactNode => (
+    <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm" role="group" aria-label={`${r.name}の操作`}>
+      <Btn small color="softSky" onClick={() => setTokuPrint(r.id)}>
+        🖨 印刷
+      </Btn>
+      <Btn
+        small
+        color="softGreen"
+        disabled={tokuBusy === r.id}
+        onClick={() =>
+          void askTokutei(
+            r,
+            async () => {
+              const {name, bytes} = await tokuteiSaleAction(tokuFrame.current, r.id, 'excel');
+              downloadBlob(new Blob([bytes as BlobPart], {type: XLSX_TYPE}), name);
+              toast(`Excel ファイル「${name}」を保存しました（ダウンロードのフォルダに入ります）`);
+            },
+            'Excelを作れませんでした',
+          )
+        }
+      >
+        📗 Excel保存
+      </Btn>
+      {/* 複製は特定福祉用具のアプリの一覧の「複製」と同じ（日付・状態は空に、見積もり番号は新しく。様邸とのつながりは写さない）。開かずに、この一覧に足す
+          （住宅改修の様邸につなぐと、その様邸の特定福祉用具のタブに出る案件が写しに替わるため）。写しの売上の月は作った日の月 */}
+      <Btn
+        small
+        color="white"
+        disabled={tokuBusy === r.id}
+        onClick={() =>
+          void askTokutei(
+            r,
+            async () => {
+              const c = await tokuteiSaleAction(tokuFrame.current, r.id, 'copy');
+              toast(c.month && c.month !== month ? `複製しました（${monthLabel(c.month)}の売上見込みに入れました）` : '複製しました');
+            },
+            '複製できませんでした',
+          )
+        }
+      >
+        複製
+      </Btn>
+      <Btn
+        small
+        color="white"
+        disabled={tokuBusy === r.id}
+        onClick={() => {
+          // 特定福祉用具のアプリの「削除」と同じ確かめ（特定福祉用具にはゴミ箱がない）
+          if (!window.confirm(`「${r.name}」の特定福祉用具の見積もり・申請書を消します。元に戻せません。よろしいですか？`)) return;
+          void askTokutei(
+            r,
+            async () => {
+              await tokuteiSaleAction(tokuFrame.current, r.id, 'delete');
+              setChecked((c) => {
+                const n = new Set(c);
+                n.delete(key(r));
+                return n;
+              });
+              toast('消しました');
+            },
+            '消せませんでした',
+          );
+        }}
+      >
+        削除
+      </Btn>
+    </span>
+  );
+
   const saveExcel = () => {
     try {
       const {bytes, fileName} = salesXlsx(month, plan, data.settings);
@@ -166,7 +252,8 @@ export function SalesPlanPage({
   return (
     <div className="space-y-4">
       {/* 特定福祉用具のまとめを新しくする（見えない枠。特定福祉用具のアプリが開くとまとめを書く） */}
-      <iframe src={`${TOKUTEI_URL}#embed=1`} title="特定福祉用具の金額を読む" className="hidden" aria-hidden="true" tabIndex={-1} />
+      <iframe ref={tokuFrame} src={`${TOKUTEI_URL}#embed=1`} title="特定福祉用具の金額を読む" className="hidden" aria-hidden="true" tabIndex={-1} />
+      {tokuPrint && <TokuteiPrint saleId={tokuPrint} onClose={closeTokuPrint} />}
       {/* 上の段：月・次月に回す（左）／印刷・受注残（まん中。ユーザーの指示「位置を少し中央にずらす」2026-10-28。前は右の端）。工務店請求書の上の段と同じ grid */}
       <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[minmax(max-content,1fr)_auto_1fr] lg:gap-x-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -228,9 +315,39 @@ export function SalesPlanPage({
         onToggle={toggle}
         onOpen={openTokutei}
         empty={tokutei.updatedAt ? 'この月の特定福祉用具の見積もりはありません' : '特定福祉用具の金額を読み込んでいます…'}
+        actions={tokuActions}
         done="納品済"
         onDone={setDone}
       />
+    </div>
+  );
+}
+
+/**
+ * 特定福祉用具の行の「🖨 印刷」：特定福祉用具のアプリの見積書の印刷の画面（「🖨 印刷する」「📗 Excelで保存」「閉じる」。様邸の販売見積書のタブの印刷と同じ）だけを
+ * 開いた枠を、画面いっぱいに重ねる。枠の中の「閉じる」（TOKUTEI_PRINT_CLOSED が届く）か、この画面の Esc で閉じる
+ */
+function TokuteiPrint({saleId, onClose}: {saleId: string; onClose: () => void}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      if ((e.data as {type?: unknown} | null)?.type === TOKUTEI_PRINT_CLOSED) onClose();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('message', onMessage);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+  // 枠が読み込まれたら中にフォーカス（中の Esc・印刷のキーが効くように）
+  return (
+    <div className="no-print fixed inset-0 z-[70] bg-[#525659]">
+      <iframe ref={frame} src={tokuteiPrintUrl(saleId)} title="特定福祉用具の見積書の印刷" className="h-full w-full border-0" onLoad={() => frame.current?.contentWindow?.focus()} />
     </div>
   );
 }
@@ -343,7 +460,7 @@ function PlanList({
   onToggle: (r: PlanRow) => void;
   onOpen: (r: PlanRow) => void;
   empty: string;
-  actions?: (r: PlanRow) => ReactNode; // 行の右のボタン（住宅改修だけ）
+  actions?: (r: PlanRow) => ReactNode; // 行の右のボタン（印刷・Excel保存・複製・削除）
   done: '施工済' | '納品済';
   onDone: (r: PlanRow, done: boolean) => void;
   onCost?: (r: PlanRow, cost: number | undefined) => void; // 仕入金額の欄（住宅改修だけ）

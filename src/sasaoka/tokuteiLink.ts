@@ -329,3 +329,42 @@ export function putTokuteiCase(job: Job, sale: unknown): Promise<boolean> {
     (w) => w.__taiyoTokuteiPutCase!(sale),
   );
 }
+
+// ---------------------------------------------------------------- 売上見込みの特定福祉用具の行のボタン
+// ユーザーの指示「特定福祉用具も同様につくる」（2026-12-11。住宅改修の行の「🖨 印刷・📗 Excel保存・複製・削除」と同じボタン）。
+// 特定福祉用具の案件は特定福祉用具のアプリが持つので、そのアプリに頼む。同じ名前を特定福祉用具の src/tokutei/jutaku.ts（PRINT_CLOSED・SaleAction）と App.tsx でも使う
+
+export type TokuteiSaleAction = 'excel' | 'copy' | 'delete';
+/** 見積書の印刷だけを出す特定福祉用具のアプリ（view=print）。「閉じる」で TOKUTEI_PRINT_CLOSED を送ってくる */
+export const tokuteiPrintUrl = (saleId: string) => `${TOKUTEI_URL}#${new URLSearchParams({tab: 'sales', sale: saleId, print: '1', embed: '1', view: 'print'}).toString()}`;
+export const TOKUTEI_PRINT_CLOSED = 'taiyo-tokutei-print-closed';
+
+type SaleWindow = Window & {__taiyoTokuteiSale?: (id: string, action: TokuteiSaleAction) => Promise<unknown>};
+
+/**
+ * 売上見込みの見えない枠（frame）の特定福祉用具のアプリに、案件（id）の Excel を作る・複製・削除を頼む（特定福祉用具の App.tsx の __taiyoTokuteiSale）。
+ * アプリが出るまで長くても20秒待つ。頼めなければ例外（中のアプリの例外は別の window のものなので、文字にして投げ直す）
+ */
+export async function tokuteiSaleAction(frame: HTMLIFrameElement | null, id: string, action: 'excel'): Promise<TokuteiBook>;
+export async function tokuteiSaleAction(frame: HTMLIFrameElement | null, id: string, action: 'copy'): Promise<{id: string; month: string}>;
+export async function tokuteiSaleAction(frame: HTMLIFrameElement | null, id: string, action: 'delete'): Promise<boolean>;
+export async function tokuteiSaleAction(frame: HTMLIFrameElement | null, id: string, action: TokuteiSaleAction): Promise<unknown> {
+  const started = Date.now();
+  for (;;) {
+    let run: SaleWindow['__taiyoTokuteiSale'];
+    try {
+      run = (frame?.contentWindow as SaleWindow | null | undefined)?.__taiyoTokuteiSale;
+    } catch {
+      run = undefined;
+    }
+    if (typeof run === 'function') {
+      try {
+        return await run(id, action);
+      } catch (e) {
+        throw new Error(e && typeof e === 'object' && 'message' in e ? String((e as {message: unknown}).message) : String(e));
+      }
+    }
+    if (Date.now() - started > 20000) throw new Error('特定福祉用具のアプリを開けませんでした');
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}

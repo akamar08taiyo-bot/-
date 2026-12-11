@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {NO_SHINSEI} from '../../src/sasaoka/estimateForms.ts';
-import {TOKUTEI_KEY, tokuteiFields, tokuteiUrl, writeTokutei} from '../../src/sasaoka/tokuteiLink.ts';
+import {TOKUTEI_KEY, tokuteiFields, tokuteiPrintUrl, tokuteiSaleAction, tokuteiUrl, writeTokutei} from '../../src/sasaoka/tokuteiLink.ts';
 import type {Job} from '../../src/sasaoka/types.ts';
 
 // 様邸の画面の「🛁 特定福祉用具申請書」のタブ（ユーザーの指示「特定福祉用具アプリを出す」、2026-10-22）。
@@ -136,4 +136,27 @@ test('取り込んだ特定福祉用具の申請書の福祉用具も渡す（it
   } finally {
     g.localStorage = before;
   }
+});
+
+// 売上見込みの特定福祉用具の行のボタン（ユーザーの指示「特定福祉用具も同様につくる」2026-12-11）。特定福祉用具の App.tsx の view=print・__taiyoTokuteiSale と同じ形
+test('売上見込みの特定福祉用具の行：印刷は見積書の印刷だけの特定福祉用具（view=print）を開く', () => {
+  const p = new URLSearchParams(tokuteiPrintUrl('s-1').split('#')[1]);
+  assert.deepEqual(Object.fromEntries(p), {tab: 'sales', sale: 's-1', print: '1', embed: '1', view: 'print'});
+  assert.ok(tokuteiPrintUrl('s-1').startsWith('../tokutei/index.html#'));
+});
+
+test('売上見込みの特定福祉用具の行：Excel保存・複製・削除は枠の中のアプリに頼む（中の例外は文字にして投げ直す）', async () => {
+  const calls: [string, string][] = [];
+  const frame = {
+    contentWindow: {
+      __taiyoTokuteiSale: async (id: string, action: string) => {
+        calls.push([id, action]);
+        if (action === 'delete') throw {message: '見積もりが見つかりません'}; // 別の window の Error（instanceof Error にならない）
+        return {id: 's-2', month: '2026-12'};
+      },
+    },
+  } as unknown as HTMLIFrameElement;
+  assert.deepEqual(await tokuteiSaleAction(frame, 's-1', 'copy'), {id: 's-2', month: '2026-12'});
+  await assert.rejects(tokuteiSaleAction(frame, 's-1', 'delete'), (e: unknown) => e instanceof Error && e.message === '見積もりが見つかりません');
+  assert.deepEqual(calls, [['s-1', 'copy'], ['s-1', 'delete']]);
 });
