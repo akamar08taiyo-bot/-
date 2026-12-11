@@ -33,6 +33,8 @@
     tanto: '営業所・担当別売上実績',
     bunrui: '販売区分・商品分類別 販売売上',
     bed: '特価ベッド契約台数',
+    tanka: '担当別契約単価',
+    kyotaku: '居宅別売上推移表',
     sales: '売上照会（CSV）'
   };
   function detect(wb, name) {
@@ -40,6 +42,8 @@
     if (/売上推移/.test(ns) && /レンタル個人売上状況報告書/.test(ns)) return 'report';
     if (/担当別売上実績/.test(ns)) return 'tanto';
     if (/特価ベッド/.test(ns)) return 'bed';
+    if (['営業所別', '担当別', '居宅別'].every(n => wb.SheetNames.some(x => S0(x) === n))) return 'tanka';
+    if (T.isKyotaku && T.isKyotaku(wb)) return 'kyotaku';
     for (const n of wb.SheetNames.slice(0, 3)) { const g = grid(wb.Sheets[n]).slice(0, 8); if (g.some(r => r.some(v => /販売区分.*商品分類別/.test(S(v))))) return 'bunrui'; }
     return null;
   }
@@ -173,7 +177,7 @@
   };
   T.readBook = function (wb, name) {
     const k = detect(wb, name); if (!k) throw new Error('どの資料か分かりませんでした');
-    const P = {tanto: T.parseTanto, report: T.parseReport, bunrui: T.parseBunrui, bed: T.parseBed}[k];
+    const P = {tanto: T.parseTanto, report: T.parseReport, bunrui: T.parseBunrui, bed: T.parseBed, tanka: T.parseTanka, kyotaku: T.parseKyotaku}[k];
     if (!P) throw new Error('この資料の読み取りは準備中です');
     const x = P(wb, name); x.kind = k; x.file = name; x.at = new Date().toISOString(); return x;
   };

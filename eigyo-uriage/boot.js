@@ -42,18 +42,20 @@
     ['tanto', '営業所・担当別売上実績'],
     ['bunrui', '販売区分・商品分類別 販売売上'],
     ['bed', '特価ベッド契約台数'],
+    ['tanka', '担当別契約単価'],
+    ['kyotaku', '居宅別売上推移表'],
     ['sales', '売上照会（CSV）']
   ];
   const KNAME = Object.fromEntries(KINDS);
-  const KEEP = {report: 12, bunrui: 12};   // 月ごとの資料は 12 か月分まで残す（古いものから消す）
+  const KEEP = {report: 12, bunrui: 12, tanka: 12};   // 月ごとの資料は 12 か月分まで残す（古いものから消す）
   const pkey = x => 'piece:' + x.kind + (KEEP[x.kind] ? ':' + (x.ym || '') : '');
   const metaOf = x => ({kind: x.kind, ym: x.ym || '', label: x.label || '', file: x.file || '', at: x.at || ''});
   const getIndex = async () => { const i = await kv.get('index'); return i && typeof i === 'object' ? i : {}; };
 
   async function rebuild(idx) {   // 取り込んだ資料を全部組み立て直して、画面のデータ（built）にする
-    const P = {report: [], bunrui: []};
+    const P = {report: [], bunrui: [], tanka: []};
     for (const k of Object.keys(idx)) { const x = await kv.get(k); if (!x) continue; if (KEEP[x.kind]) P[x.kind].push(x); else P[x.kind] = x; }
-    P.report.sort((a, b) => String(a.ym).localeCompare(String(b.ym))); P.bunrui.sort((a, b) => String(a.ym).localeCompare(String(b.ym)));
+    Object.keys(KEEP).forEach(k => P[k].sort((a, b) => String(a.ym).localeCompare(String(b.ym))));
     const B = Object.keys(idx).length ? window.TaiyoImport.build(P, {office: HOME}) : null;
     if (B) { B.__at = new Date().toISOString(); await kv.put('built', B); } else await kv.del('built');
     return B;

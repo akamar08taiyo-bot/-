@@ -9,7 +9,7 @@ assert '</script' not in main
 rd = lambda f: open(f, encoding='utf8').read()
 build = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
 boot = rd('boot.js').replace("'__BUILD__'", repr(build))
-imp = '\n'.join(rd(f) for f in ['importer.js', 'importer2.js', 'importer3.js', 'importer4.js', 'importer5.js', 'importer6.js'])
+imp = '\n'.join(rd(f) for f in ['importer.js', 'importer2.js', 'importer3.js', 'importer4.js', 'importer5.js', 'importer6.js', 'importer7.js'])
 for s in (boot, imp, rd('empty.js')): assert '</script' not in s
 head = head.replace('<!doctype html><html><head>', '<!doctype html><html lang="ja"><head>' + ('<script>window.__TAIYO_TEST=1;</script>' if test else ''), 1)
 html = (head + '<script>\n' + rd('empty.js') + '\n</script>\n<script>\n' + imp + '\n</script>\n'
