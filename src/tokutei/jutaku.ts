@@ -162,6 +162,15 @@ export function applyJutaku(sales: Sale[], settings: Settings, h: JutakuHandoff,
 export const FROM_JUTAKU_CATALOG = 'taiyo-tokutei-catalog';
 export type CatalogAsk = {action: 'show' | 'print'; n: number};
 
+/**
+ * 住宅改修の「📈 売上見込みを確認する」の特定福祉用具の行のボタン（🖨 印刷・📗 Excel保存・複製・削除。ユーザーの指示「特定福祉用具も同様につくる」2026-12-11。
+ * 住宅改修の行と同じボタン）。印刷は、住宅改修が見積書の印刷だけの枠（#…&embed=1&view=print）を開き、閉じたらこれを送ってもらう。
+ * Excel保存・複製・削除は、売上見込みの見えない枠のこのアプリの window.__taiyoTokuteiSale(案件の id, 頼み) を呼ぶ（App.tsx）。
+ * 住宅改修の src/sasaoka/tokuteiLink.ts の tokuteiSaleAction・tokuteiPrintUrl・TOKUTEI_PRINT_CLOSED と同じ名前
+ */
+export const PRINT_CLOSED = 'taiyo-tokutei-print-closed';
+export type SaleAction = 'excel' | 'copy' | 'delete';
+
 // ---------------------------------------------------------------- このアプリから住宅改修へ（⇔）
 // ユーザーの指示「特定福祉用具の申請書を入力した場合であっても、住宅改修申請書、理由書、見積もりなどに、名前や住所なども転記されるようにする。⇔
 // ただし、金額などを入れていない場合は、請求書や受注残にいれない」（2026-10-26）。住宅改修のタブの中で開いたとき、

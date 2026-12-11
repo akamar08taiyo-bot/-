@@ -10,12 +10,13 @@ import {SaleEditor} from './components/SaleEditor.tsx';
 import {SalesPage} from './components/SalesPage.tsx';
 import {SettingsPage} from './components/SettingsPage.tsx';
 import {ToastProvider} from './components/ui.tsx';
-import {applyJutaku, FROM_JUTAKU_CATALOG, JUTAKU_KEY, jutakuChanges, readJutaku, syncedValues, TO_JUTAKU} from './jutaku.ts';
-import type {CatalogAsk} from './jutaku.ts';
+import {applyJutaku, FROM_JUTAKU_CATALOG, JUTAKU_KEY, jutakuChanges, PRINT_CLOSED, readJutaku, syncedValues, TO_JUTAKU} from './jutaku.ts';
+import type {CatalogAsk, SaleAction} from './jutaku.ts';
 import type {JutakuFields, Sale} from './types.ts';
 import {estimateBook} from './print/estimateFiles.ts';
 import {PrintView} from './print/PrintView.tsx';
-import {writeSalesSummary} from './salesSummary.ts';
+import {copySale} from './sales.ts';
+import {salesMonthOf, writeSalesSummary} from './salesSummary.ts';
 import {cleanSales} from './storage.ts';
 import {shinseiForm} from './shinsei.ts';
 import {shinseiBook} from './shinseiFiles.ts';
@@ -35,7 +36,7 @@ const PORTAL_URL = 'https://akamar08taiyo-bot.github.io/taiyo-portal/';
  * 住宅改修のアプリの「🛁 特定福祉用具申請書」のタブの中では #jutaku=<様邸の id>&embed=1&view=shinsei（申請書だけ）、
  * 「販売見積書」のタブの中では view=quote（見積書だけ）（jutaku.ts）
  */
-function readHash(): {tab?: Tab; sale?: string; print?: boolean; jutaku?: string; embed?: boolean; view?: EmbedView} {
+function readHash(): {tab?: Tab; sale?: string; print?: boolean; jutaku?: string; embed?: boolean; view?: EmbedView; printOnly?: boolean} {
   const p = new URLSearchParams(location.hash.replace(/^#/, ''));
   const tab = p.get('tab');
   return {
@@ -45,6 +46,8 @@ function readHash(): {tab?: Tab; sale?: string; print?: boolean; jutaku?: string
     jutaku: p.get('jutaku') || undefined,
     embed: p.get('embed') === '1',
     view: p.get('view') === 'shinsei' || p.get('view') === 'quote' ? (p.get('view') as EmbedView) : undefined,
+    // 住宅改修の売上見込みの特定福祉用具の行の「🖨 印刷」：見積書の印刷の画面だけを出す（jutaku.ts の PRINT_CLOSED）
+    printOnly: p.get('view') === 'print',
   };
 }
 
@@ -74,6 +77,7 @@ export default function App() {
   const [embed] = useState(initial.embed === true);
   const [jutaku] = useState(initial.jutaku ?? null);
   const [embedView] = useState(initial.embed ? initial.view : undefined);
+  const [printOnly] = useState(initial.embed === true && initial.printOnly === true && !!initial.sale);
   const linked = useRef(false);
   const given = useRef<JutakuFields | null>(null); // 住宅改修から受け取ったお客様の情報（開いたとき）
   const data = store.data;
@@ -82,8 +86,8 @@ export default function App() {
   const printSale = data?.sales.find((x) => x.id === printId) ?? null;
 
   useEffect(() => {
-    if (data) writeHash(tab, tab === 'sales' ? (sale?.id ?? null) : null, !!printSale, embed, embedView);
-  }, [data, tab, sale?.id, printSale, embed, embedView]);
+    if (data && !printOnly) writeHash(tab, tab === 'sales' ? (sale?.id ?? null) : null, !!printSale, embed, embedView);
+  }, [data, tab, sale?.id, printSale, embed, embedView, printOnly]);
 
   // 住宅改修の様邸から開いたとき：その様邸の案件を開く（なければ作る。お客様の情報は住宅改修が localStorage に書いたもの）
   useEffect(() => {
@@ -182,6 +186,39 @@ export default function App() {
     };
   }, [linkedSale, data, jutaku, store]);
 
+  // 住宅改修の「📈 売上見込みを確認する」の特定福祉用具の行の「📗 Excel保存」「複製」「削除」（ユーザーの指示「特定福祉用具も同様につくる」2026-12-11。jutaku.ts の SaleAction）：
+  // 売上見込みの見えない枠（#embed=1）のこのアプリに、案件の id で頼まれる。Excel は作って渡す（保存は住宅改修の画面で）。複製・削除は保存が終わってから返す
+  // （このアプリが売上見込みのまとめ（salesSummary.ts）を書き直すので、住宅改修の一覧も変わる）。複製は一覧の「複製」と同じ copySale（様邸とのつながりは写さない）
+  useEffect(() => {
+    if (!embed || !data) return;
+    const w = window as Window & {__taiyoTokuteiSale?: (id: string, action: SaleAction) => Promise<unknown>};
+    const {sales: list, settings} = data;
+    const saved = async () => {
+      await new Promise((r) => setTimeout(r, 50)); // 変更が保存の待ち（update の中）に入ってから保存する（__taiyoTokuteiPutCase と同じ）
+      if (!(await store.flush())) throw new Error('この端末に保存できませんでした');
+    };
+    w.__taiyoTokuteiSale = async (id, action) => {
+      const target = list.find((x) => x.id === id);
+      if (!target) throw new Error('見積もりが見つかりません');
+      if (action === 'excel') return estimateBook(target, settings);
+      if (action === 'copy') {
+        const c = copySale(target, list);
+        store.update('sales', (all) => [...all, c]);
+        await saved();
+        return {id: c.id, month: salesMonthOf(c)};
+      }
+      if (action === 'delete') {
+        store.update('sales', (all) => all.filter((x) => x.id !== id));
+        await saved();
+        return true;
+      }
+      throw new Error('この版では使えません。「⟳ 読み込み直す」を押してください');
+    };
+    return () => {
+      delete w.__taiyoTokuteiSale;
+    };
+  }, [embed, data, store]);
+
   // 住宅改修の「📖 カタログを表示」「🖨 カタログを印刷」：開いている案件の画面で、カタログの窓・カタログの印刷を出す（案件が開く前に届いても、開いたら出す）
   const [catalogAsk, setCatalogAsk] = useState<CatalogAsk | null>(null);
   useEffect(() => {
@@ -197,7 +234,18 @@ export default function App() {
     return () => window.removeEventListener('message', onMessage);
   }, [embed]);
 
-  const closePrint = useCallback(() => setPrintId(null), []);
+  // 印刷だけの枠（住宅改修の売上見込みの「🖨 印刷」）は、閉じたら住宅改修に知らせて枠ごと閉じてもらう
+  const closePrint = useCallback(() => {
+    if (!printOnly) {
+      setPrintId(null);
+      return;
+    }
+    try {
+      window.parent.postMessage({type: PRINT_CLOSED}, location.origin);
+    } catch {
+      /* 住宅改修に送れなければ何もしない（住宅改修の画面の Esc でも閉じる） */
+    }
+  }, [printOnly]);
   // 住宅改修の様邸のタブの中には一覧へ戻るボタンがない（ユーザーの指示「赤枠の部分は不要です」2026-10-28）。「削除」のあとも一覧は出さず、
   // タブを開いたときと同じく、その様邸の新しい案件を開く（住宅改修が書いたお客様の情報で。上の「住宅改修の様邸から開いたとき」をもう一度）
   const back = useCallback(() => {
@@ -218,6 +266,21 @@ export default function App() {
       </div>
     );
   if (!data) return <p className="p-6 text-slate-500">読み込んでいます…</p>;
+  if (printOnly)
+    return (
+      <ToastProvider>
+        {printSale ? (
+          <PrintView sale={printSale} settings={data.settings} onClose={closePrint} />
+        ) : (
+          <div role="alert" className="m-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+            <p className="font-bold">見積もりが見つかりませんでした</p>
+            <button type="button" onClick={closePrint} className="mt-3 rounded-md border border-slate-300 bg-white px-4 py-2 font-bold text-slate-700 hover:bg-slate-50">
+              閉じる
+            </button>
+          </div>
+        )}
+      </ToastProvider>
+    );
 
   const goTab = (t: Tab) => {
     // 同じタブをもう一度押したら、そのタブの最初の画面（一覧）に戻る
