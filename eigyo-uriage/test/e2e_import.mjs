@@ -18,7 +18,8 @@ const shot = n => page.screenshot({path: `shots/${tag}_${n}.png`});
 fs.mkdirSync('shots', {recursive: true});
 await page.goto('http://localhost/test.html'); await page.waitForSelector('.timp', {timeout: 30000}); await shot('1_first');
 console.log('first: panel open, scrollW', await page.evaluate(() => document.documentElement.scrollWidth));
-const files = fs.readdirSync(TF).map(f => path.join(TF, f));
+// 場所で渡すと空になる環境があるので、中身で渡す
+const files = fs.readdirSync(TF).map(f => ({name: f, mimeType: /\.csv$/i.test(f) ? 'text/csv' : 'application/octet-stream', buffer: fs.readFileSync(path.join(TF, f))}));
 const t0 = Date.now();
 const nav = page.waitForEvent('load', {timeout: 300000});
 await page.setInputFiles('.timp input[type=file]', files);

@@ -7475,6 +7475,7 @@ const yenC = v => v == null || isNaN(v) ? '—' : KM() ? yenT(v) : (v < 0 ? '−
 const yenU = v => v == null || isNaN(v) ? '—' : (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('ja-JP') + '円';   // 単価（1件あたりなど）はいつも円
 const nf = (v, d) => v == null || isNaN(v) ? '—' : (+v).toLocaleString('ja-JP', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
 const pc = (a, b) => b && a != null ? (a / b * 100).toFixed(1) + '%' : '—';
+const OBk = k => { const ob = (D().rental_progress || {}).office_breakdown || {}; return ob[k] && ob[k].amount ? ob[k] : null; };
 const sk = k => k == null ? '—' : KM() ? Math.round(k).toLocaleString('ja-JP') + '千円' : Math.round(k * 1000).toLocaleString('ja-JP') + '円';   // 週報（千円の資料）
 const ud = (d, f) => d == null || isNaN(d) ? '—' : Math.abs(d) < 1e-9 ? '±0' : `<span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}${f(Math.abs(d))}</span>`;
 const udY = d => d == null || isNaN(d) ? '—' : KM() && Math.round(Math.abs(d) / 1000) === 0 ? (Math.abs(d) < 1e-9 ? '±0' : `<span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}0千円</span>`) : ud(Math.round(d), v => KM() ? Math.round(v / 1000).toLocaleString('ja-JP') + '千円' : v.toLocaleString('ja-JP') + '円');   /* 依頼者の決定（2026-11-24）：千円は四捨五入。千円で0になる小さなマイナスは「▼ −0」のまま */
@@ -7622,7 +7623,7 @@ const fyBudget = () => HOME() ? OFF().budget_cum[11] : null;
 const W3 = o => ((CO().weekly3 || {}).offices || {})[o];
 const WKEYS = ['prev_fy_march', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'h1_actual', 'm1_budget', 'm1_actual', 'm1_landing_diff', 'm2_budget', 'm2_actual_to_date', 'm2_landing', 'm2_landing_diff', 'h2_budget_to_date', 'h2_actual_to_date', 'h2_landing', 'h2_landing_diff', 'fy_budget_to_date', 'fy_actual_to_date', 'fy_landing', 'fy_landing_diff'];
 const W = () => { const w1 = D().honbu_pdf.weekly_rental_k, os = HOME() ? ['行橋'] : SO(), xs = os.map(W3);
-  if (!xs.length || xs.some(x => !x)) return HOME() ? w1 : null;
+  if (!xs.length || xs.some(x => !x)) return HOME() && w1 && (w1.title || w1.m2_budget || w1.fy_budget_to_date) ? w1 : null;
   const r = {title: (CO().weekly3 || {}).title || w1.title}; WKEYS.forEach(k => { r[k] = sum(xs.map(x => x[k])); }); r.m1_landing = r.m1_actual; return r; };
 /* V43：11月（途中・11/30時点）のレンタル売上と予算（営業所担当別売上実績_202611_1130・APP.LIVE11）。行橋＝行橋だけ、ほかの範囲＝その範囲の営業所の合計。
    どれかの営業所の数字がなければ null（行橋の数字でうめない） */
@@ -7820,7 +7821,7 @@ APP.rentalBlocks.prog = {
     const kT = kgOf('レンタル売上合計'), kA = KA('レンタル売上合計');
     let h = `<div class="card"><div class="trh"><h3>レンタル売上進捗確認（${esc(ORG().label)}）</h3><span class="note">${FY()}年度　4月〜${LM0()}は確定、${NM()}以降は予算だけ</span></div>
     <div class="kpis kfit rt-k7" style="margin:8px 0">${(() => {   /* 依頼（11/22）：箱は7つにまとめる。題・大きい数字・前月比・前年同月比の形。押した先は今の中身を移す */
-      const t = fypTile(), c = custTile(), u = unitTile(), o6 = oroOf(in6S()), mixV = h0 ? pc(D().rental_progress.office_breakdown['介護保険'].amount[L], D().rental_progress.office_breakdown['合計'].amount[L]) : pc(kgOf('介護保険レンタル計').total.amount[L], kT.total.amount[L]), pv = L ? o.actual[L - 1] : null, hk = SOFF() || HOME() ? hkData() : null;
+      const t = fypTile(), c = custTile(), u = unitTile(), o6 = oroOf(in6S()), mixV = h0 && OBk('介護保険') && OBk('合計') ? pc(OBk('介護保険').amount[L], OBk('合計').amount[L]) : (kgOf('介護保険レンタル計') && kT ? pc(kgOf('介護保険レンタル計').total.amount[L], kT.total.amount[L]) : 'データ待ち'), pv = L ? o.actual[L - 1] : null, hk = SOFF() || HOME() ? hkData() : null;
       return kc(`${LM()}の実績`, yen(o.actual[L]), `予算 ${yen(o.budget[L])}・達成率 ${pc(o.actual[L], o.budget[L])}<br>前月比 ${pv == null ? '—' : udY(o.actual[L] - pv)}<br>前年同月比 ${WT}`, '|r_prog|month')
         + kc(`4〜${LM()}の累計`, yen(o.actual_cum[L]), `予算 ${yen(o.budget_cum[L])}・達成率 ${pc(o.actual_cum[L], o.budget_cum[L])}<br>予算進捗率 ${t.value}${hk ? `<br><small>上期 ${pc(hk.h1a, hk.h1b)}・下期（途中） ${hk.h2b ? pc(hk.h2a, hk.h2b) : 'データ待ち'}</small>` : ''}`, '|r_prog|fyp')
         + (w ? kc(`${NM()}の着地見込み（週報）`, sk(w.m2_landing), `予算 ${sk(w.m2_budget)}・差 ${udN(w.m2_landing_diff, '千円')}<br>途中の実績 ${sk(w.m2_actual_to_date)}（11月第3週）${L11() ? `<br>${L11().at}の実績 ${yenT(L11().a)}（予算の${pc(L11().a, L11().b)}）` : ''}`, '|r_prog|land') : kc(`${NM()}の着地見込み（週報）`, 'データ待ち', '週報', '|r_prog|land'))
@@ -7859,7 +7860,7 @@ APP.rentalBlocks.prog = {
     const cats = [...new Set(KG().map(r => r.category))].filter(c => c !== '計');
     const rOff = offices().map(k => { const t = offKg(k, 'レンタル売上合計'); return {k, r: t && t.a[L] ? (t.b[L] || 0) / t.a[L] : null, r0: t && t.a[0] ? (t.b[0] || 0) / t.a[0] : null, b: t ? t.b[L] : null}; });
     const inS = k => SO().includes(k), mr = maxOf(rOff.map(x => x.r));
-    const oHtml = oroHtml() + `<div class="note">ここに出しているのは「借受商品の売上の割合」＝借受商品（他社＝卸から借りて貸している商品）のレンタル売上 ÷ レンタル売上（要介護度別商品構成表の借受シート）。卸に払う金額ではありません。前年度はデータ待ち。</div>`
+    const oHtml = !kT ? oroHtml() + NA('借受商品の売上の割合（要介護度別商品構成表）') : oroHtml() + `<div class="note">ここに出しているのは「借受商品の売上の割合」＝借受商品（他社＝卸から借りて貸している商品）のレンタル売上 ÷ レンタル売上（要介護度別商品構成表の借受シート）。卸に払う金額ではありません。前年度はデータ待ち。</div>`
       + `<div class="kpis kfit" style="margin:8px 0">${kc(`${LM()}の借受の割合（${esc(ORG().label)}）`, pc(kT.borrowed.amount[L], kT.total.amount[L]), `借受商品のレンタル売上 ÷ レンタル売上（要介護度別商品構成表）<br>借受 ${yen(kT.borrowed.amount[L])}`)}${kc('全社平均', kA ? (kaRate(kA, L) * 100).toFixed(1) + '%' : '—', `全営業所の計（${LM()}）`)}${kc('4月からの変化', udPt(borRate(kT, L), borRate(kT, 0)), `4月 ${pc(kT.borrowed.amount[0], kT.total.amount[0])}`)}</div>`
       + chart({title: '借受の割合の推移', note: '実線＝この範囲　点線＝全社平均', labels: upto(MN), unit: 'n', u: '%', dg: 1, fit: true, series: [{type: 'line', name: esc(ORG().label), vals: upto(MN).map((_, i) => borRate(kT, i) * 100), color: C.cum}, {type: 'line', name: '全社平均', vals: upto(MN).map((_, i) => kA ? kaRate(kA, i) * 100 : null), color: C.co, dash: '5 3'}]})
       + `<div class="rt-h"><h3>種目別の借受の割合（${LM()}）</h3></div>` + tbl(cats.map(c => ({c, x: kgOf('レンタル売上合計', c), a: KA('レンタル売上合計', c)})).filter(r => r.x), [{h: '種目', cls: 'l', f: r => esc(r.c)}, {h: '借受の金額', f: r => yen(r.x.borrowed.amount[L]), s: r => r.x.borrowed.amount[L]}, {h: 'レンタル売上', f: r => yen(r.x.total.amount[L])}, {h: '借受の割合', f: r => pc(r.x.borrowed.amount[L], r.x.total.amount[L]), s: r => borRate(r.x, L)}, {h: '全社の借受の割合', f: r => r.a ? pc(r.a.b[L], r.a.a[L]) : '—'}, {h: '全社との差', f: r => r.a ? udPt(borRate(r.x, L), kaRate(r.a, L)) : '—'}, {h: '4月比（pt）', f: r => udPt(borRate(r.x, L), borRate(r.x, 0))}], {sort: {id: 'pg_or', keys: [1, 3]}})
@@ -7868,7 +7869,7 @@ APP.rentalBlocks.prog = {
         {attr: r => ownC(r.k), sort: {id: 'pg_oo', keys: [1, 3, 4]}, tot: kA ? {k: '全社', r: kaRate(kA, L), r0: kaRate(kA, 0), b: kA.b[L]} : null});
     // 内訳
     let bHtml, monthlyAmounts;
-    if (h0) { const ob = D().rental_progress.office_breakdown, cats2 = ['介護保険', '特別価格(特価ベッド)', 'その他(民間等)', '代理店', '0円(入院・デモ等)'].filter(k => ob[k]);
+    if (h0 && OBk('合計')) { const ob = D().rental_progress.office_breakdown, cats2 = ['介護保険', '特別価格(特価ベッド)', 'その他(民間等)', '代理店', '0円(入院・デモ等)'].filter(k => ob[k]);
       const mx2 = Math.max(1, ...cats2.map(k => ob[k].amount[L] || 0));
       monthlyAmounts = `<div class="rt-h"><h3>月別の金額</h3></div>` + tbl(cats2.concat(['合計']).map(k => ({k, v: ob[k]})), [{h: '区分', cls: 'l', f: r => esc(r.k)}].concat(upto(MN).map((m, i) => ({h: m, f: r => yen(r.v.amount[i]), hl: r => r.v.amount[i] != null && r.v.amount[i] === maxOf(upto(r.v.amount))}))));
       bHtml = tbl(cats2.map(k => ({k, v: ob[k]})), [{h: '区分', cls: 'l', f: r => esc(r.k)}, {h: `${LM()}の件数`, f: r => nf(r.v.count[L])}, {h: `${LM()}の金額`, f: r => yen(r.v.amount[L])}, {h: '', cls: 'l hbc', f: r => hbar(r.v.amount[L], mx2, C.act)},
@@ -7878,7 +7879,7 @@ APP.rentalBlocks.prog = {
         + `<div class="rt-h"><h3>月別の件数</h3></div>` + tbl(cats2.concat(['合計']).map(k => ({k, v: ob[k]})), [{h: '区分', cls: 'l', f: r => esc(r.k)}].concat(upto(MN).map((m, i) => ({h: m, f: r => nf(r.v.count[i]), hl: r => r.v.count[i] != null && r.v.count[i] === maxOf(upto(r.v.count))}))))
         + `<div class="note">0円＝入院・デモ等（件数だけ）。合計の件数に0円は入りません。</div>`;
     } else { const gs = ['介護保険レンタル計', '特別価格レンタル計', 'その他レンタル計', '代理店レンタル計'].filter(g => kgOf(g)), T = kgOf('レンタル売上合計');
-      bHtml = tbl(gs.map(g => ({k: cg(g), v: kgOf(g).total})), [{h: '区分', cls: 'l', f: r => esc(r.k)}, {h: `${LM()}の件数`, f: r => nf(r.v.count[L])}, {h: `${LM()}の金額`, f: r => yen(r.v.amount[L])}, {h: '構成比', f: r => pc(r.v.amount[L], T.total.amount[L])}, {h: '1件あたり金額', f: r => r.v.count[L] ? yenU(r.v.amount[L] / r.v.count[L]) : '—'}, {h: '前月比', f: r => udY(r.v.amount[L] - r.v.amount[L - 1]), v: r => vY(r.v.amount[L] - r.v.amount[L - 1])}, {h: `4〜${LM()}累計`, f: r => yen(sum(upto(r.v.amount)))}], {tot: {k: '合計', v: T.total}})
+      bHtml = !gs.length || !T ? NA('区分ごとの内訳（要介護度別商品構成表）') : tbl(gs.map(g => ({k: cg(g), v: kgOf(g).total})), [{h: '区分', cls: 'l', f: r => esc(r.k)}, {h: `${LM()}の件数`, f: r => nf(r.v.count[L])}, {h: `${LM()}の金額`, f: r => yen(r.v.amount[L])}, {h: '構成比', f: r => pc(r.v.amount[L], T.total.amount[L])}, {h: '1件あたり金額', f: r => r.v.count[L] ? yenU(r.v.amount[L] / r.v.count[L]) : '—'}, {h: '前月比', f: r => udY(r.v.amount[L] - r.v.amount[L - 1]), v: r => vY(r.v.amount[L] - r.v.amount[L - 1])}, {h: `4〜${LM()}累計`, f: r => yen(sum(upto(r.v.amount)))}], {tot: {k: '合計', v: T.total}})
         + `<div class="note">要介護度別商品構成表（各営業所のシート）の合計から。</div>`; }
     // 月別の表
     const mxM = maxOf(upto(o.actual));
@@ -7945,10 +7946,10 @@ const pgTrend = oroH => { const v = R().pgV || 'sales', L = LI(), o = OFF(), ms 
   else if (v === 'unit') body = unitTile().html;
   else body = oroH;
   return `<div class="rt-h"><h3>推移の表とグラフ</h3></div>` + segH + `<div class="rt-pgtr">${body}</div>`; };
-const custOf = () => { if (HOME()) { const k = D().honbu_pdf.kaigo_customers; return k ? {months: k.months, series: k.series} : null; }
-  const kcs = CO().kaigo_customers || {}, cs = SO().map(o => (kcs.offices || {})[o]).filter(Boolean); return cs.length && kcs.months ? {months: kcs.months, series: cs[0].series.map((_, i) => sum(cs.map(c => c.series[i]))), part: cs.length < SO().length} : null; };
+const custOf = () => { if (HOME()) { const k = (D().honbu_pdf || {}).kaigo_customers; return k && (k.series || []).length && (k.months || []).length === k.series.length ? {months: k.months, series: k.series} : null; }
+  const kcs = CO().kaigo_customers || {}, cs = SO().map(o => (kcs.offices || {})[o]).filter(Boolean); return cs.length && (kcs.months || []).length && (cs[0].series || []).length ? {months: kcs.months, series: cs[0].series.map((_, i) => sum(cs.map(c => c.series[i]))), part: cs.length < SO().length} : null; };
 const custTile = ({showMonthlyTable = true} = {}) => { const c = custOf(); if (!c) return {k: 'cust', title: '介護保険の顧客数', value: 'データ待ち', sub: 'この範囲の顧客数の資料がまだありません', html: NA('介護保険の顧客数')};
-  const n = c.series.length, v = c.series[n - 1], p = n > 12 ? c.series[n - 13] : null, mx = maxOf(c.series), lab = m => m.replace('-', '年').replace(/年0?(\d+)$/, '年$1月');
+  const n = c.series.length, v = c.series[n - 1], p = n > 12 ? c.series[n - 13] : null, mx = maxOf(c.series), lab = m => String(m || '').replace('-', '年').replace(/年0?(\d+)$/, '年$1月');
   const first = Math.max(0, n - 12), chartMonths = c.months.slice(first);
   const chartActual = c.series.slice(first);
   const chartPrevious = chartMonths.map((_, i) => first + i >= 12 ? c.series[first + i - 12] : null);
@@ -8278,11 +8279,11 @@ APP.rentalBlocks.bed = {
     const sb = SB(), L = LI(), ms = D().meta.months, B = bedOf(), cnt = B.cnt, chg = B.chg, fe = B.fe, fk = Object.keys(fe), h0 = HOME();
     const nw = SO().map(bedNew), nwOk = nw.filter(Boolean), newM = nwOk.length ? upto(MN).map((_, i) => sum(nwOk.map(x => x.m[i]))) : upto(MN).map(() => null), nwNo = SO().filter(o => !bedNew(o)),   /* 指示7：週報が読める営業所の合計（読めない営業所は除いて、そう書く） */ nwEx = nwOk.length && nwNo.length ? `（${nwNo.map(esc).join('・')}を除く）` : '', nwW = nwNo.length ? `週報が読み取れない営業所があります（${nwNo.map(esc).join('・')}）` : '';
     const cr = cancelOf(), can = upto(ms.map(m => cr[m] ? cr[m]['計'] : null));
-    const amt = h0 ? D().rental_progress.office_breakdown['特別価格(特価ベッド)'].amount : (kgOf('特別価格レンタル計') || {total: {amount: []}}).total.amount;
+    const amt = h0 && OBk('特別価格(特価ベッド)') ? OBk('特別価格(特価ベッド)').amount : (kgOf('特別価格レンタル計') || {total: {amount: []}}).total.amount;
     const offs = Object.keys(sb.all_offices).filter(k => !/営業部/.test(k)), lastM = ms[L];
     const rk = offs.map(k => ({k, c: sb.all_offices[k].monthly_counts[lastM]})).sort((a, b) => b.c - a.c), me = SOFF(), myRank = me ? rk.findIndex(x => x.k === me) + 1 : null;
     const wk = D().honbu_pdf.weekly_special_bed_new;
-    const so0 = h0 ? sb.orders_monthly_by_staff : null, oM = (fy, i, ev) => { const m = i + 4, ym = `${m > 12 ? +fy + 1 : fy}-${String(m > 12 ? m - 12 : m).padStart(2, '0')}`; return sum(Object.values(so0[ym] || {}).map(v => v[ev] || 0)); };
+    const so0 = h0 && Object.keys(sb.orders_monthly_by_staff || {}).length ? sb.orders_monthly_by_staff : null, oM = (fy, i, ev) => { const m = i + 4, ym = `${m > 12 ? +fy + 1 : fy}-${String(m > 12 ? m - 12 : m).padStart(2, '0')}`; return sum(Object.values(so0[ym] || {}).map(v => v[ev] || 0)); };
     const oN = so0 ? upto(MN).map((_, i) => oM(FY(), i, '納品')) : null, oNp = so0 ? upto(MN).map((_, i) => oM(FY() - 1, i, '納品')) : null, oKp = so0 ? upto(MN).map((_, i) => oM(FY() - 1, i, '解約')) : null;
     const yoyW = '<br><small>前年同月比：データ待ち</small>';
     const yoyN = so0 ? `<br><small>注文照会 ${LM()} ${nf(oN[L])}台・前年同月 ${nf(oNp[L])}台（${udN(oN[L] - oNp[L], '台')}）<br>4〜${LM()} ${nf(sum(oN))}台・前年同期 ${nf(sum(oNp))}台（${udN(sum(oN) - sum(oNp), '台')}）</small>` : yoyW;
@@ -8315,10 +8316,10 @@ APP.rentalBlocks.bed = {
     const mxC = maxOf(cnt);
     const mHtml = `<div class="note">新規納品：${yoyN.replace(/<\/?(br|small)>/g, ' ')}　解約：${yoyK.replace(/<\/?(br|small)>/g, ' ')}　契約台数の前年同月比：データ待ち</div>` + chart({title: `契約台数の推移（${FY()}年度・月末）`, note: '棒＝今年度　線＝前年度（データ待ち）', labels: MN, unit: 'n', u: '台', W: 1000, max: 99999, H: 220, cur: LI(), series: [{type: 'bar', name: `${FY()}年度`, vals: upto(MN).map((m, i) => cnt[i]), color: C.act}, {type: 'line', name: '前年度：データ待ち', vals: MN.map(() => null), color: '#8fa9cf', dots: false}]})   /* 総点検⑥：月別の表の前にグラフ */
       + tbl(upto(MN).map((m, i) => ({m, i, c: cnt[i], d: chg[i], n: newM[i], x: can[i], a: amt[i]})), [{h: '月', cls: 'l', f: r => r.m}, {h: '契約台数', f: r => nf(r.c), hl: r => r.c === mxC}, {h: '前月比（増減数）', f: r => udN(r.d), v: r => r.d}, {h: '新規納品（週報）', f: r => r.n == null ? WAIT : nf(r.n)}].concat(so0 ? [{h: '納品（注文照会）', f: r => r.i < 0 ? nf(sum(oN)) : nf(oN[r.i])}, {h: '納品 前年同月', f: r => `<span class="rt-faint">${r.i < 0 ? nf(sum(oNp)) : nf(oNp[r.i])}</span>`, v: r => r.i < 0 ? sum(oNp) : oNp[r.i]}, {h: '納品 前年同月比', f: r => r.i < 0 ? udN(sum(oN) - sum(oNp)) : udN(oN[r.i] - oNp[r.i]), v: r => r.i < 0 ? sum(oN) - sum(oNp) : oN[r.i] - oNp[r.i]}] : []).concat([{h: '解約', f: r => nf(r.x)}]).concat(so0 ? [{h: '解約 前年同月', f: r => `<span class="rt-faint">${r.i < 0 ? nf(sum(oKp)) : nf(oKp[r.i])}</span>`, v: r => r.i < 0 ? sum(oKp) : oKp[r.i]}, {h: '解約 前年同月比', f: r => r.i < 0 ? udN(sum(can) - sum(oKp)) : udN(r.x - oKp[r.i]), v: r => r.i < 0 ? sum(can) - sum(oKp) : r.x - oKp[r.i]}] : []).concat([
-      {h: '特価ベッド売上', f: r => yen(r.a)}, {h: '1台あたり', f: r => r.c ? yenU(r.a / r.c) : '—'}]), {tot: {m: `4〜${LM()}計`, i: -1, c: null, d: sum(chg), n: newM[0] == null ? null : sum(newM), x: sum(can), a: sum(upto(amt))}})
+      {h: '特価ベッド売上', f: r => yen(r.a)}, {h: '1台あたり', f: r => r.c ? yenU(r.a / r.c) : '—'}]), {tot: {m: `4〜${LM()}計`, i: -1, c: null, d: sum(chg), n: newM[0] == null ? null : sum(newM), x: sum(can), a: upto(amt).some(v => v != null) ? sum(upto(amt)) : null}})
       + `<div class="note">${so0 ? '前年同月（納品・解約）は注文照会の「特価ベッド」の件数（行橋・2023年4月〜）。今年度の解約は解約理由報告と注文照会が同じ数です。新規納品は週報と注文照会で数え方が少しちがうため、前年同月比は注文照会どうしでくらべています。契約台数の前年同月はデータ待ち。' : '前年同月（契約台数・新規納品・解約）：データ待ち（前年度の月別の資料がまだありません）。'}</div>`
       + `<div class="rt-h"><h3>3月末の台数（6年分）</h3></div>` + tbl(fk.map((k, i) => ({k, c: fe[k], p: i ? fe[fk[i - 1]] : null})), [{h: '3月末', cls: 'l', f: r => r.k.replace('-', '年').replace(/年0?(\d+)$/, '年$1月')}, {h: '契約台数', f: r => nf(r.c), hl: r => r.c === maxOf(fk.map(k => fe[k]))}, {h: '前年同期比（増減数・3月末どうし）', f: r => r.p == null ? '—' : udN(r.c - r.p), v: r => r.p == null ? null : r.c - r.p}, {h: '前年同期比（増減率・3月末どうし）', f: r => r.p ? udP(r.c, r.p) : '—'}])
-      + (h0 ? `<div class="rt-h"><h3>週報の新規納品（台）</h3><span class="note">${esc(W().title)}</span></div>`
+      + (h0 && !W() ? NA('週報の新規納品') : h0 ? `<div class="rt-h"><h3>週報の新規納品（台）</h3><span class="note">${esc(W().title)}</span></div>`
       + tbl([['前年3月', null, wk.prev_fy_march, null, null], ['上期（4〜9月）', null, wk.h1, null, null], [LM0(), wk.m1_target, wk.m1_actual, wk.m1_landing, wk.m1_diff], [`${NM()}（途中）`, wk.m2_target, wk.m2_actual_to_date, wk.m2_landing, wk.m2_diff], ['下期（10〜11月）', wk.h2_target, wk.h2_actual, wk.h2_landing, wk.h2_diff], ['年度（4〜11月）', wk.fy_target, wk.fy_actual, wk.fy_landing, wk.fy_diff]],
         [{h: '期間', cls: 'l', f: r => r[0]}, {h: '目標', f: r => nf(r[1])}, {h: '実績', f: r => nf(r[2])}, {h: '着地見込み', f: r => nf(r[3])}, {h: '目標差（着地見込み−目標）', f: r => r[4] == null ? '—' : udN(r[4]), v: r => r[4]}]) : '');
     // 機種
@@ -8335,8 +8336,8 @@ APP.rentalBlocks.bed = {
     const oHtml = tbl(oRows, oCols, {hlOff: 1, attr: r => ownC(r.k), sort: {id: 'bd_of', keys: [fk.length + 1, fk.length + 3, fk.length + 4, fk.length + 5, fk.length + 6]}, tot: aT ? {k: '営業部合計', fe: aT.fy_end_counts, c: aT.monthly_counts[lastM], d: aT.monthly_change[lastM], y: sum(upto(ms.map(m => aT.monthly_change[m]))), base: aT.monthly_counts[ms[0]] - aT.monthly_change[ms[0]], cancel: sum(offices().map(k => (fyAll[k] || {})['計'])), nw: null} : null})
       + `<div class="note">各列の最高値に色（前月比・増減・増減率は、いちばん増加した所。解約は色なし）${OWNN() ? '・' + OWNN() : ''}。新規納品は週報（読み取れない営業所は —）。営業所間の移行台数は下のとおり。</div><div class="note">${sb.notes.filter(x => /移行/.test(x)).map(esc).join('<br>')}</div>`;
     // 担当別
-    let stHtml = NOH('担当別の台数・納品・解約');
-    if (h0) { const so = sb.orders_monthly_by_staff, fys = ['2023', '2024', '2025', String(FY())];
+    let stHtml = h0 ? NA('担当別の台数・納品・解約') : NOH('担当別の台数・納品・解約');
+    if (h0 && sb.staff_latest && sb.staff_latest['営業所計']) { const so = sb.orders_monthly_by_staff || {}, fys = ['2023', '2024', '2025', String(FY())];
       const m410 = fy => MN.slice(0, L + 1).map((_, i) => { const m = i + 4, y = m > 12 ? +fy + 1 : +fy; return `${y}-${String(m > 12 ? m - 12 : m).padStart(2, '0')}`; });
       const sl = sb.staff_latest, names = [...new Set(Object.values(so).flatMap(x => Object.keys(x)))];
       const evSum = (fy, ev, s) => sum(m410(fy).map(m => Object.entries(so[m] || {}).filter(([k]) => !s || k === s).reduce((t, [, v]) => t + (v[ev] || 0), 0)));
@@ -8384,7 +8385,7 @@ const bandsOf = () => { if (HOME()) return D().contract_unit_price.sales_bands_k
   return {staff: '合計', latest: add('latest'), prev_month: add('prev_month')}; };
 const kyTop5 = () => kyRows().filter(r => r.diff > 0).sort((a, b) => b.diff - a.diff).slice(0, 5);
 APP.rentalBlocks.kyotaku = {
-  value: () => { if (!HOME()) { const b = bandsOf(); return b ? nf(b.latest.kyotaku) + '居宅' : '—'; } return FYP() ? udY(sum(kyRows().map(r => r.diff))) : kyRows().filter(r => (r.m[LI()] || 0) > 0).length + `居宅<span class="rt-bvs" style="font-weight:400;color:var(--sub)">（4〜${LM()}に一度でも売上のある居宅 ${kyRows().filter(r => r.t > 0).length}）</span>`; },   /* 課長（公開後に直す・優先1）：トップのグラフ（${LM()}に売上のある居宅＝70）にそろえる。4〜${LM()}に一度でも売上のある居宅（76）は下の行に小さく */
+  value: () => { if (!HOME()) { const b = bandsOf(); return b ? nf(b.latest.kyotaku) + '居宅' : '—'; } if (!kyRows().length) return 'データ待ち'; return FYP() ? udY(sum(kyRows().map(r => r.diff))) : kyRows().filter(r => (r.m[LI()] || 0) > 0).length + `居宅<span class="rt-bvs" style="font-weight:400;color:var(--sub)">（4〜${LM()}に一度でも売上のある居宅 ${kyRows().filter(r => r.t > 0).length}）</span>`; },   /* 課長（公開後に直す・優先1）：トップのグラフ（${LM()}に売上のある居宅＝70）にそろえる。4〜${LM()}に一度でも売上のある居宅（76）は下の行に小さく */
   sub: () => { const k11 = CURP() ? K11() : null, r11 = k11 ? [`${NM()}度（途中・${k11.at}）`, `${nf(k11.latest.kyotaku)}居宅<small>（${LM0()}度と ${udN(k11.latest.kyotaku - k11.prev.kyotaku, '居宅')}）</small>`] : null;
     if (!HOME()) return bk([r11, [`${LM0()}に契約のある居宅`, FYP() ? '（単月）' : SELP() ? `（${LM0()}のデータ）` : ''], ['前月比', (b => b ? udN(b.latest.kyotaku - b.prev_month.kyotaku, '居宅') : WT)(bandsOf())], ['前年同月比', WT]]);
     const rs = kyRows(), L = LI(), cur = sum(rs.map(r => r.m[L] || 0)), prv = L ? sum(rs.map(r => r.m[L - 1] || 0)) : null;
@@ -9308,7 +9309,7 @@ function coTableSheet(groups, ITEMS, monthsShown, kami, title) {
 
 /* ==================== 2) 全営業所の8指標 ==================== */
 /* 指標：g(offs, i0, i1) → 範囲（営業所の集まり）・期間（i0〜i1 の月）の値。null＝データ待ち。oct＝10月の資料だけ（単月の10月だけ出せる） */
-const OCTI = MS.indexOf('2026-10');
+const OCTI = Object.values(CO.off || {}).some(x => x && x.oct) ? MS.indexOf(CO.asOf) : -1, OCTL = OCTI >= 0 ? +MS[OCTI].slice(5) + '月' : '—';   /* 個人報告書（oct）の月＝取り込んだ報告書のいちばん新しい月 */
 const sA = (os, k, i0, i1) => { let b = 0, a = 0; for (let i = i0; i <= i1; i++) { const v = grpV(os, k, i); b += v[0]; a += v[1]; } return [b, a]; };
 const staffOf = os => sum(os.map(o => CO.off[o].staffN)) || 1;
 const octOnly = (i0, i1) => i0 === OCTI && i1 === OCTI;
@@ -9317,7 +9318,7 @@ const IND = [
   {k: 'per', h: '1人あたり<br>売上', l: '1人あたり売上', pc: 1, g: (os, i0, i1) => { const n = staffN0(os); return n ? sA(os, 't', i0, i1)[1] / n : null; }, fm: fmY, d: '合計売上 ÷ 営業員数（所長含む）'},
   {k: 'perR', h: '1人あたり<br>レンタル', l: '1人あたりレンタル売上', pc: 1, g: (os, i0, i1) => { const n = staffN0(os); return n ? sA(os, 'r', i0, i1)[1] / n : null; }, fm: fmY, d: 'レンタル売上 ÷ 営業員数（所長含む）'},
   {k: 'perH', h: '1人あたり<br>販売', l: '1人あたり販売売上', pc: 1, g: (os, i0, i1) => { const n = staffN0(os); return n ? sA(os, 'h', i0, i1)[1] / n : null; }, fm: fmY, d: '販売売上（住宅改修＋商品販売） ÷ 営業員数（所長含む）'},
-  {k: 'perP', h: '1人あたり<br>利益額', l: '1人あたり利益額（販売）', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.hP)) / staffOf(os) : null, fm: fmY, d: '販売の利益額 ÷ 営業員数。利益は10月の資料だけ（レンタルの利益はデータ待ち）'},
+  {k: 'perP', h: '1人あたり<br>利益額', l: '1人あたり利益額（販売）', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.hP)) / staffOf(os) : null, fm: fmY, d: `販売の利益額 ÷ 営業員数。利益は${OCTL}の資料だけ（レンタルの利益はデータ待ち）`},
   {k: 'rent', h: 'レンタル売上', l: 'レンタル売上', g: (os, i0, i1) => sA(os, 'r', i0, i1)[1], fm: fmY, d: '実績'},
   {k: 'rentR', h: 'レンタル<br>予算達成率', l: 'レンタルの予算達成率', g: (os, i0, i1) => { const v = sA(os, 'r', i0, i1); return v[0] ? v[1] / v[0] * 100 : null; }, fm: fmP, d: '実績 ÷ 予算'},
   {k: 'rent3', h: 'レンタル<br>前年同月比', l: 'レンタルの前年同月比', g: (os, i0, i1) => { if (i0 !== i1) return null; const p = prevV(os, 'r', i1); return p ? (sA(os, 'r', i1, i1)[1] / p - 1) * 100 : null; }, fm: fmS, d: '前年同月はデータ待ち（前年度の月別の資料が届けば出ます）'},
@@ -9325,11 +9326,11 @@ const IND = [
   {k: 'hbR', h: '販売<br>予算達成率', l: '販売の予算達成率', g: (os, i0, i1) => { const v = sA(os, 'h', i0, i1); return v[0] ? v[1] / v[0] * 100 : null; }, fm: fmP, d: '実績 ÷ 予算'},
   {k: 'tot', h: '合計売上', l: '合計売上', g: (os, i0, i1) => sA(os, 't', i0, i1)[1], fm: fmY, d: '実績'},
   {k: 'totR', h: '合計の<br>予算達成率', l: '合計の予算達成率', g: (os, i0, i1) => { const v = sA(os, 't', i0, i1); return v[0] ? v[1] / v[0] * 100 : null; }, fm: fmP, d: '実績 ÷ 予算'},
-  {k: 'hP', h: '販売の<br>利益額', l: '販売の利益額', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.hP)) : null, fm: fmY, d: '住宅改修＋商品販売の利益額（10月の資料だけ）'},
-  {k: 'hPr', h: '販売の<br>利益率', l: '販売の利益率', oct: 1, g: (os, i0, i1) => { if (!octOnly(i0, i1)) return null; const s = sum(os.map(o => CO.off[o].oct.hS)); return s ? sum(os.map(o => CO.off[o].oct.hP)) / s * 100 : null; }, fm: fmP, d: '10月'},
-  {k: 'bed', h: '特価ベッド<br>新規台数', l: '特価ベッド新規台数', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => (CO.off[o].oct.bed || [0])[0])) : null, fm: v => nf(v) + '台', d: '10月に新しく出した台数（個人報告書）'},
-  {k: 'nohin', h: '新規納品額', l: 'レンタルの新規納品額', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.nohin[1])) : null, fm: fmY, d: '10月の新規納品レンタル合計（新規＋復活）'},
-  {k: 'jun', h: '純増額', l: 'レンタルの純増額', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.jun[1])) : null, fm: v => v < 0 ? `<span class="dn">▼ −${yen(-v)}</span>` : v > 0 ? `<span class="up">▲ +${yen(v)}</span>` : '±0', d: '個人報告書の「10月度純増」の値'},
+  {k: 'hP', h: '販売の<br>利益額', l: '販売の利益額', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.hP)) : null, fm: fmY, d: `住宅改修＋商品販売の利益額（${OCTL}の資料だけ）`},
+  {k: 'hPr', h: '販売の<br>利益率', l: '販売の利益率', oct: 1, g: (os, i0, i1) => { if (!octOnly(i0, i1)) return null; const s = sum(os.map(o => CO.off[o].oct.hS)); return s ? sum(os.map(o => CO.off[o].oct.hP)) / s * 100 : null; }, fm: fmP, d: OCTL},
+  {k: 'bed', h: '特価ベッド<br>新規台数', l: '特価ベッド新規台数', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => (CO.off[o].oct.bed || [0])[0])) : null, fm: v => nf(v) + '台', d: `${OCTL}に新しく出した台数（個人報告書）`},
+  {k: 'nohin', h: '新規納品額', l: 'レンタルの新規納品額', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.nohin[1])) : null, fm: fmY, d: `${OCTL}の新規納品レンタル合計（新規＋復活）`},
+  {k: 'jun', h: '純増額', l: 'レンタルの純増額', oct: 1, g: (os, i0, i1) => octOnly(i0, i1) ? sum(os.map(o => CO.off[o].oct.jun[1])) : null, fm: v => v < 0 ? `<span class="dn">▼ −${yen(-v)}</span>` : v > 0 ? `<span class="up">▲ +${yen(v)}</span>` : '±0', d: `個人報告書の「${OCTL}度純増」の値`},
 ];
 if (!document.getElementById('coIndStyle')) document.head.insertAdjacentHTML('beforeend', `<style id="coIndStyle">
 .co-kemph .kpi{border:2px solid var(--navy);background:var(--hover)}.co-kemph .kv{font-size:1.25em}
@@ -9362,9 +9363,9 @@ APP.coIndicators = function (el, opt) {
   const momL = k => { if (cum || mi < 1) return ''; const kk = {tot: 't', rent: 'r', hb: 'h'}[k], a = sA(sc.offices, kk, mi, mi)[1], b = sA(sc.offices, kk, mi - 1, mi - 1)[1]; return `<br>前月比 ${udTxt(a - b, v => yen(v))}<br>前年同月比：データ待ち`; };
   const vsAll = k => ti(k) == null || ta(k) == null || sc.offices.length === OFFS.length ? '' : `全社 ${cF(k).fm(ta(k))}`;
   el.innerHTML = `<div class="co-w"><div class="card"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><h3 class="h3" style="margin:0">全営業所の数値 — ${esc(sc.label)}（${esc(per)}）</h3></div>${ctl}
-    <div class="kpis kfit" style="margin:8px 0"><div class="co-kemph">${kcard('1人あたり売上', kv('per'), vsAll('per') || '合計売上 ÷ 営業員 ' + nf(staffOf(sc.offices)) + ' 人')}</div><div class="co-kemph">${kcard('1人あたり利益額（販売）', kv('perP'), ti('perP') == null ? (cum ? '利益は10月分だけなので全期間はデータ待ち' : '利益は10月分だけ') : vsAll('perP') || '販売の利益額 ÷ 営業員数')}</div>${kcard('合計売上', kv('tot'), '予算達成率 ' + kv('totR') + momL('tot'))}${kcard('レンタル売上', kv('rent'), '予算達成率 ' + kv('rentR') + momL('rent'))}${kcard('販売売上', kv('hb'), '予算達成率 ' + kv('hbR') + momL('hb'))}${kcard('販売の利益額', kv('hP'), ti('hPr') == null ? '' : '利益率 ' + kv('hPr'))}</div>
+    <div class="kpis kfit" style="margin:8px 0"><div class="co-kemph">${kcard('1人あたり売上', kv('per'), vsAll('per') || '合計売上 ÷ 営業員 ' + nf(staffOf(sc.offices)) + ' 人')}</div><div class="co-kemph">${kcard('1人あたり利益額（販売）', kv('perP'), ti('perP') == null ? (cum ? `利益は${OCTL}分だけなので全期間はデータ待ち` : `利益は${OCTL}分だけ`) : vsAll('perP') || '販売の利益額 ÷ 営業員数')}</div>${kcard('合計売上', kv('tot'), '予算達成率 ' + kv('totR') + momL('tot'))}${kcard('レンタル売上', kv('rent'), '予算達成率 ' + kv('rentR') + momL('rent'))}${kcard('販売売上', kv('hb'), '予算達成率 ' + kv('hbR') + momL('hb'))}${kcard('販売の利益額', kv('hP'), ti('hPr') == null ? '' : '利益率 ' + kv('hPr'))}</div>
     <div class="repfull"><table class="list rt2 co-ind"${LVI ? ` data-note="期間：${esc(LIVE_LAB())}　データ：${esc(LV().ref.replace(/-/g, '/'))} 時点（営業所担当別売上実績）"` : ''}><thead>${head}</thead><tbody>${rows.map(tr).join('')}${allTr}${totTr}</tbody></table></div>
-    <div class="note">「見る指標」で選んだ列（色の付いた列）で並べ替え、棒を付けます。見出しを押しても並べ替えます。行を押すと、その営業所の詳細を下に開きます。利益額・特価ベッド・新規納品・純増は10月の資料（個人報告書）だけなので、ほかの月と全期間はデータ待ち。${LVI ? `${esc(LIVE_LAB())}は営業所担当別売上実績（11/30時点）の途中の数字（予算・実績）。営業員数は10月の資料の人数。` : ''}レンタルの利益（粗利）もデータ待ち。前年同月比はデータ待ち（前年度の月別の資料が届けば出ます）。</div></div>
+    <div class="note">「見る指標」で選んだ列（色の付いた列）で並べ替え、棒を付けます。見出しを押しても並べ替えます。行を押すと、その営業所の詳細を下に開きます。利益額・特価ベッド・新規納品・純増は${OCTL}の資料（個人報告書）だけなので、ほかの月と全期間はデータ待ち。${LVI ? `${esc(LIVE_LAB())}は営業所担当別売上実績（11/30時点）の途中の数字（予算・実績）。営業員数は${OCTL}の資料の人数。` : ''}レンタルの利益（粗利）もデータ待ち。前年同月比はデータ待ち（前年度の月別の資料が届けば出ます）。</div></div>
     <div class="co-det">${selO ? officeDetail(selO) : ''}</div></div>`;
   const w = el.querySelector('.co-w'), re = () => { save(); APP.coIndicators(el, opt); }; coAcc(w, el._rkAcc = el._rkAcc || {}, 'table.co-ind', true);   /* 依頼者 2026-11-24：開いたときは全営業所（たたむ状態は保存しない。並べ替えなどの描き直しの間だけ覚える） */
   w.querySelector('[data-coindm]').onchange = e => { st.indM = +e.target.value; re(); };
@@ -9382,8 +9383,8 @@ function officeDetail(o) {
     <div class="kpis kfit" style="margin:8px 0">${kcard('レンタル売上（' + MJ(MS[LAST]) + '）', yen(x.a.r[LAST]), '予算 ' + yen(x.b.r[LAST]) + '・' + pct(x.a.r[LAST], x.b.r[LAST]))}${kcard('販売売上（' + MJ(MS[LAST]) + '）', yen(x.a.j[LAST] + x.a.s[LAST]), '住宅改修 ' + yen(x.a.j[LAST]) + '／商品販売 ' + yen(x.a.s[LAST]))}${kcard('販売の利益額（10月）', yen(x.oct.hP), '利益率 ' + pct(x.oct.hP, x.oct.hS) + '・1人あたり ' + yen(x.oct.hP / (x.staffN || 1)))}${kcard('新規納品（10月）', yen(x.oct.nohin[1]), nf(x.oct.nohin[0]) + '件・純増 ' + yen(x.oct.jun[1]))}</div>
     <div class="repfull"><table class="list rt2"><thead><tr><th>区分</th><th>前年度3月</th>${MS.map(m => `<th>${MJ(m)}</th>`).join('')}${hasLive() ? `<th>${MJ(LIVE_YM)}<br><small>（途中・${LIVE_AT()}）</small></th>` : ''}</tr></thead><tbody>${mrow('r', 'レンタル売上')}${mrow('j', '住宅改修')}${mrow('s', '商品販売')}${mrow('t', '合計')}</tbody></table></div>
     <h3 class="h3" style="margin-top:12px">担当別（${MJ(MS[LAST])}・全期間）</h3>
-    <div class="repfull"><table class="list rt2"><thead><tr><th>担当</th><th>レンタル売上</th><th>販売売上</th><th>月の予算達成率</th><th>全期間（${MJ(MS[0])}〜${MJ(MS[LAST])}）の売上</th><th>累計の達成率</th><th>販売の利益額（10月）</th><th>特価ベッド（10月）</th><th>新規納品（10月）</th></tr></thead><tbody>${ppl.map(pr).join('')}</tbody></table></div>
-    <div class="note">担当別の数字は ${esc(CO.src.ppl)}。10月の利益・特価ベッド・新規納品は ${esc(CO.src.oct)}。</div></div>`;
+    <div class="repfull"><table class="list rt2"><thead><tr><th>担当</th><th>レンタル売上</th><th>販売売上</th><th>月の予算達成率</th><th>全期間（${MJ(MS[0])}〜${MJ(MS[LAST])}）の売上</th><th>累計の達成率</th><th>販売の利益額（${OCTL}）</th><th>特価ベッド（${OCTL}）</th><th>新規納品（${OCTL}）</th></tr></thead><tbody>${ppl.map(pr).join('')}</tbody></table></div>
+    <div class="note">担当別の数字は ${esc(CO.src.ppl)}。${OCTL}の利益・特価ベッド・新規納品は ${esc(CO.src.oct)}。</div></div>`;
 }
 
 /* ==================== 3) ランキング ==================== */
@@ -9407,7 +9408,7 @@ const DEPTS = {
     {k: 'toku', no: '⑦', h: '介護保険　特定福祉用具', cnt: '人数', prize: 1, src: 'meisai'},
     {k: 'sh', no: '', h: '商品販売（物販）の売上', src: 'kakutei'},
     {k: 'hbt', no: '', h: '販売の売上（住宅改修＋商品販売）', src: 'kakutei'},
-    {k: 'hP', no: '', h: '販売の利益額（粗利）', src: 'oct', note: '個人報告書の「販売売上利益額」（10月だけ）'},
+    {k: 'hP', no: '', h: '販売の利益額（粗利）', src: 'oct', note: `個人報告書の「販売売上利益額」（${OCTL}だけ）`},
     {k: 'sho', no: '', h: '消耗品の売上', src: 'meisai', hb: 'sho', note: '販売明細の商品分類が「消耗品」（紙おむつ・特定福祉用具を除く）。利益（粗利）も出す'},
     {k: 'omu', no: '', h: '紙おむつの売上', src: 'meisai', hb: 'omu', note: '販売明細の商品分類が「紙おむつ」。利益（粗利）も出す'},
     {k: 'shUp', no: '', h: '商品販売の増減額', src: 'kakutei', up: 's', note: '単月＝前月比（増減額）、全期間＝4月比（増減額・単月どうし）。前年とはくらべていません。担当替えは差し引いていません（全社は担当替えの資料がないため。行橋は下の表で差し引いた額を出す）'},
@@ -9419,7 +9420,7 @@ function pv(p, d, ym, item) {
   if (d.src === 'kakutei') { if (!p.a || i < 0) return null;
     if (d.k === 'rent') return [0, p.a.r[i]]; if (d.k === 'jk') return [0, p.a.j[i]]; if (d.k === 'sh') return [0, p.a.s[i]]; if (d.k === 'hbt') return [0, p.a.j[i] + p.a.s[i]];
     if (d.up) return i > 0 ? [0, p.a[d.up][i] - p.a[d.up][i - 1]] : null; return null; }
-  if (d.src === 'oct') return ym === '2026-10' && p.oct ? [0, p.oct.hP, p.oct.hP] : (ym === '2026-10' ? [0, 0, 0] : null);
+  if (d.src === 'oct') return ym === MS[OCTI] && p.oct ? [0, p.oct.hP, p.oct.hP] : (ym === MS[OCTI] ? [0, 0, 0] : null);
   if (!R) return null;   /* 明細はこの月にない */
   if (d.hb) { const h = (R.hb[code] || {})[d.hb]; return h ? [0, h[0], h[1]] : [0, 0, 0]; }
   const v = (R.v[code] || {})[d.k];
@@ -9958,7 +9959,7 @@ APP.coOverview = function (el, opt) {
   const pvS = CUM ? prevCum(offs, k, SI) : prevV(offs, k, SI), yoyS = isP(k) ? '' : '<br>' + yoyLine(CUM ? '前年同期' : '前年同月', CUM ? A[SI] : AM[SI], pvS), yoyC = '<br>' + yoyLine('前年同期', cum[1], prevCum(offs, k, LAST));
   let boxes = box(CUM ? `${kS}（4月〜${msX[li]}の累計）` : `${kS}（${msX[li]}）`, unitV(A[li]), (mom == null ? (isP(k) ? PNOTE() : '') : (CUM ? `うち${msX[li]} ` : LIVEP ? `前月比（${ms[LAST]}・確定と） ` : '前月比 ') + udTxt(mom, v => F(v) + (k === 'pr' ? 'pt' : '千円'))) + yoyS, 'tbl');
   if (!isP(k)) boxes += box(CUM ? `予算達成率（${ms[0]}〜${ms[LAST]}）` : `予算達成率（${msX[SI]}）`, pct(A[SI], Bd[SI]), '予算 ' + F(Bd[SI]) + ' 千円' + yoyS, 'tbl') + box(`全期間（${ms[0]}〜${ms[LAST]}）`, F(cum[1]) + ' 千円', '達成率 ' + pct(cum[1], cum[0]) + '・予算差 ' + udTxt(cum[1] - cum[0], v => kTx(v) + '千円') + yoyC, 'tbl');
-  else boxes += box(`全期間（${ms[0]}〜${ms[LAST]}）`, 'データ待ち', '利益は10月分だけ', 'tbl');
+  else boxes += box(`全期間（${ms[0]}〜${ms[LAST]}）`, 'データ待ち', `利益は${OCTL}分だけ`, 'tbl');
   /* 販売：前は「前年同月比（データ待ち）」の箱 → 上の3つの箱に入れたので、「前月比の大きい営業所」に替えた（見ている月の前月からの増減額の1位） */
   const momTop = () => { if (SI < 1 || isP(k)) return null; const L = offs.map(o => { const a = mv([o], k, SI)[1], b = mv([o], k, SI - 1)[1]; return a == null || b == null ? null : {o, d: a - b}; }).filter(Boolean).sort((x, y) => y.d - x.d); return L.length ? L : null; };
   boxes += kind === 'rental' ? ''   /* 総点検：前年度3月比の箱はやめた（前年同月はデータ待ち。上の箱に1行） */
@@ -9988,7 +9989,7 @@ APP.coOverview = function (el, opt) {
   const chartBar = buList.length > 1 ? `<div class="seg co-noprint"><button data-ovline="total" class="${byBu ? '' : 'on'}">${esc(label)}合計</button><button data-ovline="bu" class="${byBu ? 'on' : ''}">営業部ごと</button></div>` : '';
   /* グラフの右：販売＝全体の推移（合計／営業部ごと）、レンタル＝特価ベッド進捗 */
   let side = '';
-  if (HB) side = `<div class="co-side"><div class="co-ch"><h4 style="margin:0">${esc(label)}全体の推移（${esc(labR)}${CUM ? '・累計' : ''}）</h4>${chartBar}</div>${lineChart}${isP(k) ? `<div class="note">利益額・利益率は10月の資料だけなので、ここは販売計の推移を出しています。</div>` : ''}</div>`;
+  if (HB) side = `<div class="co-side"><div class="co-ch"><h4 style="margin:0">${esc(label)}全体の推移（${esc(labR)}${CUM ? '・累計' : ''}）</h4>${chartBar}</div>${lineChart}${isP(k) ? `<div class="note">利益額・利益率は${OCTL}の資料だけなので、ここは販売計の推移を出しています。</div>` : ''}</div>`;
   else if (BD()) { const c = bCnt(offs);
     side = `<div class="co-side"><div class="co-ch"><h4>特価ベッド進捗（契約台数）</h4></div>${ovChart(Object.assign({labels: msX, bars: LIVEP ? c.concat([bLive(offs)]) : c, part: LIVEP ? LIX : null, m3: bM3(offs), band: LAST, title: '特価ベッド契約台数', small: 1, fmt: v => nfT(v), tip: v => nfT(v) + '台', unit: '台', kind: 'rental'}, GS))}${inTop ? '' : `<div class="kpis" style="grid-template-columns:1fr;margin-top:6px">${bedBox(offs)}</div>`}</div>`; }
   const leftHead = `<div class="co-ch"><h4 class="co-lh">${esc(kLab)}（${CUM ? '4月から各月までの累計' : ms[0] + '〜' + ms[LAST]}・${U}）</h4></div>`, leftFoot = HB && isP(k) ? `<div class="note">${PNOTE()}。前年度はデータ待ち。</div>` : '';
@@ -10014,7 +10015,7 @@ APP.coOverview = function (el, opt) {
     const mi = mx == null ? -1 : r.a.lastIndexOf(mx), cl = (v, i) => r.t !== 'avg' && v != null && i === mi ? ' mx' : r.t !== 'avg' && v != null && r.b[i] && v >= r.b[i] ? ' ok' : '';
     return `<tr class="${cls}"${r.t === 'of' ? ` data-ovof="${esc(r.o)}"` : r.t === 'bu' ? ` data-ovbu="${esc(r.bu)}" title="${esc(r.bu)}だけの一覧へ"` : ''}><td class="l"${dvS(r.o)}>${r.t === 'of' ? `<a class="co-olink" href="#" role="button" onclick="return false">${esc(r.o)} ›</a>` : r.t === 'bu' ? `<span class="co-blink">${esc(r.o)} ›</span>` : esc(r.o)}</td><td class="hbc spk">${spark(vs)}</td>${r.a.map((v, i) => `<td class="r${cl(v, i)}${SEL && i === SI ? ' co-selc' : ''}"${v == null || k === 'pr' ? '' : dvK(v)}>${v == null ? '<small>データ待ち</small>' : F(v)}</td>`).join('')}<td class="r">${isP(k) ? '<small>データ待ち</small>' : F(r.cu[1])}</td>${SH ? `<td class="r">${r.sh == null ? '—' : pTx(r.sh)}</td>` : ''}<td class="r">${r.rate == null ? '—' : pTx(r.rate)}</td>${YP ? (r.pg ? `<td class="r" style="min-width:92px"${dvP(r.pg.rate)}>${r.pg.rate.toFixed(1)}%　${pgWord(r.pg)}${pgBar(r.pg, 1)}</td>` : `<td class="r"><small>${r.t === 'avg' ? '—' : 'データ待ち'}</small></td>`) : ''}${isR ? `<td class="r"${dvP(r.r3)}>${r.r3 == null ? 'データ待ち' : udTxt(r.r3, pTx)}</td><td class="r"${dvK(r.mom)}>${udTxt(r.mom, kTx)}${r.momP == null ? '' : `<br><small>${(r.momP >= 0 ? '+' : '−') + Math.abs(r.momP).toFixed(1)}%</small>`}</td>` : `<td class="r">${ytdCell(r.t === 'avg' ? null : ytdYoy(r.os, k, LAST), r.t === 'avg')}</td>` + (v => v == null ? '<td class="r"><small>データ待ち</small></td>' : `<td class="r">${F(r.t === 'avg' && k !== 'pr' && !isPer(k) ? v / r.os.length : v)}</td>`)(prevAvg(r.os, k))}</tr>`; };
   const sortSel = `<label class="co-noprint">並べ替え <select data-ovsort><option value="">初めの並び（営業部ごと）</option>${SEL ? `<option value="m${SI}"${sk === 'm' + SI ? ' selected' : ''}>${msX[SI]}の実績</option>` : ''}<option value="rate"${sk === 'rate' ? ' selected' : ''}>予算達成率</option><option value="jun"${sk === 'jun' ? ' selected' : ''}>${isR ? '純増額' : '前月比（増減額）'}</option><option value="yoy"${s.yoy ? ' selected' : ''}>前年同月比</option></select></label>`;
-  const junNote = isR ? '純増額＝個人報告書の「10月度純増」の値。' : '前月比（増減額）＝前月からの増減。';
+  const junNote = isR ? `純増額＝個人報告書の「${OCTL}度純増」の値。` : '前月比（増減額）＝前月からの増減。';
   el.innerHTML = `<div class="co-w"><div class="card">${head0(`${esc(label)}の推移 — ${esc(kLab)}`)}
     ${inTop ? '' : `<div class="kpis kfit co-ovk" style="margin:8px 0">${boxes}</div>`}${HB && APP.bigSaleEvs ? (t => t ? `<div class="note co-bignote">${esc(t)}</div>` : '')(APP.bigSaleTx(APP.bigSaleEvs(offs, MS[0], MS[Math.min(SI, LAST)]))) : ''}${bigL.length ? `<div class="note co-bignote">${esc(LIVE_LAB())}の「前月比（${ms[LAST]}・確定と）」は、途中の11月と、大口（${bigL.map(e => `${esc(e.office)} 約${Number(e.fee).toLocaleString('ja-JP')}千円`).join('・')}）を含む${ms[LAST]}（確定）とのくらべです。</div>` : ''}
     ${HB ? '' : `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><h3 class="h3 co-bigh" style="margin:0">${esc(label)}全体の推移（${ms[0]}〜${ms[LAST]}・${U}）</h3>${chartBar}</div>`}
@@ -10168,7 +10169,7 @@ function ovMonth(o, i, kind) {
     + kcard(pvLab + '比', pvv == null ? 'データ待ち' : udTxt(v[1] - pvv, z => kTx(z) + '千円'), pvv ? pvLab + ' ' + kTx(pvv) + ' 千円（' + (v[1] / pvv - 1 >= 0 ? '+' : '−') + Math.abs((v[1] / pvv - 1) * 100).toFixed(1) + '%）' : '')
     + kcard(`全期間（${ms[0]}〜${mN}）`, kTx(cu[1]) + ' 千円', '達成率 ' + pct(cu[1], cu[0]) + '・予算差 ' + udTxt(cu[1] - cu[0], z => kTx(z) + '千円'))
     + kcard('全営業所の中の順位', rA.r ? `${rA.r}位<small> ／${rA.n}営業所</small>` : '—', '実績の順位。予算達成率は ' + (rR.r ? rR.r + '位' : '—'));
-  if (!isR) boxes += kcard('販売の利益額', i === OCTI ? kTx(x.oct.hP) + ' 千円' : 'データ待ち', i === OCTI ? '利益率 ' + pct(x.oct.hP, x.oct.hS) : '利益は10月の資料だけ');
+  if (!isR) boxes += kcard('販売の利益額', i === OCTI ? kTx(x.oct.hP) + ' 千円' : 'データ待ち', i === OCTI ? '利益率 ' + pct(x.oct.hP, x.oct.hS) : `利益は${OCTL}の資料だけ`);
   else { const bc = BD() ? bCnt([o]) : null; boxes += kcard('特価ベッド契約台数', bc && bc[i] != null ? nfT(bc[i]) + ' 台' : 'データ待ち', bc && bc[i] != null && i && bc[i - 1] != null ? '前月比 ' + udTxt(bc[i] - bc[i - 1], z => nfT(z) + '台') : ''); }
   /* 区分別 */
   const ks = isR ? ['r', 'h', 't'] : ['j', 's', 'h'];
@@ -10176,8 +10177,8 @@ function ovMonth(o, i, kind) {
   const kTbl = `<h3 class="h3" style="margin-top:12px">区分別（${mN}・千円）</h3><div class="repfull"><table class="list rt2"><thead><tr><th>区分</th><th>予算</th><th>実績</th><th>予算差</th><th>達成率</th><th>${pvLab}</th><th>${pvLab}比</th><th>全期間<br><small>${ms[0]}〜${mN}</small></th><th>累計の達成率</th></tr></thead><tbody>${ks.map(kRow).join('')}</tbody></table></div>`;
   /* 10月の資料だけの数字 */
   const oc = x.oct; let octTbl;
-  if (i !== OCTI) octTbl = `<h3 class="h3" style="margin-top:12px">${isR ? '新規納品・回収・純増・特価ベッド' : '利益額・利益率'}（${mN}）</h3>${NA(`${mN}はデータ待ち（${isR ? '新規納品・回収・純増・特価ベッド' : '販売の利益額・利益率'}は10月の資料だけ）`)}`;
-  else if (isR) octTbl = `<h3 class="h3" style="margin-top:12px">新規納品・回収・純増・特価ベッド（${mN}）</h3><div class="repfull"><table class="list rt2"><thead><tr><th>項目</th><th>件数</th><th>金額（月額・円）</th></tr></thead><tbody>${[['nohin', '新規納品'], ['kai', '回収'], ['jun', '純増（個人報告書の「10月度純増」）'], ['bed', '特価ベッド（新規・台）']].map(([kk, l]) => oc[kk] ? `<tr><td class="l">${l}</td><td class="r">${oc[kk][0] < 0 ? `<span class="dn">▼ −${nf(-oc[kk][0])}</span>` : kk === 'jun' && oc[kk][0] > 0 ? `<span class="up">▲ +${nf(oc[kk][0])}</span>` : nf(oc[kk][0])}</td><td class="r">${oc[kk][1] < 0 ? `<span class="dn">▼ −${yen(-oc[kk][1])}</span>` : kk === 'jun' && oc[kk][1] > 0 ? `<span class="up">▲ +${yen(oc[kk][1])}</span>` : yen(oc[kk][1])}</td></tr>` : '').join('')}</tbody></table></div>`;
+  if (i !== OCTI) octTbl = `<h3 class="h3" style="margin-top:12px">${isR ? '新規納品・回収・純増・特価ベッド' : '利益額・利益率'}（${mN}）</h3>${NA(`${mN}はデータ待ち（${isR ? '新規納品・回収・純増・特価ベッド' : '販売の利益額・利益率'}は${OCTL}の資料だけ）`)}`;
+  else if (isR) octTbl = `<h3 class="h3" style="margin-top:12px">新規納品・回収・純増・特価ベッド（${mN}）</h3><div class="repfull"><table class="list rt2"><thead><tr><th>項目</th><th>件数</th><th>金額（月額・円）</th></tr></thead><tbody>${[['nohin', '新規納品'], ['kai', '回収'], ['jun', `純増（個人報告書の「${OCTL}度純増」）`], ['bed', '特価ベッド（新規・台）']].map(([kk, l]) => oc[kk] ? `<tr><td class="l">${l}</td><td class="r">${oc[kk][0] < 0 ? `<span class="dn">▼ −${nf(-oc[kk][0])}</span>` : kk === 'jun' && oc[kk][0] > 0 ? `<span class="up">▲ +${nf(oc[kk][0])}</span>` : nf(oc[kk][0])}</td><td class="r">${oc[kk][1] < 0 ? `<span class="dn">▼ −${yen(-oc[kk][1])}</span>` : kk === 'jun' && oc[kk][1] > 0 ? `<span class="up">▲ +${yen(oc[kk][1])}</span>` : yen(oc[kk][1])}</td></tr>` : '').join('')}</tbody></table></div>`;
   else octTbl = `<h3 class="h3" style="margin-top:12px">利益額・利益率（${mN}・千円）</h3><div class="repfull"><table class="list rt2"><thead><tr><th>区分</th><th>売上</th><th>利益額</th><th>利益率</th></tr></thead><tbody>${[['j', '住宅改修'], ['s', '商品販売'], ['h', '販売計']].map(([kk, l]) => `<tr${kk === 'h' ? ' class="tot"' : ''}><td class="l">${l}</td><td class="r">${kTx(oc[kk + 'S'])}</td><td class="r">${kTx(oc[kk + 'P'])}</td><td class="r">${pct(oc[kk + 'P'], oc[kk + 'S'])}</td></tr>`).join('')}</tbody></table></div>`;
   /* 担当別（その月） */
   const ppl = CO.ppl.filter(p => p.o === o && p.a && (ppV(p, k, i)[0] || ppV(p, k, i)[1] || (i && ppV(p, k, i - 1)[1]))).sort((a, b) => ppV(b, k, i)[1] - ppV(a, k, i)[1]);
@@ -10191,7 +10192,7 @@ function ovMonth(o, i, kind) {
   const bigE = !isR && APP.bigSaleEvs ? APP.bigSaleEvs([o], MS[0], MS[i]) : [];   /* 11/24 S3 */
   return `<div class="card" data-ctx="${esc(o)}営業所　${mN}の詳細" data-per="期間：${+MS[i].slice(0, 4)}年${mN}${i ? `（全期間は ${CO.fy}年度 ${ms[0]}〜${mN}）` : ''}${bigE.length ? '　' + esc(APP.bigSaleTx(bigE, true)) : ''}">${subHead(`${esc(o)}営業所　${CO.fy + (+MS[i].slice(0, 4) - CO.fy)}年${mN}の詳細（${isR ? 'レンタル売上' : '販売'}）`, nav)}${bigE.length ? `<div class="note co-bignote">${esc(APP.bigSaleTx(bigE))}</div>` : ''}
     <div class="kpis kfit co-ovk" style="margin:8px 0">${boxes}</div>${pgBlock([o], k, i, ms[0] + '〜' + mN)}${kTbl}${octTbl}${pTbl}${oTbl}
-    <div class="note">色の付いた行＝${esc(o)}営業所。${i ? '' : '4月の「前月」は前年度3月の数字です。'}担当の名前を押すとその人のデータへ。前年同月の数字はデータ待ち。資料：${esc(CO.src.table)}／担当別は ${esc(CO.src.ppl)}${i === OCTI ? '／10月の内訳は ' + esc(CO.src.oct) : ''}</div></div>`;
+    <div class="note">色の付いた行＝${esc(o)}営業所。${i ? '' : '4月の「前月」は前年度3月の数字です。'}担当の名前を押すとその人のデータへ。前年同月の数字はデータ待ち。資料：${esc(CO.src.table)}／担当別は ${esc(CO.src.ppl)}${i === OCTI ? `／${OCTL}の内訳は ` + esc(CO.src.oct) : ''}</div></div>`;
 }
 function ovPerson(c, kind) {
   OV_KIND = kind === 'hanbai' ? 'hanbai' : 'rental';   /* V40 K4：棒の色を業務の色に */
@@ -10229,14 +10230,14 @@ function ovPerson(c, kind) {
   const kRow = kk => { const z = MS.map((m, i) => ppV(p, kk, i)), c2 = [sum(z.map(q => q[0])), sum(z.map(q => q[1]))]; return `<tr${kk === 't' ? ' class="tot"' : ''}><td class="l">${K4[kk]}</td>${z.map(q => `<td class="r${q[0] && q[1] >= q[0] ? ' ok' : ''}" ${dvK(q[1])}>${kTx(q[1])}<br><small>予算 ${kTx(q[0])}</small></td>`).join('')}<td class="r">${kTx(c2[1])}</td><td class="r">${pct(c2[1], c2[0])}</td></tr>`; };
   const kTbl = `<h3 class="h3" style="margin-top:12px">区分別（月ごと・千円）</h3><div class="repfull"><table class="list rt2"><thead><tr><th>区分</th>${ms.map(m => `<th>${m}</th>`).join('')}<th>全期間</th><th>累計の達成率</th></tr></thead><tbody>${['r', 'j', 's', 't'].map(kRow).join('')}</tbody></table></div><div class="co-lgd"><span class="co-ck ok"></span>薄い水色＝予算を上回った月</div>`;
   const oc = p.oct, sg = (z, f, inc) => z < 0 ? `<span class="dn">▼ −${f(-z)}</span>` : inc && z > 0 ? `<span class="up">▲ +${f(z)}</span>` : f(z);
-  const octTbl = `<h3 class="h3" style="margin-top:12px">10月の内訳（個人報告書）</h3>${oc ? `<div class="repfull"><table class="list rt2" data-per="期間：${CO.fy}年10月（個人報告書）"><thead><tr><th>項目</th><th>件数</th><th>金額（円）</th><th>利益額（円）</th><th>利益率</th></tr></thead><tbody>${[['nohin', '新規納品（レンタル・月額）'], ['kai', '回収（レンタル・月額）'], ['jun', '純増（個人報告書の「10月度純増」）'], ['bed', '特価ベッド（新規・台）']].map(([kk, l]) => oc[kk] ? `<tr><td class="l">${l}</td><td class="r">${sg(oc[kk][0], nf, kk === 'jun')}</td><td class="r"${dvY(oc[kk][1])}>${sg(oc[kk][1], yen, kk === 'jun')}</td><td class="r">—</td><td class="r">—</td></tr>` : '').join('')}${[['j', '住宅改修'], ['s', '商品販売'], ['h', '販売計']].map(([kk, l]) => `<tr${kk === 'h' ? ' class="tot"' : ''}><td class="l">${l}</td><td class="r">—</td><td class="r"${dvY(oc[kk + 'S'])}>${yen(oc[kk + 'S'])}</td><td class="r"${dvY(oc[kk + 'P'])}>${yen(oc[kk + 'P'])}</td><td class="r">${pct(oc[kk + 'P'], oc[kk + 'S'])}</td></tr>`).join('')}</tbody></table></div>` : NA('10月の個人報告書の数字はデータ待ち')}<div class="note">新規納品・回収・純増・特価ベッド・利益額は10月の資料だけ（ほかの月はデータ待ち）。</div>`;
+  const octTbl = `<h3 class="h3" style="margin-top:12px">${OCTL}の内訳（個人報告書）</h3>${oc ? `<div class="repfull"><table class="list rt2" data-per="期間：${OCTI >= 0 ? MS[OCTI].slice(0, 4) : CO.fy}年${OCTL}（個人報告書）"><thead><tr><th>項目</th><th>件数</th><th>金額（円）</th><th>利益額（円）</th><th>利益率</th></tr></thead><tbody>${[['nohin', '新規納品（レンタル・月額）'], ['kai', '回収（レンタル・月額）'], ['jun', `純増（個人報告書の「${OCTL}度純増」）`], ['bed', '特価ベッド（新規・台）']].map(([kk, l]) => oc[kk] ? `<tr><td class="l">${l}</td><td class="r">${sg(oc[kk][0], nf, kk === 'jun')}</td><td class="r"${dvY(oc[kk][1])}>${sg(oc[kk][1], yen, kk === 'jun')}</td><td class="r">—</td><td class="r">—</td></tr>` : '').join('')}${[['j', '住宅改修'], ['s', '商品販売'], ['h', '販売計']].map(([kk, l]) => `<tr${kk === 'h' ? ' class="tot"' : ''}><td class="l">${l}</td><td class="r">—</td><td class="r"${dvY(oc[kk + 'S'])}>${yen(oc[kk + 'S'])}</td><td class="r"${dvY(oc[kk + 'P'])}>${yen(oc[kk + 'P'])}</td><td class="r">${pct(oc[kk + 'P'], oc[kk + 'S'])}</td></tr>`).join('')}</tbody></table></div>` : NA(`${OCTL}の個人報告書の数字はデータ待ち`)}<div class="note">新規納品・回収・純増・特価ベッド・利益額は${OCTL}の資料だけ（ほかの月はデータ待ち）。</div>`;
   /* 奨励金の6項目の順位（明細のある月だけ） */
   let rkTbl = ''; try { const ym = Object.keys(RKM).sort().pop(); if (ym) { const rows = SIX.map(d => { const L = rankList(d, ym, false, null, OFFS, true).L, me = L.find(z => z.code === c); return `<tr><td class="l">${esc(d.no)} ${esc(SIXH[d.k])}</td><td class="r">${me ? me.rank + '位' : '—'}</td><td class="r">${L.length}人</td><td class="r">${me && d.cnt ? nf(me.v[0]) : '—'}</td><td class="r"${me ? dvY(me.v[1]) : ''}>${me ? yen(me.v[1]) : '—'}</td></tr>`; }).join('');
     rkTbl = `<h3 class="h3" style="margin-top:12px">ランキングの順位（${MJ(ym)}・全社）</h3><div class="repfull"><table class="list rt2" data-per="期間：${+ym.slice(0, 4)}年${MJ(ym)}（全社）"><thead><tr><th>項目</th><th>順位</th><th>実績のある人数</th><th>件数</th><th>金額（円）</th></tr></thead><tbody>${rows}</tbody></table></div><div class="note">奨励金獲得者ランキングの6項目と同じ数え方（全員を並べた順位）。「—」はその項目の実績なし。</div>`; } } catch (e) { rkTbl = ''; }
   return `<div class="card" data-ctx="${esc(p.o)}営業所　${esc(p.n)}" data-per="${perFY()}">${subHead(`${esc(p.n)}${p.t ? `<span class="co-pr${p.t === '所長' ? '' : ' g'}">${p.t}</span>` : ''}　<small class="note">${esc(p.o)}営業所${p.x ? '（異動・退職）' : ''}</small>　個人のデータ（${isR ? 'レンタル売上' : '販売'}）`)}
     <div class="kpis kfit co-ovk" style="margin:8px 0">${boxes}</div>
     <div class="co-ch"><h4 class="co-lh">${K4[k]}（${ms[0]}〜${ms[LAST]}・千円）</h4></div>${chart}${mTbl}${shoSec}${kTbl}${octTbl}${rkTbl}
-    <div class="note">社員（担当）ごとの売上の数字です（お客様の情報は入っていません）。前年同月・前年度の数字はデータ待ち。資料：${esc(CO.src.ppl)}／10月の内訳は ${esc(CO.src.oct)}</div></div>`;
+    <div class="note">社員（担当）ごとの売上の数字です（お客様の情報は入っていません）。前年同月・前年度の数字はデータ待ち。資料：${esc(CO.src.ppl)}／${OCTL}の内訳は ${esc(CO.src.oct)}</div></div>`;
 }
 function ovSubWire(el, s, re) {
   const w = el.querySelector('.co-w'); if (!w) return; coStamp(w);
