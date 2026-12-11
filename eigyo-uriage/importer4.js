@@ -54,6 +54,9 @@
     const home = opt.office && B.offs[opt.office] ? opt.office : (B.offs['行橋'] ? '行橋' : Object.keys(B.offs)[0]), x = B.offs[home];
     D.rep = D.rep || {office: home + '営業所', hanbai: null, monthly: null};
     D.rep.office = home + '営業所';
-    D.rep.hanbai = {rank: x.rank, title: `${B.fy}年度 ${B.month}月　販売区分・商品分類別 販売売上`, ym: `${B.fy}年度 ${B.month}月`, upd: B.upd, names: x.names, note: '件数：住宅改修＝売上伝票数、特定福祉用具販売（介護保険）＝顧客名数、紙おむつと消耗品＝顧客コード数、左記以外の販売＝売上伝票内の商品明細数。売上額・利益額は千円。', rows: x.rows, part: B.part, src: B.file};
+    const mk = (b, y) => ({rank: y.rank, title: `${b.fy}年度 ${b.month}月　販売区分・商品分類別 販売売上`, ym: `${b.fy}年度 ${b.month}月`, key: b.ym, upd: b.upd, names: y.names, note: '件数：住宅改修＝売上伝票数、特定福祉用具販売（介護保険）＝顧客名数、紙おむつと消耗品＝顧客コード数、左記以外の販売＝売上伝票内の商品明細数。売上額・利益額は千円。', rows: y.rows, part: b.part, src: b.file});
+    D.rep.hanbai = mk(B, x);
+    // 月ごとの表（確定の月と途中の月）。画面は見ている月に合う表を使う
+    D.rep.hanbaiAll = L.filter(b => b.offs[home]).map(b => mk(b, b.offs[home]));
   });
 })(typeof window !== 'undefined' ? window : globalThis);

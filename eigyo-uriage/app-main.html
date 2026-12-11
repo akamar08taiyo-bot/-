@@ -1535,6 +1535,9 @@ APP.topBlocks.tset = {title: '設定（営業所）', noFilter: true,
   }};
 /* 会社の集計表（DATA.rep：行橋営業所のみ。reports.py で作る） */
 const REP = DATA.rep || null;
+if (REP && Array.isArray(REP.hanbaiAll) && REP.hanbaiAll.length > 1) { const HL = REP.hanbaiAll; Object.defineProperty(REP, 'hanbai', {configurable: true, enumerable: true, get: () => HL.find(h => h.key === hbLast().replace('/', '-')) || HL[HL.length - 1]}); }
+const hbHOk = H => !!H && (H.key ? H.key === hbLast().replace('/', '-') : (hbLive() || !/11月/.test(H.ym)));
+const hbWant = () => hbLive() ? hbLiveLabel() : `${+HB.conf.slice(5)}月（確定）`;
 const kY = v => v == null ? '' : Math.round(v).toLocaleString('ja-JP');   // 円
 const kS = v => v == null ? '' : (v / 1000).toLocaleString('ja-JP', {maximumFractionDigits: 0});   // 千円
 const pS = v => v == null ? '-' : v.toFixed(1) + '%';
@@ -1601,7 +1604,8 @@ function repSummaryHtml() {
     <table class="rt" data-title="販売区分別 販売売上（${esc(REP.office)}・${esc(H.ym)}${H.part ? '・' + esc(H.part) : ''}）" data-note="データ：${esc(H.upd)} 更新　売上額・利益額は千円"><thead><tr><th>販売区分</th><th>件数</th><th>売上額</th><th>構成比</th><th>利益額</th><th>利益率</th></tr></thead><tbody>
     ${hRows.map(r => { const v = r.v[0]; return `<tr class="${r.l === '合計' ? 'tot' : 'rgo'}"${r.l === '合計' ? '' : ` data-repgo="kubun:${H.rows.indexOf(r)}" title="${esc(r.l)} の分析を開く"`}><td>${esc(r.l)}</td><td>${kY(v[0])}</td><td>${kY(v[1])}</td><td>${r.l === '合計' ? '' : pS(v[2])}</td><td>${kY(v[3])}</td><td>${pS(v[4])}</td></tr>`; }).join('')}</tbody></table>${open}</div>`;
   /* 11/24（依頼者の決定）：販売区分別の会社の集計表は 11月（途中）の分しかない → 初め（10月（確定））は出さず、［11月（途中）］のときだけ出す */
-  const a2 = hbLive() || !/11月/.test(H.ym) ? a : `<div class="repcard"><div class="rh">販売区分別 販売売上（${+HB.conf.slice(5)}月（確定））<span class="rs">千円</span></div><div class="empty" style="padding:14px 6px">データ待ち（必要なデータ：${+HB.conf.slice(5)}月（確定）の「販売区分・商品分類別 販売売上」の集計表）</div><div class="note">今あるのは ${esc(H.ym)}（${esc(H.part || '途中・更新日 ' + H.upd)}）の表だけです。期間の［${hbLiveLabel()}］で見られます。</div><div style="margin-top:6px"><button type="button" data-tpk="live">${hbLiveLabel()}の表を見る ›</button></div></div>`;
+  const hLiveOk = !hbLive() && HB.partial && H.key === HB.last.replace('/', '-');
+  const a2 = hbHOk(H) ? a : `<div class="repcard"><div class="rh">販売区分別 販売売上（${hbWant()}）<span class="rs">千円</span></div><div class="empty" style="padding:14px 6px">データ待ち（必要なデータ：${hbWant()}の「販売区分・商品分類別 販売売上」の集計表）</div><div class="note">今あるのは ${esc(H.ym)}（${esc(H.part || '更新日 ' + H.upd)}）の表だけです。${hLiveOk ? `期間の［${hbLiveLabel()}］で見られます。` : ''}</div>${hLiveOk ? `<div style="margin-top:6px"><button type="button" data-tpk="live">${hbLiveLabel()}の表を見る ›</button></div>` : ''}</div>`;
   /* 販売部長の申し送り（11/24・依頼者の指示3）：「累計」1列 → 上期累計（4〜9月）・下期累計（10月〜）・年度累計の3列。下期は月がそろうまで「10月まで」など */
   const h1 = ms.map((m, i) => i).filter(i => i < 6), h2 = ms.map((m, i) => i).filter(i => i >= 6), sm = (o, idx) => idx.reduce((t, i) => t + (o.m[i] || 0), 0), mjn = i => +ms[i].slice(5) + '月';
   const cl3 = [`上期累計<br><small>${mjn(0)}〜${mjn(h1[h1.length - 1])}</small>`, `下期累計<br><small>${h2.length ? (h2.length === 1 ? mjn(h2[0]) + 'まで' : mjn(h2[0]) + '〜' + mjn(h2[h2.length - 1])) : 'データ待ち'}</small>`, `全期間<br><small>${mjn(0)}〜${mjn(ms.length - 1)}</small>`];
@@ -1610,7 +1614,7 @@ function repSummaryHtml() {
     <table class="rt" data-title="施設別 月別売上（${esc(REP.office)}・${esc(M.fy)}）" data-note="データ：${esc(ms[ms.length - 1])} まで　金額は千円"><thead><tr><th>販売区分</th>${ms.map(m => `<th>${MJ(m)}</th>`).join('')}${cl3.map(x => `<th>${x}</th>`).join('')}<th>月平均</th><th>前年度<br>月平均</th></tr></thead><tbody>
     ${row('消耗品', T['消耗品'], '', 'mon:kind:消耗品')}${row('紙おむつ', T['紙おむつ'], '', 'mon:kind:紙おむつ')}
     ${Object.keys(M.sub).map(t => M.sub[t]['合計'] ? row('　' + esc(t), M.sub[t]['合計'], 'sub', 'mon:t2:' + t) : '').join('')}${row('合計', T['合計'], 'tot', 'mon:kind:合計')}</tbody></table><div class="note" style="margin-top:4px">薄い黄色＝その行の最高値（同じ値は直近の月）。合計＝消耗品＋紙おむつ（担当の行はその内訳）。</div>${open}</div>`;
-  const repWhen = `販売区分別＝${hbLive() || !/11月/.test(H.ym) ? `${esc(H.ym)}${H.part ? `（${esc(H.part)}）` : `（更新日 ${esc(H.upd)}）`}` : `${+HB.conf.slice(5)}月（確定）はデータ待ち`}　施設別 月別＝${+ms[ms.length - 1].slice(5)}月（確定）まで`;   /* V43 F1：このカードは表ごとに時点がちがうので、自動の「データ：…時点」は付けず、表ごとの時点を見出しに書く */
+  const repWhen = `販売区分別＝${hbHOk(H) ? `${esc(H.ym)}${H.part ? `（${esc(H.part)}）` : `（更新日 ${esc(H.upd)}）`}` : `${hbWant()}はデータ待ち`}　施設別 月別＝${+ms[ms.length - 1].slice(5)}月（確定）まで`;   /* V43 F1：このカードは表ごとに時点がちがうので、自動の「データ：…時点」は付けず、表ごとの時点を見出しに書く */
   return `<div class="card repwrap"><div class="trh"><h3>会社の集計表（${esc(REP.office)}）<span class="note hper">（${repWhen}）</span></h3><span class="note">表を押すと全体が開きます</span></div><div class="repgrid">${a2}${b}</div></div>`;
 }
 /* 表の全体：販売区分・商品分類別 販売売上 */
