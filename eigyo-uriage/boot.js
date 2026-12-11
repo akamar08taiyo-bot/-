@@ -81,6 +81,9 @@
 .timp .drop.on{background:#e8f0fb;border-color:#1f3864}
 .timp .drop .pick{background:#e3edf9;border-color:#b9cbe4;font-weight:700;padding:9px 22px;font-size:15px}
 .timp .drop .dt{color:#4b5563;font-size:13px}
+.timp .drop .pk{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.timp-back.drag .timp{outline:3px solid #1f3864;outline-offset:4px}
+.timp .msg .sk{color:#6b7280}
 .timp .msg{margin:12px 0 0;font-size:13.5px;line-height:1.6}.timp .msg:empty{display:none}
 .timp .msg .ok{color:#1f3864}.timp .msg .ng{color:#b42318;font-weight:700}
 .timp .kinds{margin-top:14px;border-top:1px solid #e5e7eb}
@@ -100,7 +103,7 @@ header.top button.hlink.himp .hil{margin-left:2px}
 @media (max-width:1499px){.taiyo-portal-back .tpl{display:none}.taiyo-portal-back .tps{display:inline}}
 @media print{.taiyo-portal-back{display:none !important}}
 @media (max-width:600px){.timp-back{padding:16px}.timp{padding:14px 14px 12px}.timp .kd{grid-template-columns:1fr}header.top button.hlink.himp .hil{display:none}}
-@media (hover:none){.timp .drop .dt{display:none}}
+@media (hover:none){.timp .drop .dt,.timp .drop .pickd{display:none}}
 @media print{.timp-back{display:none !important}}
 .empty .timp-go{margin-left:10px}
 `);
@@ -117,54 +120,95 @@ header.top button.hlink.himp .hil{margin-left:2px}
     }).join('');
     const who = window.__TAIYO_MEMBER && window.__TAIYO_MEMBER.email ? `ログイン中：${esc(window.__TAIYO_MEMBER.email)}` : '';
     panel.querySelector('.tb').innerHTML = `
-      <div class="drop" data-tdrop="1"><button type="button" class="pick" data-tpick="1"${busy ? ' disabled' : ''}>ファイルを選ぶ</button><div class="dt">ここにファイルを入れても取り込めます</div></div>
+      <div class="drop" data-tdrop="1"><div class="pk"><button type="button" class="pick" data-tpick="1"${busy ? ' disabled' : ''}>ファイルを選ぶ</button>${DIR_OK ? `<button type="button" class="pickd" data-tpickd="1"${busy ? ' disabled' : ''}>フォルダを選ぶ</button>` : ''}</div><div class="dt">ここにファイルやフォルダをまとめて入れても取り込めます</div></div>
       <div class="msg" role="status">${msgHtml != null ? msgHtml : resHtml(lastRes)}</div>
       <div class="kinds">${rows}</div>
       <div class="tf"><span class="who">${who}${who && window.__TAIYO_SIGNOUT ? ' <button type="button" data-tout="1">ログアウト</button>' : ''}</span>${Object.keys(idx).length ? `<button type="button" data-tclr="1"${busy ? ' disabled' : ''}>すべて消す</button>` : ''}</div>`;
   }
-  const resHtml = R => !R ? '' : R.map(r => r.ok ? `<div class="ok">✓ ${esc(KNAME[r.kind] || r.kind)}　${esc(r.label || '')}（${esc(r.name)}）</div>` : `<div class="ng">× ${esc(r.name)}：${esc(r.msg)}</div>`).join('');
+  const resHtml = R => !R ? '' : R.map(r => r.ok ? `<div class="ok">✓ ${esc(KNAME[r.kind] || r.kind)}　${esc(r.label || '')}（${esc(r.name)}）</div>` : r.skip ? `<div class="sk">– ${esc(r.name)}：${esc(r.msg)}</div>` : `<div class="ng">× ${esc(r.name)}：${esc(r.msg)}</div>`).join('');
 
   function openPanel() {
     if (panel) return;
     const back = document.createElement('div'); back.className = 'timp-back';
-    back.innerHTML = `<div class="timp" role="dialog" aria-modal="true" aria-label="資料の取り込み"><div class="th"><h2>資料の取り込み</h2><button type="button" data-tclose="1">閉じる</button></div><div class="tb"></div><input type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" style="display:none"></div>`;
+    back.innerHTML = `<div class="timp" role="dialog" aria-modal="true" aria-label="資料の取り込み"><div class="th"><h2>資料の取り込み</h2><button type="button" data-tclose="1">閉じる</button></div><div class="tb"></div><input type="file" multiple accept=".xlsx,.xlsm,.xls,.csv" style="display:none"><input type="file" multiple webkitdirectory class="tdir" style="display:none"></div>`;
     document.body.appendChild(back); panel = back;
-    const inp = back.querySelector('input[type=file]');
+    const inp = back.querySelector('input[type=file]'), dir = back.querySelector('input.tdir');
     back.addEventListener('click', async e => {
       const t = e.target;
       if (t === back || t.closest('[data-tclose]')) { if (!busy) closePanel(); return; }
       if (t.closest('[data-tpick]')) { inp.value = ''; inp.click(); return; }
+      if (t.closest('[data-tpickd]')) { dir.value = ''; dir.click(); return; }
       const d = t.closest('[data-tdel]'); if (d && !busy) { await delPiece(d.dataset.tdel); return; }
       if (t.closest('[data-tclr]') && !busy) { await clearAll(); return; }
       if (t.closest('[data-tout]') && window.__TAIYO_SIGNOUT) { if (confirm('ログアウトしますか？')) window.__TAIYO_SIGNOUT(); }
     });
-    inp.addEventListener('change', () => { const fs = [...inp.files]; if (fs.length) importFiles(fs); });
-    back.addEventListener('dragover', e => { e.preventDefault(); const z = back.querySelector('.drop'); if (z) z.classList.add('on'); });
-    back.addEventListener('dragleave', e => { if (e.target.closest && e.target.closest('.drop')) e.target.closest('.drop').classList.remove('on'); });
-    back.addEventListener('drop', e => { e.preventDefault(); const z = back.querySelector('.drop'); if (z) z.classList.remove('on'); const fs = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (fs.length && !busy) importFiles(fs); });
+    inp.addEventListener('change', () => { const fs = [...inp.files]; if (fs.length && !busy) importFiles(fs); });
+    dir.addEventListener('change', () => { const fs = [...dir.files]; if (fs.length && !busy) importFiles(fs); });
     document.addEventListener('keydown', escKey);
     drawPanel();
   }
   const escKey = e => { if (e.key === 'Escape' && panel && !busy) closePanel(); };
-  function closePanel() { if (panel) panel.remove(); panel = null; document.removeEventListener('keydown', escKey); }
+  function closePanel() { if (panel) panel.remove(); panel = null; autoOpened = false; document.removeEventListener('keydown', escKey); }
+
+  /* ---------- ドラッグ＆ドロップ：画面のどこに落としても取り込む（取り込み画面が閉じていても開く）。フォルダごとでもよい ---------- */
+  const DIR_OK = (() => { try { return 'webkitdirectory' in document.createElement('input'); } catch (e) { return false; } })();
+  let ready = false, dragN = 0, autoOpened = false;
+  const hasFiles = e => { const t = e.dataTransfer && e.dataTransfer.types; return !!t && [...t].includes('Files'); };
+  const dropOn = on => { if (!panel) return; panel.classList.toggle('drag', on); const z = panel.querySelector('.drop'); if (z) z.classList.toggle('on', on); };
+  document.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); if (!ready || busy) return;
+    dragN++; if (!panel) { openPanel(); autoOpened = true; } dropOn(true); });
+  document.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = ready && !busy ? 'copy' : 'none'; });
+  document.addEventListener('dragleave', e => { if (!hasFiles(e) || !ready) return; dragN = Math.max(0, dragN - 1);
+    if (!dragN) { dropOn(false); if (autoOpened && !busy) closePanel(); } });
+  document.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; autoOpened = false; dropOn(false);   // 落としたファイルをブラウザが開いてしまわないように止める
+    if (!ready || busy) return; filesFromDrop(e.dataTransfer).then(fs => { if (!panel) openPanel(); importFiles(fs); }); });
+  // 落としたものの中のフォルダを開いて、ファイルを集める（下のフォルダも。多すぎるときは 1000 件まで）
+  function filesFromDrop(dt) {
+    const plain = [...(dt.files || [])];
+    const ents = [...(dt.items || [])].map(i => i.kind === 'file' && i.webkitGetAsEntry ? i.webkitGetAsEntry() : null).filter(Boolean);
+    if (!ents.some(x => x.isDirectory)) return Promise.resolve(plain);
+    const out = [];
+    const walk = (ent, depth) => new Promise(res => {
+      if (out.length >= 1000) return res();
+      if (ent.isFile) return ent.file(f => { out.push(f); res(); }, () => res());
+      if (!ent.isDirectory || depth > 6) return res();
+      const r = ent.createReader(), all = [];
+      const rd = () => r.readEntries(es => { if (!es.length) { all.reduce((p, x) => p.then(() => walk(x, depth + 1)), Promise.resolve()).then(res); return; } all.push(...es); rd(); }, () => res());
+      rd();
+    });
+    return ents.reduce((p, x) => p.then(() => walk(x, 0)), Promise.resolve()).then(() => out);
+  }
   window.TaiyoImportUI = {open: openPanel};
 
-  async function importFiles(files) {
+  // 取り込むファイル：Excel・CSV だけ（Excel が開いている間の「~$」のファイルや、隠しファイルは飛ばす）
+  const isTarget = f => { const n = String(f && f.name || ''); return /\.(xlsx|xlsm|xls|csv)$/i.test(n) && !/^(~\$|\.)/.test(n); };
+  const pad2 = v => Array.isArray(v) ? v.map(n => String(n).padStart(2, '0')).join('-') : String(v == null ? '' : v);
+  const newer = x => x.kind === 'tanto' ? ((x.months || []).slice(-1)[0] || '') + '|' + pad2(x.asOfMD) : x.kind === 'bed' ? (x.lastYm || '') + '|' + (x.asOfDate || '') : x.kind === 'sales' ? String(x.to || '') : String(x.ym || '');
+  async function importFiles(all) {
+    if (busy) return;
     busy = true; const R = []; lastRes = null;
     const step = t => drawPanel(`<span class="busy"></span>${esc(t)}`);
+    const files = all.filter(isTarget), other = all.length - files.length;
+    if (other) R.push({ok: false, skip: true, n: other, name: `ほかのファイル ${other}件`, msg: 'Excel・CSV ではないので飛ばしました'});
     try {
+      if (!files.length) throw new Error('取り込める Excel・CSV のファイルがありませんでした');
       const needX = files.some(f => !/\.csv$/i.test(f.name || ''));
       if (needX) { await step('準備中…'); await ensureXLSX(); }
-      const idx = await getIndex();
-      for (const f of files) {
-        await step(`読み取り中：${f.name}`);
+      const idx = await getIndex(), got = {};   // got：この回に入れた資料（同じ資料が何度も来たら、新しいほうを残す）
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        await step(`読み取り中（${i + 1}/${files.length}）：${f.name}`);
         await new Promise(r => setTimeout(r, 30));   // 画面に「読み取り中」を出してから重い処理に入る
         try {
           const x = await window.TaiyoImport.readFile(f);
           x.file = f.name; x.at = new Date().toISOString();
-          await kv.put(pkey(x), x); idx[pkey(x)] = metaOf(x);
+          const pk = pkey(x), nw = newer(x);
+          if (got[pk] && got[pk].nw > nw) { R.push({ok: false, skip: true, n: 1, name: f.name, msg: `同じ資料の新しいほう（${got[pk].name}）を使いました`}); continue; }
+          if (got[pk]) { const j = R.findIndex(r => r.ok && r.name === got[pk].name); if (j >= 0) R[j] = {ok: false, skip: true, n: 1, name: got[pk].name, msg: `同じ資料の新しいほう（${f.name}）を使いました`}; }
+          await kv.put(pk, x); idx[pk] = metaOf(x); got[pk] = {nw, name: f.name};
           R.push({ok: true, name: f.name, kind: x.kind, label: x.label});
-        } catch (e) { R.push({ok: false, name: f.name, msg: (e && e.message) || String(e)}); }
+        } catch (e) { const m = (e && e.message) || String(e);
+          R.push(/どの資料か分かりません/.test(m) ? {ok: false, skip: true, n: 1, name: f.name, msg: '取り込む資料ではないので飛ばしました'} : {ok: false, name: f.name, msg: m}); }
       }
       for (const k of Object.keys(KEEP)) {   // 月ごとの資料は新しい 12 か月分だけ
         const ks = Object.keys(idx).filter(p => idx[p].kind === k).sort((a, b) => String(idx[b].ym).localeCompare(String(idx[a].ym)));
@@ -353,16 +397,16 @@ header.top button.hlink.himp .hil{margin-left:2px}
     let built = null;
     try { built = await kv.get('built'); } catch (e) { console.warn('IndexedDB', e); }
     window.__DS = built || {};
-    addHeaderButton();
+    addHeaderButton(); ready = true;
     try { runMain(); } catch (e) { console.error(e); }
     addPortalLink();
     const res = SS('taiyo_eigyo_uriage_res');
     if (!window.__TAIYO_MAIN_OK) { openPanel(); drawPanel('<div class="ng">画面を作れませんでした。取り込んだ資料を消して、取り込み直してください。</div>'); }
     else if (!built) openPanel();   // 初めて（資料がまだない）
     else if (res) { let R = []; try { R = JSON.parse(res) || []; } catch (e) {}
-      const ng = R.filter(r => !r.ok), w = (built.__warn || []);
+      const ng = R.filter(r => !r.ok && !r.skip), w = (built.__warn || []), okN = R.filter(r => r.ok).length, skN = R.filter(r => r.skip).reduce((t, r) => t + (r.n || 1), 0);
       if (ng.length || w.length) { lastRes = R.concat(w.map(m => ({ok: false, name: '組み立て', msg: m}))); openPanel(); }
-      else if (R.length) toast('取り込みました'); }
+      else if (R.length) toast(okN ? `取り込みました（${okN}件${skN ? `。ほかの ${skN}件は飛ばしました` : ''}）` : '取り込みました'); }
     setTimeout(checkVersion, 2000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
   }
