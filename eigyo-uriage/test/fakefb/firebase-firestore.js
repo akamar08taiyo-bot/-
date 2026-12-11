@@ -1,0 +1,10 @@
+const st = window.__FAKE, subs = [];
+export const getFirestore = () => ({});
+export const doc = (db, c, id) => ({c, id});
+const val = r => r.c === 'members' ? st.member : r.c === 'accessRequests' ? st.request : null;
+const snap = r => ({exists: () => !!val(r), data: () => val(r)});
+export const onSnapshot = (r, f) => { const s = {r, f}; subs.push(s); setTimeout(() => f(snap(r)), 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; };
+const fire = () => subs.slice().forEach(s => s.f(snap(s.r)));
+export const setDoc = async (r, v) => { if (r.c === 'accessRequests') st.request = v; fire(); };
+export const deleteDoc = async r => { if (r.c === 'accessRequests') st.request = null; fire(); };
+window.__FAKE_FIRE = fire;

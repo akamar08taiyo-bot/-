@@ -1,0 +1,33 @@
+// ログインの入口の試験（本番の Firebase の代わりに、まねの部品を返す）：node e2e_login.mjs <w> <h> <tag>
+import fs from 'fs'; import path from 'path';
+const {chromium} = await import(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.mjs');
+const APP = path.resolve(process.env.APP_DIR || 'dist'), FAKE = path.resolve(path.dirname(new URL(import.meta.url).pathname), 'fakefb');
+const W = +(process.argv[2] || 1366), H = +(process.argv[3] || 900), tag = process.argv[4] || 'pc', mob = W < 600;
+const b = await chromium.launch({env: {...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8'}});
+const ctx = await b.newContext({viewport: {width: W, height: H}, deviceScaleFactor: mob ? 2 : 1, hasTouch: mob, isMobile: mob});
+await ctx.addInitScript(() => { window.__FAKE = {user: null, member: null, request: null}; try { localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})); } catch (e) {} });
+const blocked = new Set();
+await ctx.route('**/*', r => { const u = new URL(r.request().url());
+  if (u.hostname === 'localhost') { const f = path.join(APP, decodeURIComponent(u.pathname)); return fs.existsSync(f) ? r.fulfill({path: f}) : r.fulfill({status: 404, body: ''}); }
+  if (u.hostname === 'www.gstatic.com') return r.fulfill({path: path.join(FAKE, path.basename(u.pathname)), contentType: 'application/javascript', headers: {'access-control-allow-origin': '*'}});
+  blocked.add(u.hostname); return r.abort(); });
+const page = await ctx.newPage(); const errs = [];
+page.on('pageerror', e => errs.push('PAGEERR ' + e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
+page.on('dialog', d => d.accept());
+const shot = n => page.screenshot({path: `shots/${tag}_login_${n}.png`});
+await page.goto('http://localhost/index.html'); await page.waitForSelector('#tgLogin'); await shot('1_login');
+console.log('main started before login?', await page.evaluate(() => !!window.__TAIYO_MAIN_OK));
+await page.click('#tgLogin'); await page.waitForSelector('#tgReq'); await shot('2_request');
+await page.click('#tgReq'); console.log('err1', await page.textContent('#tgErr'));
+await page.fill('#tgName', 'Mihon Taro'); await page.click('#tgReq'); console.log('err2', await page.textContent('#tgErr'));
+await page.fill('#tgName', '見本 太郎'); await page.click('#tgReq'); await page.waitForSelector('#tgCancel'); await shot('3_pending');
+console.log('request', await page.evaluate(() => JSON.stringify(window.__FAKE.request)));
+await page.evaluate(() => { window.__FAKE.member = {appId: 'x', branchId: '行橋', branchName: '行橋営業所', name: '見本 太郎'}; window.__FAKE_FIRE(); });
+await page.waitForFunction(() => window.__TAIYO_MAIN_OK, null, {timeout: 30000}); await page.waitForTimeout(500);
+console.log('gate gone', !(await page.$('.tgate')), '| member', await page.evaluate(() => JSON.stringify(window.__TAIYO_MEMBER)), '| panel', !!(await page.$('.timp')));
+await shot('4_started');
+console.log('who', await page.textContent('.timp .who'));
+await page.click('[data-tout]'); await page.waitForSelector('#tgLogin', {timeout: 15000}); console.log('after logout: login screen');
+console.log('scrollW', await page.evaluate(() => document.documentElement.scrollWidth));
+console.log('ERRORS', errs.length, errs.slice(0, 10).join(' | ')); console.log('blocked', [...blocked].join(','));
+await b.close();
