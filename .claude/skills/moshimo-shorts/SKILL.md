@@ -63,3 +63,9 @@ description: 「もしも〇〇だったら」シリーズの縦長ショート�
 
 ## 連続テレビ劇場 VIVANT の部署(スキル)
 台本部 `bihanto-daihon` → 絵づくり部 `bihanto-e` → 描き出し(このスキル)→ 検品部 `bihanto-kenpin` → 投稿SEO部 `youtube-seo` → 投稿部 `youtube-toukou`
+
+## Tier表ショート(make_tier.py)
+- 使い方: `python3 make_tier.py episodes/tier_vivant.json`(moshimo-shorts/ で実行)。出力は out/<名前>.mp4・_cover.jpg・_thumb.jpg(無音・60秒・別班儀礼曲 126/0.32)。
+- 素材は「空のボード」と「完成ボード」の2枚(同じ配置)。各カードの box は完成ボード上の座標で、発表したカードだけ切り抜いて空のボードに重ねる。
+- 1枚ずつ: 拍の頭で大きく叩きつけ(白い光・揺れ・ランクの札)→ 半拍前(SSSは1拍前)に枠へ着地。SSSは先に影と「?」で3拍引っぱる。
+- ボードは右のボタン列と下の題名の帯にかからない位置(x 70〜971・y 210〜1562)。字幕は出さず、名前はカードの文字で見せる(SRTには「Bランク 名前」)。
