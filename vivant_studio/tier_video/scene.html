@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>VIVANT tier video scene</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&family=Shippori+Mincho+B1:wght@800&family=Playfair+Display:ital,wght@1,900&display=block" rel="stylesheet">
 <style>
 /* 1コマ描画用ステージ。CSSアニメーションは使わず、renderAt(t) がすべての状態を決める（再現性のため）。 */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -158,6 +158,43 @@ body{font-family:"Noto Sans JP",sans-serif;color:#f6efe2}
 .rlist{position:absolute;left:200px;width:960px;top:540px;display:grid;gap:12px}
 .rlist div{display:grid;grid-template-columns:130px 1fr 120px 1fr;align-items:center;font-size:32px;font-weight:900;background:#00000060;border-radius:12px;padding:10px 20px}
 .rlist .w{color:#ffd23f}.rlist .l{color:#8a7f70}
+
+/* Tier表に当てはめていく（縦型グリッド） */
+.gw{position:absolute;left:0;top:0;width:1080px;transform-origin:0 0}
+.gt1,.gt2{position:absolute;left:0;right:0;text-align:center;font-family:"Shippori Mincho B1",serif;font-weight:800;white-space:nowrap;color:#fbf6ee;
+ -webkit-text-stroke:12px #0b0202;paint-order:stroke fill;text-shadow:0 0 28px rgba(255,40,30,.45),0 8px 0 #000}
+.gt1{top:58px;font-size:118px;letter-spacing:-.02em}.gt2{top:196px;font-size:150px;letter-spacing:-.02em}
+.gt1 .r,.gt2 .r{color:#ff2a1f}
+.gsub{position:absolute;left:30px;right:30px;top:376px;height:62px;display:flex;align-items:center;justify-content:center;font:800 34px/1 "Shippori Mincho B1",serif;color:#fff;white-space:nowrap;
+ background:linear-gradient(90deg,transparent,#000000d0 12%,#000000d0 88%,transparent);border-top:2px solid #b3120f;border-bottom:2px solid #b3120f}
+.glab{position:absolute;width:196px;border-radius:16px;padding:4px;background:var(--fr);box-shadow:0 8px 18px #000c}
+.glab .in{position:relative;width:100%;height:100%;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,var(--glow) 0,#140707 62%,#070202 100%);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.glab .k{font:italic 900 134px/0.95 "Playfair Display",serif;background:var(--fr);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px var(--glow));letter-spacing:-.04em;padding:0 10px}
+.glab .d{font:800 27px/1.24 "Shippori Mincho B1",serif;color:#fff;text-align:center;white-space:pre-line;text-shadow:0 2px 0 #000}
+.glab svg.crown{position:absolute;left:50%;transform:translateX(-50%);width:86px;height:54px}
+.gph{position:absolute;width:201px;height:278px;border-radius:14px;border:3px dashed #ffffff26;background:#00000066;display:flex;align-items:center;justify-content:center;
+ font:italic 900 86px/1 "Playfair Display",serif;color:#ffffff1c}
+.gc{position:absolute;width:201px;height:278px;transform-origin:50% 50%;perspective:1400px}
+.gflip{position:absolute;inset:0;transform-style:preserve-3d}
+.gface{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:4px;
+ background:linear-gradient(150deg,#fafafa,#9b9b9b 28%,#ececec 46%,#6c6c6c 70%,#d6d6d6);box-shadow:0 8px 16px #000c}
+.gc.ss .gface{background:linear-gradient(150deg,#fff4c2,#d4a017 30%,#fff1b0 48%,#9a6a00 72%,#ffe082)}
+.gface.b{transform:rotateY(180deg)}
+.gface .in{position:relative;width:100%;height:100%;border-radius:10px;overflow:hidden;background:#0b0606}
+.gart{position:absolute;left:0;right:0;top:0;height:200px}.gart svg,.gart img{width:100%;height:100%;object-fit:cover;display:block}
+.gshade{position:absolute;left:0;right:0;top:90px;height:120px;background:linear-gradient(transparent,#000000e6 75%)}
+.gn{position:absolute;left:4px;right:4px;top:126px;text-align:center;font:800 34px/1.05 "Shippori Mincho B1",serif;color:#fff;white-space:nowrap;
+ -webkit-text-stroke:7px #000;paint-order:stroke fill}
+.ga{position:absolute;left:2px;right:2px;top:166px;text-align:center;font-size:16px;font-weight:700;color:#efe6d8;white-space:nowrap;text-shadow:0 1px 2px #000}
+.gtg{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre;
+ font:900 19.5px/1.22 "Noto Sans JP",sans-serif;color:#fff;background:linear-gradient(#c0161b,#7a0a0e);border-top:2px solid #ff5a4a66;text-shadow:0 1px 0 #000}
+.gback .in{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#5a0a0a,#150303 70%)}
+.gback .q{font:italic 900 120px/1 "Playfair Display",serif;color:#ffd23f;text-shadow:0 0 30px #ff3d00}
+.gtxt{position:absolute;left:0;right:0;text-align:center;white-space:pre-line}
+.gtxt.band{background:linear-gradient(90deg,transparent,#000000d8 14%,#000000d8 86%,transparent);padding:16px 0;border-top:2px solid #b3120f;border-bottom:2px solid #b3120f}
+.gveil{position:absolute;inset:0;background:#000;opacity:0}
 </style>
 </head>
 <body>
@@ -225,6 +262,7 @@ function fitText(el,min){let fs=parseFloat(getComputedStyle(el).fontSize);while(
 /* ---------- 背景 ---------- */
 let bgc,bx;
 function drawBg(t,seg){
+  if(seg&&seg.type==='grid'){drawGridBg(t);return}
   const W=S.W,H=S.H;bx.globalAlpha=1;
   const tier=seg&&seg.tier||null;
   const g=bx.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,Math.max(W,H)*.75);
@@ -423,6 +461,78 @@ SEG.result={
  update(s,u){const ex=lin(u,s.dur-.3,s.dur);S.parts.all.forEach((e,i)=>{const a=eo(lin(u,.2+i*.35,.6+i*.35))*(1-ex);e.style.opacity=a.toFixed(3);if(!e.classList.contains('stamp'))e.style.transform=`translateY(${(1-a)*30}px)`});
   setFlash(.45*Math.max(0,1-Math.abs(u-.6)/.2))}};
 
+
+// Tier表に当てはめていく（縦型。カードが1枚ずつ飛んできて枠にはまる）
+const GFR={SS:['linear-gradient(160deg,#ffe08a,#ff3b2f 40%,#ffcf4d 60%,#8a1208)','#c0161b'],S:['linear-gradient(160deg,#f0b8ff,#9d34d6 45%,#e7a6ff 60%,#4a0f73)','#8e2bd0'],
+ A:['linear-gradient(160deg,#ffe0a3,#e09018 45%,#fff0c8 60%,#7a4a00)','#d98a10'],B:['linear-gradient(160deg,#bfe0ff,#2f7de0 45%,#a8d4ff 60%,#123f8a)','#2f7de0'],
+ C:['linear-gradient(160deg,#ffffff,#a8a8a8 45%,#f0f0f0 60%,#5c5c5c)','#9a9a9a'],D:['linear-gradient(160deg,#f3c79a,#a8642a 45%,#f0c090 60%,#5a2f0e)','#a8642a'],
+ E:['linear-gradient(160deg,#d8d2c8,#6e675e 45%,#c8c0b4 60%,#3a3530)','#6e675e']};
+const GG={M:20,LW:196,G:10,CW:201,CH:278,LG:10,TG:16,TOP:462};
+function gLayout(s){const g=GG;let y=g.TOP;const L={tiers:{},slots:{}};
+ for(const tr of s.tiers){const n=Math.max(tr.ids.length,1),lines=Math.ceil(n/4),h=lines*g.CH+(lines-1)*g.LG;
+  L.tiers[tr.k]={y,h};tr.ids.forEach((id,i)=>{L.slots[id]={x:g.M+g.LW+g.G+(i%4)*(g.CW+g.G),y:y+Math.floor(i/4)*(g.CH+g.LG)}});y+=h+g.TG}
+ L.Hc=y-g.TG+40;L.H=y-g.TG+420;return L}
+function gCard(c,ss){const a=(c.actor||'').length>9?(c.actor||'').slice(0,9)+'…':c.actor;
+ return `<div class="gc${ss?' ss':''}" data-id="${c.id}"><div class="gflip"><div class="gface f"><div class="in"><div class="gart">${art(c)}</div><div class="gshade"></div><div class="gn">${esc(c.name)}</div><div class="ga">（${esc(a)}）</div><div class="gtg">${esc(c.tag||c.role)}</div></div></div><div class="gface b gback"><div class="in"><div class="q">?</div></div></div></div></div>`}
+function gCam(s,L,k){if(k.at==='all'){const sc=(1920-(k.pad||300))/L.Hc;return {s:sc,y:0,oy:k.oy||250}}
+ if(k.at==='top')return {s:1,y:0,oy:0};const T=L.tiers[k.at];return {s:1,y:clamp((T.y+T.h/2-(k.cy||930))/(L.H-1920))*(L.H-1920),oy:0}}
+SEG.grid={
+ build(s,el){const L=gLayout(s);const g=GG;
+  let h=`<div class="gw" style="height:${L.H}px"><div class="gt1">${s.title1}</div><div class="gt2">${s.title2}</div><div class="gsub">${esc(s.sub)}</div>`;
+  for(const tr of s.tiers){const T=L.tiers[tr.k],F=GFR[tr.k];
+   h+=`<div class="glab" data-k="${tr.k}" style="left:${g.M}px;top:${T.y}px;height:${T.h}px;--fr:${F[0]};--glow:${F[1]}55"><div class="in">${tr.k==='SS'?`<svg class="crown" viewBox="0 0 86 54" style="top:${T.h/2-112}px"><path d="M6 48 L2 12 L24 30 L43 4 L62 30 L84 12 L80 48 Z" fill="#ffcf4d" stroke="#7a4a00" stroke-width="3"/><circle cx="43" cy="6" r="5" fill="#ff3b2f"/><circle cx="3" cy="12" r="4" fill="#ff3b2f"/><circle cx="83" cy="12" r="4" fill="#ff3b2f"/></svg>`:''}<div class="k" style="${tr.k==='SS'?'margin-top:40px;font-size:114px':''}">${tr.k}</div><div class="d">${esc(tr.desc)}</div></div></div>`;
+   for(const id of tr.ids){const p=L.slots[id];h+=`<div class="gph" style="left:${p.x}px;top:${p.y}px">?</div>`}}
+  for(const tr of s.tiers)for(const id of tr.ids){const p=L.slots[id];h+=gCard(S.cards[id],tr.k==='SS').replace('class="gc','style="left:'+p.x+'px;top:'+p.y+'px" class="gc')}
+  h+=`</div><div class="gveil"></div>`+(s.texts||[]).map(x=>`<div class="gtxt ${x.cls||'big'}${x.band?' band':''}" style="top:${x.y}px;${x.size?`font-size:${x.size}px;`:''}${x.color?`color:${x.color};`:''}">${x.html}</div>`).join('')+(s.stamp?`<div class="stamp" style="left:${s.stamp.x}px;top:${s.stamp.y}px">${esc(s.stamp.text)}</div>`:'');
+  el.innerHTML=h;
+  const cards={};el.querySelectorAll('.gc').forEach(e=>cards[e.dataset.id]=e);
+  const labs={};el.querySelectorAll('.glab').forEach(e=>labs[e.dataset.k]=e);
+  el.querySelectorAll('.gn').forEach(e=>fitText(e,22));el.querySelectorAll('.ga').forEach(e=>fitText(e,11));
+  S.parts={L,w:el.querySelector('.gw'),cards,labs,tx:[...el.querySelectorAll('.gtxt')],veil:el.querySelector('.gveil'),st:el.querySelector('.stamp'),
+   cams:s.cam.map(k=>({t:k.t,...gCam(s,L,k)})),tierOf:Object.fromEntries(s.tiers.flatMap(tr=>tr.ids.map(id=>[id,tr.k])))}},
+ update(s,u){const p=S.parts,L=p.L,g=GG;
+  // カメラ
+  const cs=p.cams;let c=cs[0];if(u>=cs[cs.length-1].t)c=cs[cs.length-1];else for(let i=0;i<cs.length-1;i++){if(u>=cs[i].t&&u<cs[i+1].t){const a=eio(lin(u,cs[i].t,cs[i+1].t));c={s:cs[i].s+(cs[i+1].s-cs[i].s)*a,y:cs[i].y+(cs[i+1].y-cs[i].y)*a,oy:cs[i].oy+(cs[i+1].oy-cs[i].oy)*a};break}}
+  let sh=0,fl=0;
+  for(const q of s.place){const lu=u-q.land;if(lu>=0&&lu<.25){const amp={SS:16,S:10,A:7}[p.tierOf[q.id]]||4;sh+=Math.sin(lu*90)*amp*(1-lu/.25)}
+   if(p.tierOf[q.id]==='SS'||p.tierOf[q.id]==='S')fl=Math.max(fl,(p.tierOf[q.id]==='SS'?.55:.3)*Math.max(0,1-Math.abs(lu)/.18));
+   if(q.flip!=null)fl=Math.max(fl,.35*Math.max(0,1-Math.abs(u-q.flip-.2)/.18))}
+  S.gcam=c;const ox=(1080-1080*c.s)/2;
+  p.w.style.transform=`translate(${(ox+sh).toFixed(1)}px,${(c.oy-c.y*c.s+sh*.6).toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+  // カード
+  const vx=540,vy=c.y+((s.holdY||820)-c.oy)/c.s,K=2.15/c.s;
+  for(const q of s.place){const e=p.cards[q.id],sl=L.slots[q.id];const uu=u-q.t;
+   if(uu<0){e.style.opacity=0;continue}
+   e.style.opacity=1;const fe=q.land,fs=q.fly;
+   const dx0=vx-(sl.x+g.CW/2),dy0=vy-(sl.y+g.CH/2);
+   let k,dx,dy,r,z=50;
+   if(u<fs){const a=bk(lin(uu,0,.2));k=K*(.55+.45*a);dx=dx0;dy=dy0+(1-a)*120;r=(1-a)*-8+Math.sin(uu*2.2)*1.2}
+   else if(u<fe){const a=eio(lin(u,fs,fe));k=K+(1-K)*a;dx=dx0*(1-a);dy=dy0*(1-a)-Math.sin(a*Math.PI)*90;r=Math.sin(a*Math.PI)*6}
+   else{const a=eo(lin(u,fe,fe+.22));k=1+.09*(1-a);dx=0;dy=0;r=0;z=u<fe+.6?20:1}
+   e.style.zIndex=z;e.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${k.toFixed(4)})`;
+   const fp=q.flip!=null?eio(lin(u,q.flip,q.flip+.45)):1;e.firstChild.style.transform=`rotateY(${(180*(1-fp)).toFixed(1)}deg)`;
+   const gl=u>=fe?Math.max(0,1-(u-fe)/.7):0;const big=u<fe&&u>=q.t;
+   e.style.filter=big?`drop-shadow(0 0 ${30/c.s}px ${p.tierOf[q.id]==='SS'?'#ffcf4d':'#ff3b2f'}aa)`:gl>0?`drop-shadow(0 0 ${(22*gl).toFixed(1)}px #ffd23f)`:'none'}
+  // ティアの札（いま当てはめているティアを光らせる）
+  for(const [k,e] of Object.entries(p.labs)){const on=s.active.some(a=>a.k===k&&u>=a.t0&&u<a.t1);const a=on?.5+.5*Math.sin(u*6):0;
+   e.style.filter=on?`drop-shadow(0 0 ${(14+10*a).toFixed(1)}px ${GFR[k][1]}) brightness(${(1.05+.1*a).toFixed(2)})`:'none';e.style.transform=on?'scale(1.03)':'none'}
+  // 文字
+  p.tx.forEach((e,i)=>{const x=s.texts[i];const a=eo(lin(u,x.t0,x.t0+.3))*(1-lin(u,x.t1-.25,x.t1));e.style.opacity=a.toFixed(3);
+   e.style.transform=`translateY(${((1-a)*30).toFixed(1)}px) scale(${x.pop?(1+.25*(1-eo(lin(u,x.t0,x.t0+.3)))).toFixed(3):1})`});
+  p.veil.style.opacity=(s.veil?(.72*eo(lin(u,s.veil[0],s.veil[0]+.4))*(1-lin(u,s.veil[1]-.3,s.veil[1]))):0).toFixed(3);
+  if(p.st){const a=bk(lin(u,s.stamp.t,s.stamp.t+.4))*(u<s.stamp.t1?1:0);p.st.style.opacity=clamp(a*2).toFixed(3);p.st.style.transform=`rotate(-6deg) scale(${(1.6-.6*a).toFixed(3)})`}
+  setFlash(fl)}};
+function drawGridBg(t){const W=S.W,H=S.H,cy=(S.gcam||{y:0}).y;bx.globalAlpha=1;
+  const g=bx.createRadialGradient(W*.5,H*.22,0,W*.5,H*.22,H*.95);g.addColorStop(0,'#5c0b0b');g.addColorStop(.42,'#2c0506');g.addColorStop(1,'#080102');bx.fillStyle=g;bx.fillRect(0,0,W,H);
+  const my=250-cy*.06,mr=360;const m=bx.createRadialGradient(W*.42,my-60,mr*.1,W*.5,my,mr);m.addColorStop(0,'#c2402e');m.addColorStop(.6,'#7a1410');m.addColorStop(1,'#3a0607');
+  bx.globalAlpha=.55;bx.fillStyle=m;bx.beginPath();bx.arc(W*.5,my,mr,0,6.283);bx.fill();
+  const r0=rnd(11);bx.fillStyle='#2a0405';for(let i=0;i<9;i++){const a=r0()*6.283,d=r0()*mr*.8,rr=10+r0()*42;bx.globalAlpha=.18;bx.beginPath();bx.arc(W*.5+Math.cos(a)*d,my+Math.sin(a)*d,rr,0,6.283);bx.fill()}
+  const r=rnd(5);for(let i=0;i<7;i++){const x=r()*W,y=r()*H,rad=260+r()*320,sp=6+r()*10;const xx=((x+t*sp)%(W+600))-300;
+   const s2=bx.createRadialGradient(xx,y,0,xx,y,rad);s2.addColorStop(0,'rgba(150,10,10,.22)');s2.addColorStop(1,'rgba(150,10,10,0)');bx.globalAlpha=1;bx.fillStyle=s2;bx.fillRect(0,0,W,H)}
+  const r2=rnd(9);bx.fillStyle='#ff8a4a';for(let i=0;i<110;i++){const x0=r2()*W,y0=r2()*H,sp=20+r2()*60,sz=.8+r2()*2.6;const y=((y0-t*sp-cy*.15*(.5+r2()))%H+H)%H;
+   bx.globalAlpha=.08+r2()*.4;bx.beginPath();bx.arc(x0+Math.sin(t*.8+i)*12,y,sz,0,6.283);bx.fill()}
+  bx.globalAlpha=1}
+
 /* ---------- 実行 ---------- */
 function segAt(t){const a=S.tl.segments;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m].start<=t)lo=m;else hi=m-1}return a[lo]}
 window.init=async function(tl,assets){
@@ -432,7 +542,7 @@ window.init=async function(tl,assets){
   for(const c of tl.cards)S.cards[c.id]=c;for(const c of (tl.extra_cards||[]))S.cards[c.id]=c;for(const t of tl.tiers)S.tiers[t.k]=t;S.order=tl.cards.map(c=>c.id);
   $('#hud').innerHTML=`<div class="hud-l"><span class="logo"><b>VIVANT</b> キャラカード格付け</span><span class="set">${esc(tl.pack||'第1弾')}</span></div><div class="hud-r"><div class="cnt"></div><div class="pb"><i></i></div></div>`;
   // 使う文字をすべて一度描いて、フォントの分割ファイルを先に読み込ませる
-  const all=JSON.stringify(tl);$('#warm').innerHTML=`<span class="dela">${esc(all)}</span><span style="font-weight:400">${esc(all)}</span><span style="font-weight:700">${esc(all)}</span><span style="font-weight:900">${esc(all)}</span>`;
+  const all=JSON.stringify(tl);$('#warm').innerHTML=`<span class="dela">${esc(all)}</span><span style="font-weight:400">${esc(all)}</span><span style="font-weight:700">${esc(all)}</span><span style="font-weight:900">${esc(all)}</span><span style="font-family:'Shippori Mincho B1';font-weight:800">${esc(all)}</span><span style="font-family:'Playfair Display';font-style:italic;font-weight:900">SSABCDE?</span>`;
   await document.fonts.ready;await new Promise(r=>setTimeout(r,300));await document.fonts.ready;
   $('#warm').innerHTML='';
   return {dela:document.fonts.check('40px "Dela Gothic One"','あ'),noto:document.fonts.check('900 40px "Noto Sans JP"','あ')};
@@ -443,7 +553,7 @@ window.renderAt=function(t){
   SEG[s.type].update(s,t-s.start);hud(t,s);score(t,s);captions(t);
 };
 window.layoutCheck=function(){ // 文字のはみ出し検査（QC用）
-  const bad=[];document.querySelectorAll('#seg .pname,#seg .prole,#seg .abox,#seg .cm,#seg .lb').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)bad.push(e.className+':'+e.textContent.slice(0,20))});
+  const bad=[];document.querySelectorAll('#seg .pname,#seg .prole,#seg .abox,#seg .cm,#seg .lb,#seg .gn,#seg .ga,#seg .gtg,#seg .gsub,#seg .gt1,#seg .gt2').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)bad.push(e.className+':'+e.textContent.slice(0,20))});
   const pn=document.querySelector('#seg .panel');if(pn){const r=pn.getBoundingClientRect();if(r.bottom>S.H-20||r.right>S.W-20)bad.push('panel-out:'+Math.round(r.bottom)+'/'+Math.round(r.right))}
   return bad};
 </script>

@@ -162,6 +162,22 @@ def cmd_battle(a):
     print(json.dumps(rep, ensure_ascii=False, indent=1))
 
 
+def cmd_grid(a):
+    from . import tiergrid as G
+    tv = tiervideo
+    d = tv.load()
+    tl = G.build()
+    layout = tv.layout_check(tl, tl["name"])
+    res = tv.render(tl, tl["name"], workers=a.workers)
+    rep = G.qc(d, tl, res, layout)
+    md = ["# 検品レポート（Tier表に当てはめるショート）", ""] + \
+         [f"- {'OK' if i['ok'] else 'NG'}：{i['check']}" + (f"（{i['detail']}）" if i['detail'] else "") for i in rep["items"]] + \
+         ["", "## 手で確認すること", "- カードの絵はシルエット（自作）。ChatGPTで作った絵を assets/cards/<id>.png に置けば差し替わる",
+          "- YouTubeへの投稿は手動。自動投稿はしない"]
+    (tv.OUT / "short4_grid_qc.md").write_text("\n".join(md) + "\n")
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+
+
 def cmd_refhash(a):
     """参考動画を1秒1枚でハッシュ化し、同一素材の使用をQCで自動検出できるようにする."""
     import subprocess
@@ -204,6 +220,8 @@ def main(argv=None):
     s = sp.add_parser("battle-video", help="組織対抗カードバトル（シンシー vs テント）本編＋ショート")
     s.add_argument("--only", choices=["all", "long", "shorts"], default="all"); s.add_argument("--workers", type=int, default=4)
     s.set_defaults(f=cmd_battle)
+    s = sp.add_parser("grid-video", help="Tier表に1枚ずつ当てはめていく縦型ショート")
+    s.add_argument("--workers", type=int, default=4); s.set_defaults(f=cmd_grid)
     s = sp.add_parser("ref-hash"); s.add_argument("video"); s.set_defaults(f=cmd_refhash)
     a = p.parse_args(argv)
     sys.exit(a.f(a) or 0)
