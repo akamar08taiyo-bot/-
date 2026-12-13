@@ -29,3 +29,8 @@
 {"url": "https://www.bunka.go.jp/seisaku/chosakuken/pdf/94097701_01.pdf", "name": "bunka-2024-ai-checklist", "status": "OK", "at": "2026-12-10T22:49:39+00:00", "file": "bunka-2024-ai-checklist.txt"}
 {"url": "https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/pdf/94037901_01.pdf", "name": "bunka-2024-ai-kangaekata", "status": "OK", "at": "2026-12-10T22:49:49+00:00", "file": "bunka-2024-ai-kangaekata.txt"}
 {"url": "https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/pdf/94057901_01.pdf", "name": "bunka-2024-ai-kangaekata-gaiyo", "status": "OK", "at": "2026-12-10T22:49:51+00:00", "file": "bunka-2024-ai-kangaekata-gaiyo.txt"}
+{"url": "https://blog.freelance-jp.org/wp-content/uploads/2026/06/FreelanceSurvey2026.pdf", "name": "freelance-hakusho-2026", "status": "OK", "at": "2026-12-13T10:54:18+00:00", "file": "freelance-hakusho-2026.txt"}
+{"url": "https://prtimes.jp/main/html/rd/p/000000072.000023588.html", "name": "freelance-hakusho-2026-prtimes", "status": "OK", "at": "2026-12-13T10:54:19+00:00", "file": "freelance-hakusho-2026-prtimes.md"}
+{"url": "https://www.help-note.com/hc/ja/articles/44723422427417", "name": "note-help-ai-gakushu", "status": "FAIL", "at": "2026-12-13T10:54:19+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://atmarkit.itmedia.co.jp/ait/articles/2503/26/news082.html", "name": "lancers-2024-freelance-chosa-atmarkit", "status": "OK", "at": "2026-12-13T10:54:22+00:00", "file": "lancers-2024-freelance-chosa-atmarkit.md"}
+{"url": "https://webtan.impress.co.jp/r/prtimes/items/000000068.000111116", "name": "persol-2026-seisei-ai-hatarakikata", "status": "FAIL", "at": "2026-12-13T10:54:22+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
