@@ -10,6 +10,8 @@ export interface Profile {
   goals: {
     target_weight: number | null;
     target_body_fat: number | null;
+    // 目標体重を達成したい日（任意）。古いデータには存在しないため undefined も許容する。
+    target_date?: string | null;
   };
   notes: string;
 }
@@ -144,4 +146,11 @@ export interface DailySummary {
   alcohol_flag: boolean;
   workout_flag: boolean;
   weight: number | null;
+}
+
+// 健診前モード（次回健診日と準備チェックリスト）。localStorage の 'pre_checkup' に1件だけ保存する。
+export interface PreCheckup {
+  checkup_date: string | null;
+  checklist: Record<string, boolean>;
+  memo: string; // 医師・健診担当者に伝えたいこと
 }

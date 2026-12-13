@@ -91,3 +91,8 @@ export function getDocValue<T>(path: string, fallback: T): T {
 export function setDocValue<T>(path: string, value: T) {
   writeRaw(path, value);
 }
+
+// バックアップからの復元用。コレクション全体を置き換える。
+export function replaceCollection<T extends {id: string}>(path: string, items: T[]) {
+  writeRaw(path, items);
+}
