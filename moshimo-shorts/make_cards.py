@@ -7,8 +7,11 @@
 import json, math, os, random, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-W,H,FPS=1920,1080,24
+import beatsync
 cfg=json.load(open(sys.argv[1])); name=os.path.splitext(os.path.basename(sys.argv[1]))[0]
+beatsync.sync(cfg)   # beat があれば、場面の切り替えを曲の拍の頭にそろえる(縦長ショート)
+W,H=cfg.get('size',[1920,1080]); FPS=24; VERT=H>W
+BEAT=60/cfg['beat']['bpm'] if 'beat' in cfg else 0.5
 TL=cfg['timeline']; TOTAL=sum(x['dur'] for x in TL)
 DISP='assets/fonts/YujiSyuku-Regular.ttf'
 GOTH='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
@@ -28,8 +31,8 @@ GL={'S':1.0,'A':0.88,'B':0.76,'C':0.64,'D':0.52,'E':0.40,'F':0.28,'G':0.15}
 BLACK=Image.new('RGB',(W,H),(0,0,0)); WHITE=Image.new('RGB',(W,H),(255,255,255))
 
 def make_bg(tint=None):
-    s=W/E.width; b=E.resize((W,int(E.height*s)),Image.BILINEAR)
-    y0=int(b.height*0.42-H/2); b=b.crop((0,y0,W,y0+H)).filter(ImageFilter.GaussianBlur(26))
+    s=max(W/E.width,H/E.height); b=E.resize((max(W,int(E.width*s)),max(H,int(E.height*s))),Image.BILINEAR)
+    x0=(b.width-W)//2; y0=int(clamp(b.height*0.42-H/2,0,b.height-H)); b=b.crop((x0,y0,x0+W,y0+H)).filter(ImageFilter.GaussianBlur(26))
     b=Image.blend(b,BLACK,0.68)
     if tint: b=Image.blend(b,Image.new('RGB',(W,H),tuple(tint)),0.07)
     # 周りを暗く
@@ -84,7 +87,8 @@ def fit(s,size,maxw,font=DISP):
 def flash(g,a):
     if a>0.01: g.paste(Image.blend(g,WHITE,clamp(a)))
 def note(g):
-    ImageDraw.Draw(g).text((W/2,34),NOTE,font=F(24,GOTH),fill=(185,185,185),anchor='mm',stroke_width=3,stroke_fill=(0,0,0))
+    if VERT: ImageDraw.Draw(g).text((W/2,192),NOTE,font=F(fit(NOTE,25,W-60,GOTH),GOTH),fill=(185,185,185),anchor='mm',stroke_width=3,stroke_fill=(0,0,0))
+    else: ImageDraw.Draw(g).text((W/2,34),NOTE,font=F(24,GOTH),fill=(185,185,185),anchor='mm',stroke_width=3,stroke_fill=(0,0,0))
 def glow_box(g,x0,y0,x1,y1,col,amt,r=28,blur=26):
     m=Image.new('L',(int(x1-x0)+4*blur,int(y1-y0)+4*blur),0)
     ImageDraw.Draw(m).rounded_rectangle((2*blur,2*blur,2*blur+int(x1-x0),2*blur+int(y1-y0)),radius=r,fill=255)
@@ -273,16 +277,182 @@ def endcard(sh,lt):
     put(g,textlayer('おわり',96,WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,640,alpha=clamp((lt-0.4)/0.4))
     note(g); return g
 
+# ---------------- 縦長ショート(1080x1920) ----------------
+# 守る場所: 上 y<200 は検索などの表示、下 y>1555 は題名、右 x>960(y 1000〜1700)はボタン。文字と棒はその内側に置く
+VPX,VPY=540,500                    # 顔の絵の中心
+VN_Y,VG_Y,VL_Y=836,915,982         # 名前・所属・一言
+VPAN0,VPAN1=1034,1552              # 能力の板(上端・下端)
+VROW0,VROWS=1084,72                # 能力の1行目と行の間
+VLAB,VGR,VBAR0,VBAR1=78,238,292,930
+VPILL_Y,VPILL_X1=1418,944
+def v_times(P):
+    # 評価の文字・特殊能力・一言を、拍の頭に1つずつ出す(SSSはゆっくり2拍ごと)
+    sp=2 if P['tier']=='SSS' else 1; st=4 if sp==2 else 2
+    pops=[BEAT*(st+sp*i) for i in range(5)]
+    pills=[BEAT*(st+sp*5+sp*j) for j in range(len(P['skills']))]
+    line=BEAT*(st+sp*5+sp*len(P['skills']))
+    return pops,pills,line
+def v_static(P):
+    key=('v',P['name'])
+    if key in CACHE: return CACHE[key]
+    CACHE.clear()
+    tier=P['tier']; T=TIERS[tier]; col=tuple(T['color'])
+    por=portrait(P['box'],500 if tier=='SSS' else 540)
+    if por.width>600: por=por.resize((600,int(por.height*600/por.width)),Image.LANCZOS)
+    base=BG[tier].copy()
+    base.paste(BLACK.crop((0,0,W-80,VPAN1-VPAN0)),(40,VPAN0),panel(W-80,VPAN1-VPAN0,170))
+    d=ImageDraw.Draw(base)
+    for i,a in enumerate(AB):
+        y=VROW0+VROWS*i
+        d.text((VLAB,y),a,font=F(46,GOTH),fill=(245,245,245),anchor='lm',stroke_width=1,stroke_fill=(245,245,245))
+        d.rounded_rectangle((VBAR0,y-18,VBAR1,y+18),radius=8,fill=(28,24,24),outline=(90,80,80),width=2)
+        for k in range(1,10):
+            x=VBAR0+(VBAR1-VBAR0)*k/10; d.line((x,y-16,x,y+16),fill=(60,54,54),width=2)
+    d.line((VLAB,VPILL_Y-20,VBAR1,VPILL_Y-20),fill=col,width=2)
+    S={'base':base,'por':por,'badge':badge(tier,180),
+       'name':textlayer(P['name'],fit(P['name'],100,W-120)),
+       'group':textlayer(P['group'],fit(P['group'],40,W-120,GOTH),WHITE_T[0],WHITE_T[1],None,GOTH,(0,0,0),3),
+       'grades':[textlayer(g,70,tuple(min(255,c+60) for c in GC[g]),GC[g],(255,110,0) if g=='S' else None,SERIF,(20,10,10),5) for g in P['grades']],
+       'pills':[pill(s_,sgn=='+',32) for sgn,s_ in P['skills']],
+       'line':textlayer(P['line'],fit(P['line'],54,W-110),font=DISP)}
+    x=VLAB; y=VPILL_Y; pos=[]
+    for p in S['pills']:
+        if x+p.width>VPILL_X1: x=VLAB; y+=p.height+10
+        pos.append((x,y)); x+=p.width+16
+    assert y+S['pills'][-1].height<=1552,('特殊能力が下にはみ出す',P['name'])
+    S['pillpos']=pos
+    pad=48; m=Image.new('L',(por.width+4*pad,por.height+4*pad),0)
+    ImageDraw.Draw(m).rounded_rectangle((2*pad,2*pad,2*pad+por.width,2*pad+por.height),radius=26,fill=255)
+    S['pglow']=m.filter(ImageFilter.GaussianBlur(24)).point(lambda v:int(v*210/255)); S['pglow_pad']=2*pad
+    S['times']=v_times(P)
+    CACHE[key]=S; return S
+def v_badge(g,S,lt,hold):
+    b=S['badge']
+    if lt<0.25: return
+    bs=1+0.35*max(0,1-(lt-0.25)/0.18)
+    if hold: bs=max(bs,1+0.07*max(0,1-(lt%BEAT)/0.16))   # 読ませている間は、拍ごとに札が小さく跳ねる
+    bb=b.resize((int(b.width*bs),int(b.height*bs)),Image.BILINEAR) if bs>1.01 else b
+    g.paste(bb,(int(150-bb.width/2),int(330-bb.height/2)))
+def v_person(sh,lt):
+    P=sh['person']; col=tuple(TIERS[P['tier']]['color']); S=v_static(P)
+    pops,pt,lnt=S['times']; DONE=lnt+0.4
+    if lt>=DONE and 'final' in S:
+        g=S['final'].copy(); v_badge(g,S,lt,True); return g
+    g=S['base'].copy()
+    p=eout(clamp(lt/0.36)); por=S['por']
+    x=VPX-por.width/2-(1-p)*640; y=VPY-por.height/2
+    gm=S['pglow'] if p>0.99 else S['pglow'].point(lambda v:int(v*p))
+    g.paste(Image.new('RGB',gm.size,col),(int(x)-S['pglow_pad'],int(y)-S['pglow_pad']),gm)
+    g.paste(por,(int(x),int(y)))
+    if 'no' in sh:
+        put(g,textlayer('%d / %d'%tuple(sh['no']),40,WHITE_T[0],WHITE_T[1],None,GOTH,(0,0,0),3),936,262,alpha=clamp(lt/0.3))
+    q=eout(clamp((lt-0.12)/0.35))
+    put(g,S['name'],W/2,VN_Y+(1-q)*60,alpha=q)
+    put(g,S['group'],W/2,VG_Y+(1-q)*60,alpha=q)
+    d=ImageDraw.Draw(g)
+    for i,gr in enumerate(P['grades']):
+        t1=pops[i]; t0=t1-0.4; y=VROW0+VROWS*i
+        f=eout(clamp((lt-t0)/0.4))
+        if f>0:
+            xe=VBAR0+4+(VBAR1-VBAR0-8)*GL[gr]*f
+            d.rounded_rectangle((VBAR0+4,y-14,xe,y+14),radius=6,fill=GC[gr])
+            if xe-2>VBAR0+6: d.rectangle((VBAR0+6,y-12,xe-2,y-5),fill=tuple(min(255,c+70) for c in GC[gr]))
+        tl=lt-t1
+        if tl>=0:
+            put(g,S['grades'][i],VGR,y,1+0.7*max(0,1-tl/0.18))
+            if tl<0.12: glow_box(g,VGR-38,y-36,VGR+38,y+36,(255,255,255),int(255*(1-tl/0.12)),r=18,blur=14)
+    for j,(pl,(px,py)) in enumerate(zip(S['pills'],S['pillpos'])):
+        tj=lt-pt[j]
+        if tj<0: continue
+        sc=1+0.35*max(0,1-tj/0.16); im=pl if sc<1.01 else pl.resize((int(pl.width*sc),int(pl.height*sc)),Image.BILINEAR)
+        g.paste(im,(int(px+pl.width/2-im.width/2),int(py+pl.height/2-im.height/2)),im)
+    tc=lt-lnt
+    if tc>0: put(g,S['line'],W/2,VL_Y,alpha=clamp(tc/0.3))
+    flash(g,0.45*max(0,1-lt/0.12))
+    note(g)
+    if lt>=DONE: S['final']=g.copy()
+    v_badge(g,S,lt,lt>=DONE)
+    return g
+def v_tierhead(sh,lt):
+    tier=sh['tier']; T=TIERS[tier]; g=BG[tier].copy()
+    rays(g,W/2,760,T['color'],150,lt*14)
+    s=max(0,1-lt/0.2); b=badge(tier,int(560*(1+0.35*s)))
+    g.paste(b,(int(W/2-b.width/2),int(760-b.height/2)))
+    q=eout(clamp((lt-0.12)/0.35))
+    put(g,textlayer(f'{tier}ランク',170),W/2,1210+(1-q)*80,alpha=q)
+    put(g,textlayer(sh['sub'],76,WHITE_T[0],WHITE_T[1],(150,20,0)),W/2,1380,alpha=clamp((lt-0.4)/0.3))
+    flash(g,0.7*max(0,1-lt/0.15)); note(g); return g
+def v_sponsor(sh,lt):
+    a,b,c=(sh['card']+['','',''])[:3]
+    g=BG0.copy(); p=eout(clamp(lt/0.2)); z=1.06-0.06*p
+    pw,ph=900,620; x0,y0=(W-pw)//2,600
+    glow_box(g,x0,y0,x0+pw,y0+ph,(255,70,20),170,r=36,blur=18)
+    d=ImageDraw.Draw(g); d.rounded_rectangle((x0,y0,x0+pw,y0+ph),radius=30,fill=(14,6,6),outline=(226,170,70),width=5)
+    d.rounded_rectangle((x0+16,y0+16,x0+pw-16,y0+ph-16),radius=22,outline=(150,30,20),width=2)
+    if a: put(g,textlayer(a,72,WHITE_T[0],WHITE_T[1],None),W/2,y0+130,z)
+    if b: put(g,textlayer(b,fit(b,140,pw-120)),W/2,y0+ph/2+20,z)
+    if c: put(g,textlayer(c,52,WHITE_T[0],WHITE_T[1],None),W/2,y0+ph-110,z)
+    flash(g,0.5*max(0,1-lt/0.12)); note(g); return g
+def v_grid(g,people,y0,h):
+    # 6人を3列×2段に並べる
+    for k,P in enumerate(people):
+        im=portrait(P['box'],h); cx=[200,540,880][k%3]; cy=y0+(k//3)*(h+34)+h/2
+        glow_box(g,cx-im.width/2,cy-h/2,cx+im.width/2,cy+h/2,tuple(TIERS[P['tier']]['color']),120,r=20,blur=18)
+        g.paste(im,(int(cx-im.width/2),int(cy-h/2)))
+def v_cover(sh,lt):
+    tier=sh['tier']; T=TIERS[tier]; g=BG[tier].copy(); PP=[x['person'] for x in TL if 'person' in x]
+    if tier=='SSS':
+        rays(g,W/2,860,T['color'],130,lt*6); fan(g,W/2,860,520,250)
+    else:
+        rays(g,W/2,900,T['color'],90,lt*6); v_grid(g,PP,610,300)
+    put(g,textlayer(sh['cover'][0],fit(sh['cover'][0],92,W-100)),W/2,300)
+    put(g,textlayer(sh['cover'][1],fit(sh['cover'][1],150,W-100)),W/2,455)
+    put(g,textlayer(sh['cover'][2],fit(sh['cover'][2],66,W-100),WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,1400)
+    note(g); return g
+def v_tease(sh,lt):
+    # SSSの1人ずつ: 暗い札と「?」で引っぱる
+    P=sh['who']; T=TIERS['SSS']; g=BG['SSS'].copy(); rays(g,W/2,VPY,T['color'],120,lt*10)
+    por=portrait(P['box'],500)   # 大きさだけ使う(顔も名札も見せない、まっ黒な札)
+    x0,y0=VPX-por.width/2,VPY-por.height/2
+    glow_box(g,x0,y0,x0+por.width,y0+por.height,T['color'],160+int(60*max(0,1-(lt%BEAT)/0.2)))
+    ImageDraw.Draw(g).rounded_rectangle((x0,y0,x0+por.width,y0+por.height),radius=22,fill=(12,8,6),outline=(150,110,40),width=4)
+    put(g,textlayer('?',300),VPX,VPY,1+0.08*max(0,1-(lt%BEAT)/0.16))
+    l=sh['lines']; q=eout(clamp(lt/0.3))
+    put(g,textlayer(l[0],fit(l[0],110,W-100)),W/2,900+(1-q)*60,alpha=q)
+    put(g,textlayer(l[1],fit(l[1],80,W-100),WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,1060,alpha=clamp((lt-0.3)/0.3))
+    flash(g,0.5*max(0,1-lt/0.12)); note(g); return g
+def v_fan(sh,lt):
+    T=TIERS['SSS']; g=BG['SSS'].copy(); rays(g,W/2,760,T['color'],150,lt*8)
+    p=eout(clamp(lt/0.5)); fan(g,W/2,760,int(480+40*p),int(60+190*p))
+    l=sh['lines']
+    put(g,textlayer(l[0],fit(l[0],130,W-100)),W/2,1240,1+0.12*max(0,1-(lt-0.4)/0.2) if lt>0.4 else 1,alpha=clamp((lt-0.4)/0.2))
+    put(g,textlayer(l[1],fit(l[1],70,W-100),WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,1400,alpha=clamp((lt-0.9)/0.3))
+    flash(g,0.6*max(0,1-lt/0.15)); note(g); return g
+def v_end(sh,lt):
+    g=BG0.copy(); rays(g,W/2,860,(255,170,40),70,lt*8)
+    l=sh['lines']; p=clamp(lt/0.3)
+    put(g,textlayer(l[0],fit(l[0],120,W-100)),W/2,760,1+0.1*(1-p))
+    put(g,textlayer(l[1],fit(l[1],76,W-100),WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,930,alpha=clamp((lt-0.25)/0.3))
+    put(g,textlayer(l[2],fit(l[2],48,W-120,GOTH),WHITE_T[0],WHITE_T[1],None,GOTH,(0,0,0),3),W/2,1120,alpha=clamp((lt-0.5)/0.3))
+    flash(g,0.4*max(0,1-lt/0.12)); note(g); return g
+
 STARTS=[]; t=0
 for x in TL: STARTS.append(t); t+=x['dur']
 def frame(i):
     t=i/FPS; k=max(j for j,s in enumerate(STARTS) if s<=t+1e-9); sh=TL[k]; lt=t-STARTS[k]
+    if VERT:
+        if 'cover' in sh: return v_cover(sh,lt)
+        if 'card' in sh: return v_sponsor(sh,lt)
+        if 'person' in sh: return v_person(sh,lt)
+        return {'tierhead':v_tierhead,'tease':v_tease,'fan':v_fan,'end':v_end}[sh['kind']](sh,lt)
     if 'cover' in sh: return cover(sh,lt)
     if 'card' in sh: return sponsor(sh,lt)
     if 'person' in sh: return person(sh,lt)
     return {'legend':legend,'tierhead':tierhead,'board':board,'end':endcard}[sh['kind']](sh,lt)
 
 def thumbs():
+    if VERT:   # ショートは最初の1枚が表紙
+        frame(0).save(f'out/{name}_cover.jpg',quality=92); return
     frame(int(1.5*FPS)).save(f'out/{name}_cover.jpg',quality=92)
     # 1280x720 サムネ: 左にSSSの3人、右に大きな題字
     g=BG['SSS'].copy(); rays(g,600,560,TIERS['SSS']['color'],150,0)
@@ -297,6 +467,6 @@ if __name__=='__main__':
     os.makedirs('out',exist_ok=True); thumbs()
     if len(sys.argv)>2 and sys.argv[2]=='thumb': sys.exit()
     n=int(round(TOTAL*FPS))
-    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','slow','-pix_fmt','yuv420p','-crf','24','-movflags','+faststart',f'out/{name}.mp4'],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','slow','-pix_fmt','yuv420p','-crf','24' if not VERT else '25','-movflags','+faststart',f'out/{name}.mp4'],stdin=subprocess.PIPE)
     for i in range(n): p.stdin.write(frame(i).tobytes())
     p.stdin.close(); p.wait(); print('done',name,round(n/FPS,1),'sec')
