@@ -1,0 +1,51 @@
+{
+  "name": "chika-wo-nozoku",
+  "version": "1.0.0",
+  "description": "「地下をのぞく」— 地下のしくみを 3D の断面で解説する動画を、コードで作るプロジェクト",
+  "repository": {},
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@expo-google-fonts/noto-sans-jp": "^0.4.4",
+    "@expo-google-fonts/oswald": "^0.4.2",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "@types/three": "^0.187.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.549",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "postinstall": "node scripts/setup-assets.mjs",
+    "dev": "remotion studio",
+    "voice": "python3 scripts/tts.py src/ep001/lines.json",
+    "timeline": "tsx scripts/export-timeline.ts",
+    "audio": "python3 scripts/make_audio.py src/ep001/timeline.json",
+    "sound": "npm run voice && npm run timeline && npm run audio",
+    "check": "remotion render src/index.ts Ep001Opening out/seq --sequence --every-nth-frame=30 --scale=0.5 --image-format=jpeg",
+    "render": "remotion render src/index.ts Ep001Opening out/ep001-opening.mp4 --crf=18",
+    "thumb": "remotion still src/index.ts Ep001Thumb episodes/ep001-gaikaku/thumbnail.jpg --image-format=jpeg --jpeg-quality=92",
+    "estimate": "python3 scripts/estimate_runtime.py episodes/ep001-gaikaku/script.md --srt out/ep001-draft.srt",
+    "lint": "eslint src && tsc",
+    "upgrade": "remotion upgrade"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

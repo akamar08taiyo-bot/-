@@ -1,0 +1,18 @@
+{
+  "episode": "ep001",
+  "title": "地下神殿は何のためにあるのか",
+  "section": "opening",
+  "note": "caps = 字幕 1 枚ぶんの文。｜ は「ここで演出のきっかけを取れる」という区切りで、画面には出ない。読み上げる文は caps をつないだもの。",
+  "lines": [
+    { "id": "n01", "speaker": "narrator", "shot": "hall", "caps": ["高さ18メートル、｜重さおよそ500トンの柱が、｜59本。"] },
+    { "id": "n02", "speaker": "narrator", "shot": "hall", "caps": ["通称、｜「地下神殿」。"] },
+    { "id": "m01", "speaker": "mole", "shot": "hall", "caps": ["でも、｜ここは神殿じゃないよ。"] },
+    { "id": "n03", "speaker": "narrator", "shot": "ask", "caps": ["では、｜何のための部屋なのか。", "なぜ、｜柱がこんなに太いのか。"] },
+    { "id": "n04", "speaker": "narrator", "shot": "surface", "caps": ["場所は、｜埼玉県、｜春日部市。"] },
+    { "id": "n05", "speaker": "narrator", "shot": "approach", "caps": ["このグラウンドの真下、｜深さ22メートル。"] },
+    { "id": "n06", "speaker": "narrator", "shot": "cut", "caps": ["長さ177メートル、｜幅78メートル。", "サッカーコートが、｜まるごと入ります。"] },
+    { "id": "n07", "speaker": "narrator", "shot": "name", "caps": ["ここの名前は、｜調圧水槽。", "あふれそうな川の水を地下に逃がす施設、", "首都圏外郭放水路の、｜最後の部屋です。"] },
+    { "id": "n08", "speaker": "narrator", "shot": "route", "caps": ["その手前には、｜地下50メートルを走る、", "長さ6.3キロのトンネル。", "そして、｜深さおよそ70メートルの縦穴が、｜5本。"] },
+    { "id": "n09", "speaker": "narrator", "shot": "answer", "caps": ["ふたつの答えは、｜下に降りるとわかります。", "地下70メートルまで、｜順番に見ていきましょう。"] }
+  ]
+}

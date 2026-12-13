@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+.env
+__pycache__
+
+# 書き出した動画・確認用の画像（npm run render / npm run check で作り直せる）
+out
+
+# 作り直せる素材は入れない
+# フォント … npm install のあと自動でコピーされる（scripts/setup-assets.mjs）
+public/fonts
+# 声と、音楽・効果音を混ぜた音 … npm run sound で作り直せる
+public/*/voice
+public/*/mix.wav
