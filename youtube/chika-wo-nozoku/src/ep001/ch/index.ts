@@ -2,6 +2,7 @@ import type { CamPose } from "../../lib/camera";
 import { K } from "../poses";
 import type { Shot } from "../timeline";
 import { Direction, DRY, SKY_FOG } from "../types";
+import { ch1 } from "./ch1";
 
 /** 各章の演出が返すもの。書かなかった項目は、下の既定値になる。 */
 export type BodyDir = Partial<Omit<Direction, "shot" | "ts" | "dur">> & { pose: CamPose };
@@ -10,7 +11,7 @@ export type Director = (id: string, t: number, ts: number, dur: number) => BodyD
 const todo: Director = () => ({ pose: K.wide });
 
 const DIRECTORS: Record<number, Director> = {
-  1: todo,
+  1: ch1,
   2: todo,
   3: todo,
   4: todo,

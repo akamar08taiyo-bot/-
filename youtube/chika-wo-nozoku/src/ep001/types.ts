@@ -54,11 +54,10 @@ export type Fx = {
   screen?: number;
   /** 流れてくるゴミの進み具合 0〜1（1 でスクリーンに引っかかって止まる） */
   debris?: number;
-  /** ポンプを光らせる 0〜1 */
-  pumpGlow?: number;
-  /** ガスタービンの見え具合 0〜1 と、回っている速さ 0〜1 */
-  turbine?: number;
-  turbineSpin?: number;
+  /** 壁に沿って回りながら落ちる水（ドロップシャフト）の進み具合 0〜1。第3・第5立坑 */
+  helix?: number;
+  /** ポンプを光らせる 0〜1（4 台それぞれ） */
+  pumpGlow?: number[];
   /** 地域の模型（1章）への指示 */
   region?: RegionFx;
 };
@@ -68,6 +67,10 @@ export type RegionFx = {
   tone: number;
   edo: number;
   ara: number;
+  /** 皿の中を流れる川の光り具合 */
+  inner: number;
+  /** 皿の中の川の、水かさの増え具合 0〜1 */
+  swell: number;
   /** 手前を切って断面を見せる 0〜1 */
   cut: number;
   /** 雨の強さ 0〜1 */
@@ -76,8 +79,6 @@ export type RegionFx = {
   pond: number;
   /** 街の広がり 0〜1（0 は田畑、1 は家と道路） */
   town: number;
-  /** 中小の川から江戸川へ向かう矢印の進み 0〜1 */
-  route: number;
 };
 
 export type Direction = {

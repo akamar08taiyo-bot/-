@@ -4,12 +4,14 @@ import { ChannelBug, Note, PlaceChip, Vignette } from "../hud/Brand";
 import { Callout, DimLine, Num, P2, Tag } from "../hud/Callout";
 import { Caption } from "../hud/Caption";
 import { DepthGauge, GAUGE_PX, GAUGE_RIGHT, GAUGE_TOP, GAUGE_Y0, Milestone } from "../hud/DepthGauge";
+import { ChapterCard, Dim } from "../hud/Kit";
 import { Mole } from "../hud/Mole";
 import { appear, pop, shadowText, vis } from "../hud/anim";
 import { project } from "../lib/project";
 import { clamp, prog, smooth, V3 } from "../lib/math";
 import { C, FONT } from "../theme";
-import { cue, Direction, line, LINES, shot, T } from "./direct";
+import { bodyHud } from "./ch/hud";
+import { CHAPTERS, cue, Direction, line, LINES, shot, SHOTS, T } from "./direct";
 import { EDO, PILLAR, PITCH, SHAFT_XS, SMALL_RIVERS, TANK, pillarPositions } from "./layout";
 
 const W = 1920;
@@ -104,27 +106,34 @@ const PlanInset: React.FC<{ k: number; pitchK: number }> = ({ k, pitchK }) => {
   );
 };
 
-/** モグ主任のふきだし（深さメーターの札から出る） */
-const MoleBubble: React.FC<{ text: string; k: number; y: number }> = ({ text, k, y }) =>
+/** モグ主任のふきだし（深さメーターの札から出る）。メーターが無い場面では、モグ主任も一緒に描く。 */
+const MoleBubble: React.FC<{ text: string; k: number; y: number; withMole?: boolean; blink?: number }> = ({ text, k, y, withMole, blink = 0 }) =>
   k <= 0.001 ? null : (
-    <div style={{ position: "absolute", left: 372, top: y, transform: `translateY(-50%) scale(${Math.min(1.06, k)})`, transformOrigin: "0% 50%", opacity: Math.min(1, k) }}>
-      <div style={{ position: "absolute", left: -22, top: "50%", marginTop: -16, width: 0, height: 0, borderTop: "16px solid transparent", borderBottom: "16px solid transparent", borderRight: "26px solid #fff" }} />
-      <div
-        style={{
-          padding: "16px 34px 20px",
-          borderRadius: 26,
-          background: "#fff",
-          color: C.ink,
-          fontFamily: FONT.jp,
-          fontWeight: 900,
-          fontSize: 50,
-          whiteSpace: "nowrap",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
-        }}
-      >
-        {text}
+    <>
+      {withMole ? (
+        <div style={{ position: "absolute", left: 150, top: y, transform: `translate(0, -50%) scale(${Math.min(1.06, k)})`, opacity: Math.min(1, k) }}>
+          <Mole size={190} blink={blink} />
+        </div>
+      ) : null}
+      <div style={{ position: "absolute", left: 372, top: y, transform: `translateY(-50%) scale(${Math.min(1.06, k)})`, transformOrigin: "0% 50%", opacity: Math.min(1, k) }}>
+        <div style={{ position: "absolute", left: -22, top: "50%", marginTop: -16, width: 0, height: 0, borderTop: "16px solid transparent", borderBottom: "16px solid transparent", borderRight: "26px solid #fff" }} />
+        <div
+          style={{
+            padding: "16px 34px 20px",
+            borderRadius: 26,
+            background: "#fff",
+            color: C.ink,
+            fontFamily: FONT.jp,
+            fontWeight: 900,
+            fontSize: 50,
+            whiteSpace: "nowrap",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
+          }}
+        >
+          {text}
+        </div>
       </div>
-    </div>
+    </>
   );
 
 const big = (size: number): React.CSSProperties => ({
@@ -153,7 +162,11 @@ export const Hud: React.FC<{ d: Direction; time: number }> = ({ d, time }) => {
     for (const c of l.caps) {
       if (time >= c.start - 0.06 && time < c.end + 0.3) {
         if (l.speaker === "mole") {
-          bubble = <MoleBubble text={c.text} k={pop(time, c.start - 0.1, 0.3)} y={GAUGE_TOP + GAUGE_Y0 + d.depth * GAUGE_PX} />;
+          // 終わりの画面では、専用の大きなふきだしを出す（ch8）。深さメーターが無いときは、モグ主任も一緒に出す
+          bubble =
+            d.shot === "c8_end" ? null : (
+              <MoleBubble text={c.text} k={pop(time, c.start - 0.1, 0.3)} y={d.gauge > 0.5 ? GAUGE_TOP + GAUGE_Y0 + d.depth * GAUGE_PX : 800} withMole={d.gauge <= 0.5} blink={blink} />
+            );
         } else {
           caption = <Caption text={c.text} start={c.start} time={time} />;
         }
@@ -433,6 +446,18 @@ export const Hud: React.FC<{ d: Direction; time: number }> = ({ d, time }) => {
     }
   }
 
+  // ================= 1章からあと（章ごとのファイルにまかせる） =================
+  const curCh = SHOTS.find((x) => x.id === d.shot)?.ch ?? 0;
+  if (curCh > 0) {
+    layers.push(...bodyHud(curCh, { d, time, P, is, blink }).map((n, i) => <React.Fragment key={`b${i}`}>{n}</React.Fragment>));
+  }
+  // 章の札（章の始まりに 2 秒あまり）
+  for (const c of CHAPTERS) {
+    if (c.n > 0 && time >= c.start && time < c.start + 2.7) {
+      layers.push(<ChapterCard key={`card${c.n}`} n={c.n} total={CHAPTERS.length - 1} depth={c.depth} name={c.name} title={c.title} k={appear(time, c.start + 0.12, 0.35)} out={prog(time, c.start + 2.15, c.start + 2.5)} />);
+    }
+  }
+
   // ================= タイトル =================
   const titleEnd = S("title").end;
   const kTitle = appear(time, titleStart, 0.5) * (1 - prog(time, titleEnd - 0.4, titleEnd));
@@ -461,6 +486,7 @@ export const Hud: React.FC<{ d: Direction; time: number }> = ({ d, time }) => {
   return (
     <AbsoluteFill style={{ fontFamily: FONT.jp }}>
       <Vignette />
+      <Dim k={d.dim} />
       {layers}
       <ChannelBug opacity={bug} episode="#1" />
       <DepthGauge depth={d.depth} opacity={d.gauge} milestones={milestones} blink={blink} />

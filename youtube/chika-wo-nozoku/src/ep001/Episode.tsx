@@ -25,6 +25,7 @@ export const Ep001: React.FC<{ hud?: boolean; sound?: boolean }> = ({ hud = true
         width={width}
         height={height}
         pose={d.pose}
+        scene={d.scene}
         view={d.view}
         lid={d.lid}
         cutGlow={d.cutGlow}

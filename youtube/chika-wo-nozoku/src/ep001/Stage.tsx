@@ -4,6 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import type { CamPose } from "../lib/camera";
 import { C } from "../theme";
+import { Region } from "./Region";
 import type { Fx, View, Water } from "./types";
 import { World } from "./World";
 
@@ -28,6 +29,8 @@ export type StageProps = {
   width: number;
   height: number;
   pose: CamPose;
+  /** site = 施設の模型 / region = 地域の模型（1章） */
+  scene?: "site" | "region";
   view: View;
   /** 手前の地面の取り払い具合 0〜1 */
   lid: number;
@@ -73,6 +76,10 @@ export const Stage: React.FC<StageProps> = (p) => (
       shadow-bias={-0.0006}
       shadow-normalBias={0.4}
     />
-    <World view={p.view} lid={p.lid} cutGlow={p.cutGlow} water={p.water} fx={p.fx} time={p.time} hallLight={p.hall} extraPeople={p.extraPeople} />
+    {p.scene === "region" ? (
+      <Region fx={p.fx?.region} time={p.time} />
+    ) : (
+      <World view={p.view} lid={p.lid} cutGlow={p.cutGlow} water={p.water} fx={p.fx} time={p.time} hallLight={p.hall} extraPeople={p.extraPeople} />
+    )}
   </ThreeCanvas>
 );
