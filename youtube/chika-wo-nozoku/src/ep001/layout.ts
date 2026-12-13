@@ -20,6 +20,23 @@ export const CULVERT = { x0: 126, x1: 172, y0: -9, y1: -5 };
 export const EDO = { x0: 172, x1: 256, bed: -7, level: -2.4 };
 export const SMALL_RIVERS = SHAFT_XS.slice(1).map((xs) => ({ x0: xs + 24, x1: xs + 38, bed: -4, level: -3 }));
 export const WEIR_CREST = -2.5; // 越流堤の高さ（これを超えた水だけが流れ込む）
+/** 流入施設（川 → 越流堤 → 流入水路 → 立坑）の寸法。立坑の中心 xs からの距離で表す。細部は模式。 */
+export const INLET = {
+  /** 流入水路（暗渠）の範囲と、床・天井の高さ */
+  ch0: SHAFT.r,
+  ch1: 22.5,
+  floor: -4.8,
+  ceil: -1.4,
+  /** 越流堤の範囲 */
+  weir0: 22.5,
+  weir1: 24,
+  /** 越流堤が川に沿って続く長さ（奥行き） */
+  len: 40,
+  /** 流入水路に水が入ったときの水深 */
+  depth: 1.3,
+  /** スクリーン（ゴミを止める格子）の位置 */
+  screen: 18.3,
+};
 export const WORLD = { x0: -600, x1: 420, capBottom: -130, zBack: -480, zFront: 250, far: 3200 };
 export const ROAD = { z0: -69, z1: -55 };
 export const PITCH = { w: 105, d: 68 };
@@ -35,7 +52,8 @@ export const VOIDS: VoidRect[] = [
   // 川から立坑への流入口（越流堤つき）
   ...SHAFT_XS.slice(1).flatMap((xs) => [
     { x0: xs + SHAFT.r, x1: xs + 22.5, y0: -4.8, y1: -1.4, wall: 0.8 },
-    { x0: xs + 22.5, x1: xs + 24, y0: WEIR_CREST, y1: -1.4, wall: 0.8 },
+    // 越流堤の上は、空に向かって開いている（堤防のこの部分だけが低い）
+    { x0: xs + 22.5, x1: xs + 24, y0: WEIR_CREST, y1: 0, wall: 0.8 },
   ]),
 ];
 
