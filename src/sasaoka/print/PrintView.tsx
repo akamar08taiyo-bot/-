@@ -13,7 +13,7 @@ import {estimateDateOf, useDocMeta} from './docMeta.ts';
 import type {DocMeta} from './docMeta.ts';
 import {KouikiForm, YukuhashiForm} from './EstimateForms.tsx';
 import {OrderDoc} from './OrderDoc.tsx';
-import {PRINT_SHRINK, shrunkMargin} from './shrink.ts';
+import {ESTIMATE_SHRINK, PRINT_SHRINK, shrunkMargin} from './shrink.ts';
 
 export type PrintRequest =
   | {kind: 'invoice'; month: string; withDetails: boolean}
@@ -107,7 +107,7 @@ function useFillFormPages(root: {current: HTMLElement | null}, deps: unknown[]) 
       const h = Math.max(...used.map((b) => b.b)) * mm - y0;
       if (w <= 0 || h <= 0) continue;
       // 用紙の端まで大きくした大きさから、ほんの少し小さく（shrink.ts。まん中に置くので、用紙のまん中を基点に縮めたのと同じ。2026-12-13）
-      const scale = Math.min((297 - 2 * FORM_EDGE_MM) / w, (pageH - 2 * FORM_EDGE_MM) / h) * PRINT_SHRINK;
+      const scale = Math.min((297 - 2 * FORM_EDGE_MM) / w, (pageH - 2 * FORM_EDGE_MM) / h) * ESTIMATE_SHRINK;
       // 中身の左上 (x0, y0) を、大きくしたあと用紙のまん中に来る所へ
       const tx = (297 - w * scale) / 2 - x0 * scale;
       const ty = (pageH - h * scale) / 2 - y0 * scale;

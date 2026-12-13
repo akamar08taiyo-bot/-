@@ -5,6 +5,13 @@
 // 特定福祉用具のアプリ（ブランチ claude/care-insurance-auto-transfer-3z0c9n の src/tokutei/print/shrink.ts）も同じ数字にする。
 export const PRINT_SHRINK = 0.96;
 
+/**
+ * 工事見積書（A4横の用紙いっぱいにした帳票）だけは、もう少し小さく
+ * （ユーザーの指示「工事見積もりがほんの少し画面いっぱいすぎる」2026-12-13。96% でもまだ紙いっぱいに見えた）。
+ * 紙の端から、左右 17.4mm・上下 13.9mm ほど。もっと小さく・大きくはこの数字だけ
+ */
+export const ESTIMATE_SHRINK = 0.92;
+
 /** 紙のまん中を基点に縮めたあとの、紙の端からの余白（mm）。size は紙のその向きの長さ（mm）、margin は縮める前の余白（mm） */
 export function shrunkMargin(size: number, margin: number): number {
   return Math.round(((size * (1 - PRINT_SHRINK)) / 2 + margin * PRINT_SHRINK) * 100) / 100;

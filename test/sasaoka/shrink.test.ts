@@ -1,10 +1,11 @@
 // 印刷のとき、全体をほんの少し小さくする（print/shrink.ts。ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13）
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {PRINT_SHRINK, shrinkStyle, shrunkMargin} from '../../src/sasaoka/print/shrink.ts';
+import {ESTIMATE_SHRINK, PRINT_SHRINK, shrinkStyle, shrunkMargin} from '../../src/sasaoka/print/shrink.ts';
 
 test('印刷は紙のまん中を基点に、ほんの少し小さく（96%）', () => {
   assert.equal(PRINT_SHRINK, 0.96);
+  assert.equal(ESTIMATE_SHRINK, 0.92); // 工事見積書だけ、もう少し小さく
   // 余白のない紙（工事見積書・平面図）：紙の 2% ずつあく
   assert.equal(shrunkMargin(210, 0), 4.2);
   assert.equal(shrunkMargin(297, 0), 5.94);

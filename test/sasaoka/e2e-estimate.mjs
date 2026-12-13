@@ -288,7 +288,7 @@ const paperFill = async () =>
     }),
   );
 const assertFilled = async () => {
-  for (const f of await paperFill()) assert.ok(f.fill > 0.96 && f.edge >= 9 && f.edge <= 12.7, JSON.stringify(f)); // いちばん近い端（左右か上下）が 10〜11.7mm ほど
+  for (const f of await paperFill()) assert.ok(f.fill > 0.92 && f.edge >= 13 && f.edge <= 18.4, JSON.stringify(f)); // 工事見積書は 92%（「ほんの少し画面いっぱいすぎる」2026-12-13）：いちばん近い端（左右か上下）が 13.9〜17.4mm ほど
 };
 const totalLine = async (where, label) => (await where.locator('tr', {hasText: label}).last().locator('td').allInnerTexts()).filter(Boolean);
 assert.deepEqual(await totalLine(printed, '小計'), ['小計', '49,260', '49,260']);

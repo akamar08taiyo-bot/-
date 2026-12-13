@@ -234,7 +234,7 @@ description: 太陽シルバーサービス行橋営業所の業務アプリ「�
   ページ番号の段（`.fm-foot`）は用紙の幅いっぱいの箱なので、箱ではなく字のある所（Range）で測る（箱で測って 0.96 倍に縮んでいた）。e2e-estimate で倍率と端からの距離を確かめる。
 - **印刷は、どの帳票も紙のまん中を基点に 96%**（「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。`print/shrink.ts` の `PRINT_SHRINK`。
   もっと小さく・大きくは、この数字だけを変える。特定福祉用具のアプリの `src/tokutei/print/shrink.ts` も同じ数字にする）。紙いっぱい（上の 6mm）にした大きさから、縦横同じ割合で縮める：
-  申請書・理由書は帳票を入れた箱（`ShinseiPrint.tsx` の `.print-shrink`）、平面図は図（`MadoriPrint.tsx` の `.madori-page > svg`）、工事見積書は `useFillFormPages` の倍率に掛ける。
+  申請書・理由書は帳票を入れた箱（`ShinseiPrint.tsx` の `.print-shrink`）、平面図は図（`MadoriPrint.tsx` の `.madori-page > svg`）、工事見積書は `useFillFormPages` の倍率に掛ける。工事見積書だけは 92%（`ESTIMATE_SHRINK`。「工事見積もりがほんの少し画面いっぱいすぎる」2026-12-13）。
   どれも transform なので組み方（改行・字の並び）は変わらず、画面の紙にも同じに出る。請求書・発注書・売上表・仕切り計算表（何枚にも続く）は transform では紙に分けられないので、
   印刷のときだけ `.print-root` の zoom（`--print-shrink`）と、その分だけ広げた `@page` の余白（`PrintView.tsx` の `FLOW_MARGIN`。下は 1mm のゆとり）。Excel の保存は変えない（原本の印刷の設定のまま）。
   確かめ方：直す前と後の PDF（`page.pdf({preferCSSPageSize: true})`）の字を1つずつ比べ、どの字も「紙のまん中を基点に 96%」の所にあること（改行が変われば大きくずれる）と、枚数が同じこと。
