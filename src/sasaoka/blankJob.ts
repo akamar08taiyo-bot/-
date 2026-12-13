@@ -9,4 +9,7 @@ import {hasRiyuInfo} from './riyu.ts';
 import type {Job} from './types.ts';
 
 export const isBlankJob = (j: Job): boolean =>
-  !j.customer.trim() && j.places.length === 0 && !j.address && !j.insuredNo && !j.date && !j.note && !hasShinseiInfo(j.shinsei) && !hasRiyuInfo(j.riyu) && !j.planPhoto && !hasMadori(j.madori);
+  !j.customer.trim() && j.places.length === 0 && !j.address && !j.insuredNo && !j.date && !j.note && !hasShinseiInfo(j.shinsei) && !hasRiyuInfo(j.riyu) && !j.planPhoto && !hasMadori(j.madori) &&
+  // 取り込んだ見積書の合計・特定福祉用具の取り込み・仕入・売上伝票だけの様邸も「入っている」（前は空と見て、一覧に出さず、開いて戻ると消していた。
+  // 売上見込みには金額が入っていた 2026-12-13 のデバッグ）
+  !j.imported?.length && !j.tokuteiImport && !j.salesCost && !j.uriage;

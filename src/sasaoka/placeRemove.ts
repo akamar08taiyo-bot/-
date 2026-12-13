@@ -40,6 +40,49 @@ export function closeMadoriGap(m: Madori, placeId: string, gone: number, placeNo
   return changed ? {...m, floors} : m;
 }
 
+const numberText = (n: number) => (n <= 20 ? String.fromCharCode(0x2460 + n - 1) : `(${n})`);
+
+/**
+ * 箇所の番号を入れ替えた・動かしたあと（places）の様邸：平面図のタブの番号（箇所につないでいない「① 番号」）と、申請書の平面図の枠の書き込みの番号（①②…の文字）を、
+ * 箇所と一緒に動かす（①玄関 ②浴室 ③トイレ で トイレを①にすると、図のトイレの所の ③ を ① に、玄関の ① を ② に）。
+ * 前は箇所の番号だけが変わり、図の番号はそのままで、図の ① が別の箇所を指した（2026-12-13 のデバッグ。箇所を消すときは closeMadoriGap が詰めていた）。
+ * 箇所につないだ番号は、箇所の番号がそのまま出るので変えない。番号が変わらなければ図はそのまま
+ */
+export function withMovedNumbers(job: Job, places: Job['places'], rates: EstimateRates): Job {
+  if (places === job.places) return job;
+  const next: Job = {...job, places};
+  const before = photoNumbers(job, rates);
+  const after = photoNumbers(next, rates);
+  const to = new Map<number, number>(); // 前の番号 → 新しい番号
+  for (const [id, k] of before) {
+    const n = after.get(id);
+    if (n !== undefined && n !== k) to.set(k, n);
+  }
+  if (to.size === 0) return next;
+  let madori = job.madori;
+  if (madori) {
+    const nums = numberItems(madori.floors, (id) => before.get(id));
+    const floors = madori.floors.map((f) => {
+      const items = f.items.map((it): MItem => {
+        if (!NUMBERED.includes(it.kind) || (it.place && before.get(it.place) !== undefined)) return it;
+        const k = nums.get(it.id);
+        if (k === undefined) return it;
+        // 自動の番号（置いた順）も、今の番号を手で決めた番号にしておく（1つ変えると、自動の番号の付き方が変わるので）
+        const n = to.get(k) ?? k;
+        if (it.n === n && !it.place) return it;
+        const {place: _p, ...rest} = it;
+        return {...rest, n};
+      });
+      return items.every((x, i) => x === f.items[i]) ? f : {...f, items};
+    });
+    if (floors.some((f, i) => f !== madori!.floors[i])) madori = {...madori, floors};
+  }
+  const planMarks = job.planMarks?.some((m) => to.has(markNumber(m)))
+    ? job.planMarks.map((m) => (to.has(markNumber(m)) ? {...m, text: numberText(to.get(markNumber(m))!)} : m))
+    : job.planMarks;
+  return {...next, ...(madori !== job.madori ? {madori} : {}), ...(planMarks !== job.planMarks ? {planMarks} : {})};
+}
+
 /** 消すと平面図（平面図のタブ・申請書の平面図の枠の書き込み）からも消える番号があるか（消す前に聞く文に入れる） */
 export function planHasNumber(job: Pick<Job, 'madori' | 'planMarks' | 'places'>, placeId: string, rates: EstimateRates): boolean {
   const before = photoNumbers(job, rates);

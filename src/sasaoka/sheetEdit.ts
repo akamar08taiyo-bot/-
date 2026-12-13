@@ -13,7 +13,7 @@ import {KINDS, autoNote, circled, formLines, jobForm, jobInsurer, lastEstimateIn
 import {fillAdded, placeAfterQty, withBrackets} from './cutLink.ts';
 import {guessPieceLengthM} from './priceImport.ts';
 import {withSlots} from './railSlots.ts';
-import {closePlaceGap, NUMBER_RATES, removePlace} from './placeRemove.ts';
+import {closePlaceGap, NUMBER_RATES, removePlace, withMovedNumbers} from './placeRemove.ts';
 import {copyRows, laborCount, laborRange, laborSpot, manualRow, materialRow, newPlace, replaceRange, setLaborCount} from './rows.ts';
 import {padInsuredNo} from './shinsei.ts';
 import type {EstimateForm, Job, LaborItem, Material, Place, Row, Settings} from './types.ts';
@@ -520,7 +520,7 @@ export function applySheet(job: Job, key: string, input: string, ctx: SheetCtx):
     // ユーザーの指示「数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01。前は番号だけ変わり、同じ番号が2つになることもあった）
     if (!photo) return {job: next, key};
     const moved = renumberPlace(next.places, id, photo, rates);
-    return {job: moved !== next.places ? {...next, places: moved} : patchPlace(next, pi, {photo}), key}; // 番号の出ていない箇所・同じ番号は番号を入れるだけ
+    return {job: moved !== next.places ? withMovedNumbers(next, moved, rates) : patchPlace(next, pi, {photo}), key}; // 番号の出ていない箇所・同じ番号は番号を入れるだけ
   }
   if (kind === 'split') return splitPlaceAt(job, id, field, text, rates);
   if (kind === 'new') return applyNew(job, id, text, ctx);
@@ -1017,6 +1017,14 @@ export function bindShinseiPlace(job: Job, key: string, placeId: string, ctx: Sh
  * 改修場所の名前も申請書の内容もない箇所は、どこにも出ないので消す
  */
 function leaveEstimate(job: Job, pi: number, close = true): Job {
+  const next = leavePlace(job, pi, close);
+  // 行がひとつもなくなったら、手で入れた諸経費も消す（前は全部の行を消しても手で入れた諸経費と合計が残り、あとで行を入れても古い諸経費のままだった
+  // 2026-12-13 のデバッグ）。取り込みの途中（close＝false）は、あとで行と諸経費が入るのでそのまま
+  if (close && (next.overhead != null || next.overheadTarget != null) && !next.places.some((p) => p.rows.some((r) => !isBlankRow(r)))) return {...next, overhead: null, overheadTarget: null};
+  return next;
+}
+
+function leavePlace(job: Job, pi: number, close: boolean): Job {
   const p = job.places[pi];
   // 箇所ごと消えるときは、うしろの箇所の番号を詰める（申請書の箇所の削除と同じ。placeRemove.ts。2026-12-10）。
   // 見積書を取り込むときは詰めない（close＝false。取り込んだ見積書の番号＝写真番号のまま）
@@ -1185,7 +1193,8 @@ export function parseDate(input: string, today = new Date()): string | null {
   const s = input.normalize('NFKC').trim();
   if (s === '') return '';
   const pad = (n: number) => String(n).padStart(2, '0');
-  const ok = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${pad(m)}-${pad(d)}` : null);
+  // 2/31 のような、その月にない日は読めない扱い（前は 2026-02-31 のまま入った 2026-12-13 のデバッグ）
+  const ok = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= new Date(y, m, 0).getDate() ? `${y}-${pad(m)}-${pad(d)}` : null);
   let m = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(s);
   if (m) return ok(Number(m[1]), Number(m[2]), Number(m[3]));
   m = /^(?:令和|R)(\d{1,2})[年.](\d{1,2})[月.](\d{1,2})日?$/i.exec(s);

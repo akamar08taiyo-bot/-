@@ -148,7 +148,11 @@ export function applyCard(job: Job, v: CardInfo, picks: Set<CardField>): Job {
     switch (f) {
       case 'insuredNo':
         // 全角の数字（確かめる画面で日本語入力のまま打ち直した「０００…」）も数字に
-        next.insuredNo = v.insuredNo.normalize('NFKC').replace(/\D/g, '');
+        {
+          // 「H」で始まる番号（生活保護の40〜64歳の方）は H を残す
+          const h = /^H(\d{1,9})$/.exec(v.insuredNo.normalize('NFKC').replace(/[\s-]/g, '').toUpperCase());
+          next.insuredNo = h ? `H${h[1].padStart(9, '0')}` : v.insuredNo.normalize('NFKC').replace(/\D/g, '');
+        }
         break;
       case 'name':
         next.customer = v.name.trim();

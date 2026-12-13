@@ -149,6 +149,12 @@ export function planBars(pieces: {mm: number; count: number}[], stockMm: number,
       slack += stockMm;
     }
   }
+  // 4000mm を足したあと、前に入れた 2000mm が要らなくなっていれば外す（2500mm×2＋500mm は 4000mm 2本で足りる。前は 4000mm 2本＋2000mm 1本だった 2026-12-13）。
+  // 余りの決まり（0.1本）は守る
+  while (cut && half > 0 && slack - halfMm >= need - EPS && fitsBars(pieces, stockMm, full, half - 1)) {
+    half--;
+    slack -= halfMm;
+  }
   return {full, half, totalMm, slackMm: slack, extra, halved, cut};
 }
 

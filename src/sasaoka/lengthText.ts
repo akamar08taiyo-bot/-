@@ -33,7 +33,8 @@ export function lengthParts(v: string | undefined): string[] {
   const out: string[] = [];
   for (const x of mmText(v, true).split('×').filter(Boolean)) {
     const prev = out.at(-1);
-    if (prev !== undefined && /^\d{1,2}$/.test(x) && Number(x) > 0) for (let k = 1; k < Number(x); k++) out.push(prev);
+    // 本数と読むのは 20 まで（「1300×90」「600×85」の 90・85 は幅。前は同じ長さを 85〜90 回くり返して書いた 2026-12-13 のデバッグ）
+    if (prev !== undefined && /^\d{1,2}$/.test(x) && Number(x) > 0 && Number(x) <= 20) for (let k = 1; k < Number(x); k++) out.push(prev);
     else out.push(x);
   }
   return out;

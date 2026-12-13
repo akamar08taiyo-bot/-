@@ -29,6 +29,7 @@ import type {DragEvent, PointerEvent as ReactPointerEvent, ReactNode} from 'reac
 import type {EstimateRates} from '../calc.ts';
 import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToast} from '../components/ui.tsx';
 import {circled, photoNumbers, renumberPlace, swapPhotoNumbers} from '../estimateForms.ts';
+import {withMovedNumbers} from '../placeRemove.ts';
 import {cleanEdit, clampLight, lightFactor, normRot, turn} from '../photoEdit.ts';
 import {afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
 import {marksBetween, photoBounds, turnMarks} from '../photoMarks.ts';
@@ -166,7 +167,7 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   const setMarks = (key: PhotoKey, marks: PhotoMark[]) =>
     setJob((j) => ({...j, places: j.places.map((p) => (p.id === key.placeId ? withSlot(p, 'photoMarks', key.slot, marks.length ? marks : undefined) : p))}));
   /** 2つの箇所の写真番号を入れ替える（写真・撮影日・向きは箇所と一緒に動く） */
-  const swapPlaces = (a: string, b: string) => setJob((j) => ({...j, places: swapPhotoNumbers(j.places, a, b, rates)}));
+  const swapPlaces = (a: string, b: string) => setJob((j) => withMovedNumbers(j, swapPhotoNumbers(j.places, a, b, rates), rates));
   /**
    * 箇所 a を箇所 b の番号の所へ動かす（あいだの箇所は1つずつずれる。ユーザーの指示「写真8を写真１にもってきたとき…もともと写真１にあったものは
    * 写真２に全ての内容をずらすようにする」2026-12-07。前はドラッグでも ①⇔⑧ の入れ替えだった）
@@ -174,7 +175,7 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   const movePlace = (a: string, b: string) =>
     setJob((j) => {
       const k = photoNumbers(j, rates).get(b);
-      return k === undefined ? j : {...j, places: renumberPlace(j.places, a, k, rates)};
+      return k === undefined ? j : withMovedNumbers(j, renumberPlace(j.places, a, k, rates), rates);
     });
   /**
    * 写真の日付（撮影日時・写っている日付）を入れる：その写真の枠と、同じ改修前・改修後で写真のまだない枠に。

@@ -27,6 +27,8 @@ export function useStore() {
   const base = useRef(new Map<DataKey, unknown>());
   const stamps = useRef(new Map<DataKey, string | undefined>());
   const timer = useRef<number | null>(null);
+  const composing = useRef(false); // 日本語の変換中
+  const held = useRef<AppData['jobs'] | null>(null); // 変換中に、住所・郵便番号の入れかえを見送ったときの、変換の前の様邸
   const channel = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
@@ -61,7 +63,9 @@ export function useStore() {
       inFlight.current.add(key);
       try {
         const res = await saveKeySynced(key, value, stamps.current.get(key), (theirs) =>
-          mergeKey(key, base.current.get(key) as never, value as never, cleanKey(key, theirs)),
+          // 3つとも読み直したときと同じ形にしてから比べる（画面で作ったものには、保存場所から読んだものにない空の項目がある。
+          // そのままだと、手を付けていない方を「向こうが直した」と見て、こちらで消したものが戻る 2026-12-13 のデバッグ）
+          mergeKey(key, cleanKey(key, base.current.get(key)) as never, cleanKey(key, value) as never, cleanKey(key, theirs)),
         );
         stamps.current.set(key, res.stamp);
         base.current.set(key, res.value);
@@ -71,7 +75,7 @@ export function useStore() {
             if (!prev) return prev;
             const cur = prev[key];
             if (cur === value) return {...prev, [key]: res.value};
-            const again = mergeKey(key, value as never, cur as never, res.value as never);
+            const again = mergeKey(key, cleanKey(key, value) as never, cleanKey(key, cur) as never, res.value as never);
             pending.current.set(key, again);
             schedule.current();
             return {...prev, [key]: again};
@@ -115,12 +119,45 @@ export function useStore() {
       // 様邸の住所が変わったら、申請書の郵便番号が空なら住所から入れる（どの画面で住所を入れても。zip.ts の withAddressZip。
       // ユーザーの指示「住所のみ入力した場合、逆に郵便番号を自動で入力される」2026-10-28）。
       // 郵便番号が変わったら、住所が空なら郵便番号の住所を入れる（withZipAddress。ユーザーの指示「郵便番号を入力したら住所がでる」2026-10-29）
-      const nextValue = (key === 'jobs' ? withAddressZip(prev.jobs, withZipAddress(prev.jobs, raw as AppData['jobs'])) : raw) as AppData[K];
+      // 日本語の変換中は入れかえない（変換中の欄の文字を書きかえると、確定で同じ文字がもう一度入る：全角で「８２４０００５」と打つと
+      // 「824-0005８２４０００５」、郵便番号から入れた住所の頭を打ち直すと「福岡県福岡県」になった 2026-12-13 のデバッグ）。確定したときにまとめて入れかえる
+      if (key === 'jobs' && composing.current) held.current ??= prev.jobs;
+      const nextValue = (key === 'jobs' && !composing.current ? withAddressZip(prev.jobs, withZipAddress(prev.jobs, raw as AppData['jobs'])) : raw) as AppData[K];
       if (nextValue === prev[key]) return prev;
       pending.current.set(key, nextValue);
       schedule.current();
       return {...prev, [key]: nextValue};
     });
+  }, []);
+
+  // 日本語の変換中か（どの欄でも）。変換中に見送った住所・郵便番号の入れかえは、確定したときに、変換の前の様邸と比べてまとめて行う
+  useEffect(() => {
+    const start = () => {
+      composing.current = true;
+    };
+    const end = () => {
+      composing.current = false;
+      // 確定の字が欄に入ったあと（ブラウザによって、確定の知らせが字の入る前に来る）
+      window.setTimeout(() => {
+        const before = held.current;
+        held.current = null;
+        if (!before || composing.current) return void (held.current ??= before);
+        setData((prev) => {
+          if (!prev) return prev;
+          const jobs = withAddressZip(before, withZipAddress(before, prev.jobs));
+          if (jobs === prev.jobs) return prev;
+          pending.current.set('jobs', jobs);
+          schedule.current();
+          return {...prev, jobs};
+        });
+      }, 0);
+    };
+    document.addEventListener('compositionstart', start);
+    document.addEventListener('compositionend', end);
+    return () => {
+      document.removeEventListener('compositionstart', start);
+      document.removeEventListener('compositionend', end);
+    };
   }, []);
 
   /** ほかのアプリ・タブが保存した項目を読み直す（こちらに保存前の変更がある項目は、保存するときにまとめるので読み直さない） */

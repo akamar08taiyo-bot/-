@@ -6,7 +6,7 @@
 import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
 import type {KeyboardEvent, ReactNode} from 'react';
 import {jobName} from '../calc.ts';
-import {Btn, DropArea, Modal, TextInput, useToast} from '../components/ui.tsx';
+import {Btn, DropArea, FormatInput, Modal, TextInput, useToast} from '../components/ui.tsx';
 import {useSideDrop} from '../components/CardReader.tsx';
 import {compactName, readDoc, replaceRiyu} from '../importDocs.ts';
 import type {ReadDoc} from '../importDocs.ts';
@@ -283,7 +283,7 @@ export function RiyuEditor({
       case 'qualification':
         return <TextInput value={r.qualification} onChange={(qualification) => setRiyu({qualification})} className="w-full" aria-label="作成者の資格" data-nav />;
       case 'tel':
-        return <TextInput type="tel" value={telWithHyphens(r.tel)} onChange={(tel) => setRiyu({tel: telWithHyphens(tel)})} placeholder="0930-00-0000" className="w-72 max-w-full" aria-label="作成者の連絡先" data-nav />;
+        return <FormatInput type="tel" format={telWithHyphens} value={r.tel} onChange={(tel) => setRiyu({tel})} placeholder="0930-00-0000" className="w-72 max-w-full" aria-label="作成者の連絡先" data-nav />;
       case 'body':
         return <TextArea value={r.body} onChange={(body) => setRiyu({body})} label="利用者の身体状況" />;
       case 'careState':

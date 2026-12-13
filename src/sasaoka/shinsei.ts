@@ -1850,6 +1850,9 @@ export function shinseiMarkKeys(insurer: Insurer): (keyof ShinseiMarks)[] {
  * （ユーザーの指示「確定をおこなったら、番号はみぎずめで、自動的に0がはいる」）。数字がなければ打ったまま、10けたより長ければ数字のまま
  */
 export function padInsuredNo(v: string, n = 10): string {
+  // 「H」で始まる番号（生活保護の40〜64歳の方の番号）は H を残す（前は H を消して 0 にしていた 2026-12-13 のデバッグ）
+  const h = /^H(\d{1,9})$/.exec(v.normalize('NFKC').replace(/[\s-]/g, '').toUpperCase());
+  if (h && n === 10) return `H${h[1].padStart(9, '0')}`;
   const digits = v.normalize('NFKC').replace(/\D/g, '');
   if (!digits) return v.trim();
   return digits.length >= n ? digits : digits.padStart(n, '0');
@@ -1857,6 +1860,8 @@ export function padInsuredNo(v: string, n = 10): string {
 
 /** 被保険者番号を10マスに（数字だけ。右に寄せ、空いた左のマスは 0。10けたなら全部のマス） */
 export function insuredBoxes(insuredNo: string, n = 10): string[] {
+  const h = /^H(\d{1,9})$/.exec(insuredNo.normalize('NFKC').replace(/[\s-]/g, '').toUpperCase());
+  if (h && n === 10) return ['H', ...h[1].padStart(9, '0')];
   const digits = insuredNo.normalize('NFKC').replace(/\D/g, '').slice(-n);
   // 空いた左のマスは 0 で埋める（ユーザーの指示「5桁なら、残りの空白部分は0でうめる」）。番号がなければ空のまま
   return digits ? [...digits.padStart(n, '0')] : Array.from({length: n}, () => '');

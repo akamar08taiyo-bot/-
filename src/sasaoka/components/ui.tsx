@@ -186,6 +186,34 @@ export function KanaInput({value, onChange, ...rest}: {value: string; onChange: 
   );
 }
 
+/**
+ * 打った文字を決まった形に直す欄（電話番号のハイフンなど）。日本語の変換中は直さず（変換中の文字を書きかえると、確定で同じ文字がもう一度入る：
+ * 全角で「０９３０２２１２３４」と打つと「0930-22-1234０９３０２２１２３４」になった 2026-12-13 のデバッグ）、確定したとき・欄を離れたときに直す（KanaInput と同じ）
+ */
+export function FormatInput({value, onChange, format, ...rest}: {value: string; onChange: (v: string) => void; format: (v: string) => string} & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const [composing, setComposing] = useState(false);
+  const commit = (v: string) => {
+    const f = format(v);
+    if (f !== value) onChange(f);
+  };
+  return (
+    <TextInput
+      value={composing ? value : format(value)}
+      onChange={(v) => (composing ? onChange(v) : commit(v))}
+      onCompositionStart={() => setComposing(true)}
+      onCompositionEnd={(e) => {
+        setComposing(false);
+        commit(e.currentTarget.value);
+      }}
+      onBlur={(e) => {
+        setComposing(false);
+        commit(e.currentTarget.value);
+      }}
+      {...rest}
+    />
+  );
+}
+
 export function Modal({
   title,
   onClose,

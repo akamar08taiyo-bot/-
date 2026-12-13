@@ -10,7 +10,7 @@
 import {Fragment, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import type {KeyboardEvent, ReactNode, RefObject} from 'react';
 import {hasEstimateRows, isBlankRow, jobName} from '../calc.ts';
-import {Btn, KanaInput, TextInput, useToast} from '../components/ui.tsx';
+import {Btn, FormatInput, KanaInput, TextInput, useToast} from '../components/ui.tsx';
 import {canImportOitaEstimate, circled, eraOf, INSURER_IDS, INSURER_INFO, insurerForAddress, jobInsurer, KINDS, MARK_INFO, NO_SHINSEI, offEstimate, photoNumbers, renumberPlace} from '../estimateForms.ts';
 import {placeFromDims, plateFromText, withBrackets} from '../cutLink.ts';
 import {newPlace} from '../rows.ts';
@@ -47,7 +47,7 @@ import {estimateDateOf} from '../print/docMeta.ts';
 import {CardFill} from '../components/CardReader.tsx';
 import {JobHeader, JobTitle} from './JobHeader.tsx';
 import {blankShinseiForm} from '../sheetEdit.ts';
-import {planHasNumber, removePlace} from '../placeRemove.ts';
+import {planHasNumber, removePlace, withMovedNumbers} from '../placeRemove.ts';
 import {JutakuSalesButtons} from './SalesButtons.tsx';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 import {telWithHyphens} from '../tel.ts';
@@ -448,7 +448,7 @@ export function ShinseiEditor({
       case 'phone':
         return (
           <>
-            <TextInput type="tel" value={telWithHyphens(info.phone)} onChange={(phone) => setInfo({phone: telWithHyphens(phone)})} placeholder="0930-00-0000" className="w-48" aria-label="電話番号" data-nav />
+            <FormatInput type="tel" format={telWithHyphens} value={info.phone} onChange={(phone) => setInfo({phone})} placeholder="0930-00-0000" className="w-48" aria-label="電話番号" data-nav />
             {i === 'kouiki' && <Note>支給申請書（様式第7号）に書きます</Note>}
           </>
         );
@@ -493,7 +493,7 @@ export function ShinseiEditor({
             {i === 'oita' && (
               <span className="inline-flex items-center gap-1">
                 連絡先
-                <TextInput type="tel" value={telWithHyphens(riyuOf(job).tel)} onChange={(tel) => setJob((j) => ({...j, riyu: {...riyuOf(j), tel: telWithHyphens(tel)}}))} className="w-40" aria-label="理由書作成者の連絡先" data-nav />
+                <FormatInput type="tel" format={telWithHyphens} value={riyuOf(job).tel} onChange={(tel) => setJob((j) => ({...j, riyu: {...riyuOf(j), tel}}))} className="w-40" aria-label="理由書作成者の連絡先" data-nav />
               </span>
             )}
           </>
@@ -1596,7 +1596,7 @@ function useWorks({job, setJob, s, insurer, materials}: {job: Job; setJob: (fn: 
   // 箇所の番号（①②…）は選び直せる。ほかの箇所の番号なら入れ替え、順番も番号の順に動く（renumberPlace。ユーザーの指示「①が勝手に7番目に
   // 動いていたり、⑤が先頭にきていたりする。数字を変えることが出来たり、変えたら順番も動くようにする」2026-12-01）
   const maxNo = Math.max(photos.size, ...photos.values());
-  const renumber = (id: string, k: number) => setJob((j) => ({...j, places: renumberPlace(j.places, id, k, s)}));
+  const renumber = (id: string, k: number) => setJob((j) => withMovedNumbers(j, renumberPlace(j.places, id, k, s), s));
   // 箇所の見出しの左（番号・改修場所）。写真の欄の箇所の見出しに出す（PhotoBoard の headFor）
   const head = (p: Place): ReactNode => {
     const n = photos.get(p.id);

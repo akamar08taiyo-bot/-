@@ -373,7 +373,11 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
   const [text, setText] = useState(shown);
   useEffect(() => setText(shown), [shown]);
   const commit = () => {
-    const n = Math.round(Number(text.normalize('NFKC').replace(/[,，円\s]/g, '')));
+    // 頭に ¥、うしろに 円・(税込) の付いた金額も読む。数字として読めない字（「15万」など）のときは、入っていた金額を消さずに元の表示に戻す
+    // （前は読めないと仕入を消していた 2026-12-13 のデバッグ）。空にしたときだけ消す
+    const t = text.normalize('NFKC').replace(/[,円¥\s]|\(税込\)|税込/g, '');
+    const n = Math.round(Number(t));
+    if (t !== '' && !Number.isFinite(n)) return setText(shown);
     const next = Number.isFinite(n) && n > 0 ? n : undefined;
     if (next !== row.cost) onCost(row, next);
     else setText(shown);

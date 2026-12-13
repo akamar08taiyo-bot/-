@@ -9,7 +9,15 @@ import type {AppData} from './types.ts';
 type Rec = {id: string};
 type Obj = Record<string, unknown>;
 
-const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+// 同じ中身か。項目の順番がちがっても同じと見る（画面で作ったばかりのものと、保存場所から読み直したものは、項目の順番がちがう。
+// 前は順番までくらべていて、手を付けていない方を「向こうが直した」と見て、こちらで消した行・箇所・案件がまとめたあとに戻ることがあった 2026-12-13 のデバッグ）
+const canon = (v: unknown): string =>
+  JSON.stringify(v, (_k, x: unknown) =>
+    typeof x === 'object' && x !== null && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : x,
+  );
+const same = (a: unknown, b: unknown) => a === b || canon(a) === canon(b);
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const hasIds = (v: unknown): v is Rec[] => Array.isArray(v) && v.every((x) => isObj(x) && typeof x.id === 'string');
 

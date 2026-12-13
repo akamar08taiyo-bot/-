@@ -11,7 +11,7 @@ import {estimateXlsx, XLSX_TYPE} from '../estimateXlsx.ts';
 import {estimateDateOf} from '../print/docMeta.ts';
 import {DocImportDrop, useDocImport} from './DocImport.tsx';
 import type {PrintRequest} from '../print/PrintView.tsx';
-import {jutakuSales, jutakuSalesMonth, linkedTokutei, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY} from '../salesPlan.ts';
+import {jutakuSales, jutakuSalesMonth, linkedTokutei, readTokuteiSales, rowSalesMonth, shiftSalesMonth, TOKUTEI_SALES_KEY, withTokuteiSalesMonth} from '../salesPlan.ts';
 import type {TokuteiSale} from '../salesPlan.ts';
 import {OTHER_FORMS} from '../otherForms.ts';
 import {addSamples, hasSamples} from '../samples.ts';
@@ -461,7 +461,13 @@ export function EstimateList({
     const months: Record<string, string> = {};
     for (const j of data.jobs) if (ids.has(j.id)) Object.assign(months, shiftSalesMonth(j, tokutei, s, dir).tokuteiMonths);
     update('jobs', (jobs) => jobs.map((j) => (ids.has(j.id) ? shiftSalesMonth(j, tokutei, s, dir).job : j)));
-    if (Object.keys(months).length) update('settings', (st) => ({...st, tokuteiSalesMonths: {...st.tokuteiSalesMonths, ...months}}));
+    // もとの月（特定福祉用具の納品日などから決まる月）に戻ったときは覚えた月を消す（withTokuteiSalesMonth。売上見込みの moveTo と同じ）。
+    // 前は ▶ のあと ◀ で戻しても月を覚えたままで、特定福祉用具で納品日を変えても売上見込み・受注残の月がついて来なかった（2026-12-13 のデバッグ）
+    if (Object.keys(months).length)
+      update('settings', (st) => ({
+        ...st,
+        tokuteiSalesMonths: Object.entries(months).reduce((all, [id, m]) => withTokuteiSalesMonth(all, tokutei.filter((r) => r.id === id), m), st.tokuteiSalesMonths),
+      }));
   };
   const moveOne = (job: Job, name: string, dir: 1 | -1) => {
     shift(new Set([job.id]), dir);

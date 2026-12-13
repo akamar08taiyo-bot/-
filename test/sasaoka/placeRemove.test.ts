@@ -3,7 +3,7 @@ import test from 'node:test';
 import {formLines, NO_SHINSEI, photoNumbers, renumberPlace} from '../../src/sasaoka/estimateForms.ts';
 import {numberItems} from '../../src/sasaoka/madori/model.ts';
 import type {Madori, MItem} from '../../src/sasaoka/madori/model.ts';
-import {closePlaceGap, planHasNumber, removePlace} from '../../src/sasaoka/placeRemove.ts';
+import {closePlaceGap, planHasNumber, removePlace, withMovedNumbers} from '../../src/sasaoka/placeRemove.ts';
 import {deleteLine, removePlaceFromEstimate} from '../../src/sasaoka/sheetEdit.ts';
 import {riyuValues} from '../../src/sasaoka/riyu.ts';
 import {workItems} from '../../src/sasaoka/shinsei.ts';
@@ -100,4 +100,36 @@ test('見積書で名前のない箇所の行を全部消して箇所ごと消�
   // 名前のある箇所は見積書から外すだけ（申請書に残る＝番号もそのまま。見積書は①③）
   const kept = removePlaceFromEstimate(job(ps), ps[0].id);
   assert.deepEqual(shown(kept), ['1玄関', '2', '3浴室']);
+});
+
+test('箇所の番号を動かすと、平面図の番号（つないでいない番号・書き込みの①②…）も箇所と一緒に動く', () => {
+  // 2026-12-13 のデバッグ：①玄関 ②浴室 ③トイレ で トイレを①にすると、箇所は ①トイレ ②玄関 ③浴室 になるのに、図の番号は ①②③ のままで、
+  // 図の玄関の所の ① が「トイレ」を指した
+  const ps = ['玄関', '浴室', 'トイレ'].map((n) => place(n));
+  const plan = madori([num({x: 100}), num({x: 5000, n: 2}), num({x: 9000, n: 3}), num({x: 1, place: ps[1].id})]);
+  const before = job(ps, {madori: plan, planMarks: [text('①'), text('②'), text('③'), text('メモ')]});
+  const after = withMovedNumbers(before, renumberPlace(before.places, ps[2].id, 1, S), S);
+  assert.deepEqual(shown(after), ['1トイレ', '2玄関', '3浴室']);
+  const nums = numberItems(after.madori!.floors[0] ? after.madori!.floors : [], (id) => photoNumbers(after, S).get(id));
+  // 図の玄関の所（x=100）は ②、浴室の所（x=5000）は ③、トイレの所（x=9000）は ①。浴室につないだ番号は箇所の番号（③）のまま
+  assert.deepEqual(after.madori!.floors[0].items.map((it) => [it.x, nums.get(it.id)]), [[100, 2], [5000, 3], [9000, 1], [1, 3]]);
+  assert.equal(after.madori!.floors[0].items[3].place, ps[1].id);
+  assert.deepEqual(after.planMarks!.map((m) => m.text), ['②', '③', '①', 'メモ']);
+  // 番号が変わらないときは図に手を付けない
+  assert.equal(withMovedNumbers(before, before.places, S), before);
+  const same = withMovedNumbers(before, before.places.map((p) => ({...p})), S);
+  assert.equal(same.madori, before.madori);
+  assert.equal(same.planMarks, before.planMarks);
+});
+
+test('行を全部消したら、手で入れた諸経費も消す（あとで行を入れたら、また自動の諸経費）', () => {
+  const p = place('玄関');
+  const j = job([p], {overhead: 5000, overheadTarget: 3000});
+  const gone = deleteLine(j, p.rows[0].id);
+  assert.equal(gone.overhead, null);
+  assert.equal(gone.overheadTarget, null);
+  // 行が残っているうちは、そのまま
+  const two = place('浴室');
+  const kept = deleteLine(job([p, two], {overhead: 5000}), p.rows[0].id);
+  assert.equal(kept.overhead, 5000);
 });
