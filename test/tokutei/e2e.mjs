@@ -1025,7 +1025,7 @@ try {
   // 申請書も紙のまん中を基点に 96%（2026-12-13。紙の余白 6mm なので、基点は箱の左上から 99mm・142.5mm）
   assert.deepEqual(
     await page.locator('.print-overlay .est-wide > .print-shrink').evaluateAll((els) => [...new Set(els.map((e) => `${getComputedStyle(e).transform} ${e.style.transformOrigin}`))]),
-    ['matrix(0.96, 0, 0, 0.96, 0, 0) 99mm 142.5mm'],
+    ['matrix(0.92, 0, 0, 0.92, 0, 0) 99mm 142.5mm'],
   );
   // 印刷するのは初めは1枚目だけ（「申請書印刷の場合は、１枚目のみ印刷、デフォルトは」2026-10-26）。チェックでほかのページも足せる。紙（PDF）の枚数で確かめる
   const pagesGroup = page.getByRole('group', {name: '印刷するページ'});

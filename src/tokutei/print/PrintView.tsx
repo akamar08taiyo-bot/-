@@ -6,7 +6,7 @@ import type {EstimateField} from '../estimateBook.ts';
 import type {PvPage, ShinseiField} from '../shinseiPreview.ts';
 import type {Sale, Settings} from '../types.ts';
 import {saveEstimateBook, useEstimateTemplate} from './estimateFiles.ts';
-import {shrinkStyle} from './shrink.ts';
+import {SHINSEI_SHRINK, shrinkStyle} from './shrink.ts';
 
 /** A4縦（210mm）を画面の幅に合わせて縮めて見せる（印刷は原寸。tokutei.css の @media print） */
 const A4_WIDTH_PX = (210 / 25.4) * 96;
@@ -23,7 +23,7 @@ const INNER_WIDE = {w: (210 - 12) * MM, h: (297 - 14) * MM};
  * 帳票を入れた箱は、紙の左上から紙の余白（tokutei.css の .est-sheet の padding）だけ内にある：見積書は左 17mm・上 14mm、申請書は 6mm ずつ
  */
 const SHRINK = shrinkStyle(210, 297, 17, 14);
-const SHRINK_WIDE = shrinkStyle(210, 297, 6, 6);
+const SHRINK_WIDE = shrinkStyle(210, 297, 6, 6, SHINSEI_SHRINK); // 申請書は 92%（「申請書も」2026-12-13）。見積書は 96% のまま
 
 export function useFitZoom(): number {
   const calc = () => Math.min(1, Math.max(0.3, (window.innerWidth - 16) / A4_WIDTH_PX));

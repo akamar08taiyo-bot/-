@@ -6,9 +6,15 @@
 export const PRINT_SHRINK = 0.96;
 
 /**
+ * 申請書（役所の様式）だけは、もう少し小さく（ユーザーの指示「工事見積もりがほんの少し画面いっぱいすぎる」「申請書も」2026-12-13）。
+ * 紙のまん中を基点に縮めるだけ＝形・改行・字の並びは原本のまま。A4縦で紙の端から 左右 13.9mm・上下 17.4mm ほど
+ */
+export const SHINSEI_SHRINK = 0.92;
+
+/**
  * 紙の上に置いた箱（紙の左上から left・top mm の所にある）を、紙のまん中を基点に縮める書式。
  * transform で縮めるので、中の組み方（改行・字の大きさの比）は変わらない
  */
-export function shrinkStyle(paperW: number, paperH: number, left: number, top: number): {transform: string; transformOrigin: string} {
-  return {transform: `scale(${PRINT_SHRINK})`, transformOrigin: `${paperW / 2 - left}mm ${paperH / 2 - top}mm`};
+export function shrinkStyle(paperW: number, paperH: number, left: number, top: number, by = PRINT_SHRINK): {transform: string; transformOrigin: string} {
+  return {transform: `scale(${by})`, transformOrigin: `${paperW / 2 - left}mm ${paperH / 2 - top}mm`};
 }
