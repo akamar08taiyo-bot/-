@@ -19,8 +19,8 @@ const L = require('./lib.cjs');
 const argv = process.argv.slice(2);
 const cmd = argv.shift();
 const args = L.parseArgs(argv, { flags: ['force', 'include-fixtures', 'help'], values: ['work', 'size', 'ledger'], multi: ['exclude'] });
-if (!cmd || cmd === 'help' || args.help) {
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 14).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || args.help) {
+  console.log(L.helpText(__filename));
   process.exit(0);
 }
 

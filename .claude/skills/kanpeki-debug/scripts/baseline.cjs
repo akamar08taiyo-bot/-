@@ -17,7 +17,7 @@ const args = L.parseArgs(process.argv.slice(2), {
   multi: ['exclude'],
 });
 if (args.help) {
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 9).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(L.helpText(__filename));
   process.exit(0);
 }
 const projectDir = path.resolve(args._[0] || '.');

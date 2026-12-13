@@ -52,6 +52,16 @@ function parseArgs(argv, spec) {
   return out;
 }
 
+// 使い方の表示: ファイル先頭の説明コメント（#! の次から、最初の「// で始まらない行」の手前まで）をそのまま出す
+function helpText(file) {
+  const out = [];
+  for (const line of fs.readFileSync(file, 'utf8').split('\n').slice(1)) {
+    if (!line.startsWith('//')) break;
+    out.push(line.replace(/^\/\/ ?/, ''));
+  }
+  return out.join('\n');
+}
+
 function die(msg, code = 2) {
   console.error(msg);
   process.exit(code);
@@ -187,5 +197,5 @@ function tail(text, lines = 25) {
 
 module.exports = {
   IGNORE_DIRS, BINARY_EXT, GENERATED_FILES,
-  parseArgs, die, resolveWorkDir, run, hasCommand, listFiles, classify, countLines, readText, tail, isSkillFixture,
+  parseArgs, die, helpText, resolveWorkDir, run, hasCommand, listFiles, classify, countLines, readText, tail, isSkillFixture,
 };

@@ -14,7 +14,7 @@ const L = require('./lib.cjs');
 
 const args = L.parseArgs(process.argv.slice(2), { flags: ['spa', 'help'], values: ['port', 'base'] });
 if (args.help || !args._[0]) {
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 9).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(L.helpText(__filename));
   process.exit(args.help ? 0 : 2);
 }
 const root = path.resolve(args._[0]);
