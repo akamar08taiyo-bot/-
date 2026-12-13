@@ -98,7 +98,7 @@ function finderPrompt(job, known, round) {
 区画 ${u.id}: ${u.title}
 ファイル（${A.projectDir} からの相対）:\n${u.files.map((f) => `- ${f}`).join('\n')}
 先に次の観点表を読み、項目を頭に入れてから読む: ${['lenses-common.md', ...(u.lenses || [])].map((l) => `${REF}/${l}`).join(' , ')}
-読みながら、呼び出し元・呼び出し先が区画の外にあれば、必要なだけそちらも読む。README・コメント・画面の文言が言う「はず」と、コードの実際を突き合わせる。計算は具体的な数を入れて頭の中で通す。怪しいと思ったら、小さな実験（node -e / python3 -c、コピーの上での実行）で確かめてから報告すると確度が上がる。${round > 1 ? '\nこれは2周目以降。前の周で誰も疑わなかった所（端の値・異常系・後始末・コピーされた似た処理）を重点的に。' : ''}${knownText(known)}
+読みながら、呼び出し元・呼び出し先が区画の外にあれば、必要なだけそちらも読む。README・コメント・画面の文言が言う「はず」と、コードの実際を突き合わせる。計算は具体的な数を入れて頭の中で通す。怪しいと思ったら、小さな実験（node -e / python3 -c、${A.workDir}/sweep/${u.id}-read/ に写したコピーの上での実行）で確かめてから報告すると確度が上がる。${round > 1 ? '\nこれは2周目以降。前の周で誰も疑わなかった所（端の値・異常系・後始末・コピーされた似た処理）を重点的に。' : ''}${knownText(known)}
 ${RULES}`
   }
   if (job.kind === 'run') {
@@ -115,11 +115,11 @@ ${RULES}`
 ${RULES}`
 }
 
-function verifyPrompt(batch) {
+function verifyPrompt(batch, dir) {
   return `あなたはデバッグの「確定」担当。別の担当が挙げた不具合の候補を、疑ってかかって実際に再現できるか確かめる。候補を信じない。再現できたものだけが不具合になる。
 候補（index つき）:\n${batch.map((c) => `[${c.index}] ${c.title}\n    場所: ${c.where}\n    起こし方: ${c.howToTrigger}\n    期待と実際: ${c.expectedVsActual}\n    見立て: ${c.whySuspect}\n    報告者は実際に見たか: ${c.observed ? 'はい' : 'いいえ（読んだだけ）'}`).join('\n')}
 各候補について:
-1. ${A.workDir}/sweep/verify/ に対象を写し、最短の手順で実際に起こす（画面なら Playwright、コマンドなら実行、関数なら小さなスクリプト）。日本時間・スマホ幅など条件があるものはその条件を作る。手順は ${REF}/exercise.md。
+1. ${dir}/ に対象を写し（他の担当と場所を分けるため、必ずこのフォルダを使う）、最短の手順で実際に起こす（画面なら Playwright、コマンドなら実行、関数なら小さなスクリプト）。日本時間・スマホ幅など条件があるものはその条件を作る。手順は ${REF}/exercise.md。
 2. 判定: 「不具合」= 実際に再現し、使う人が困る／「仕様確認」= 再現はするが、どちらが正しいか README 等から決められない／「誤検出」= 正しく動いた、または意図された動作（根拠を書く）／「確かめられない」= この環境では条件を作れない（何が要るかを書く）。
 3. 不具合なら、原因を「〜だから〜になる」の1文にし、同じ原因・同じ書き方が他に無いか対象全体を検索して siblings に書く（文字列検索だけでなく、書き方の違うコピーも）。
 4. 同じ不具合を指す候補が複数あれば、代表以外の duplicateOf に代表の index を書く（無ければ -1）。
@@ -135,6 +135,7 @@ const seen = new Set()
 const coverage = { covered: [], notCovered: [] }
 const known = [...(A.known || [])]
 let agentsUsed = 0
+const lostJobs = []
 
 for (let round = 1; round <= MAX_ROUNDS; round++) {
   const jobs = []
@@ -143,9 +144,16 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
   log(`${round} 周目: ${jobs.length} 人で探します`)
   // ここは全員の結果がそろってから重複を除くので、あえて待ち合わせる
   const found = (await parallel(jobs.map((j) => () => agent(finderPrompt(j, known, round), { label: `${j.label}#${round}`, phase: '探す', schema: CAND })
-    .then((r) => r && { ...r, job: j.label })))).filter(Boolean)
+    .then((r) => r && { ...r, job: j.label }, () => null)))).filter(Boolean)
   agentsUsed += jobs.length
-  if (found.length < jobs.length) log(`注意: ${jobs.length - found.length} 人が結果を返しませんでした（その担当分は未調査として扱う）`)
+  if (found.length < jobs.length) {
+    const back = new Set(found.map((f) => f.job))
+    const lost = jobs.filter((j) => !back.has(j.label)).map((j) => j.label)
+    log(`注意: ${lost.length} 人が結果を返しませんでした（その担当分は未調査として扱う）: ${lost.join(', ')}`)
+    coverage.notCovered.push(...lost.map((l) => `${l}: ${round} 周目の担当が結果を返さなかった（まるごと未調査）`))
+    lostJobs.push(...lost.map((l) => `${l}#${round}`))
+  }
+  if (!found.length) { log(`${round} 周目: 誰も結果を返しませんでした（利用枠の上限などの可能性）。探索を打ち切ります`); break }
   for (const f of found) {
     coverage.covered.push(...(f.covered || []).map((s) => `${f.job}: ${s}`))
     coverage.notCovered.push(...(f.notCovered || []).map((s) => `${f.job}: ${s}`))
@@ -158,12 +166,13 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     fresh.push({ ...c, by: f.job })
   }
   if (!fresh.length) { log(`${round} 周目: 新しい候補なし。探索を終えます`); break }
+  fresh.sort((a, b) => String(a.where).localeCompare(String(b.where)))
   fresh.forEach((c, i) => { c.index = i })
   const BATCH = 6
   const batches = []
   for (let i = 0; i < fresh.length; i += BATCH) batches.push(fresh.slice(i, i + BATCH))
   log(`${round} 周目: 新しい候補 ${fresh.length} 件を ${batches.length} 組に分けて確かめます`)
-  const judged = await parallel(batches.map((b, bi) => () => agent(verifyPrompt(b), { label: `確定:${round}-${bi + 1}`, phase: '確定する', schema: VERD })
+  const judged = await parallel(batches.map((b, bi) => () => agent(verifyPrompt(b, `${A.workDir}/sweep/verify-${round}-${bi + 1}`), { label: `確定:${round}-${bi + 1}`, phase: '確定する', schema: VERD })
     .then((v) => ({ v, b }), () => ({ v: null, b }))))
   agentsUsed += batches.length
   let newConfirmed = 0
@@ -172,7 +181,8 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     for (const c of j.b) {
       const x = byIndex.get(c.index)
       if (!x) { unverified.push({ ...c, reason: '確定担当が判定を返さなかった' }); continue } // 判定なし = 未確認（誤検出ではない）
-      if (x.duplicateOf >= 0 && x.duplicateOf !== c.index) continue
+      const repOf = x.duplicateOf >= 0 && x.duplicateOf !== c.index ? byIndex.get(x.duplicateOf) : null
+      if (repOf && !(repOf.duplicateOf >= 0 && repOf.duplicateOf !== repOf.index)) continue
       const rec = { title: c.title, where: c.where, severity: c.severity, howToTrigger: c.howToTrigger, expectedVsActual: c.expectedVsActual, foundBy: c.by, round, reproSteps: x.reproSteps, evidence: x.evidence, rootCause: x.rootCause, siblings: x.siblings }
       if (x.verdict === '不具合') { confirmed.push(rec); known.push(`${c.title}（${c.where}）`); newConfirmed++ }
       else if (x.verdict === '仕様確認') needsDecision.push(rec)
@@ -193,13 +203,18 @@ const critic = await agent(`あなたはデバッグの「漏れ探し」担当�
 確定した不具合:\n${confirmed.map((c) => `- ${c.title}（${c.where}）`).join('\n') || '（なし）'}
 観点表の一覧: ${REF}/lenses-common.md ほか lenses-*.md。対象に当てはまるのに誰も触れていない項目があれば挙げる。
 挙げるもの: どの担当の「調べた」にも出てこないファイル・機能・画面、試していない環境（スマホ幅・日本時間の朝・本番ビルド・公開先の条件・壊れた保存データ）、確定した不具合と同じ原因がありそうなのに見ていない場所。各項目に、どう確かめるかを具体的に書く。
-${RULES}`, { label: '漏れ探し', phase: '漏れを探す', schema: GAPS })
+${RULES}`, { label: '漏れ探し', phase: '漏れを探す', schema: GAPS }).catch(() => null)
 agentsUsed += 1
+if (!critic) log('注意: 漏れ探しの担当が結果を返しませんでした。調べていない場所の洗い出しは自分で行ってください')
 
 return {
   confirmed, needsDecision, rejected, unverified,
   gaps: (critic && critic.gaps) || [],
+  gapsChecked: !!critic,
+  warning: lostJobs.length || !critic
+    ? `結果を返さなかった担当があります（${[...lostJobs, ...(critic ? [] : ['漏れ探し'])].join(', ')}）。その分は「調べていない」のであって「不具合なし」ではありません。自分で調べ直してください。`
+    : '',
   coverage,
-  stats: { agentsUsed, confirmed: confirmed.length, needsDecision: needsDecision.length, rejected: rejected.length, unverified: unverified.length },
+  stats: { agentsUsed, lost: lostJobs.length + (critic ? 0 : 1), confirmed: confirmed.length, needsDecision: needsDecision.length, rejected: rejected.length, unverified: unverified.length },
   next: '確定した不具合は ledger.cjs finding → fset 再現済み で台帳へ。仕様確認は利用者への報告へ。unverified と gaps は自分で確かめる。修正（手順5）と全体の確かめ直し（手順6）は自分が1か所で行う。',
 }

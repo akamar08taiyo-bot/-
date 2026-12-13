@@ -171,7 +171,14 @@ function inspect() {
       rec.consoleErrors = rec.consoleErrors.filter((s) => !isFav(s));
       const issues = [];
       if (rec.loadError) issues.push(`開けない: ${rec.loadError}`);
-      if (rec.status && rec.status >= 400) issues.push(`ページ自体が ${rec.status}`);
+      const dead = !!(rec.status && rec.status >= 400);
+      if (dead) {
+        // ページそのものが無いとき: 原因は「そこへ飛ばしたリンク」。同じ 404 を別の言い方で数えない
+        issues.push(`ページ自体が ${rec.status}${item.from && item.from !== '(指定)' ? `（${item.from} にあるリンクの行き先。リンクの書き方が公開先の置き場所と合っていない可能性）` : ''}`);
+        const own = (t) => t.includes(item.url) || t.includes(item.url.replace(/^https?:\/\/[^/]+/, '').slice(1));
+        rec.badResponses = rec.badResponses.filter((t) => !own(t));
+        rec.consoleErrors = rec.consoleErrors.filter((t) => !/status of 4\d\d|status of 5\d\d/.test(t));
+      }
       if (rec.pageErrors.length) issues.push(`例外 ${rec.pageErrors.length} 件: ${rec.pageErrors[0].split('\n')[0]}`);
       if (rec.consoleErrors.length) issues.push(`コンソールのエラー ${rec.consoleErrors.length} 件: ${rec.consoleErrors[0]}`);
       if (rec.badResponses.length) issues.push(`読み込めないファイル ${rec.badResponses.length} 件: ${rec.badResponses.slice(0, 3).join(' ; ')}`);
@@ -180,7 +187,7 @@ function inspect() {
       if (rec.overflowPx) issues.push(`横に ${rec.overflowPx}px はみ出す: ${(rec.offenders || []).slice(0, 3).map((o) => `${o.el}(+${o.over}px)`).join(', ')}`);
       if (rec.suspicious && rec.suspicious.length) issues.push(`画面に不自然な文字: ${rec.suspicious.slice(0, 3).map((s) => `「…${s}…」`).join(' ')}`);
       if (rec.brokenImages && rec.brokenImages.length) issues.push(`壊れた画像 ${rec.brokenImages.length} 個: ${rec.brokenImages.slice(0, 3).join(', ')}`);
-      if (vp === 'mobile' && rec.hasViewportMeta === false) issues.push('viewport の指定が無い（スマホで極小表示になる）');
+      if (!dead && vp === 'mobile' && rec.hasViewportMeta === false) issues.push('viewport の指定が無い（スマホで極小表示になる）');
       if (vp === 'mobile' && (rec.inputs || []).some((i) => i.fontPx < 16 && !['checkbox', 'radio', 'range', 'file', 'color'].includes(i.type))) issues.push(`入力欄の文字が 16px 未満（iPhone でタップ時に勝手に拡大される）: ${rec.inputs.filter((i) => i.fontPx < 16).length} 個`);
       const notices = [];
       if (favMissing) notices.push('favicon.ico が無い（タブの小さな絵が出ないだけ）');
