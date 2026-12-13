@@ -39,6 +39,8 @@ P=[
  ('F','乃木憂助の別人格',['S','A','A','S','G'],[('+','乃木を守る'),('-','乃木にしか見えない')],'乃木の中にいる、もう一人。'),
 ]
 AB=['戦闘','頭脳','諜報','精神','人望']
+# 物語(はじまり → 転機 → 結末)。出来事は2つ以上の記事で一致したものだけ。1行17字まで
+STORY=json.load(open('tools/cards_story.json'))
 DUR={'B':8.5,'A':9.0,'S':9.5,'SS':10.0,'SSS':11.0}
 TN={'B':6,'A':6,'S':6,'SS':6,'SSS':3}
 tl=[{"cover":["VIVANT 能力カード","全27人を5つの能力で採点"],"dur":4.0},
@@ -51,7 +53,10 @@ for name,grp,gr,sk,line in P:
     assert len(line)<=25 and len(gr)==5 and all(re.fullmatch('[SABCDEFG]',g) for g in gr),name
     if tier!=cur:
         tl.append({"kind":"tierhead","tier":tier,"cap":f"{tier}ランク {TN[tier]}人","dur":2.5}); cur=tier
-    tl.append({"person":{"name":name,"group":grp,"tier":tier,"box":box,"grades":gr,"skills":sk,"line":line},
+    st_=STORY[name]; assert len(st_)==3 and all(len(x)<=17 for x in st_),name
+    P_={"name":name,"group":grp,"tier":tier,"box":box,"grades":gr,"skills":sk,"line":line,"story":st_}
+    tl.append({"story":P_,"cap":f"{name}の物語 はじまり:{st_[0]} 転機:{st_[1]} 結末:{st_[2]}","dur":6.0})
+    tl.append({"person":P_,"cont":True,
                "cap":f"{name}({grp}) "+' '.join(a+g for a,g in zip(AB,gr))+' 特殊能力:'+'・'.join(s for _,s in sk),"dur":DUR[tier]})
 tl+=[{"kind":"board","cap":"あなたの評価は? コメントで教えて","dur":6.0},
      {"card":["提　供","新思","シンシー"],"dur":3.0},
@@ -70,25 +75,32 @@ for x in tl:
 print('total',round(t,1),'sec', len([x for x in tl if 'person' in x]),'人')
 for s,n in [(0,'はじめに・能力の見かた')]+ch+[(t-16,'あなたの評価は?')]: print('%d:%02d %s'%(s//60,s%60,n))
 
-# ---- ランクごとの縦長ショート(60秒・別班儀礼曲の拍に合わせる): episodes/cards_<ランク>.json ----
-# 拍の数: 表紙3・提供3+3・ランクの札4・1人17拍(SSSは「?」4拍+26拍)・(SSSは3人の扇10)・提供3+3・残りが締め
+# ---- ランクごとの縦長ショート(60秒・別班儀礼曲の拍に合わせる): episodes/cards_<ランク><1=前編,2=後編>.json ----
+# 1本に3人。拍の数: 表紙3・提供3+3・ランクの札4・1人34拍(物語15+能力19、SSSは伏せた物語14+能力20)・提供3+3・残りが締め
 NOTE=cfg['note']
 for tier in ['B','A','S','SS','SSS']:
     ppl=[x for x in tl if 'person' in x and x['person']['tier']==tier]; n=len(ppl)
-    st=[{"cover":["VIVANT 能力カード",f"{tier}ランク編","最強の3人を採点" if tier=='SSS' else f"{n}人を5つの能力で採点"],"tier":tier,"beats":3},
-        {"card":["提　供","御赤飯本舗",""],"beats":3},
-        {"card":["提　供","馬留加國際銀行",""],"beats":3},
-        {"kind":"tierhead","tier":tier,"sub":f"{n}人","cap":f"{tier}ランク {n}人","beats":4}]
-    for i,x in enumerate(ppl):
-        if tier=='SSS':
-            l1=['1人目は――','2人目は――','最後の1人は――'][i]
-            st.append({"kind":"tease","who":x['person'],"lines":["SSSランク",l1],"cap":f"SSSランク {l1}","beats":4})
-        st.append({"person":x['person'],"no":[i+1,n],"cap":x['cap'],"beats":26 if tier=='SSS' else 17})
-    if tier=='SSS': st.append({"kind":"fan","lines":["最強の3人。","あなたのSSSは、誰?"],"cap":"最強の3人。あなたのSSSは、誰?","beats":10})
-    st+=[{"card":["提　供","新思","シンシー"],"beats":3},
-         {"card":["提　供","劉銘軒","リュウ・ミンシュエン"],"beats":3},
-         {"kind":"end","lines":["あなたの評価は?","コメントで教えて","全27人の5分版も、チャンネルに"],"cap":"あなたの評価は? コメントで教えて"}]
-    c={"style":"cards","size":[1080,1920],"board_empty":T['board_empty'],"board_full":T['board_full'],"tiers":T['tiers'],"abilities":AB,
-       "ab_note":cfg['ab_note'],"note":NOTE,"beat":{"bpm":126,"offset":0.32,"total":60.0,"track":"別班儀礼曲"},"timeline":st}
-    json.dump(c,open(f'episodes/cards_{tier}.json','w'),ensure_ascii=False,indent=1)
-    print(f'cards_{tier}: {n}人, 締め前まで {sum(x["beats"] for x in st[:-1])}拍')
+    parts=[(0,ppl)] if n==3 else [(1,ppl[:3]),(2,ppl[3:])]
+    for part,pp in parts:
+        sub={1:'前編',2:'後編'}.get(part,''); key=f'{tier}{part or ""}'
+        st=[{"cover":["VIVANT 能力カード",f"{tier}ランク編 {sub}".strip(),"最強の3人の物語と能力" if tier=='SSS' else "3人の物語と能力を採点"],"tier":tier,"beats":3},
+            {"card":["提　供","御赤飯本舗",""],"beats":3},
+            {"card":["提　供","馬留加國際銀行",""],"beats":3},
+            {"kind":"tierhead","tier":tier,"sub":f"{sub}・3人" if sub else "3人","cap":f"{tier}ランク {sub}".strip(),"beats":4}]
+        for i,x in enumerate(pp):
+            P_=x['person']; no=[(3 if part==2 else 0)+i+1,n]; s3=P_['story']
+            if tier=='SSS':
+                st.append({"story":P_,"no":no,"hide":[f"SSSランク {i+1}人目","この人は、誰?"],"at":[1,4,7],"beats":14,
+                           "cap":f"SSSランク {i+1}人目(この人は、誰?) はじまり:{s3[0]} 転機:{s3[1]} 結末:{s3[2]}"})
+                st.append({"person":P_,"no":no,"pace":[3,1],"cap":x['cap'],"beats":20})
+            else:
+                st.append({"story":P_,"no":no,"at":[1,5,9],"beats":15,"cap":f"{P_['name']}の物語 はじまり:{s3[0]} 転機:{s3[1]} 結末:{s3[2]}"})
+                st.append({"person":P_,"no":no,"cont":True,"pace":[2,1],"cap":x['cap'],"beats":19})
+        end=["後編へ、つづく。","あなたの評価は? コメントで","全27人のまとめ版も、チャンネルに"] if part==1 else ["あなたの評価は?","コメントで教えて","全27人のまとめ版も、チャンネルに"]
+        st+=[{"card":["提　供","新思","シンシー"],"beats":3},
+             {"card":["提　供","劉銘軒","リュウ・ミンシュエン"],"beats":3},
+             {"kind":"end","lines":end,"cap":' '.join(end[:2])}]
+        c={"style":"cards","size":[1080,1920],"board_empty":T['board_empty'],"board_full":T['board_full'],"tiers":T['tiers'],"abilities":AB,
+           "ab_note":cfg['ab_note'],"note":NOTE,"beat":{"bpm":126,"offset":0.32,"total":60.0,"track":"別班儀礼曲"},"timeline":st}
+        json.dump(c,open(f'episodes/cards_{key}.json','w'),ensure_ascii=False,indent=1)
+        print(f'cards_{key}: {len(pp)}人, 締め前まで {sum(x["beats"] for x in st[:-1])}拍')

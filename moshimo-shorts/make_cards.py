@@ -159,16 +159,17 @@ def person(sh,lt):
     if lt>=DONE and 'final' in S: return S['final']
     g=S['base'].copy()
     # 顔の絵: 左から滑り込む
-    p=eout(clamp(lt/0.42)); por=S['por']
+    cont=sh.get('cont')   # 物語の画面から続くときは、顔と名前をそのまま置いておく
+    p=1.0 if cont else eout(clamp(lt/0.42)); por=S['por']
     x=PX-por.width/2-(1-p)*700; y=PY-por.height/2
     gm=S['pglow'] if p>0.99 else S['pglow'].point(lambda v:int(v*p))
     g.paste(Image.new('RGB',gm.size,col),(int(x)-S['pglow_pad'],int(y)-S['pglow_pad']),gm)
     g.paste(por,(int(x),int(y)))
     # 名前・所属・ランクの札
-    q=eout(clamp((lt-0.15)/0.4))
+    q=1.0 if cont else eout(clamp((lt-0.15)/0.4))
     put(g,S['name'],RX0+36+(1-q)*120,180,alpha=q,anchor='l')
     put(g,S['group'],RX0+36+(1-q)*120,262,alpha=q,anchor='l')
-    b=S['badge']; bs=1+0.35*max(0,1-(lt-0.3)/0.18) if lt>=0.3 else 0
+    b=S['badge']; bs=1.0 if cont else (1+0.35*max(0,1-(lt-0.3)/0.18) if lt>=0.3 else 0)
     if bs:
         bb=b.resize((int(b.width*bs),int(b.height*bs)),Image.BILINEAR) if bs>1.01 else b
         g.paste(bb,(int(RX1-60-bb.width/2-40),int(185-bb.height/2)))
@@ -196,10 +197,56 @@ def person(sh,lt):
     # 一言(絵の下)
     tc=lt-3.3
     if tc>0: put(g,S['line'],PX,955,alpha=clamp(tc/0.35))
-    flash(g,0.45*max(0,1-lt/0.12))
+    flash(g,(0.25 if cont else 0.45)*max(0,1-lt/0.12))
     note(g)
     if lt>=DONE: S['final']=g
     return g
+
+# ---------------- 1人の物語(はじまり → 転機 → 結末) ----------------
+STORY_LAB=['はじまり','転機','結末']
+def story_layers(S,P,vert):
+    key='st_v' if vert else 'st'
+    if key in S: return S[key]
+    col=tuple(TIERS[P['tier']]['color']); lite=tuple(min(255,c+90) for c in col)
+    sz,mw=(58,790) if vert else (64,830)
+    L={'lab':[textlayer(l,36 if vert else 38,lite,col,None,GOTH,(0,0,0),3) for l in STORY_LAB],
+       'txt':[textlayer(l,fit(l,sz,mw),WHITE_T[0],WHITE_T[1],(120,20,0),DISP,(20,4,4),5) for l in P['story']]}
+    if vert:
+        b=BG[P['tier']].copy(); b.paste(BLACK.crop((0,0,W-80,VPAN1-VPAN0)),(40,VPAN0),panel(W-80,VPAN1-VPAN0,170))
+    else:
+        b=BG[P['tier']].copy(); b.paste(BLACK.crop((0,0,RX1-RX0,PB-80)),(RX0,80),panel(RX1-RX0,PB-80,165))
+        ImageDraw.Draw(b).line((RX0+30,300,RX1-30,300),fill=col,width=3)
+    L['base']=b; S[key]=L; return L
+def story_rows(g,L,col,lt,X,rows,times,lab_dy,txt_dy):
+    # 3つの出来事を、縦の線でつなぎながら1つずつ出す
+    d=ImageDraw.Draw(g)
+    for i,ti in enumerate(times):
+        if lt<ti-0.3: break
+        if i>0:
+            gr=clamp((lt-(ti-0.3))/0.3); y0=rows[i-1]+lab_dy; d.line((X,y0,X,y0+(rows[i]-rows[i-1])*gr),fill=col,width=4)
+        a=clamp((lt-ti)/0.35)
+        if a<=0: continue
+        r=11*(1+0.7*max(0,1-(lt-ti)/0.15)); yc=rows[i]+lab_dy
+        d.ellipse((X-r,yc-r,X+r,yc+r),fill=col,outline=(255,255,255),width=2)
+        put(g,L['lab'][i],X+30,yc,alpha=a,anchor='l')
+        put(g,L['txt'][i],X+30+(1-eout(a))*60,rows[i]+txt_dy,alpha=a,anchor='l')
+def story(sh,lt):
+    P=sh['story']; col=tuple(TIERS[P['tier']]['color']); S=person_static(P); L=story_layers(S,P,False)
+    g=L['base'].copy()
+    p=eout(clamp(lt/0.42)); por=S['por']
+    x=PX-por.width/2-(1-p)*700; y=PY-por.height/2
+    gm=S['pglow'] if p>0.99 else S['pglow'].point(lambda v:int(v*p))
+    g.paste(Image.new('RGB',gm.size,col),(int(x)-S['pglow_pad'],int(y)-S['pglow_pad']),gm)
+    g.paste(por,(int(x),int(y)))
+    q=eout(clamp((lt-0.15)/0.4))
+    put(g,S['name'],RX0+36+(1-q)*120,180,alpha=q,anchor='l')
+    put(g,S['group'],RX0+36+(1-q)*120,262,alpha=q,anchor='l')
+    b=S['badge']; bs=1+0.35*max(0,1-(lt-0.3)/0.18) if lt>=0.3 else 0
+    if bs:
+        bb=b.resize((int(b.width*bs),int(b.height*bs)),Image.BILINEAR) if bs>1.01 else b
+        g.paste(bb,(int(RX1-60-bb.width/2-40),int(185-bb.height/2)))
+    story_rows(g,L,col,lt,RX0+56,[440,630,820],[0.5+1.4*i for i in range(3)],-52,18)
+    flash(g,0.45*max(0,1-lt/0.12)); note(g); return g
 
 # ---------------- そのほかの画面 ----------------
 def tierhead(sh,lt):
@@ -285,9 +332,9 @@ VPAN0,VPAN1=1034,1552              # 能力の板(上端・下端)
 VROW0,VROWS=1084,72                # 能力の1行目と行の間
 VLAB,VGR,VBAR0,VBAR1=78,238,292,930
 VPILL_Y,VPILL_X1=1418,944
-def v_times(P):
-    # 評価の文字・特殊能力・一言を、拍の頭に1つずつ出す(SSSはゆっくり2拍ごと)
-    sp=2 if P['tier']=='SSS' else 1; st=4 if sp==2 else 2
+def v_times(P,pace):
+    # 評価の文字・特殊能力・一言を、拍の頭に1つずつ出す(pace=[最初の拍, 何拍ごと])
+    st,sp=pace
     pops=[BEAT*(st+sp*i) for i in range(5)]
     pills=[BEAT*(st+sp*5+sp*j) for j in range(len(P['skills']))]
     line=BEAT*(st+sp*5+sp*len(P['skills']))
@@ -324,29 +371,28 @@ def v_static(P):
     pad=48; m=Image.new('L',(por.width+4*pad,por.height+4*pad),0)
     ImageDraw.Draw(m).rounded_rectangle((2*pad,2*pad,2*pad+por.width,2*pad+por.height),radius=26,fill=255)
     S['pglow']=m.filter(ImageFilter.GaussianBlur(24)).point(lambda v:int(v*210/255)); S['pglow_pad']=2*pad
-    S['times']=v_times(P)
     CACHE[key]=S; return S
-def v_badge(g,S,lt,hold):
+def v_badge(g,S,lt,hold,pop=True):
     b=S['badge']
-    if lt<0.25: return
-    bs=1+0.35*max(0,1-(lt-0.25)/0.18)
+    if pop and lt<0.25: return
+    bs=1+0.35*max(0,1-(lt-0.25)/0.18) if pop else 1.0
     if hold: bs=max(bs,1+0.07*max(0,1-(lt%BEAT)/0.16))   # 読ませている間は、拍ごとに札が小さく跳ねる
     bb=b.resize((int(b.width*bs),int(b.height*bs)),Image.BILINEAR) if bs>1.01 else b
     g.paste(bb,(int(150-bb.width/2),int(330-bb.height/2)))
 def v_person(sh,lt):
     P=sh['person']; col=tuple(TIERS[P['tier']]['color']); S=v_static(P)
-    pops,pt,lnt=S['times']; DONE=lnt+0.4
+    pops,pt,lnt=v_times(P,sh.get('pace',[4,2] if P['tier']=='SSS' else [2,1])); DONE=lnt+0.4
     if lt>=DONE and 'final' in S:
-        g=S['final'].copy(); v_badge(g,S,lt,True); return g
-    g=S['base'].copy()
-    p=eout(clamp(lt/0.36)); por=S['por']
+        g=S['final'].copy(); v_badge(g,S,lt,True,not sh.get('cont')); return g
+    g=S['base'].copy(); cont=sh.get('cont')
+    p=1.0 if cont else eout(clamp(lt/0.36)); por=S['por']
     x=VPX-por.width/2-(1-p)*640; y=VPY-por.height/2
     gm=S['pglow'] if p>0.99 else S['pglow'].point(lambda v:int(v*p))
     g.paste(Image.new('RGB',gm.size,col),(int(x)-S['pglow_pad'],int(y)-S['pglow_pad']),gm)
     g.paste(por,(int(x),int(y)))
     if 'no' in sh:
         put(g,textlayer('%d / %d'%tuple(sh['no']),40,WHITE_T[0],WHITE_T[1],None,GOTH,(0,0,0),3),936,262,alpha=clamp(lt/0.3))
-    q=eout(clamp((lt-0.12)/0.35))
+    q=1.0 if cont else eout(clamp((lt-0.12)/0.35))
     put(g,S['name'],W/2,VN_Y+(1-q)*60,alpha=q)
     put(g,S['group'],W/2,VG_Y+(1-q)*60,alpha=q)
     d=ImageDraw.Draw(g)
@@ -368,11 +414,31 @@ def v_person(sh,lt):
         g.paste(im,(int(px+pl.width/2-im.width/2),int(py+pl.height/2-im.height/2)),im)
     tc=lt-lnt
     if tc>0: put(g,S['line'],W/2,VL_Y,alpha=clamp(tc/0.3))
-    flash(g,0.45*max(0,1-lt/0.12))
+    flash(g,(0.25 if cont else 0.45)*max(0,1-lt/0.12))
     note(g)
     if lt>=DONE: S['final']=g.copy()
-    v_badge(g,S,lt,lt>=DONE)
+    v_badge(g,S,lt,lt>=DONE,not cont)
     return g
+def v_story(sh,lt):
+    P=sh['story']; col=tuple(TIERS[P['tier']]['color']); S=v_static(P); L=story_layers(S,P,True)
+    g=L['base'].copy(); por=S['por']; hide=sh.get('hide')
+    if hide:   # SSS: 顔と名前を伏せたまま物語を見せ、次のカードで明かす
+        x0,y0=VPX-por.width/2,VPY-por.height/2
+        glow_box(g,x0,y0,x0+por.width,y0+por.height,col,160+int(60*max(0,1-(lt%BEAT)/0.2)))
+        ImageDraw.Draw(g).rounded_rectangle((x0,y0,x0+por.width,y0+por.height),radius=22,fill=(12,8,6),outline=(150,110,40),width=4)
+        put(g,textlayer('?',300),VPX,VPY,1+0.08*max(0,1-(lt%BEAT)/0.16))
+        nm=textlayer(hide[0],fit(hide[0],100,W-120)); gp=textlayer(hide[1],fit(hide[1],40,W-120,GOTH),WHITE_T[0],WHITE_T[1],None,GOTH,(0,0,0),3)
+    else:
+        p=eout(clamp(lt/0.36)); x=VPX-por.width/2-(1-p)*640; y=VPY-por.height/2
+        gm=S['pglow'] if p>0.99 else S['pglow'].point(lambda v:int(v*p))
+        g.paste(Image.new('RGB',gm.size,col),(int(x)-S['pglow_pad'],int(y)-S['pglow_pad']),gm)
+        g.paste(por,(int(x),int(y))); nm,gp=S['name'],S['group']
+    if 'no' in sh:
+        put(g,textlayer('%d / %d'%tuple(sh['no']),40,WHITE_T[0],WHITE_T[1],None,GOTH,(0,0,0),3),936,262,alpha=clamp(lt/0.3))
+    q=eout(clamp((lt-0.12)/0.35))
+    put(g,nm,W/2,VN_Y+(1-q)*60,alpha=q); put(g,gp,W/2,VG_Y+(1-q)*60,alpha=q)
+    story_rows(g,L,col,lt,100,[1122,1282,1442],[BEAT*k for k in sh.get('at',[1,5,9])],-42,18)
+    flash(g,0.45*max(0,1-lt/0.12)); note(g); v_badge(g,S,lt,False); return g
 def v_tierhead(sh,lt):
     tier=sh['tier']; T=TIERS[tier]; g=BG[tier].copy()
     rays(g,W/2,760,T['color'],150,lt*14)
@@ -394,7 +460,7 @@ def v_sponsor(sh,lt):
     if c: put(g,textlayer(c,52,WHITE_T[0],WHITE_T[1],None),W/2,y0+ph-110,z)
     flash(g,0.5*max(0,1-lt/0.12)); note(g); return g
 def v_grid(g,people,y0,h):
-    # 6人を3列×2段に並べる
+    # 3列で並べる(6人なら2段)
     for k,P in enumerate(people):
         im=portrait(P['box'],h); cx=[200,540,880][k%3]; cy=y0+(k//3)*(h+34)+h/2
         glow_box(g,cx-im.width/2,cy-h/2,cx+im.width/2,cy+h/2,tuple(TIERS[P['tier']]['color']),120,r=20,blur=18)
@@ -404,10 +470,12 @@ def v_cover(sh,lt):
     if tier=='SSS':
         rays(g,W/2,860,T['color'],130,lt*6); fan(g,W/2,860,520,250)
     else:
-        rays(g,W/2,900,T['color'],90,lt*6); v_grid(g,PP,610,300)
+        rays(g,W/2,900,T['color'],90,lt*6)
+        if len(PP)>3: v_grid(g,PP,610,300)
+        else: v_grid(g,PP,600,400)
     put(g,textlayer(sh['cover'][0],fit(sh['cover'][0],92,W-100)),W/2,300)
     put(g,textlayer(sh['cover'][1],fit(sh['cover'][1],150,W-100)),W/2,455)
-    put(g,textlayer(sh['cover'][2],fit(sh['cover'][2],66,W-100),WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,1400)
+    put(g,textlayer(sh['cover'][2],fit(sh['cover'][2],66,W-100),WHITE_T[0],WHITE_T[1],(170,20,0)),W/2,1400 if tier=='SSS' or len(PP)>3 else 1130)
     note(g); return g
 def v_tease(sh,lt):
     # SSSの1人ずつ: 暗い札と「?」で引っぱる
@@ -444,10 +512,12 @@ def frame(i):
         if 'cover' in sh: return v_cover(sh,lt)
         if 'card' in sh: return v_sponsor(sh,lt)
         if 'person' in sh: return v_person(sh,lt)
+        if 'story' in sh: return v_story(sh,lt)
         return {'tierhead':v_tierhead,'tease':v_tease,'fan':v_fan,'end':v_end}[sh['kind']](sh,lt)
     if 'cover' in sh: return cover(sh,lt)
     if 'card' in sh: return sponsor(sh,lt)
     if 'person' in sh: return person(sh,lt)
+    if 'story' in sh: return story(sh,lt)
     return {'legend':legend,'tierhead':tierhead,'board':board,'end':endcard}[sh['kind']](sh,lt)
 
 def thumbs():
