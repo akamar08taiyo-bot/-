@@ -5,6 +5,8 @@
   --engine openjtalk : オフラインで動く仮の声（Open JTalk + Mei）。鍵もネット接続も不要。
 本番用の声（例: Gemini TTS など）を足すときは synth_* 関数を1つ追加し、ENGINES に登録する。
 
+読み違えやすい語は、lines.json の "read" に「字幕の書き方 → 読み上げの書き方」を書いておく。
+
 字幕と演出のきっかけの時刻は、音声の「息つぎ（無音）」の位置から割り出す。
 息つぎの数が読点の数と合わないときは、文字数（拍の数）の比で割り振る。
 
@@ -138,12 +140,18 @@ def main() -> int:
     synth = ENGINES[args.engine]
     manifest = {"engine": args.engine, "sampleRate": SR, "lines": {}}
 
+    # 読み上げのときだけ置きかえる書き方（数字の読み、読み違えやすい語）。字幕の文は変えない
+    read: dict[str, str] = doc.get("read", {})
+
     lead = 0.04
     pad = np.zeros(int(SR * lead))
     for line in doc["lines"]:
         caps: list[str] = line["caps"]
         spoken = "".join(caps).replace(BAR, "")
-        x = trim_silence(synth(spoken, line["speaker"]))
+        say = spoken
+        for k, v in read.items():
+            say = say.replace(k, v)
+        x = trim_silence(synth(say, line["speaker"]))
         peak = float(np.max(np.abs(x))) or 1.0
         x = x / peak * 0.89  # 音量をそろえる（ピーク -1dB）
         x = np.concatenate([pad, x, pad])

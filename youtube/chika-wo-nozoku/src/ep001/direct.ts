@@ -1,124 +1,18 @@
 import { CamPose, mixPose } from "../lib/camera";
 import { clamp, easeInOut, easeOut, lerp, prog, smooth } from "../lib/math";
-import type { View } from "./World";
-import linesDoc from "./lines.json";
-import voice from "./voice.json";
+import { directBody } from "./ch";
+import { K } from "./poses";
+import { cue, shot, SHOTS, TOTAL_SEC } from "./timeline";
+import { DARK_FOG, Direction, SKY_FOG, waterFromFlood } from "./types";
+
+export * from "./timeline";
+export type { Direction } from "./types";
 
 /**
- * 第1話・冒頭の演出台本。
+ * 第1話の演出台本。
  * 「いま何秒か」から、カメラの位置・地面の開き具合・水の量・深さメーターの値を決める。
- * 尺は音声ファイルの長さ（voice.json）から自動で決まるので、原稿や声を変えても作り直せる。
+ * 冒頭（題字まで）はこのファイル、1章からあとは ch/ の各ファイルに書いてある。
  */
-export const FPS = 30;
-
-/** 各行の前に置く間（秒）。絵を見せるための「ため」。 */
-const GAP: Record<string, number> = {
-  n01: 0.45,
-  n02: 0.5,
-  m01: 0.75,
-  n03: 0.7,
-  n04: 0.7,
-  n05: 0.5,
-  n06: 1.7,
-  n07: 0.6,
-  n08: 0.75,
-  n09: 1.0,
-};
-const TITLE_SEC = 4.0;
-
-export type Speaker = "narrator" | "mole";
-export type Seg = { text: string; start: number; end: number };
-export type TimedLine = {
-  id: string;
-  speaker: Speaker;
-  shot: string;
-  text: string;
-  start: number;
-  end: number;
-  file: string;
-  /** 読点ごとの細かい区切り（演出のきっかけ用）。時刻は動画の頭からの秒 */
-  segs: Seg[];
-  /** 字幕 1 枚ごと。時刻は動画の頭からの秒 */
-  caps: Seg[];
-};
-
-type VoiceLine = { file: string; duration: number; text: string; segs: Seg[]; caps: Seg[] };
-const voiceLines = voice.lines as Record<string, VoiceLine>;
-
-export const LINES: TimedLine[] = (() => {
-  const out: TimedLine[] = [];
-  let t = 0;
-  for (const l of linesDoc.lines) {
-    const v = voiceLines[l.id];
-    if (!v) {
-      throw new Error(`音声がありません: ${l.id}（scripts/tts.py を実行してください）`);
-    }
-    const start = t + (GAP[l.id] ?? 0.5);
-    const end = start + v.duration;
-    const shift = (s: Seg): Seg => ({ text: s.text, start: start + s.start, end: start + s.end });
-    out.push({
-      id: l.id,
-      speaker: l.speaker as Speaker,
-      shot: l.shot,
-      text: v.text,
-      start,
-      end,
-      file: v.file,
-      segs: v.segs.map(shift),
-      caps: v.caps.map(shift),
-    });
-    t = end;
-  }
-  return out;
-})();
-
-export const line = (id: string) => {
-  const l = LINES.find((x) => x.id === id);
-  if (!l) {
-    throw new Error(`行がありません: ${id}`);
-  }
-  return l;
-};
-
-/** 「n03 の 2 つめの区切りが始まる時刻」のように、せりふに合わせたきっかけを取る */
-export const cue = (id: string, seg = 0, edge: "start" | "end" = "start") => {
-  const l = line(id);
-  const s = l.segs[Math.min(seg, l.segs.length - 1)];
-  return edge === "start" ? s.start : s.end;
-};
-
-export type Shot = { id: string; start: number; end: number };
-
-/** カット割り。各カットは、前のカットの最後のせりふが終わった少しあとから始まる。 */
-export const SHOTS: Shot[] = (() => {
-  const ids: string[] = [];
-  for (const l of LINES) {
-    if (ids[ids.length - 1] !== l.shot) {
-      ids.push(l.shot);
-    }
-  }
-  const shots: Shot[] = [];
-  ids.forEach((id, i) => {
-    const mine = LINES.filter((l) => l.shot === id);
-    const start = i === 0 ? 0 : shots[i - 1].end;
-    const end = mine[mine.length - 1].end + 0.25;
-    shots.push({ id, start, end });
-  });
-  const last = shots[shots.length - 1];
-  shots.push({ id: "title", start: last.end, end: last.end + TITLE_SEC });
-  return shots;
-})();
-
-export const shot = (id: string) => {
-  const s = SHOTS.find((x) => x.id === id);
-  if (!s) {
-    throw new Error(`カットがありません: ${id}`);
-  }
-  return s;
-};
-
-export const TOTAL_SEC = SHOTS[SHOTS.length - 1].end;
-export const TOTAL_FRAMES = Math.ceil(TOTAL_SEC * FPS);
 
 // ---- 演出のきっかけ（秒）。音声の区切りから取る ----
 export const T = {
@@ -136,53 +30,6 @@ export const T = {
   answerStart: shot("answer").start,
 };
 
-// ---- カメラの要所（位置 p / 注視点 t / 画角 fov）----
-const FOV = 35;
-const K = {
-  air0: { p: [178, 152, 338], t: [0, 0, 0], fov: FOV },
-  air1: { p: [112, 98, 255], t: [0, 0, 8], fov: FOV },
-  low: { p: [0, 27, 152], t: [0, -2, 0], fov: FOV },
-  cut: { p: [-6, -9, 216], t: [-6, -22, 0], fov: FOV },
-  cut2: { p: [-6, -10, 204], t: [-6, -22, 0], fov: FOV },
-  hall0: { p: [-70, -20.3, 3], t: [30, -14, -3], fov: 42 },
-  hall1: { p: [-44, -20, 1], t: [60, -13.4, -1], fov: 42 },
-  name1: { p: [-20, 50, 268], t: [-20, -16, 0], fov: FOV },
-  wide: { p: [-91, 132, 640], t: [-91, -22, 0], fov: FOV },
-  wide2: { p: [-91, 127, 622], t: [-91, -22, 0], fov: FOV },
-  route1: { p: [-131, -40, 204], t: [-131, -48, 0], fov: FOV },
-  route2: { p: [-262, -40, 204], t: [-262, -48, 0], fov: FOV },
-  shafts: { p: [-266, -22, 344], t: [-266, -38, 0], fov: FOV },
-  shafts2: { p: [-266, -24, 336], t: [-266, -38, 0], fov: FOV },
-  q0: { p: [-27, -20.7, -1], t: [2, -12.5, -9.75], fov: 42 },
-  q1: { p: [-17.5, -21, -3.6], t: [2, -9.5, -9.75], fov: 42 },
-  end0: { p: [-91, 132, 640], t: [-91, -22, 0], fov: FOV },
-  end1: { p: [-91, 126, 618], t: [-91, -22, 0], fov: FOV },
-  end2: { p: [-91, 123, 606], t: [-91, -22, 0], fov: FOV },
-} satisfies Record<string, CamPose>;
-
-export type Direction = {
-  shot: string;
-  /** カットが始まってからの秒数と、カットの長さ */
-  ts: number;
-  dur: number;
-  pose: CamPose;
-  view: View;
-  lid: number;
-  cutGlow: number;
-  flood: number;
-  /** 深さメーターの値（m）と、表示の濃さ */
-  depth: number;
-  gauge: number;
-  fog: { color: string; near: number; far: number };
-  hemi: number;
-  sun: number;
-  hall: number;
-  exposure: number;
-};
-
-const SKY_FOG = "#dfe9ee";
-const DARK_FOG = "#07090c";
-
 /** 水の入り具合。全体を見渡す絵で流れ込みはじめ、そのまま最後まで満ちている。 */
 function floodAt(t: number) {
   return smooth(prog(t, T.floodStart, shot("name").end + 1.2));
@@ -195,19 +42,29 @@ export function direct(time: number): Direction {
   const dur = s.end - s.start;
   const k = ts / dur;
 
+  // 1章からあとは、章ごとのファイルにまかせる
+  if (s.ch > 0) {
+    return directBody(s, t);
+  }
+
+  const flood = floodAt(t);
   const base = {
     shot: s.id,
     ts,
     dur,
+    scene: "site" as const,
     lid: 1,
     cutGlow: 0,
-    flood: floodAt(t),
+    flood,
+    water: waterFromFlood(flood),
+    fx: {},
     gauge: 1,
     fog: { color: SKY_FOG, near: 900, far: 3000 },
     hemi: 1.15,
     sun: 1.7,
     hall: 300,
     exposure: 1,
+    dim: 0,
   };
   const inside = { fog: { color: DARK_FOG, near: 45, far: 300 }, hemi: 0.34, sun: 0, hall: 330 };
 

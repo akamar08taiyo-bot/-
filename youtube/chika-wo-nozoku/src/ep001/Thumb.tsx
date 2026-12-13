@@ -6,6 +6,7 @@ import type { CamPose } from "../lib/camera";
 import { projectPolygon } from "../lib/project";
 import { C, FONT } from "../theme";
 import { PUMP, SHAFT, SHAFT_XS, TANK } from "./layout";
+import { DRY } from "./types";
 import { Stage } from "./Stage";
 
 /**
@@ -103,7 +104,7 @@ export const Ep001Thumb: React.FC<{ overlay?: boolean }> = ({ overlay = true }) 
         view="cut"
         lid={1}
         cutGlow={0}
-        flood={0}
+        water={DRY}
         time={0}
         exposure={1}
         fog={{ color: "#dfe9ee", near: 900, far: 3000 }}

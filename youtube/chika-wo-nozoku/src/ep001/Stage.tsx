@@ -4,7 +4,8 @@ import React from "react";
 import * as THREE from "three";
 import type { CamPose } from "../lib/camera";
 import { C } from "../theme";
-import { View, World } from "./World";
+import type { Fx, View, Water } from "./types";
+import { World } from "./World";
 
 /** カメラを、そのコマの位置に置く */
 const Cam: React.FC<{ pose: CamPose; exposure: number }> = ({ pose, exposure }) => {
@@ -31,8 +32,10 @@ export type StageProps = {
   /** 手前の地面の取り払い具合 0〜1 */
   lid: number;
   cutGlow: number;
-  /** 水の入り具合 0〜1 */
-  flood: number;
+  /** 水の状態 */
+  water: Water;
+  /** 章ごとの小道具への指示 */
+  fx?: Fx;
   /** 経過秒（車や水面のゆれに使う） */
   time: number;
   fog: { color: string; near: number; far: number };
@@ -70,6 +73,6 @@ export const Stage: React.FC<StageProps> = (p) => (
       shadow-bias={-0.0006}
       shadow-normalBias={0.4}
     />
-    <World view={p.view} lid={p.lid} cutGlow={p.cutGlow} flood={p.flood} time={p.time} hallLight={p.hall} extraPeople={p.extraPeople} />
+    <World view={p.view} lid={p.lid} cutGlow={p.cutGlow} water={p.water} fx={p.fx} time={p.time} hallLight={p.hall} extraPeople={p.extraPeople} />
   </ThreeCanvas>
 );

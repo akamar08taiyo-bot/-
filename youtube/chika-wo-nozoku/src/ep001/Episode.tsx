@@ -7,7 +7,8 @@ import { direct } from "./direct";
 import { Hud } from "./Hud";
 import { Stage } from "./Stage";
 
-export const Ep001Opening: React.FC<{ hud?: boolean; sound?: boolean }> = ({ hud = true, sound = true }) => {
+/** 第1話の動画（全編）。どのコマも「いま何秒か」だけから決まる。 */
+export const Ep001: React.FC<{ hud?: boolean; sound?: boolean }> = ({ hud = true, sound = true }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const time = frame / fps;
@@ -27,7 +28,8 @@ export const Ep001Opening: React.FC<{ hud?: boolean; sound?: boolean }> = ({ hud
         view={d.view}
         lid={d.lid}
         cutGlow={d.cutGlow}
-        flood={d.flood}
+        water={d.water}
+        fx={d.fx}
         time={time}
         fog={d.fog}
         hemi={d.hemi}

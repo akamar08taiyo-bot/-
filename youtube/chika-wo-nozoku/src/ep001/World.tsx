@@ -32,8 +32,9 @@ import {
   WORLD,
   pillarPositions,
 } from "./layout";
+import type { Fx, View, Water } from "./types";
 
-export type View = "surface" | "cut" | "inside";
+export type { View } from "./types";
 
 export type WorldProps = {
   /** surface = 地上の街 / cut = 地面を切った断面 / inside = 調圧水槽の中 */
@@ -42,8 +43,10 @@ export type WorldProps = {
   lid: number;
   /** 地面に引く「切り取り線」の光り具合 0〜1 */
   cutGlow: number;
-  /** 水の入り具合 0〜1（川 → 立坑 → トンネル → 水槽 → ポンプ の順に満ちていく） */
-  flood: number;
+  /** 水の状態（どこに、どれだけ水があるか） */
+  water: Water;
+  /** 章ごとの小道具への指示 */
+  fx?: Fx;
   /** 経過秒（車の動きなどに使う） */
   time: number;
   /** 水槽の照明の強さ */
@@ -87,7 +90,7 @@ function personGeometry() {
   return merge([colored(legs, "#2c3e57"), colored(body, "#ff7a1a"), colored(head, "#f0c9a8"), colored(helmet, "#ffd23f")]);
 }
 
-export const World: React.FC<WorldProps> = ({ view, lid, cutGlow, flood, time, hallLight, extraPeople }) => {
+export const World: React.FC<WorldProps> = ({ view, lid, cutGlow, water, time, hallLight, extraPeople }) => {
   // ---- 模様と材質 ----
   const tex = useMemo(() => {
     const concrete = makeConcreteTexture();
@@ -312,16 +315,10 @@ export const World: React.FC<WorldProps> = ({ view, lid, cutGlow, flood, time, h
   mat.glow.opacity = cutGlow;
 
   // ---- 水の量（模式） ----
-  const tunnelFill = (i: number) => {
-    // 上流（第5立坑側 = i が 3）から順に満ちる
-    const k = THREE.MathUtils.clamp(flood / 0.34, 0, 1) * 4 - (3 - i);
-    return THREE.MathUtils.clamp(k, 0, 1);
-  };
-  const shaftLevel = THREE.MathUtils.lerp(SHAFT.yBottom, -20.5, THREE.MathUtils.smoothstep(flood, 0.3, 0.78));
-  const shaftH = Math.max(0.01, shaftLevel - SHAFT.yBottom);
-  const tankDepth = 5.5 * THREE.MathUtils.smoothstep(flood, 0.7, 1);
-  const riverRise = 1.9 * THREE.MathUtils.smoothstep(flood, 0, 0.2);
-  const pumping = THREE.MathUtils.smoothstep(flood, 0.82, 1);
+  const tunnelFill = (i: number) => water.tunnel[i] ?? 0;
+  const tankDepth = water.tank;
+  const riverRise = water.riverRise;
+  const pumping = water.pump;
   const wob = Math.sin(time * 1.7) * 0.08;
 
   const tankZ0 = -TANK.zHalf;
@@ -415,17 +412,25 @@ export const World: React.FC<WorldProps> = ({ view, lid, cutGlow, flood, time, h
             <group key={xs} position={[xs, 0, 0]}>
               <mesh geometry={geo.shaftShell} material={mat.shaft} position={[0, (SHAFT.yTop + SHAFT.yBottom) / 2, 0]} />
               <mesh geometry={geo.shaftBottom} material={mat.dark} position={[0, SHAFT.yBottom + 0.05, 0]} scale={[SHAFT.r / (SHAFT.r + 2.5), 1, SHAFT.r / (SHAFT.r + 2.5)]} />
-              {flood > 0.001 ? (
-                <group>
-                  <mesh geometry={geo.shaftWater} material={mat.water} position={[0, SHAFT.yBottom + shaftH / 2, 0]} scale={[1, shaftH, 1]} renderOrder={3} />
-                  {/* 川から流れ落ちる水（第2〜第5立坑） */}
-                  {i > 0 && riverRise > 1.2 ? (
-                    <mesh material={mat.water} position={[SHAFT.r - 1.2, (shaftLevel - 3) / 2, -1.5]} renderOrder={3}>
-                      <boxGeometry args={[1.6, Math.max(0.1, -3 - shaftLevel), 3]} />
-                    </mesh>
-                  ) : null}
-                </group>
-              ) : null}
+              {(() => {
+                const lv = water.shaft[i];
+                if (lv === null || lv === undefined) {
+                  return null;
+                }
+                const shaftLevel = Math.max(SHAFT.yBottom, lv);
+                const shaftH = Math.max(0.01, shaftLevel - SHAFT.yBottom);
+                return (
+                  <group>
+                    <mesh geometry={geo.shaftWater} material={mat.water} position={[0, SHAFT.yBottom + shaftH / 2, 0]} scale={[1, shaftH, 1]} renderOrder={3} />
+                    {/* 川から流れ落ちる水（第2〜第5立坑） */}
+                    {i > 0 && water.fall > 0.01 ? (
+                      <mesh material={mat.water} position={[SHAFT.r - 1.2, (shaftLevel - 3) / 2, -1.5]} scale={[water.fall, 1, water.fall]} renderOrder={3}>
+                        <boxGeometry args={[1.6, Math.max(0.1, -3 - shaftLevel), 3]} />
+                      </mesh>
+                    ) : null}
+                  </group>
+                );
+              })()}
             </group>
           ))
         : null}

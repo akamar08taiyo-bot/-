@@ -434,7 +434,8 @@ export const Hud: React.FC<{ d: Direction; time: number }> = ({ d, time }) => {
   }
 
   // ================= タイトル =================
-  const kTitle = appear(time, titleStart, 0.5);
+  const titleEnd = S("title").end;
+  const kTitle = appear(time, titleStart, 0.5) * (1 - prog(time, titleEnd - 0.4, titleEnd));
   if (kTitle > 0.001) {
     const l1 = appear(time, titleStart + 0.25, 0.45);
     const l2 = appear(time, titleStart + 0.55, 0.45);
