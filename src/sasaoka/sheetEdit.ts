@@ -54,7 +54,9 @@ export function parseNum(input: string): number | null {
     .normalize('NFKC')
     .replace(/[,\s円￥¥]/g, '')
     .replace(/^定価[:：]?/, '')
-    .replace(/^[−ー]/, '-')
+    .replace(/^[−ー△▲]/, '-') // △500・▲500（帳簿の書き方の負の数）も
+    .replace(/^\+/, '') // +500
+    .replace(/^(-?)\./, (_, m: string) => `${m}0.`) // .5 → 0.5
     .replace(/(個|本|台|枚|組|式|セット|時間|箇所|ヶ所|ケ所|カ所|か所|ヵ所)$/, '');
   if (s === '' || !/^-?\d+(\.\d+)?$/.test(s)) return null;
   const n = Number(s);

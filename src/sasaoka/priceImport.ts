@@ -16,7 +16,12 @@ export function normalize(s: unknown): string {
 /** 「¥3,800」「３，８００円」「3800」などを数値に。数字でなければ null */
 export function parsePrice(s: unknown): number | null {
   if (typeof s === 'number') return Number.isFinite(s) ? Math.round(s * 100) / 100 : null;
-  const t = normalize(s).replace(/^[@＠]/, '').replace(/[¥\\$,円\s]/g, '');
+  // うしろに「-」「円(税抜)」「(税別)」の付いた金額も読む（前は読めず、その行の金額が空になった。2026-12-13 のデバッグ。税込の注記は外さない＝税抜の金額として入れない）
+  const t = normalize(s)
+    .replace(/^[@＠]/, '')
+    .replace(/[(（]\s*(税抜き?|税別|本体(価格)?)\s*[)）]$/, '')
+    .replace(/[¥\\$,円\s]/g, '')
+    .replace(/(\d)[-ー―‐.]+$/, '$1');
   if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
   const n = Number(t);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
