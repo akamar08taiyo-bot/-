@@ -108,6 +108,9 @@ export type ShinseiValues = {
 
 /** 被保険者番号を10けたに（数字だけ。足りない左は 0。ユーザーの指示「5桁なら、残りの空白部分は0でうめる」） */
 export function padInsuredNo(v: string): string {
+  // 「H」で始まる番号（生活保護の40〜64歳の方の番号）は H を残す（前は H を消して 0 にしていた。住宅改修と同じ 2026-12-13 のデバッグ）
+  const h = /^H(\d{1,9})$/.exec((v || '').normalize('NFKC').replace(/[\s-]/g, '').toUpperCase());
+  if (h) return `H${h[1].padStart(9, '0')}`;
   const d = (v || '').normalize('NFKC').replace(/\D/g, '');
   return d ? d.slice(-10).padStart(10, '0') : '';
 }

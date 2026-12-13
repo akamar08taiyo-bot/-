@@ -78,7 +78,7 @@ export function InsuredNoInput({value, onChange}: {value: string; onChange: (v: 
     <>
       <TextInput
         value={value}
-        onChange={(v) => onChange(v.normalize('NFKC').replace(/[^\d]/g, '').slice(0, 10))}
+        onChange={(v) => onChange(v.normalize('NFKC').toUpperCase().replace(/[^\dH]/g, '').replace(/(?!^)H/g, '').slice(0, 10))}
         onBlur={() => value && value !== padInsuredNo(value) && onChange(padInsuredNo(value))}
         inputMode="numeric"
         placeholder="10けた"

@@ -297,8 +297,9 @@ export function makerChoices(products: Pick<Product, 'maker'>[], sales: Pick<Sal
 
 /** 同じお客様かの見分け：被保険者番号（10けたにそろえる）、なければ 名前＋生年月日 */
 export function customerKey(sale: Pick<Sale, 'insuredNo' | 'customer' | 'birthDate'>): string {
+  const h = /^H\d{1,9}$/.test(sale.insuredNo.normalize('NFKC').replace(/[\s-]/g, '').toUpperCase()); // H で始まる番号は、同じ数字の番号と別の方
   const no = sale.insuredNo.normalize('NFKC').replace(/\D/g, '');
-  if (no) return `no:${no.padStart(10, '0')}`;
+  if (no) return h ? `no:H${no.padStart(9, '0')}` : `no:${no.padStart(10, '0')}`;
   const name = sale.customer.normalize('NFKC').replace(/\s+/g, '');
   return name ? `name:${name}|${sale.birthDate}` : '';
 }
