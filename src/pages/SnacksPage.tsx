@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {addItem, setItemWithId} from '../lib/localDb';
 import {useCollection} from '../lib/useCollection';
-import {todayStr} from '../lib/date';
+import {localDateOf, todayStr} from '../lib/date';
 import {Button, Card, NumberField, SectionTitle, TextField} from '../components/ui';
 import type {AlcoholLog, SnackLog} from '../types';
 
@@ -16,7 +16,7 @@ export function SnacksPage() {
   const today = todayStr();
   const todayAlcohol = alcoholLogs.find((a) => a.date === today);
   const todaySnacks = snacks
-    .filter((s) => s.datetime.startsWith(today))
+    .filter((s) => localDateOf(s.datetime) === today)
     .sort((a, b) => (a.datetime < b.datetime ? 1 : -1));
 
   function addSnack() {
