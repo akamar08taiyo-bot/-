@@ -288,7 +288,7 @@ export function SaleEditor({
   const pickFavorite = (itemId: string, p: Product) => {
     const item = itemFromProduct(p, s);
     const at = sale.items.find((i) => i.id === itemId);
-    change({items: at ? sale.items.map((i) => (i.id === itemId ? {...item, id: i.id, qty: i.qty, reason: i.reason} : i)) : [...sale.items, item]});
+    change({items: at ? sale.items.map((i) => (i.id === itemId ? {...item, id: i.id, qty: i.qty, reason: i.reason, disease: i.disease} : i)) : [...sale.items, item]});
     update('products', (list) => markUsed(list, p.id));
   };
   useEffect(() => {

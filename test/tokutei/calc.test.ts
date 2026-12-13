@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {lineOf, priceNote, saleTotals, unitPriceOf} from '../../src/tokutei/calc.ts';
+import {actualDiscount, lineOf, priceNote, saleTotals, unitPriceOf} from '../../src/tokutei/calc.ts';
 import type {Sale, SaleItem} from '../../src/tokutei/types.ts';
 
 const S = {markupRate: 25, limit: 100000, minProfitRate: 20};
@@ -263,4 +263,18 @@ test('割引率は小数1けたまで（17.5% は 17.5% 引きで計算し、備
   assert.equal(rateText(17.5), '0.825');
   assert.equal(rateText(20), '0.8');
   assert.equal(lineOf(item({listPrice: 28000, discountRate: 20, unitPrice: null}), S).unitPrice, 22400); // 整数の%は今までどおり
+});
+
+test('今年度の残りは限度額まで（0を1つ多く打っても、10万円を超えた分は介護保険の対象にしない）', () => {
+  // 2026-12-13 のデバッグ：残りに 1000000 と打つと、限度額を超えた分まで対象になっていた
+  const t = saleTotals(sale([item({listPrice: 150000})], {remaining: 1000000}), S);
+  assert.equal(t.covered, 100000);
+  assert.equal(t.excess, t.total - 100000);
+  // 限度額より少ない残りは、今までどおりその残りまで
+  assert.equal(saleTotals(sale([item({listPrice: 150000})], {remaining: 20000}), S).covered, 20000);
+});
+
+test('販売受注簿に渡す割引率：定価より高い単価は 0%（負の割引率にしない）', () => {
+  const t = saleTotals(sale([item({listPrice: 10000, unitPrice: 12000})]), S);
+  assert.equal(actualDiscount(t.lines[0]), 0);
 });

@@ -57,7 +57,9 @@ export function useStore() {
       inFlight.current.add(key);
       try {
         const res = await saveKeySynced(key, value, stamps.current.get(key), (theirs) =>
-          mergeKey(key, base.current.get(key) as never, value as never, cleanKey(key, theirs)),
+          // 3つとも読み直したときと同じ形にしてから比べる（画面で作ったものには、保存場所から読んだものにない空の項目がある。
+          // そのままだと、手を付けていない方を「向こうが直した」と見て、こちらで消したものが戻る 2026-12-13 のデバッグ）
+          mergeKey(key, cleanKey(key, base.current.get(key)) as never, cleanKey(key, value) as never, cleanKey(key, theirs)),
         );
         stamps.current.set(key, res.stamp);
         base.current.set(key, res.value);
@@ -67,7 +69,7 @@ export function useStore() {
             if (!prev) return prev;
             const cur = prev[key];
             if (cur === value) return {...prev, [key]: res.value};
-            const again = mergeKey(key, value as never, cur as never, res.value as never);
+            const again = mergeKey(key, cleanKey(key, value) as never, cleanKey(key, cur) as never, res.value as never);
             pending.current.set(key, again);
             schedule.current();
             return {...prev, [key]: again};

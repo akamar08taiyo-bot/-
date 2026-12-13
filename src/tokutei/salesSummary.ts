@@ -5,6 +5,7 @@
 // 受注残・進捗管理（solar-silver-progress-app の index.html の taiyo-link）も読む（受注残の「受注残に入れる」。2026-10-26。営業所 office でその営業所の画面だけに出す）。
 // 形を変えるときは、住宅改修の salesPlan.ts と受注残の taiyo-link の読み取りも直す。
 import {saleTotals} from './calc.ts';
+import {withoutBlankItems} from './sales.ts';
 import type {Sale, Settings} from './types.ts';
 
 export const SALES_SUMMARY_KEY = 'taiyo-tokutei-sales-v1';
@@ -45,7 +46,7 @@ export function salesMonthOf(sale: Pick<Sale, 'deliveryDate' | 'approveDate' | '
 /** 商品のある案件だけ（作りかけの空の案件は売上に入れない） */
 export function salesSummary(sales: Sale[], s: Pick<Settings, 'markupRate' | 'limit' | 'minProfitRate' | 'officeName'>, now = Date.now()): SalesSummary {
   const rows = sales
-    .filter((x) => x.items.length > 0)
+    .filter((x) => withoutBlankItems(x).items.length > 0) // 種目だけ選んだ・何も入れていない商品の欄だけの案件は出さない（前は 0円の行が売上見込み・受注残に出た 2026-12-13 のデバッグ）
     .map((x): SalesSummaryRow => {
       const t = saleTotals(x, s);
       return {

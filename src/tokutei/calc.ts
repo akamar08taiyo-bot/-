@@ -118,7 +118,8 @@ export function priceFromTaxIncluded(taxIn: number, taxType: TaxType): number {
 export function actualDiscount(line: Pick<Line, 'item' | 'unitPrice' | 'basis'>): number {
   const list = toYen(line.item.listPrice);
   if (line.basis !== 'manual' || list <= 0) return discountPct(line.item.discountRate);
-  return impliedDiscount(list, line.unitPrice) ?? Math.round((1 - line.unitPrice / list) * 1000) / 10;
+  // 定価より高い単価は 0%（画面と同じ。前は −20% のように負の割引率を販売受注簿に渡していた 2026-12-13 のデバッグ）
+  return Math.max(0, impliedDiscount(list, line.unitPrice) ?? Math.round((1 - line.unitPrice / list) * 1000) / 10);
 }
 
 export type Line = {
@@ -173,7 +174,8 @@ export function saleTotals(sale: Sale, s: Pick<Settings, 'markupRate' | 'limit' 
   const limit = Math.max(0, Math.round(s.limit));
   const remainingBlank = sale.remaining === null || !Number.isFinite(sale.remaining);
   // 残りが空欄なら限度額（10万円）として計算する（ユーザーの指示。0 は「もう残っていない」）
-  const remaining = remainingBlank ? limit : Math.max(0, Math.round(sale.remaining as number));
+  // 残りは限度額まで（「1000000」と0を1つ多く打つと、10万円を超えた分まで介護保険の対象になっていた 2026-12-13 のデバッグ）
+  const remaining = remainingBlank ? limit : Math.min(limit, Math.max(0, Math.round(sale.remaining as number)));
   const covered = Math.min(total, remaining);
   const excess = total - covered;
   const ratioSet = sale.burdenRatio === 1 || sale.burdenRatio === 2 || sale.burdenRatio === 3;

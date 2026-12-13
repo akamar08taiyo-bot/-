@@ -8,6 +8,7 @@
 import {insurerAreaName, insurerNoOf} from './insurerNumbers.ts';
 import {shinseiOfficeName} from './shinseiOffice.ts';
 import {saleTotals} from './calc.ts';
+import {isBlankItem} from './sales.ts';
 import {CATEGORIES, docLabel, subShort} from './category.ts';
 import {CARE_LEVELS, isOitaSale, OFFICES, oitaIssuerSettings} from './defaults.ts';
 import type {CarePlan, Gender, PayMethod, Sale, Settings} from './types.ts';
@@ -112,7 +113,8 @@ export function padInsuredNo(v: string): string {
 }
 
 /** 案件で使う明細（商品名も種目もない空の行は申請書に書かない） */
-const usedLines = (sale: Sale, s: Settings) => saleTotals(sale, s).lines.filter((l) => l.item.name.trim() || l.item.category);
+// 品番と金額だけ入れた行（商品名なし）も書く：見積書・販売受注簿・委任状の給付額には入っているので、申請書だけ抜けると金額が合わない（2026-12-13 のデバッグ）
+const usedLines = (sale: Sale, s: Settings) => saleTotals(sale, s).lines.filter((l) => l.item.name.trim() || l.item.category || !isBlankItem(l.item));
 
 /** 居宅サービス計画の届出：選んでいなければ、居宅介護支援事業所が入っていれば「有」 */
 export const carePlanOf = (sale: Pick<Sale, 'carePlan' | 'careOffice'>): CarePlan => sale.carePlan || (sale.careOffice.trim() ? '有' : '');

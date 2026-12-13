@@ -336,7 +336,12 @@ export function cleanSales(raw: unknown): Sale[] {
   }));
 }
 
+/** 設定を読む。この版の知らない項目（新しい版が足した設定）は消さずに持っておく（keepNewer。前は設定だけ捨てていて、前の版を開いたままのタブが設定を保存すると、新しい版の設定が消えた 2026-12-13 のデバッグ） */
 export function cleanSettings(raw: unknown): Settings {
+  return isObj(raw) ? keepNewer(raw, cleanKnownSettings) : cleanKnownSettings(raw);
+}
+
+function cleanKnownSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (!isObj(raw)) return d;
   const text = (k: keyof Settings) => (typeof raw[k] === 'string' ? (raw[k] as string) : (d[k] as string));
