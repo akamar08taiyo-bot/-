@@ -28,7 +28,9 @@ if (typeof window !== 'undefined') {
 function readRaw<T>(path: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(PREFIX + path);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    if (!raw) return fallback;
+    // "null" が入っていたら既定値を使う（null のまま返すと profile.height などで画面が真っ白になる）
+    return (JSON.parse(raw) as T | null) ?? fallback;
   } catch (err) {
     console.error(`localStorage読み込みに失敗しました: ${path}`, err);
     return fallback;
@@ -45,7 +47,9 @@ function writeRaw(path: string, value: unknown) {
 }
 
 export function getCollection<T>(path: string): T[] {
-  return readRaw<T[]>(path, []);
+  // 配列でない値（壊れたデータ）が入っていても、filter・map で落ちて画面が真っ白にならないようにする
+  const value = readRaw<T[]>(path, []);
+  return Array.isArray(value) ? value : [];
 }
 
 export function addItem<T extends object>(path: string, item: T): T & {id: string} {

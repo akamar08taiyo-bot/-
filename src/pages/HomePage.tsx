@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import {setItemWithId} from '../lib/localDb';
 import {useCollection} from '../lib/useCollection';
 import {useProfile} from '../lib/useProfile';
-import {todayStr} from '../lib/date';
+import {isOnLocalDay, todayStr} from '../lib/date';
 import {weeklyWeightTrend} from '../lib/weightTrend';
 import {checkDuplicates} from '../lib/supplementDuplicates';
 import {Button, Card, NumberField, SectionTitle} from '../components/ui';
@@ -34,12 +34,12 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
 
   const today = todayStr();
 
-  const todayMeals = useMemo(() => meals.filter((m) => m.datetime.startsWith(today)), [meals, today]);
+  const todayMeals = useMemo(() => meals.filter((m) => isOnLocalDay(m.datetime, today)), [meals, today]);
   const todayWorkouts = useMemo(() => workouts.filter((w) => w.date === today), [workouts, today]);
-  const todaySnacks = useMemo(() => snacks.filter((s) => s.datetime.startsWith(today)), [snacks, today]);
+  const todaySnacks = useMemo(() => snacks.filter((s) => isOnLocalDay(s.datetime, today)), [snacks, today]);
   const todayAlcohol = alcoholLogs.find((a) => a.date === today);
   const todaySupplementLogs = useMemo(
-    () => supplementLogs.filter((s) => s.datetime.startsWith(today)),
+    () => supplementLogs.filter((s) => isOnLocalDay(s.datetime, today)),
     [supplementLogs, today],
   );
   const latestBodyLog = [...bodyLogs].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
@@ -52,7 +52,8 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
     return weeklyWeightTrend(sorted);
   }, [bodyLogs]);
 
-  const todaySugar = todaySnacks.reduce((sum, s) => sum + (s.estimated_sugar ?? 0), 0);
+  // 小数の足し算の誤差（12.1 + 13.2 = 25.299999999999997）を表示に出さない
+  const todaySugar = Math.round(todaySnacks.reduce((sum, s) => sum + (s.estimated_sugar ?? 0), 0) * 10) / 10;
 
   const duplicateWarnings = useMemo(
     () => checkDuplicates(todaySupplementLogs, supplements),
@@ -73,14 +74,17 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
 
   function saveWeight() {
     if (weightInput == null) return;
+    // 同じ日に先に記録した腹囲などを null で上書きしない
+    const existing = bodyLogs.find((b) => b.id === today);
     setItemWithId<BodyLog>('body_logs', today, {
-      id: today,
-      date: today,
-      weight: weightInput,
       waist: null,
       body_fat: null,
       sleep: null,
       fatigue: null,
+      ...existing,
+      id: today,
+      date: today,
+      weight: weightInput,
     });
     updateProfile({current_weight: weightInput});
     setWeightInput(null);

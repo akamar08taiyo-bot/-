@@ -1,6 +1,8 @@
 // 設定画面の「データをエクスポート（JSON/CSV）」用ユーティリティ（10-6）。
 // データは端末のlocalStorageにのみ保存されるため、消去・機種変更に備えた手動バックアップを可能にする。
 
+import {todayStr} from './date';
+
 function download(filename: string, content: string, mime: string) {
   const blob = new Blob([content], {type: mime});
   const url = URL.createObjectURL(blob);
@@ -12,7 +14,7 @@ function download(filename: string, content: string, mime: string) {
 }
 
 export function exportAsJson(collections: Record<string, unknown[]>) {
-  const date = new Date().toISOString().slice(0, 10);
+  const date = todayStr();
   download(
     `health-app-backup-${date}.json`,
     JSON.stringify(collections, null, 2),
@@ -38,6 +40,6 @@ export function exportCollectionAsCsv<T extends object>(name: string, rows: T[])
       headers.map((h) => escape((row as Record<string, unknown>)[h])).join(','),
     ),
   ];
-  const date = new Date().toISOString().slice(0, 10);
+  const date = todayStr();
   download(`${name}-${date}.csv`, lines.join('\n'), 'text/csv');
 }

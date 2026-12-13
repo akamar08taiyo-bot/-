@@ -1,7 +1,7 @@
 import {useMemo, useState} from 'react';
 import {addItem, removeItem} from '../lib/localDb';
 import {useCollection} from '../lib/useCollection';
-import {todayStr} from '../lib/date';
+import {isOnLocalDay, todayStr} from '../lib/date';
 import {checkDuplicates, type DuplicateWarning} from '../lib/supplementDuplicates';
 import {Button, Card, ConfirmDialog, NumberField, SectionTitle, TextField} from '../components/ui';
 import type {Supplement, SupplementLog} from '../types';
@@ -25,7 +25,7 @@ export function SupplementsPage() {
   const [pendingWarnings, setPendingWarnings] = useState<DuplicateWarning[] | null>(null);
 
   const today = todayStr();
-  const todayLogs = logs.filter((l) => l.datetime.startsWith(today));
+  const todayLogs = logs.filter((l) => isOnLocalDay(l.datetime, today));
   const activeSupplements = supplements.filter((s) => s.active);
 
   const alreadyTakenIds = new Set(todayLogs.map((l) => l.supplement_id));
