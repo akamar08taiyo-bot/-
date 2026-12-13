@@ -34,3 +34,21 @@
 {"url": "https://www.help-note.com/hc/ja/articles/44723422427417", "name": "note-help-ai-gakushu", "status": "FAIL", "at": "2026-12-13T10:54:19+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
 {"url": "https://atmarkit.itmedia.co.jp/ait/articles/2503/26/news082.html", "name": "lancers-2024-freelance-chosa-atmarkit", "status": "OK", "at": "2026-12-13T10:54:22+00:00", "file": "lancers-2024-freelance-chosa-atmarkit.md"}
 {"url": "https://webtan.impress.co.jp/r/prtimes/items/000000068.000111116", "name": "persol-2026-seisei-ai-hatarakikata", "status": "FAIL", "at": "2026-12-13T10:54:22+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}
+{"url": "https://www.lancers.jp/faq/C1002", "name": "lancers-faq-seisei-ai", "status": "FAIL", "at": "2026-12-13T10:54:48+00:00", "reason": "HTTPError: HTTP Error 405: Not Allowed"}
+{"url": "https://www.lancers.jp/faq/l1011", "name": "lancers-faq-l1011", "status": "FAIL", "at": "2026-12-13T10:54:49+00:00", "reason": "HTTPError: HTTP Error 405: Not Allowed"}
+{"url": "https://www.jil.go.jp/institute/research/2025/256.html", "name": "jilpt-2025-seisei-ai-256", "status": "OK", "at": "2026-12-13T10:54:53+00:00", "file": "jilpt-2025-seisei-ai-256.md"}
+{"url": "https://arxiv.org/pdf/2308.05201", "name": "liu-2023-chatgpt-freelance-market", "status": "OK", "at": "2026-12-13T10:54:54+00:00", "file": "liu-2023-chatgpt-freelance-market.txt"}
+{"url": "https://prtimes.jp/main/html/rd/p/000000001.000143535.html", "name": "jat-2026-manga-ai-honyaku-ikensho", "status": "OK", "at": "2026-12-13T10:54:55+00:00", "file": "jat-2026-manga-ai-honyaku-ikensho.md"}
+{"url": "https://crowdworks.jp/consultation/threads/18616", "name": "crowdworks-sodan-18616", "status": "OK", "at": "2026-12-13T10:54:57+00:00", "file": "crowdworks-sodan-18616.md"}
+{"url": "https://crowdworks.jp/static/lp/annotation/", "name": "crowdworks-lp-annotation", "status": "OK", "at": "2026-12-13T10:54:59+00:00", "file": "crowdworks-lp-annotation.md"}
+{"url": "https://booth.pm/announcements/646", "name": "booth-2023-ai-taiou", "status": "OK", "at": "2026-12-13T10:57:54+00:00", "file": "booth-2023-ai-taiou.md"}
+{"url": "https://www.pixiv.net/info.php?id=9640", "name": "pixiv-info-9640", "status": "OK", "at": "2026-12-13T10:57:56+00:00", "file": "pixiv-info-9640.md"}
+{"url": "https://www.pixiv.net/info.php?id=9524", "name": "pixiv-info-9524", "status": "OK", "at": "2026-12-13T10:57:58+00:00", "file": "pixiv-info-9524.md"}
+{"url": "https://stock.adobe.com/pages/artisthub/pdf/generative-ai-2pager-japan.pdf", "name": "adobe-stock-genai-2pager-japan", "status": "OK", "at": "2026-12-13T10:57:58+00:00", "file": "adobe-stock-genai-2pager-japan.txt"}
+{"url": "https://jp-news.mercari.com/info/51933", "name": "mercari-ai-gazo-chuui", "status": "OK", "at": "2026-12-13T10:58:00+00:00", "file": "mercari-ai-gazo-chuui.md"}
+{"url": "https://help2.line.me/creators/ios/categoryId/20002312/3/pc?lang=ja", "name": "line-creators-help-ai", "status": "OK", "at": "2026-12-13T10:58:03+00:00", "file": "line-creators-help-ai.md"}
+{"url": "https://www.nippon.com/ja/japan-data/h02913/", "name": "tsr-2026-honyakugyo-nippon", "status": "OK", "at": "2026-12-13T10:58:08+00:00", "file": "tsr-2026-honyakugyo-nippon.md"}
+{"url": "https://openai.com/index/ai-effect-on-freelance-work/", "name": "openai-upwork-2026-freelance", "status": "OK", "at": "2026-12-13T10:58:09+00:00", "file": "openai-upwork-2026-freelance.md"}
+{"url": "https://zaikei.co.jp/releases/3080922/", "name": "lotsful-2025-seisei-ai-fukugyo-kohen", "status": "FAIL", "at": "2026-12-13T10:58:10+00:00", "reason": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>"}
+{"url": "https://zaikei.co.jp/releases/3067828/", "name": "lotsful-2025-seisei-ai-fukugyo-zenpen", "status": "FAIL", "at": "2026-12-13T10:58:11+00:00", "reason": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>"}
+{"url": "https://www.meti.go.jp/press/2024/02/20250218003/20250218003-a.pdf", "name": "meti-ai-keiyaku-checklist", "status": "FAIL", "at": "2026-12-13T10:58:12+00:00", "reason": "HTTPError: HTTP Error 403: Forbidden"}

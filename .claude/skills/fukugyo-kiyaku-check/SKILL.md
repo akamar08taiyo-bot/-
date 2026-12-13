@@ -28,7 +28,8 @@ AIで作ったものを売る売り場（Amazon KDP・Shutterstock・PIXTA・コ
 - KDP は AI 生成の申告が要る（AIで作ってから大きく直しても「AI生成」）。
 - Shutterstock は投稿者の AI 生成コンテンツを受け付けない。PIXTA は2026年5月22日に AI 生成素材の販売を終えた。
 - Suno の無料プランで作った曲は非商用のみ。
-- Adobe Stock・Etsy・TuneCore は公式ページを取得できず未確認。
+- LINE スタンプは販売申請で「AIの使用」を事実どおりに選ぶ。BOOTH は差別化されていない AI 作品のショップを検索結果から外す。pixiv リクエスト・FANBOX は AI 生成作品が禁止。Adobe Stock は AI 生成のチェックを入れないと不採用。メルカリは AI 画像だけの出品が不可。
+- Etsy・TuneCore・DLsite・FANZA・Creema・minne・Audiostock・ランサーズ・note は公式の文面を未確認。
 
 ココナラは、メール・LINE・X など外部ツールでのやり取りと、直接会う取引（一部カテゴリを除く）を禁止している。持ちかける側だけでなく応じる側も措置の対象。
 
