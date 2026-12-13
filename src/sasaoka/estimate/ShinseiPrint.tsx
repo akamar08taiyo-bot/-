@@ -49,8 +49,8 @@ export function ShinseiPrint({
   const innerHeight = ((landscape ? 210 : 297) - (PRINT_MARGIN * 2 + 4)) * MM;
   // そのうえで、紙のまん中を基点に全体をほんの少し小さくする（print/shrink.ts。ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13）。
   // 帳票を入れた箱は、画面の紙でも印刷でも紙の左上から余白（PRINT_MARGIN）だけ内にある。形・改行は変えない（transform で縮めるだけ）
-  // 申請書は 92%（「申請書も」2026-12-13）、理由書は 96% のまま
-  const shrink = shrinkStyle(landscape ? 297 : 210, landscape ? 210 : 297, PRINT_MARGIN, PRINT_MARGIN, book === '理由書' ? undefined : SHINSEI_SHRINK);
+  // 申請書も理由書も 92%（「申請書も」「理由書も同じ大きさにする」2026-12-13）
+  const shrink = shrinkStyle(landscape ? 297 : 210, landscape ? 210 : 297, PRINT_MARGIN, PRINT_MARGIN, SHINSEI_SHRINK);
   const fit = () => Math.min(1, Math.max(0.3, (window.innerWidth - 16) / pageWidth));
   const [zoom, setZoom] = useState(fit);
   const [picked, setPicked] = useState<Set<number>>(() => new Set(all ? pages.map((_, i) => i) : [0]));

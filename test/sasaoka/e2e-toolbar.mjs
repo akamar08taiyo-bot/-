@@ -196,7 +196,7 @@ await page.emulateMedia({media: 'print'});
     assert.ok(b.originAtRight && b.inside, JSON.stringify(b));
     // 紙いっぱいに（余白 6mm。ユーザーの指示「印刷が小さくならないようにする。a4用紙いっぱいにする」2026-12-06。前は余白 11mm・273mm）
     // そこから紙のまん中を基点に 96% に（ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts）
-    assert.ok(Math.abs(b.mm - 283 * 0.96) < 1, `A4 横の余白（左右 6mm）の内側 285mm のうち 283mm を、96% に（271.7mm） ${JSON.stringify(b)}`);
+    assert.ok(Math.abs(b.mm - 283 * 0.92) < 1, `A4 横の余白（左右 6mm）の内側 285mm のうち 283mm を、92% に（260.4mm。「理由書も同じ大きさにする」2026-12-13） ${JSON.stringify(b)}`);
   }
 }
 await page.emulateMedia({media: 'screen'});
