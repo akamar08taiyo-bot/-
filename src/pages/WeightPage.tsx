@@ -12,7 +12,7 @@ import {
 import {setItemWithId} from '../lib/localDb';
 import {useCollection} from '../lib/useCollection';
 import {useProfile} from '../lib/useProfile';
-import {formatDateJa} from '../lib/date';
+import {formatDateJa, todayStr} from '../lib/date';
 import {Button, Card, NumberField, SectionTitle} from '../components/ui';
 import type {BodyLog, HealthCheck} from '../types';
 
@@ -48,7 +48,7 @@ export function WeightPage() {
 
   function saveWaist() {
     if (waist == null) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     setItemWithId<BodyLog>('body_logs', today, {id: today, date: today, waist} as BodyLog);
     setWaist(null);
   }

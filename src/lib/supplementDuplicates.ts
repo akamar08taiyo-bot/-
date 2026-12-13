@@ -26,7 +26,9 @@ export function checkDuplicates(
   }
 
   const warnings: DuplicateWarning[] = [];
-  for (const [ingredient, total] of totals) {
+  for (const [ingredient, rawTotal] of totals) {
+    // 小数の誤差をならす（0.7 + 0.1 = 0.7999999999999999 で閾値 0.8 の警告が出ない・0.30000000000000004 と表示される）
+    const total = Math.round(rawTotal * 1e6) / 1e6;
     const caution = supplements.find((s) => s.ingredient === ingredient)?.caution;
     if (caution && total >= caution.threshold) {
       warnings.push({ingredient, total, note: caution.text});
