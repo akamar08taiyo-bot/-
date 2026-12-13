@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {addItem} from '../lib/localDb';
 import {useCollection} from '../lib/useCollection';
+import {localDateOf, todayStr} from '../lib/date';
 import {Button, Card, NumberField, SectionTitle, TextField} from '../components/ui';
 import type {Meal, MealItem, MealType} from '../types';
 
@@ -70,8 +71,9 @@ export function MealsPage() {
     setText('');
   }
 
+  const today = todayStr();
   const todayMeals = meals
-    .filter((m) => m.datetime.startsWith(new Date().toISOString().slice(0, 10)))
+    .filter((m) => localDateOf(m.datetime) === today)
     .sort((a, b) => (a.datetime < b.datetime ? 1 : -1));
 
   return (

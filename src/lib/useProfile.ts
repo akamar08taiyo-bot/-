@@ -4,7 +4,7 @@ import type {Profile} from '../types';
 
 const PATH = 'profile';
 
-const EMPTY_PROFILE: Profile = {
+export const EMPTY_PROFILE: Profile = {
   height: null,
   current_weight: null,
   goals: {target_weight: null, target_body_fat: null},

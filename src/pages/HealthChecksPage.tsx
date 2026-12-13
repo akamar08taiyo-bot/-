@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import {addItem, removeItem, updateItem} from '../lib/localDb';
 import {useCollection} from '../lib/useCollection';
 import {todayStr} from '../lib/date';
-import {Button, Card, ConfirmDialog, NumberField, SectionTitle, TextField} from '../components/ui';
+import {Button, Card, ConfirmDialog, DateField, NumberField, SectionTitle, TextField} from '../components/ui';
 import type {HealthCheck} from '../types';
 
 const NUMERIC_FIELDS: {key: keyof HealthCheck; label: string; unit?: string}[] = [
@@ -142,7 +142,7 @@ export function HealthChecksPage() {
       <Card>
         <SectionTitle>健診データ入力</SectionTitle>
         <div className="mb-3">
-          <TextField label="健診日" value={draft.date} onChange={(v) => setDraft({...draft, date: v})} />
+          <DateField label="健診日" value={draft.date} onChange={(v) => setDraft({...draft, date: v})} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           {NUMERIC_FIELDS.map((f) => (
@@ -161,7 +161,7 @@ export function HealthChecksPage() {
           <TextField label="メモ" value={draft.notes} onChange={(v) => setDraft({...draft, notes: v})} />
         </div>
         <div className="mt-3">
-          <Button onClick={save}>登録</Button>
+          <Button onClick={save} disabled={!draft.date}>登録</Button>
         </div>
       </Card>
 

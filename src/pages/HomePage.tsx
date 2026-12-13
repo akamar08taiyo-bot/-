@@ -1,10 +1,13 @@
 import {useMemo, useState} from 'react';
-import {setItemWithId} from '../lib/localDb';
+import {upsertBodyLog} from '../lib/bodyLogs';
 import {useCollection} from '../lib/useCollection';
 import {useProfile} from '../lib/useProfile';
-import {todayStr} from '../lib/date';
+import {daysBetween, formatDateJa, localDateOf, todayStr} from '../lib/date';
 import {weeklyWeightTrend} from '../lib/weightTrend';
 import {checkDuplicates} from '../lib/supplementDuplicates';
+import {computeGoalPace} from '../lib/goalPace';
+import {usePreCheckup} from '../lib/usePreCheckup';
+import {GoalPaceSummary} from '../components/GoalPaceCard';
 import {Button, Card, NumberField, SectionTitle} from '../components/ui';
 import type {
   AlcoholLog,
@@ -34,15 +37,26 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
 
   const today = todayStr();
 
-  const todayMeals = useMemo(() => meals.filter((m) => m.datetime.startsWith(today)), [meals, today]);
+  const todayMeals = useMemo(() => meals.filter((m) => localDateOf(m.datetime) === today), [meals, today]);
   const todayWorkouts = useMemo(() => workouts.filter((w) => w.date === today), [workouts, today]);
-  const todaySnacks = useMemo(() => snacks.filter((s) => s.datetime.startsWith(today)), [snacks, today]);
+  const todaySnacks = useMemo(() => snacks.filter((s) => localDateOf(s.datetime) === today), [snacks, today]);
   const todayAlcohol = alcoholLogs.find((a) => a.date === today);
   const todaySupplementLogs = useMemo(
-    () => supplementLogs.filter((s) => s.datetime.startsWith(today)),
+    () => supplementLogs.filter((s) => localDateOf(s.datetime) === today),
     [supplementLogs, today],
   );
-  const latestBodyLog = [...bodyLogs].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const latestBodyLog = [...bodyLogs]
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .find((b) => b.weight != null);
+  const todayBodyLog = bodyLogs.find((b) => b.id === today);
+  const {preCheckup} = usePreCheckup();
+  const daysToCheckup =
+    preCheckup.checkup_date != null ? daysBetween(today, preCheckup.checkup_date) : null;
+
+  const pace = useMemo(
+    () => computeGoalPace(bodyLogs, profile.goals.target_weight, profile.goals.target_date, today),
+    [bodyLogs, profile.goals.target_weight, profile.goals.target_date, today],
+  );
 
   const mealStatus = (type: MealType) =>
     todayMeals.some((m) => m.meal_type === type) ? '済' : '未';
@@ -73,15 +87,8 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
 
   function saveWeight() {
     if (weightInput == null) return;
-    setItemWithId<BodyLog>('body_logs', today, {
-      id: today,
-      date: today,
-      weight: weightInput,
-      waist: null,
-      body_fat: null,
-      sleep: null,
-      fatigue: null,
-    });
+    // 同じ日の腹囲・睡眠などは残し、体重だけを更新する。
+    upsertBodyLog(today, {weight: weightInput});
     updateProfile({current_weight: weightInput});
     setWeightInput(null);
   }
@@ -118,9 +125,26 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
           <li>間食：{todaySnacks.length}回</li>
           <li>飲酒：{todayAlcohol ? (todayAlcohol.drank ? 'あり' : 'なし') : '未記録'}</li>
           <li>サプリ：{todaySupplementLogs.length}/{supplements.filter((s) => s.active).length}</li>
-          <li>睡眠：{latestBodyLog?.sleep ?? '未入力'}{latestBodyLog?.sleep != null ? 'h' : ''}</li>
+          <li>睡眠：{todayBodyLog?.sleep ?? '未入力'}{todayBodyLog?.sleep != null ? 'h' : ''}</li>
         </ul>
       </Card>
+
+      {daysToCheckup != null && daysToCheckup >= 0 && daysToCheckup <= 30 && (
+        <button
+          onClick={() => onNavigate('preCheckupMode')}
+          className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-left text-sm text-indigo-800"
+        >
+          {daysToCheckup === 0 ? '今日は健診日です' : `健診（${formatDateJa(preCheckup.checkup_date!)}）まであと${daysToCheckup}日`}
+          <span className="ml-2 text-xs text-indigo-500">準備チェックを見る →</span>
+        </button>
+      )}
+
+      {profile.goals.target_weight != null && (
+        <Card>
+          <SectionTitle>目標体重まで</SectionTitle>
+          <GoalPaceSummary pace={pace} compact />
+        </Card>
+      )}
 
       <Card>
         <SectionTitle>今日の改善ポイント（最大3つ）</SectionTitle>
@@ -140,6 +164,8 @@ export function HomePage({onNavigate}: {onNavigate: (key: ScreenKey) => void}) {
         <Button variant="secondary" onClick={() => onNavigate('snacks')}>間食を記録</Button>
         <Button variant="secondary" onClick={() => onNavigate('workouts')}>筋トレを記録</Button>
         <Button variant="secondary" onClick={() => onNavigate('supplements')}>サプリ</Button>
+        <Button variant="secondary" onClick={() => onNavigate('weight')}>体重・睡眠を記録</Button>
+        <Button variant="secondary" onClick={() => onNavigate('weeklyReport')}>週次レポート</Button>
       </div>
     </div>
   );

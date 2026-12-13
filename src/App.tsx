@@ -9,6 +9,8 @@ import {WorkoutsPage} from './pages/WorkoutsPage';
 import {SupplementsPage} from './pages/SupplementsPage';
 import {HealthChecksPage} from './pages/HealthChecksPage';
 import {SettingsPage} from './pages/SettingsPage';
+import {WeeklyReportPage} from './pages/WeeklyReportPage';
+import {PreCheckupPage} from './pages/PreCheckupPage';
 import {ComingSoon} from './components/ui';
 
 export type ScreenKey =
@@ -52,16 +54,8 @@ export default function App() {
             <ComingSoon label="AIアシスタント" />
           </div>
         )}
-        {screen === 'weeklyReport' && (
-          <div className="mx-auto max-w-2xl p-4">
-            <ComingSoon label="週次レポート" />
-          </div>
-        )}
-        {screen === 'preCheckupMode' && (
-          <div className="mx-auto max-w-2xl p-4">
-            <ComingSoon label="健診前モード" />
-          </div>
-        )}
+        {screen === 'weeklyReport' && <WeeklyReportPage />}
+        {screen === 'preCheckupMode' && <PreCheckupPage />}
       </main>
     </div>
   );

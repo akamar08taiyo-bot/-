@@ -26,8 +26,8 @@ export const NAV_ITEMS: {key: ScreenKey; label: string; icon: typeof Home; mvp: 
   {key: 'healthChecks', label: '健診データ', icon: ClipboardList, mvp: true},
   {key: 'mealSuggestion', label: '献立提案', icon: ChefHat, mvp: false},
   {key: 'assistant', label: 'AIアシスタント', icon: Bot, mvp: false},
-  {key: 'weeklyReport', label: '週次レポート', icon: CalendarClock, mvp: false},
-  {key: 'preCheckupMode', label: '健診前モード', icon: Stethoscope, mvp: false},
+  {key: 'weeklyReport', label: '週次レポート', icon: CalendarClock, mvp: true},
+  {key: 'preCheckupMode', label: '健診前モード', icon: Stethoscope, mvp: true},
   {key: 'settings', label: '設定', icon: Settings, mvp: true},
 ];
 
