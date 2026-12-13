@@ -49,6 +49,8 @@ try {
   // 枠（割合）はふちの内側
   const rects = await page.locator('.cat-sheet [data-mark]').evaluateAll((xs) => xs.map((r) => ['x', 'y', 'width', 'height'].map((k) => Number(r.getAttribute(k)))));
   for (const [x, y, w, h] of rects) assert.ok(x >= 1.4 && y >= 1.4 && x + w <= 98.6 && y + h <= 98.6, `枠がふちに付いている ${[x, y, w, h]}`);
+  // カタログのページも紙のまん中を基点に 96%（ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts）。枠も一緒に縮む
+  assert.deepEqual(await page.locator('.cat-sheet > *').evaluateAll((els) => [...new Set(els.map((e) => getComputedStyle(e).transform))]), ['matrix(0.96, 0, 0, 0.96, 0, 0)']);
   await page.screenshot({path: join(out, 'frame-screen.png')});
   // 印刷（PDF）：紙のふちから 5mm の中に赤い線がない・右の辺もある
   await page.emulateMedia({media: 'print'});

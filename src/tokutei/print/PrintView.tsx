@@ -6,6 +6,7 @@ import type {EstimateField} from '../estimateBook.ts';
 import type {PvPage, ShinseiField} from '../shinseiPreview.ts';
 import type {Sale, Settings} from '../types.ts';
 import {saveEstimateBook, useEstimateTemplate} from './estimateFiles.ts';
+import {shrinkStyle} from './shrink.ts';
 
 /** A4縦（210mm）を画面の幅に合わせて縮めて見せる（印刷は原寸。tokutei.css の @media print） */
 const A4_WIDTH_PX = (210 / 25.4) * 96;
@@ -17,6 +18,12 @@ const INNER = {w: (210 - 17 - 10) * MM, h: (297 - 14 - 8) * MM};
  * 紙の余白は 6mm（tokutei.css の .est-sheet.est-wide。ふつうのプリンターが刷れない端は 4〜5mm）。見積書は会社の原本の余白のまま
  */
 const INNER_WIDE = {w: (210 - 12) * MM, h: (297 - 14) * MM};
+/**
+ * そのうえで、紙のまん中を基点に全体をほんの少し小さくする（shrink.ts。ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13）。
+ * 帳票を入れた箱は、紙の左上から紙の余白（tokutei.css の .est-sheet の padding）だけ内にある：見積書は左 17mm・上 14mm、申請書は 6mm ずつ
+ */
+const SHRINK = shrinkStyle(210, 297, 17, 14);
+const SHRINK_WIDE = shrinkStyle(210, 297, 6, 6);
 
 export function useFitZoom(): number {
   const calc = () => Math.min(1, Math.max(0.3, (window.innerWidth - 16) / A4_WIDTH_PX));
@@ -70,7 +77,11 @@ export function PrintView({sale, settings, onClose}: {sale: Sale; settings: Sett
         {/* 1ページずつ A4 の紙に（明細が多いときは3ページまで。estimateBook.ts） */}
         {(pages ?? [null]).map((p, i) => (
           <div key={i} className="est-sheet" aria-label={i === 0 ? '見積書の印刷' : `見積書の印刷（${i + 1}ページ目）`}>
-            {p && <ShinseiPages<EstimateField> pages={[p]} missing={NONE} active={null} label={() => ''} onOpen={() => undefined} title="見積書" print fixedScale={scale} />}
+            {p && (
+              <div className="print-shrink" style={SHRINK}>
+                <ShinseiPages<EstimateField> pages={[p]} missing={NONE} active={null} label={() => ''} onOpen={() => undefined} title="見積書" print fixedScale={scale} />
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -143,7 +154,9 @@ export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPag
       <div className="print-root" style={{zoom}}>
         {pages.map((p, i) => (
           <div key={i} className={`est-sheet est-wide ${picked.has(i) ? '' : 'est-skip'} ${i === last ? 'est-last' : ''}`} aria-label={`申請書の印刷（${i + 1}ページ目）`}>
-            <ShinseiPages pages={[p]} missing={NO_FIELDS} active={null} label={() => ''} onOpen={() => undefined} title="申請書" print fixedScale={Math.min(INNER_WIDE.w / (p.width + 36), INNER_WIDE.h / (p.height + 36))} />
+            <div className="print-shrink" style={SHRINK_WIDE}>
+              <ShinseiPages pages={[p]} missing={NO_FIELDS} active={null} label={() => ''} onOpen={() => undefined} title="申請書" print fixedScale={Math.min(INNER_WIDE.w / (p.width + 36), INNER_WIDE.h / (p.height + 36))} />
+            </div>
           </div>
         ))}
       </div>

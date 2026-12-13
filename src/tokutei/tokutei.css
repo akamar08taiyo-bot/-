@@ -78,6 +78,11 @@ body {
   align-items: center;
   justify-content: center;
 }
+/* 印刷のとき、全体をほんの少し小さく（print/shrink.ts。ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13）。
+   絵は紙のまん中に置いてあるので、絵のまん中を基点に縮めれば、紙のまん中を基点に縮めたのと同じ。画面の紙も印刷も同じ。枠（.cat-mark-frame の中）も一緒に縮む */
+.cat-sheet > * {
+  transform: scale(var(--print-shrink, 1));
+}
 /* 「🔲 枠で囲む」（print/CatalogMarks.tsx）：絵と同じ縦横の比の箱。枠はこの箱に対する割合で重ねる */
 .cat-mark-frame {
   position: relative;

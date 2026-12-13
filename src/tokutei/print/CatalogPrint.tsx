@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import type {CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
 import {CATALOG, catalogLabel, catalogPicks, catalogTitle} from '../catalog.ts';
 import type {CatalogPagesFilter} from '../catalog.ts';
@@ -9,6 +10,7 @@ import type {CatalogImage} from './catalogPdf.ts';
 import {MarkLayer, MarkToggle, rememberMarks, rememberedMarks, saleMarks, useMarkKeys} from './CatalogMarks.tsx';
 import type {Mark, Marks} from './CatalogMarks.tsx';
 import {useFitZoom} from './PrintView.tsx';
+import {PRINT_SHRINK} from './shrink.ts';
 
 /**
  * 介援隊のカタログの印刷（catalog.ts）。カタログのページを A4 縦の紙で並べ、チェックしたページだけ印刷する。
@@ -206,7 +208,8 @@ export function CatalogPrintView({sale, only, onClose}: {sale: Sale; only?: Cata
           <span className="sr-only">🖨 </span>印刷する
         </button>
       </div>
-      <div className="print-root" style={{zoom}}>
+      {/* カタログのページも、紙のまん中を基点にほんの少し小さく（shrink.ts。tokutei.css の .cat-sheet > * が --print-shrink を読む。2026-12-13） */}
+      <div className="print-root" style={{zoom, '--print-shrink': PRINT_SHRINK} as CSSProperties}>
         {picked.size === 0 && <p className="p-10 text-center text-sm text-white/80">印刷するページにチェックを入れてください</p>}
         {CATALOG.map((p, i) => {
           const pg = pages[i];

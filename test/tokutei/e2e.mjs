@@ -69,6 +69,10 @@ async function assertFits(page, label) {
       ),
     );
     assert.ok(over <= 0.5, `${label}（${media}）：見積書が紙から ${over.toFixed(1)}px はみ出している`);
+    // 紙のまん中を基点に 96%（ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts）：
+    // 帳票を入れた箱を transform で縮める（組み方は変えない。見積書の紙の余白は左 17mm・上 14mm なので、基点は箱の左上から 88mm・134.5mm）
+    const shrink = await page.evaluate(() => [...new Set([...document.querySelectorAll('.est-sheet > .print-shrink')].map((e) => `${getComputedStyle(e).transform} ${e.style.transformOrigin}`))]);
+    assert.deepEqual(shrink, ['matrix(0.96, 0, 0, 0.96, 0, 0) 88mm 134.5mm'], `${label}（${media}）`);
   }
 }
 
@@ -1018,6 +1022,11 @@ try {
   assert.ok(!dialogs.some((d) => /お気に入り/.test(d)), dialogs.join(' / '));
   await page.locator('.print-overlay').waitFor();
   assert.ok((await page.locator('.print-overlay .est-sheet').count()) >= 3); // 事前申請書・支給申請書・委任状・完了写真
+  // 申請書も紙のまん中を基点に 96%（2026-12-13。紙の余白 6mm なので、基点は箱の左上から 99mm・142.5mm）
+  assert.deepEqual(
+    await page.locator('.print-overlay .est-wide > .print-shrink').evaluateAll((els) => [...new Set(els.map((e) => `${getComputedStyle(e).transform} ${e.style.transformOrigin}`))]),
+    ['matrix(0.96, 0, 0, 0.96, 0, 0) 99mm 142.5mm'],
+  );
   // 印刷するのは初めは1枚目だけ（「申請書印刷の場合は、１枚目のみ印刷、デフォルトは」2026-10-26）。チェックでほかのページも足せる。紙（PDF）の枚数で確かめる
   const pagesGroup = page.getByRole('group', {name: '印刷するページ'});
   assert.deepEqual(await pagesGroup.getByRole('checkbox').evaluateAll((xs) => xs.map((x) => x.checked)).then((v) => v.slice(0, 3)), [true, false, false]);
