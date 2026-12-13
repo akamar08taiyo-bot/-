@@ -1596,7 +1596,7 @@ assert.equal(await page.locator('.shinsei-sheet').count(), checks.length);
 // どのページも、帳票を入れた箱を transform で縮める（組み方は変えない＝形・改行は前と同じ。A4縦・紙の余白 6mm なので、基点は箱の左上から 99mm・142.5mm）
 assert.deepEqual(
   await page.locator('.shinsei-sheet > .print-shrink').evaluateAll((els) => [els.length, ...new Set(els.map((e) => `${getComputedStyle(e).transform} ${e.style.transformOrigin}`))]),
-  [checks.length, 'matrix(0.96, 0, 0, 0.96, 0, 0) 99mm 142.5mm'],
+  [checks.length, 'matrix(0.92, 0, 0, 0.92, 0, 0) 99mm 142.5mm'],
 );
 assert.equal(await page.title(), '見本次郎様住宅改修申請書');
 const sheetPdfPages = async () => {
