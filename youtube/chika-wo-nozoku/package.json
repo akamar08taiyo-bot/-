@@ -28,8 +28,10 @@
     "@types/web": "0.0.166",
     "eslint": "10.15.0",
     "prettier": "3.8.1",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.23.16",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "world-atlas": "^2.0.2"
   },
   "scripts": {
     "postinstall": "node scripts/setup-assets.mjs",

@@ -149,7 +149,7 @@ def main() -> int:
         caps: list[str] = line["caps"]
         spoken = "".join(caps).replace(BAR, "")
         say = spoken
-        for k, v in read.items():
+        for k, v in sorted(read.items(), key=lambda kv: -len(kv[0])):  # 長い書き方から先に置きかえる
             say = say.replace(k, v)
         x = trim_silence(synth(say, line["speaker"]))
         peak = float(np.max(np.abs(x))) or 1.0
