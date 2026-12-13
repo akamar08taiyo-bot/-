@@ -1,6 +1,6 @@
 import type {MonthPlan, PlanRow, PlanSums} from '../salesPlan.ts';
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import type {ReactNode} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {cutToLength, estimateQty, isBlankRow, jobName, jobTotals, monthSummary, placeTotals, rowAmount, shikiriPrice, taxFormula} from '../calc.ts';
 import type {MonthSummary} from '../calc.ts';
 import {FORM_INFO, insurerLabel, jobForm, offEstimate} from '../estimateForms.ts';
@@ -13,6 +13,7 @@ import {estimateDateOf, useDocMeta} from './docMeta.ts';
 import type {DocMeta} from './docMeta.ts';
 import {KouikiForm, YukuhashiForm} from './EstimateForms.tsx';
 import {OrderDoc} from './OrderDoc.tsx';
+import {PRINT_SHRINK, shrunkMargin} from './shrink.ts';
 
 export type PrintRequest =
   | {kind: 'invoice'; month: string; withDetails: boolean}
@@ -64,6 +65,10 @@ function useFitScale(pageMm: number) {
 
 /** 見積書の用紙（A4横）の端から中身までの余白（mm）。プリンターが印刷できない端（3〜5mm ほど）で切れないように少し残す */
 const FORM_EDGE_MM = 6;
+/** 何枚にも続く帳票（請求書など）を印刷のときに縮める割合（sasaoka.css の @media print の .print-root の zoom が読む） */
+const SHRINK_VAR = {'--print-shrink': PRINT_SHRINK} as CSSProperties;
+/** そのときの紙の余白（上・左右・下）。もとは 11mm・11mm・12mm（sasaoka.css の @page）。下は 1mm だけ狭く */
+const FLOW_MARGIN = `${shrunkMargin(297, 11)}mm ${shrunkMargin(210, 11)}mm ${Math.round((shrunkMargin(297, 12) - 1) * 100) / 100}mm`;
 /**
  * 見積書を A4 の用紙いっぱいに（ユーザーの指示「工事見積書を印刷するときはA４用紙いっぱいに拡大する。余白部分を最低限狭くする（とぎれないようにはする）」2026-10-27）。
  * 前は元の Excel の余白（左 15mm・上 20mm など）のままで、表が用紙の 9 割ほどだった。
@@ -101,7 +106,8 @@ function useFillFormPages(root: {current: HTMLElement | null}, deps: unknown[]) 
       const w = Math.max(...used.map((b) => b.r)) * mm - x0;
       const h = Math.max(...used.map((b) => b.b)) * mm - y0;
       if (w <= 0 || h <= 0) continue;
-      const scale = Math.min((297 - 2 * FORM_EDGE_MM) / w, (pageH - 2 * FORM_EDGE_MM) / h);
+      // 用紙の端まで大きくした大きさから、ほんの少し小さく（shrink.ts。まん中に置くので、用紙のまん中を基点に縮めたのと同じ。2026-12-13）
+      const scale = Math.min((297 - 2 * FORM_EDGE_MM) / w, (pageH - 2 * FORM_EDGE_MM) / h) * PRINT_SHRINK;
       // 中身の左上 (x0, y0) を、大きくしたあと用紙のまん中に来る所へ
       const tx = (297 - w * scale) / 2 - x0 * scale;
       const ty = (pageH - h * scale) / 2 - y0 * scale;
@@ -202,6 +208,10 @@ export function PrintView({request, data, onClose}: {request: PrintRequest; data
     <div className="print-overlay" ref={overlayRef}>
       {/* 見積書は A4横で印刷する（この画面を開いているあいだだけ） */}
       {form && <style>{'@media print { @page { size: A4 landscape; margin: 0; } }'}</style>}
+      {/* 請求書・発注書・売上表・仕切り計算表（A4縦。何枚にも続く）は、印刷のときだけ全体をほんの少し小さく（shrink.ts。2026-12-13）：
+          .print-root を zoom で縮め（sasaoka.css）、紙の余白をその分だけ広げる＝1枚に入る行・改行は前と同じで、紙のまん中を基点に縮めた形になる。
+          下の余白は 1mm だけ狭く（zoom では罫線の太さが画素の単位に丸められて、行の高さがぴったり 96% にならない。ちょうど1枚に入っていた行が次の紙へ出ないように） */}
+      {!form && <style>{`@media print { @page { size: A4 portrait; margin: ${FLOW_MARGIN}; } }`}</style>}
       <div className="print-toolbar" ref={barRef}>
         <div className="text-sm font-bold">
           {form && estJob ? `見積書（A4横）・${insurerLabel(estJob, data.settings)}「${FORM_INFO[form].title}」` : request.kind === 'order' ? '発注書（A4縦）' : '印刷イメージ（A4縦）'}
@@ -248,7 +258,7 @@ export function PrintView({request, data, onClose}: {request: PrintRequest; data
           <div
             ref={rootRef}
             className="print-root"
-            style={zoom < 1 ? {width: `${100 / zoom}%`, transform: `scale(${zoom})`, transformOrigin: '0 0'} : undefined}
+            style={{...(form ? null : SHRINK_VAR), ...(zoom < 1 ? {width: `${100 / zoom}%`, transform: `scale(${zoom})`, transformOrigin: '0 0'} : null)}}
           >
             {sheets}
           </div>

@@ -3,6 +3,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Btn} from '../components/ui.tsx';
+import {PRINT_SHRINK} from '../print/shrink.ts';
 import type {Job, Settings} from '../types.ts';
 import type {Madori} from './model.ts';
 import {underlayImages} from './planImage.ts';
@@ -61,7 +62,8 @@ export function MadoriPrint({job, settings, madori, onClose}: {job: Job; setting
   }, [t.fileName, onClose, lay.landscape]); // eslint-disable-line react-hooks/exhaustive-deps
   return createPortal(
     <div className="print-overlay">
-      <style>{`@media print { @page { size: A4 ${lay.landscape ? 'landscape' : 'portrait'}; margin: 0; } .madori-page { box-shadow: none !important; margin: 0 !important; } }`}</style>
+      {/* 図は紙のまん中を基点に、ほんの少し小さく（print/shrink.ts。画面の紙も印刷も同じ。ユーザーの指示「印刷時、ほんの少し全体を小さくする」2026-12-13） */}
+      <style>{`.madori-page > svg { transform: scale(${PRINT_SHRINK}); transform-origin: 50% 50%; } @media print { @page { size: A4 ${lay.landscape ? 'landscape' : 'portrait'}; margin: 0; } .madori-page { box-shadow: none !important; margin: 0 !important; } }`}</style>
       <div ref={bar} className="print-toolbar justify-center">
         <div className="text-sm font-bold">平面図（A4{lay.landscape ? '横' : '縦'}）</div>
         <div className="flex flex-wrap items-center gap-2">

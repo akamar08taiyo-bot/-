@@ -178,7 +178,9 @@ assert.ok(box.width > 700, `拡大していない: ${box.width}`);
 await p2.getByRole('button', {name: '全体を表示'}).click();
 await p2.emulateMedia({media: 'print'});
 const printZoom = await p2.locator('.print-root').evaluate((el) => [getComputedStyle(el).zoom, getComputedStyle(el).transform]);
-assert.deepEqual(printZoom, ['1', 'none']); // スマホの印刷イメージは transform で縮めている（印刷は原寸）
+// スマホの印刷イメージは transform で縮めている（印刷は画面の幅と関係なく決まった大きさ）。請求書などは、印刷のときだけ全体をほんの少し小さく＝zoom 0.96
+// （ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts の PRINT_SHRINK）
+assert.deepEqual(printZoom, ['0.96', 'none']);
 await p2.emulateMedia({media: 'screen'});
 log('スマホの印刷イメージが画面に収まるOK');
 

@@ -1592,6 +1592,12 @@ await printPages.waitFor();
 const checks = await printPages.getByRole('checkbox').evaluateAll((xs) => xs.map((x) => x.checked));
 assert.ok(checks.length >= 2 && checks[0] && checks.slice(1).every((x) => !x), JSON.stringify(checks));
 assert.equal(await page.locator('.shinsei-sheet').count(), checks.length);
+// 印刷は紙のまん中を基点に 96%（ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts）：
+// どのページも、帳票を入れた箱を transform で縮める（組み方は変えない＝形・改行は前と同じ。A4縦・紙の余白 6mm なので、基点は箱の左上から 99mm・142.5mm）
+assert.deepEqual(
+  await page.locator('.shinsei-sheet > .print-shrink').evaluateAll((els) => [els.length, ...new Set(els.map((e) => `${getComputedStyle(e).transform} ${e.style.transformOrigin}`))]),
+  [checks.length, 'matrix(0.96, 0, 0, 0.96, 0, 0) 99mm 142.5mm'],
+);
 assert.equal(await page.title(), '見本次郎様住宅改修申請書');
 const sheetPdfPages = async () => {
   await page.emulateMedia({media: 'print'});

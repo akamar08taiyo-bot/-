@@ -918,7 +918,8 @@ assert.match(first, /font-weight="700"[^>]*>（サンプル）山田様邸<\/tex
     const box = el.getBoundingClientRect();
     return {t: t.bottom - box.top, plan: plan.top - box.top, h: box.height};
   });
-  assert.ok(top.t < top.plan && top.t < top.h * 0.08, JSON.stringify(top));
+  // 紙の高さの 1 割より上（印刷は紙のまん中を基点に 96% に縮めるので、前の 8% から少し下がる。print/shrink.ts。2026-12-13）
+  assert.ok(top.t < top.plan && top.t < top.h * 0.1, JSON.stringify(top));
 }
 assert.match(first, /①玄関　手すりの取り付け/);
 assert.match(first, /②トイレ　/);
@@ -936,6 +937,8 @@ for (const vp of [{width: 1180, height: 820}, {width: 1366, height: 768}, {width
   if (vp.width === 1180) await page.screenshot({path: path.join(outDir, 'madori-print-ipad.png')});
 }
 await page.setViewportSize({width: 1366, height: 900});
+// 図は紙のまん中を基点に 96%（ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts）
+assert.equal(await page.locator('.madori-page > svg').evaluate((e) => `${getComputedStyle(e).transform}`), 'matrix(0.96, 0, 0, 0.96, 0, 0)');
 await page.emulateMedia({media: 'print'});
 const pdf = await page.pdf({preferCSSPageSize: true, printBackground: true});
 await page.emulateMedia({media: 'screen'});

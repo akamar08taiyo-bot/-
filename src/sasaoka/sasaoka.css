@@ -1148,7 +1148,9 @@ table.fm .yk-issuer {
   }
   .print-root {
     padding: 0;
-    zoom: 1 !important; /* 画面で縮めて見せていても、印刷は原寸 */
+    /* 画面で縮めて見せていても、印刷は原寸。請求書・発注書・売上表・仕切り計算表だけは、ほんの少し小さく（--print-shrink。PrintView.tsx・print/shrink.ts。
+       申請書・理由書・見積書・平面図は transform で縮めるので、ここは 1 のまま） */
+    zoom: var(--print-shrink, 1) !important;
     width: auto !important;
     transform: none !important;
   }

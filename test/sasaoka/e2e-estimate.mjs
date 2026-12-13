@@ -268,7 +268,9 @@ for (const t of [
 ]) {
   assert.ok(doc.includes(t), `見積書に「${t}」がない`);
 }
-// 印刷は A4 の用紙いっぱいに（ユーザーの指示 2026-10-27）：どの用紙も 1 倍より大きく、字・罫線は用紙の端から 5mm より内（切れない）。縦が長い用紙は上下が 6mm
+// 印刷は A4 の用紙いっぱいに（ユーザーの指示 2026-10-27）：どの用紙も 1 倍より大きく、字・罫線は用紙の端から 5mm より内（切れない）。縦が長い用紙は上下が 6mm。
+// そこから用紙のまん中を基点に 96% に（ユーザーの指示「印刷時、ほんの少し全体を小さくする。見積もりや申請書など全て」2026-12-13。print/shrink.ts）：
+// 左右 6mm → 148.5 − 142.5×0.96 ＝ 11.7mm、上下 6mm → 105 − 99×0.96 ＝ 9.96mm。いちばん近い端は 10〜11.7mm
 const paperFill = async () =>
   page.locator('.print-root .form-page').evaluateAll((ps) =>
     ps.map((p) => {
@@ -286,7 +288,7 @@ const paperFill = async () =>
     }),
   );
 const assertFilled = async () => {
-  for (const f of await paperFill()) assert.ok(f.fill > 1 && f.edge >= 5 && f.edge <= 7, JSON.stringify(f)); // いちばん近い端（左右か上下）が 6mm ほど
+  for (const f of await paperFill()) assert.ok(f.fill > 0.96 && f.edge >= 9 && f.edge <= 12.7, JSON.stringify(f)); // いちばん近い端（左右か上下）が 10〜11.7mm ほど
 };
 const totalLine = async (where, label) => (await where.locator('tr', {hasText: label}).last().locator('td').allInnerTexts()).filter(Boolean);
 assert.deepEqual(await totalLine(printed, '小計'), ['小計', '49,260', '49,260']);
