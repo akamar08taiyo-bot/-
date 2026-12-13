@@ -5,8 +5,8 @@ with contextlib.redirect_stdout(io.StringIO()):
     spec=importlib.util.spec_from_file_location('ms','make_sheet.py'); ms=importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
 V={v[1]:v for v in ms.VIDS}
 # 新しく作った動画ほど上(先に投稿)
-ORDER=[('すぐ(いちばん先)','tier_vivant.mp4','00a_キャラクターTier表'),('すぐ(Tier表の次)','showa_drum_ore.mp4','00b_ドラム編_俺の名前はドラム'),('すぐ(ドラム編の次)','anime80_gekitou.mp4','00c_80年代アニメ版_予告激闘篇'),('12/6(日)20:00','showa_movie_yokoku.mp4','01_映画予告篇'),('12/7(月)7:00','showa_kurosu.mp4','02_黒須編'),('12/7(月)19:00','showa_soushuhen1.mp4','03_総集編第一部'),('12/8(火)7:00','showa_saishukai_yokoku.mp4','04_最終回予告'),('12/8(火)19:00','showa_soushuhen_90.mp4','05_総集編90秒'),('12/9(水)7:00','showa_shinshi.mp4','06_敵方篇_シンシー'),('12/9(水)19:00','showa_beki.mp4','07_ベキ編'),('12/10(木)7:00','showa_nokoru.mp4','08_ノコル編'),('12/10(木)19:00','showa_chingis.mp4','09_チンギス編'),('12/11(金)7:00','showa_yamamoto.mp4','10_山本編'),('12/11(金)19:00','showa_ota.mp4','11_太田編'),('12/12(土)7:00','showa_drum.mp4','12_ドラム編'),('12/12(土)19:00','anime80_movie_yokoku.mp4','13_80年代アニメ版_映画予告'),('12/13(日)7:00','showa_russia.mp4','14_敵方篇_ロシア')]
-PL={'anime80_gekitou.mp4':'①全話 と ③予告篇','tier_vivant.mp4':'①全話','showa_drum_ore.mp4':'①全話','anime80_movie_yokoku.mp4':'①全話 と ③予告篇','showa_movie_yokoku.mp4':'①全話 と ③予告篇','showa_soushuhen1.mp4':'①全話 と ②総集編','showa_saishukai_yokoku.mp4':'①全話 と ③予告篇','showa_soushuhen_90.mp4':'①全話 と ②総集編','showa_shinshi.mp4':'①全話','showa_russia.mp4':'①全話','showa_kurosu.mp4':'①全話','showa_beki.mp4':'①全話','showa_nokoru.mp4':'①全話','showa_chingis.mp4':'①全話','showa_yamamoto.mp4':'①全話','showa_ota.mp4':'①全話','showa_drum.mp4':'①全話'}
+ORDER=[('すぐ(いちばん先)','cards_vivant.mp4','00a_能力カード_全27人'),('すぐ(能力カードの次)','tier_vivant.mp4','00b_キャラクターTier表'),('すぐ(Tier表の次)','showa_drum_ore.mp4','00c_ドラム編_俺の名前はドラム'),('すぐ(ドラム編の次)','anime80_gekitou.mp4','00d_80年代アニメ版_予告激闘篇'),('12/6(日)20:00','showa_movie_yokoku.mp4','01_映画予告篇'),('12/7(月)7:00','showa_kurosu.mp4','02_黒須編'),('12/7(月)19:00','showa_soushuhen1.mp4','03_総集編第一部'),('12/8(火)7:00','showa_saishukai_yokoku.mp4','04_最終回予告'),('12/8(火)19:00','showa_soushuhen_90.mp4','05_総集編90秒'),('12/9(水)7:00','showa_shinshi.mp4','06_敵方篇_シンシー'),('12/9(水)19:00','showa_beki.mp4','07_ベキ編'),('12/10(木)7:00','showa_nokoru.mp4','08_ノコル編'),('12/10(木)19:00','showa_chingis.mp4','09_チンギス編'),('12/11(金)7:00','showa_yamamoto.mp4','10_山本編'),('12/11(金)19:00','showa_ota.mp4','11_太田編'),('12/12(土)7:00','showa_drum.mp4','12_ドラム編'),('12/12(土)19:00','anime80_movie_yokoku.mp4','13_80年代アニメ版_映画予告'),('12/13(日)7:00','showa_russia.mp4','14_敵方篇_ロシア')]
+PL={'cards_vivant.mp4':'①全話','anime80_gekitou.mp4':'①全話 と ③予告篇','tier_vivant.mp4':'①全話','showa_drum_ore.mp4':'①全話','anime80_movie_yokoku.mp4':'①全話 と ③予告篇','showa_movie_yokoku.mp4':'①全話 と ③予告篇','showa_soushuhen1.mp4':'①全話 と ②総集編','showa_saishukai_yokoku.mp4':'①全話 と ③予告篇','showa_soushuhen_90.mp4':'①全話 と ②総集編','showa_shinshi.mp4':'①全話','showa_russia.mp4':'①全話','showa_kurosu.mp4':'①全話','showa_beki.mp4':'①全話','showa_nokoru.mp4':'①全話','showa_chingis.mp4':'①全話','showa_yamamoto.mp4':'①全話','showa_ota.mp4':'①全話','showa_drum.mp4':'①全話'}
 PIN0='あなたの推しは誰? 次に昭和化してほしいVIVANTの場面をコメントで教えてください。'
 CSS='body{font-family:sans-serif;max-width:640px;margin:0 auto;padding:14px;background:#f6f4ef;color:#222;line-height:1.6}h1{font-size:20px}.s{background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}.n{display:inline-block;background:#222;color:#fff;border-radius:50%;width:28px;height:28px;text-align:center;line-height:28px;margin-right:8px}button{font-size:17px;padding:10px 0;width:100%;border-radius:8px;border:0;background:#b00;color:#fff;margin-top:8px}button.ok{background:#1a7f37}textarea{width:100%;box-sizing:border-box;margin-top:8px;font-size:14px;border:1px solid #ddd;border-radius:6px;padding:8px;background:#fafafa}'
 JS="function cp(i,b){var t=document.getElementById('t'+i);t.select();var d=function(){b.textContent='コピーしました ✓';b.className='ok'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(d,function(){try{document.execCommand('copy');d()}catch(e){}})}else{try{document.execCommand('copy');d()}catch(e){}}}"
@@ -22,8 +22,21 @@ for k,(when,f,folder) in enumerate(ORDER):
     name,file,song,title,desc,tags_h,tags=V[f]; top=f in ('anime80_gekitou.mp4','showa_movie_yokoku.mp4'); link='' if top else ms.LINK; PIN=PIN0+(f'\n{ms.OTHER_LABEL} {ms.OTHER_URL}' if not top and ms.OTHER_URL else '')  # 他チャンネルの案内は、最初に出す2本(激闘篇・映画予告篇)には付けない
     full=f"{desc}\n{ms.CTA}{link}\n\n{ms.NOTE}\n\n{tags_h}"; alltags=f"{ms.BASE},{tags},{ms.STYLE_FOR.get(f,ms.STYLE)}"
     d=f'upload/{folder}'; os.makedirs(d,exist_ok=True); shutil.copy(f'out/{f}',f'{d}/{f}'); srt=f[:-4]+'.srt'; subprocess.run(['python3','make_srt.py',f'episodes/{f[:-4]}.json',f'{d}/{srt}'],check=True,stdout=subprocess.DEVNULL); shutil.copy(f'{d}/{srt}',f'upload/artifact/{srt}')
-    open(f'{d}/貼る文.txt','w').write(f"【投稿日時】{when}\n【チャンネル】@vivant-re(丸画像=ドラムとチンギス)\n【動画】{f}\n【曲】{song}(曲の頭から)\n\n【タイトル】\n{title}\n\n【説明】\n{full}\n\n【タグ】\n{alltags}\n\n【固定コメント】\n{PIN}\n")
-    steps=[('アプリ右下のアイコンが <b>@vivant-re</b>(ドラムとチンギス)か確認 →「＋」→ 動画 <b>'+f+'</b> を選ぶ',None,None),
+    open(f'{d}/貼る文.txt','w').write(f"【投稿日時】{when}\n【チャンネル】@vivant-re(丸画像=ドラムとチンギス)\n【動画】{f}\n【曲】{song}{'' if f in ms.LONG else '(曲の頭から)'}\n\n【タイトル】\n{title}\n\n【説明】\n{full}\n\n【タグ】\n{alltags}\n\n【固定コメント】\n{PIN}\n")
+    if f in ms.LONG:
+        # 横長・3分超の通常の動画: ブラウザの Studio で上げ、サムネを入れ、エディタで曲を付けてから公開する
+        th=ms.LONG[f]; shutil.copy(f'out/{th}',f'{d}/{th}')
+        steps=[('ブラウザ(パソコンがおすすめ)で <b>studio.youtube.com</b> を開き、右上のアイコンが <b>@vivant-re</b>(ドラムとチンギス)か確認 →「作成」→「動画をアップロード」→ <b>'+f+'</b> を選ぶ(5分の横長動画なので、ショートではなく通常の動画になります)',None,None),
+           ('タイトルを貼る','タイトルをコピー',title),('説明を貼る(チャプター入り)','説明をコピー',full),
+           ('「サムネイル」→「ファイルをアップロード」で <b>'+th+'</b> を入れる(このページの下のボタンで保存できます。選べないときは、チャンネルの電話番号の確認が必要です)',None,None),
+           ('再生リスト <b>'+PL[f]+'</b> / 視聴者=子ども向けではない /「すべて表示」→ 改変されたコンテンツ=<b>はい</b> / カテゴリ=エンターテイメント / 言語=日本語','タグをコピー',alltags),
+           ('「字幕」で <b>'+f[:-4]+'.srt</b> をアップロード(検索に効きます)',None,None),
+           ('公開設定は、いったん<b>「非公開」</b>で保存(曲を付けてから公開するため)',None,None),
+           ('曲を付ける: Studio の動画の「<b>エディタ</b>」→「音声」の「＋」→ オーディオライブラリで曲を選んで「追加」→ 曲を動画の最後まで伸ばして「保存」(VIVANTの公式曲は通常の動画には使えません。ジャンル「シネマティック」・ムード「ドラマチック」で探すと合います。反映まで数十分かかることがあります)',None,None),
+           ('曲が反映されたら、公開設定を<b>「公開」</b>に変える(すぐ出す。'+when[3:-1]+'に出す)',None,None),
+           ('公開後:自分でコメントして「固定」','固定コメントをコピー',PIN)]
+    else:
+      steps=[('アプリ右下のアイコンが <b>@vivant-re</b>(ドラムとチンギス)か確認 →「＋」→ 動画 <b>'+f+'</b> を選ぶ',None,None),
            ('「音声を追加」→ <b>'+html.escape(song)+'</b> を検索して、曲の頭(0秒)から付ける',None,None),
            ('タイトルを貼る','タイトルをコピー',title),('説明を貼る','説明をコピー',full),
            ('視聴者=子ども向けではない / 改変されたコンテンツ=<b>はい</b>',None,None),
@@ -36,7 +49,8 @@ for k,(when,f,folder) in enumerate(ORDER):
     for i,(txt,btn,val) in enumerate(steps,1):
         h.append(f'<div class="s"><span class="n">{i}</span>{txt}'+(f'<button onclick="cp({i},this)">{btn}</button><textarea id="t{i}" rows="{min(8,max(1,val.count(chr(10))+1+len(val)//28))}" readonly onclick="this.select()">{html.escape(val)}</textarea>' if btn else '')+'</div>')
     ALL.append(('</section>' if k else '')+f'<section class="v" id="v{k+1}"><button class="done" onclick="tg(this)">投稿を終えたら、ここを押す</button>')
-    ALL.append(f'<h2>{k+1}本目 {when}:{html.escape(name)}</h2><p>動画 <b>{f}</b> / 曲 <b>{html.escape(song)}</b>(頭から)/ 再生リスト {PL[f]}</p>')
+    ALL.append(f'<h2>{k+1}本目 {when}:{html.escape(name)}</h2><p>動画 <b>{f}</b> / 曲 <b>{html.escape(song)}</b>{"" if f in ms.LONG else "(頭から)"}/ 再生リスト {PL[f]}</p>')
+    if f in ms.LONG: ALL.append(f'<!--DL--><div class="s"><b>サムネイル(1280x720)</b><img src="{ms.LONG[f]}" alt="サムネイル" style="width:100%;display:block;margin:8px 0;border-radius:8px"><button class="dl" data-f="{ms.LONG[f]}" onclick="dl(this)">サムネをダウンロード({ms.LONG[f]})</button><div class="m" style="font-size:13px;color:#666"></div></div><!--/DL-->')
     ALL.append(f'<!--DL--><div class="s"><video src="{f}" controls preload="none" playsinline style="width:100%;max-height:420px;background:#000;border-radius:8px"></video><button class="dl" data-f="{f}" onclick="dl(this)">動画をダウンロード({f})</button><div class="m" style="font-size:13px;color:#666"></div></div></div><!--/DL-->')
     jimaku='\n'.join(b.split('\n')[2] for b in open(f'{d}/{srt}').read().strip().split('\n\n'))
     for lab,val in [('タイトル',title),('説明',full),('タグ',alltags),('固定コメント',PIN),('字幕',jimaku)]:

@@ -34,8 +34,10 @@ LINK=f"\n\n{OTHER_LABEL}\n{OTHER_URL}" if OTHER_URL else ""
 BASE="VIVANT,ヴィヴァン,ビバント,vivant"
 STYLE="別班,日曜劇場,もしもシリーズ,昭和レトロ,白黒テレビ,連続テレビ劇場,AI映像,パロディ"
 # 作風が違う動画は、企画・作風のタグを差し替える(白黒でない動画に「白黒テレビ」を付けない)
-STYLE_FOR={"anime80_movie_yokoku.mp4":"別班,日曜劇場,もしもシリーズ,昭和レトロ,AI映像,パロディ","anime80_gekitou.mp4":"別班,日曜劇場,もしもシリーズ,昭和レトロ,AI映像,パロディ","tier_vivant.mp4":"別班,日曜劇場,AI映像"}
+STYLE_FOR={"anime80_movie_yokoku.mp4":"別班,日曜劇場,もしもシリーズ,昭和レトロ,AI映像,パロディ","anime80_gekitou.mp4":"別班,日曜劇場,もしもシリーズ,昭和レトロ,AI映像,パロディ","tier_vivant.mp4":"別班,日曜劇場,AI映像","cards_vivant.mp4":"別班,日曜劇場,AI映像"}
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)
+# ショートではない通常の動画(横長・3分超)。投稿の手順が違う(Studioで曲を付ける・サムネを入れる)。値はサムネのファイル名
+LONG={"cards_vivant.mp4":"cards_vivant_thumb.jpg"}
 CTA="▶ 毎日 朝7時と夜7時に新作ショート。チャンネル登録で、VIVANTの名場面を昭和の白黒テレビで振り返れます。"
 # (見出し, ファイル, 曲, タイトル, 説明の先頭, ハッシュタグ, 中身のタグ)  ※並びは作った順。投稿順は make_upload_sets.py の ORDER
 VIDS=[
@@ -124,6 +126,11 @@ VIDS=[
  "※映画『VIVANT』の内容(登場人物)に触れます。未見の方はご注意ください。\nVIVANT(ヴィヴァン)の登場人物27人を、SSS・SS・S・A・Bの5段階でTier表にしました。Bランクから1人ずつ発表して、最後に最強のSSSの3人。並びはこのチャンネルの独断です。あなたのSSSは誰ですか? コメントで教えてください。",
  "#VIVANT #映画VIVANT #Shorts #Tier表 #ティア表",
  "VIVANT Tier表,VIVANT ティア表,VIVANT ランキング,VIVANT キャラ,VIVANT 登場人物,VIVANT 最強,Tier表,ティア表,キャラランキング,映画VIVANT,VIVANT ネタバレ,乃木憂助,VIVANT F,ノゴーン・ベキ,チンギス,野崎守,ドラム,黒須駿,櫻井里美,バトラカ,ノコル,ジャミーン,柚木薫"),
+("⑱ 能力カード 全27人(5分・横長の通常動画)","cards_vivant.mp4","曲なし(投稿後に YouTube Studio のエディタで、オーディオライブラリの曲を付ける)",
+ "【ネタバレあり】VIVANT 能力カード|全27人を5つの能力でS〜G採点",
+ "※VIVANT第2期・映画『VIVANT』の内容に触れます。未見の方はご注意ください。\nVIVANT(ヴィヴァン)の登場人物27人を1人ずつカードにして、戦闘・頭脳・諜報・精神・人望の5つの能力をS〜Gで採点しました。青は長所、赤は短所の特殊能力つき。Tier表のBランクから順に、最後はSSSの3人。評価はこのチャンネルの独断です。あなたの評価はコメントで教えてください。\n\n▼チャプター\n0:00 はじめに・能力の見かた\n0:17 Bランク\n1:10 Aランク\n2:07 Sランク\n3:06 SSランク\n4:09 SSSランク\n4:44 あなたの評価は?\n",
+ "#VIVANT #映画VIVANT #能力カード #Tier表 #ネタバレ",
+ "VIVANT 能力,VIVANT 能力カード,VIVANT キャラ,VIVANT 登場人物,VIVANT 最強,VIVANT ランキング,VIVANT 考察,VIVANT 解説,映画VIVANT,VIVANT ネタバレ,VIVANT 第2期,乃木憂助,VIVANT F,野崎守,ドラム,ノゴーン・ベキ,チンギス,黒須駿,櫻井里美,ノコル,ジャミーン,柚木薫,太田梨歩,ブルーウォーカー,新庄浩太郎"),
 ]
 n=[0]
 def box(label,text,where=''):
@@ -158,7 +165,7 @@ box('固定コメント','あなたの推しは誰? 次に昭和化してほし�
 <h2>C. 動画ごと</h2><p>タグは投稿画面の「すべて表示」→「タグ」に貼ります(スマホのアプリにタグ欄がない場合は、投稿後にブラウザの studio.youtube.com で動画を開いて貼ります)。</p>''']
 for vi,(name,file,song,title,desc,hashtags,tags) in enumerate(VIDS):
     link=LINK if vi>0 else ''   # 1本目にはリンクを入れない。2本目から入れる
-    alltags=f"{BASE},{tags},{STYLE_FOR.get(file,STYLE)}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100 and title.find('VIVANT')<12 and hashtags.startswith('#VIVANT ') and hashtags.split()[2]=='#Shorts',name
+    alltags=f"{BASE},{tags},{STYLE_FOR.get(file,STYLE)}"; assert len(alltags)<=500,(name,len(alltags)); assert len(title)<=100 and title.find('VIVANT')<12 and hashtags.startswith('#VIVANT ') and (hashtags.split()[2]=='#Shorts' or file in LONG),name
     h.append(f'<h2 style="border-color:#b00">{name}</h2><p>ファイル: <code>out/{file}</code> / 付ける曲: <b>{html.escape(song)}</b>(頭から)</p>')
     h+=[box('タイトル',title,f'{len(title)}字'),box('説明',f"{desc}\n{CTA}{link}\n\n{NOTE}\n\n{hashtags}"),box('タグ',alltags,f'{len(alltags)}字(上限500)')]
 h+=['<h2>D. ホームタブと再生リスト</h2>',
