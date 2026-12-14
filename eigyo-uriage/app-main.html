@@ -1113,7 +1113,7 @@ function uiPass(M) {
   {
     const PER = /(\d{4}年|\d{1,2}月|年度|直近|累計|上期|下期|週|期間|当月|〜|まで|時点)/, RNG = /(営業所|全社|営業部|行橋|担当|施設|所長|個人|全員)/;
     const pg = S.tpage && APP.topBlocks[S.tpage], per = !APP.org().isHome ? `${APP.CO && APP.CO.fy || ''}年度` : S.tpage && pg && !pg.noFilter ? topRange().label : `データ：${DATA.made} 時点`, R = topRange();
-    const hs = [...M.querySelectorAll('h1, h2, h3, .h3')].filter(h => h.offsetParent && !h.closest('.q-ov,.qp-ov,.sheet,.repwrap:not(.toprep)')).filter((h, i, a) => a.indexOf(h.parentElement) < 0);
+    const hs = [...M.querySelectorAll('h1, h2, h3, .h3')].filter(h => h.offsetParent && !h.closest('.q-ov,.qp-ov,.sheet,.qb,.repwrap:not(.toprep)')).filter((h, i, a) => a.indexOf(h.parentElement) < 0);
     hs.forEach((h, i) => { const row = h.parentElement, tx = row && row.textContent.length < 220 ? row.textContent : h.textContent; let add = '';
       if (!PER.test(tx)) add += /^rep_(hanbai|kubun|cat)$/.test(S.tpage || '') && REP && REP.hanbai && REP.hanbai.upd && !/^アプリの/.test(h.textContent.trim()) ? `データ：${REP.hanbai.upd} 時点` : per;   /* V43：会社の集計表（販売区分）の表は集計表の日付（11/30）、アプリの売上データは明細の日付 */ if (i === 0 && !RNG.test(tx)) add = (R.tanto && S.tpage && pg && !pg.noFilter ? `担当 ${R.tanto}` : '行橋営業所') + (add ? '・' + add : '');
       if (add && !h.querySelector('.hper')) { const sp = document.createElement('span'); sp.className = 'note hper'; sp.textContent = `（${add}）`; h.appendChild(sp); } });
@@ -1504,7 +1504,7 @@ function buildOrderXlsx(f, items, wp, m, opt) {
 }
 
 /* ---------- 二段構えの画面 ---------- */
-const TOP_ORDER = [['sales', '営業所売上管理'], ['kaishu', '住宅改修売上管理'], ['tokutei', '特定福祉用具（介護保険）売上管理'], ['faclist', '施設別売上管理'], ['search', '商品検索'], ['alert', 'アラート'], ['shikiri', 'メーカー仕切り確認'], ['zogen', '売上増減要因分析']];
+const TOP_ORDER = [['sales', '営業所売上管理'], ['kaishu', '住宅改修売上管理'], ['tokutei', '特定福祉用具（介護保険）売上管理'], ['faclist', '施設別売上管理'], ['search', '商品検索・見積書'], ['alert', 'アラート'], ['shikiri', 'メーカー仕切り確認'], ['zogen', '売上増減要因分析']];
 /* 営業所トップ 8：設定（営業所） */
 APP.topBlocks.tset = {title: '設定（営業所）', noFilter: true,
   value: () => esc(S.me || '未入力'),
@@ -2964,17 +2964,18 @@ function openQuotePick(f0, opt) {   /* opt＝{code, mode}：商品の画面か�
   const ov = document.createElement('div'); ov.className = 'qp-ov'; const o = opt || {};
   const hasC = x => o.code && activeItems(x).some(i => String(i.codes || i.id || '').split(/[|,\s]/).includes(String(o.code)));
   let f = f0 || null, picked = new Set(), q = '';
+  const hitP = i => !q || (APP.hitQ ? APP.hitQ(q, [i.name, i.spec, i.codes, i.cat, i.maker].join(' ')) : (i.name + (i.spec || '')).includes(q));   /* あいまい検索（商品検索と同じ） */
   const facs0 = DATA.facs.filter(x => activeItems(x).length), facs = o.code && facs0.some(hasC) ? facs0.filter(hasC) : facs0;
   if (!f && facs.length === 1) f = facs[0];
   const pre = () => { if (f && o.code) activeItems(f).forEach(i => { if (String(i.codes || i.id || '').split(/[|,\s]/).includes(String(o.code))) picked.add(i.id); }); };
   pre();
   const draw = () => {
-    const items = f ? activeItems(f).filter(i => !q || (i.name + (i.spec || '')).includes(q)) : [];
+    const items = f ? activeItems(f).filter(hitP) : [];
     ov.innerHTML = `<div class="qp" role="dialog" aria-label="見積書を作成"><h2>見積書を作成</h2>
       <div class="bar"><label>施設 <select id="qpFac"><option value="">（施設を選ぶ）</option>${facs.map(x => `<option value="${esc(x.key)}"${f && f.key === x.key ? ' selected' : ''}>${esc(metaOf(x).name)}</option>`).join('')}</select></label>
-        ${f ? `<input id="qpQ" placeholder="商品名で絞り込み" value="${esc(q)}"> <button class="small" data-qp="all">表示中を全部選ぶ</button> <button class="small" data-qp="none">選択を外す</button>` : ''}</div>
+        ${f ? `<input id="qpQ" placeholder="商品名で絞り込み（一部だけでも）" value="${esc(q)}"> <button class="small" data-qp="all">表示中を全部選ぶ</button> <button class="small" data-qp="none">選択を外す</button>` : ''}</div>
       <div class="qpl">${f ? (items.length ? `<table class="list"><thead><tr><th></th><th>商品名</th><th>規格・容量</th><th>単位</th><th class="r">単価</th><th class="r">発注回数（3年）</th></tr></thead><tbody>${items.map(i => `<tr data-qpi="${esc(i.id)}" class="${picked.has(i.id) ? 'on' : ''}"><td><input type="checkbox" ${picked.has(i.id) ? 'checked' : ''} tabindex="-1"></td><td>${esc(i.name)}</td><td>${esc(i.spec || '')}</td><td>${esc(i.unit || '')}</td><td class="r">${i.price ? (+i.price).toLocaleString('ja-JP') + '円' : ''}</td><td class="r">${i.n || 0}回</td></tr>`).join('')}</tbody></table>` : '<div class="empty">当てはまる商品がありません。</div>') : '<div class="empty">施設を選んでください。</div>'}</div>
-      <div class="bar" style="justify-content:flex-end"><span class="q-sub" style="margin-right:auto">${picked.size} 品を選択中</span>
+      <div class="bar" style="justify-content:flex-end"><span class="q-sub" style="margin-right:auto">${picked.size} 品を選択中</span><button class="small" data-qp="search" title="全施設の商品から、ジャンル・商品名で探して作ります（新しい施設・表にない商品も）">全商品から探す（新しい施設も）</button>
         <button data-qp="normal" class="${o.mode === 'kaitei' ? '' : 'pri'}" ${picked.size ? '' : 'disabled'}>通常の見積書を作る</button><button data-qp="kaitei" class="${o.mode === 'kaitei' ? 'pri' : ''}" ${picked.size ? '' : 'disabled'}>価格改定の見積書を作る</button><button data-qp="close">やめる</button></div></div>`;
     const qi = ov.querySelector('#qpQ'); if (qi && qi.dataset) { qi.oninput = e => { q = e.target.value.trim(); const pos = e.target.selectionStart; draw(); const n = ov.querySelector('#qpQ'); n.focus(); n.setSelectionRange(pos, pos); }; }
     ov.querySelector('#qpFac').onchange = e => { f = facOf(e.target.value) || null; picked = new Set(); q = ''; pre(); draw(); };
@@ -2984,7 +2985,8 @@ function openQuotePick(f0, opt) {   /* opt＝{code, mode}：商品の画面か�
     const tr = e.target.closest('tr[data-qpi]'); if (tr) { const id = tr.dataset.qpi; picked.has(id) ? picked.delete(id) : picked.add(id); draw(); return; }
     const b = e.target.closest('[data-qp]'); if (!b) return; const a = b.dataset.qp;
     if (a === 'close') { ov.remove(); return; }
-    if (a === 'all' && f) { activeItems(f).filter(i => !q || (i.name + (i.spec || '')).includes(q)).forEach(i => picked.add(i.id)); draw(); return; }
+    if (a === 'all' && f) { activeItems(f).filter(hitP).forEach(i => picked.add(i.id)); draw(); return; }
+    if (a === 'search') { ov.remove(); if (APP.product && APP.product.qbState) APP.product.qbState().to = f ? f.key : ''; S.cur = null; S.view = null; S.fpage = null; APP.topBlocks.search.open(); return; }
     if (a === 'none') { picked = new Set(); draw(); return; }
     if ((a === 'normal' || a === 'kaitei') && f && picked.size) { const items = activeItems(f).filter(i => picked.has(i.id)); ov.remove(); APP.openQuote(f, items, a); }
   });
@@ -3210,7 +3212,7 @@ const KPI_IDX = () => { const L = [], add = (g, l, go) => L.push({g, l, go});
   [['sales', '売上（税抜）・前年同期比'], ['gross', '粗利・粗利の増減'], ['margin', '利益率（低い施設・商品）'], ['facs', '施設別売上（前年同期比）'], ['tanto', '担当者別売上'], ['cats', '商品分類別売上']].forEach(([k, l]) => add('営業所売上管理', l, {tp: k}));
   [['tanto', '担当者別'], ['sup', '仕入先（工務店）別'], ['care', '介護度別'], ['band', '1件の金額帯'], ['month', '月別の表']].forEach(([k, l]) => add('住宅改修売上管理', l, {tp: 'kaishu', tt: ['ex0', k]}));
   [['tanto', '担当者別'], ['type', '種類別'], ['prod', '商品別の売上・販売個数'], ['grow', '商品・種類別の増減'], ['care', '介護度別'], ['month', '月別の表']].forEach(([k, l]) => add('特定福祉用具（介護保険）売上管理', l, {tp: 'tokutei', tt: ['ex1', k]}));
-  add('施設別売上管理', '施設の一覧（施設名で探す）', {tp: 'faclist'}); add('商品検索', '商品名・コードで探す', {tp: 'search'}); add('アラート', '低利益率・動いていない商品・売上急減の施設など', {tp: 'alert'}); add('メーカー仕切り確認', '施設間の仕切りの差', {tp: 'shikiri'});
+  add('施設別売上管理', '施設の一覧（施設名で探す）', {tp: 'faclist'}); add('商品検索・見積書', '商品名・コード・ジャンルで探す', {tp: 'search'}); add('商品検索・見積書', '見積書をつくる（新しい施設・新しい商品も）', {tp: 'search'}); add('アラート', '低利益率・動いていない商品・売上急減の施設など', {tp: 'alert'}); add('メーカー仕切り確認', '施設間の仕切りの差', {tp: 'shikiri'});
   add('売上増減要因分析', '前年同期比・区分ごとの増減・担当替え', {tp: 'zogen'}); add('会社の集計表', '販売区分・商品分類別 販売売上', {tp: 'rep_hanbai'}); add('会社の集計表', '施設別 月別売上', {tp: 'rep_monthly'});
   add('ランキング', '販売のランキング（営業所・担当）', {tp: 'hrank'}); add('全営業所', '全営業所の販売の数値', {tp: 'coall'});
   if (APP.org().lv === 'office' && !APP.org().isHome) add('販売の推移', '月別実績・全期間・1人あたり・全社平均との差・予算達成率（上期・下期）', {tp: 'cotr'});   /* 行橋以外の営業所：ブロックの先の深掘り */
@@ -5418,7 +5420,7 @@ const qr = (p, c) => (p && c != null && c !== '' && !isNaN(c)) ? (p - c) / p * 1
 const qrt = r => r == null ? '' : r.toFixed(1) + '%';
 const repName = s => String(s || '').replace(/^\s*営業担当\s*[：:]\s*/, '').trim();
 const perOf = i => i.case ? (i.per || '') : 'バラ';
-const facName = f => metaOf(f).name;
+const facName = f => f && f.isNew ? f.name : metaOf(f).name;   // f.isNew：新しい施設（商品検索の「見積書をつくる」で名前を入れたもの。施設の一覧にはない）
 const safeName = s => String(s).replace(/[\\/:*?"<>|\r\n]/g, '_');
 
 /* ---------- 計算（画面・印刷・Excel で共通） ---------- */
@@ -6105,7 +6107,7 @@ const fmtName = id => (FMTS.find(x => x.id === id) || FMTS[0]).n;
 /* ---------- 見積書をつくる窓 ---------- */
 let ov = null, ED = null;
 function closeQ() { if (ov) { ov.remove(); ov = null; } ED = null; }
-const qItem = i => ({id: i.id, cat: i.cat, name: i.name, spec: i.spec || '', per: i.per || null, case: !!i.case, unit: i.unit || '', price: i.price == null || i.price === '' ? null : +i.price, cost: i.cost == null || i.cost === '' ? null : +i.cost, isNew: !!i.isNew || i.price == null || i.price === '', pcost: i.pcost != null ? +i.pcost : null});
+const qItem = i => ({id: i.id, cat: i.cat, name: i.name, spec: i.spec || '', per: i.per || null, case: !!i.case, unit: i.unit || '', price: i.price == null || i.price === '' ? null : +i.price, cost: i.cost == null || i.cost === '' ? null : +i.cost, isNew: !!i.isNew || i.price == null || i.price === '', pcost: i.pcost != null ? +i.pcost : null, ref: i.ref != null ? +i.ref : null});   // ref：参考単価（全施設でいちばん新しい販売単価。現行価格がない商品だけ）
 function ensureOv() {
   if (ov) return;
   ov = document.createElement('div'); ov.className = 'q-ov'; document.body.appendChild(ov);
@@ -6114,12 +6116,15 @@ function ensureOv() {
 function openQuote(f, items, kind, opt) {
   items = (items || []).filter(Boolean);
   if (!f || !items.length) { alert('見積書にする商品にチェックを付けてください。'); return; }
-  const set = new Set(items.map(i => i.id)), its = sorted(f, 'form').filter(i => set.has(i.id));
+  const set = new Set(items.map(i => i.id)), its = f.isNew ? [] : sorted(f, 'form').filter(i => set.has(i.id));
   items.forEach(i => { if (!its.some(x => x.id === i.id)) its.push(i); });
   const today = ymd(new Date());
-  ED = {f, kind: kind || null, step: kind ? 'edit' : 'pick', fmt: lastFmt(), to: facName(f), date: today, apply: nextMonth1(today), rep: repName(metaOf(f).rep), note: '', reflect: true, msg: '',
-    items: its.map(qItem), np: {}, mg: {}, qty: {}, rn: {}, nc: {}, cm: {mode: 'keep', v: ''}, bulk: {mode: 'mg', v: '', unit: 1}, fromCart: !!(opt && opt.fromCart)};
-  ED.items.forEach(it => { const cc = APP.costChange ? APP.costChange(f, it) : null; it.oc = cc && cc.old != null ? cc.old : (it.pcost != null ? +it.pcost : it.cost); });   // 改定前の仕切り
+  ED = {f, kind: kind || null, step: kind ? 'edit' : 'pick', fmt: lastFmt(), to: facName(f), date: today, apply: nextMonth1(today), rep: f.isNew ? (f.rep || '') : repName(metaOf(f).rep), note: '', reflect: true, msg: '',
+    items: its.map(qItem), np: {}, mg: {}, qty: {}, rn: {}, nc: {}, cm: {mode: 'keep', v: ''}, bulk: {mode: 'mg', v: '', unit: 1}, fromCart: !!(opt && opt.fromCart), noPick: !!f.isNew};
+  ED.items.forEach(it => { const cc = !f.isNew && APP.costChange ? APP.costChange(f, it) : null; it.oc = cc && cc.old != null ? cc.old : (it.pcost != null ? +it.pcost : it.cost); });   // 改定前の仕切り
+  ED.np0 = {};   // 初めに入れておく見積単価（opt.np：商品id → 価格。参考単価・手入力の単価）。種類を選び直しても残す
+  if (opt && opt.np) ED.items.forEach((it, k) => { const v = opt.np[it.id]; if (v != null && v !== '' && !isNaN(v)) ED.np0[k] = String(v); });
+  ED.np = Object.assign({}, ED.np0);
   if (kind === 'kaitei') initKaitei();
   ensureOv();
   drawQ();
@@ -6174,7 +6179,7 @@ const validNote = () => ED.validEd && ED.valid ? '手で直した日付（空に
 function editHtml() {
   const K = ED.kind === 'kaitei', f = ED.f, B = ED.bulk;
   let h = `<div class="q-dlg" role="dialog" aria-label="見積書をつくる"><h2>見積書をつくる（${K ? '価格改定' : '通常'}）</h2>
-    <div class="bar"><span class="q-sub">${esc(facName(f))}　／　${ED.items.length} 品　／　価格は税抜</span><span style="flex:1"></span><button class="small" data-q="back" title="通常・価格改定を選び直します（入れた価格・数量は消えます）">種類を選び直す</button></div>
+    <div class="bar"><span class="q-sub">${esc(facName(f))}　／　${ED.items.length} 品　／　価格は税抜</span><span style="flex:1"></span>${ED.noPick ? '' : '<button class="small" data-q="back" title="通常・価格改定を選び直します（入れた価格・数量は消えます）">種類を選び直す</button>'}</div>
     <div class="q-form">
       <label>宛先</label><input data-qf="to" value="${esc(ED.to)}" title="見積書に「○○ 御中」と出ます">
       <label>見積日</label><span class="q-dw"><input type="date" data-qf="date" value="${esc(isoOf(ED.date))}" title="押すとカレンダーで選べます"></span>
@@ -6201,7 +6206,7 @@ function editHtml() {
     const cc = K && APP.costChange ? APP.costChange(f, i) : null, r0 = qr(i.price, K ? i.oc : i.cost);
     h += `<tr data-row="${k}"><td class="c">${k + 1}</td><td>${esc(i.name)}${i.isNew ? ' <span class="q-low" title="現行価格がない商品">新規</span>' : ''}</td><td class="c">${esc(i.spec)}</td><td class="c"><span class="unit ${i.case ? 'case' : 'bara'}">${esc(i.unit)}</span></td>
       ${K ? `<td class="r">${qm(i.oc) || '（不明）'}</td><td class="r"><input class="q-in q-nc" type="text" inputmode="numeric" autocomplete="off" data-qc="${k}" value="${ED.nc[k] != null ? esc(ED.nc[k]) : ''}" placeholder="${i.oc != null ? esc((+i.oc).toLocaleString('ja-JP')) : '仕切り'}">${cc && cc.old != null ? '<div class="q-sub">取込済み</div>' : ''}</td>`
-        : `<td class="r">${qm(i.cost) || '（不明）'}${i.pcost != null ? `<div class="q-sub">旧 ${qm(i.pcost)}</div>` : ''}</td>`}<td class="r">${qm(i.price) || '（なし）'}</td><td class="r">${qrt(r0)}${isLowM(r0) ? '<span class="q-low">要確認</span>' : ''}</td>
+        : `<td class="r">${qm(i.cost) || '（不明）'}${i.pcost != null ? `<div class="q-sub">旧 ${qm(i.pcost)}</div>` : ''}</td>`}<td class="r">${qm(i.price) || '（なし）'}${i.price == null && i.ref != null ? `<div class="q-sub" title="全施設でいちばん新しい販売単価。見積単価に入れてあります（直せます）">参考 ${qm(i.ref)}</div>` : ''}</td><td class="r">${qrt(r0)}${isLowM(r0) ? '<span class="q-low">要確認</span>' : ''}</td>
       <td class="r"><input class="q-in" type="text" inputmode="numeric" autocomplete="off" data-qn="${k}" value="${ED.np[k] != null ? esc(ED.np[k]) : ''}" placeholder="${i.price != null ? esc(i.price.toLocaleString('ja-JP')) : '価格'}"></td>
       <td class="r nw"><input class="q-in q-qty" type="text" inputmode="numeric" autocomplete="off" data-qm="${k}" value="${ED.mg[k] != null ? esc(ED.mg[k]) : ''}" ${effCost(i) == null && !K ? 'disabled title="仕切りが分からないため計算できません"' : ''}>%<span data-qlow="${k}"></span></td>
       <td class="r" data-qup="${k}"></td>
@@ -6340,7 +6345,7 @@ function onClickQ(e) {
   const a = b.dataset.q;
   if (a === 'close') closeQ();
   else if (a === 'fixreset') { ED.fixedEd = false; ED.fixed = ''; updCalc(); const fx = ov.querySelector('textarea[data-qf=fixed]'); if (fx) fx.value = fixedText(); fitFx(); }
-  else if (a === 'normal' || a === 'kaitei') { ED.fixedEd = false; ED.fixed = ''; ED.kind = a; ED.step = 'edit'; ED.qty = {}; ED.np = {}; ED.mg = {}; ED.nc = {}; if (a === 'kaitei') initKaitei(); drawQ(); }
+  else if (a === 'normal' || a === 'kaitei') { ED.fixedEd = false; ED.fixed = ''; ED.kind = a; ED.step = 'edit'; ED.qty = {}; ED.np = Object.assign({}, ED.np0 || {}); ED.mg = {}; ED.nc = {}; if (a === 'kaitei') initKaitei(); drawQ(); }
   else if (a === 'back') { ED.step = 'pick'; ED.items.forEach(i => { delete i.qtyv; delete i.npv; }); drawQ(); }
   else if (a === 'pct') bulkFill();
   else if (a === 'cmall') {   // 改定後の仕切りを入れた行を、選んだ方法で計算し直す
@@ -6469,7 +6474,7 @@ APP.tabs.push({
     return false;
   }
 });
-APP.quote = {calcQuote, quoteHtml, buildQuoteXlsx, preparePrint, endPrint, colSpec, priceFromMargin, roundUp, FMTS, fmtOf, xlName};   // 確かめ（テスト）用
+APP.quote = {calcQuote, quoteHtml, buildQuoteXlsx, preparePrint, endPrint, colSpec, priceFromMargin, roundUp, FMTS, fmtOf, xlName, openView, saveXlsx, printQuote};   // 確かめ（テスト）用
 
 })();
 
@@ -6593,6 +6598,13 @@ table.list th[data-psk]{cursor:pointer;user-select:none}table.list th[data-psk]:
 .pd-sec{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
 .pd-sec h3{margin:0 0 6px;font-size:18px;color:var(--navy);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #pdSq.bigq{width:min(680px,100%);font-size:17px;padding:10px 14px;border:2px solid var(--navy);border-radius:8px}
+#pdSg{font-size:15px;padding:8px 10px;max-width:100%}
+.qb .qb-items{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.qb-chip{display:inline-flex;align-items:center;gap:4px;background:#f6f8fc;border:1px solid var(--line);border-radius:14px;padding:2px 4px 2px 10px;font-size:14px}
+.qb-x{border:none;background:transparent;color:#6b7280;font-size:16px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:10px}.qb-x:hover{background:#e5e9f2;color:var(--ink)}
+.list button.qb-on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qb-m input{margin-right:4px}.qb-m .nw{white-space:nowrap}
+@media print{.qb{display:none}}
 .pd-sec .tablewrap{border-radius:8px;max-height:420px}
 .pd-num{width:54px;text-align:right}
 #pdPrint{display:none}
@@ -6667,11 +6679,29 @@ function prodanTable(f) {
   let rows = prodanRows(f);
   const cats = [...new Set(rows.map(r => r.cat))].sort();
   if (cat) rows = rows.filter(r => r.cat === cat);
-  if (q) rows = rows.filter(r => (r.name + ' ' + r.code).includes(q) || z2hq(r.name + ' ' + r.code).includes(z2hq(q)));
+  if (q) { const tk = qTokens(q); rows = rows.filter(r => hitQ(tk, r.name + ' ' + r.code + ' ' + r.cat)); }
   return {cats, html: `<div class="note">${rows.length}品（${esc(topRange().label)}${topRange().tanto ? '・担当 ' + esc(topRange().tanto) : ''}に販売のあった商品）。行を押すと商品の詳細（販売明細・仕切りの推移）。数量・売上・回数・利益率（粗利÷売上）は期間の実績、仕切り・販売単価は今の値。</div>`
     + tableHtml('prodan', PRODAN_COLS, rows, {k: 'last', d: -1}, r => ` data-prod="${esc(r.id)}" tabindex="0"`)};
 }
 const z2hq = s => String(s).replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/　/g, ' ').toLowerCase();
+/* あいまい検索：全角・半角（ｴｺ→エコ、ＡＢＣ→abc）、ひらがな→カタカナ、ヴ→ブ、大文字・小文字、空白・記号（・－ー など）の違いを吸収して「含む」で探す。
+   言葉を空白で区切ると、全部を含むものだけ（例：「エコ 12ロール」）。言葉の一部だけでも当たる（例：「エコ」で「エルヴェール　エコスマート」） */
+const normQ = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase()
+  .replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
+  .replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ')
+  .replace(/[\s・･\-‐－−–—ー_\/.,、。()（）\[\]［］「」]/g, '');
+const qTokens = q => String(q == null ? '' : q).normalize('NFKC').split(/\s+/).map(normQ).filter(Boolean);
+const hitQ = (tk, text) => !tk.length || (h => tk.every(t => h.includes(t)))(normQ(text));
+APP.normQ = normQ; APP.hitQ = (q, text) => hitQ(qTokens(q), text);
+if (window.__TAIYO_TEST) window.__TAIYO_HITQ = APP.hitQ;   // 試験だけ：検索の決まりを確かめる入口
+const catLabel = c => String(c || '').replace(/^対象外：/, '') || 'その他';
+const isMemoCat = c => /メモ行/.test(c || '');
+function genreOpts(cur) {   // ジャンル（アプリの商品分類）の選択肢。消耗品とそれ以外に分ける。（ ）は商品の数
+  const cnt = {}; DB.prods.forEach(x => { const c = x[4] || ''; if (!isMemoCat(c)) cnt[c] = (cnt[c] || 0) + 1; });
+  const ks = Object.keys(cnt).sort((a, b) => catLabel(a).localeCompare(catLabel(b), 'ja')), A = ks.filter(c => !/^対象外：/.test(c)), B = ks.filter(c => /^対象外：/.test(c));
+  const o = c => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(catLabel(c))}（${cnt[c]}）</option>`;
+  return `<option value="">すべてのジャンル</option>${A.length ? `<optgroup label="消耗品">${A.map(o).join('')}</optgroup>` : ''}${B.length ? `<optgroup label="消耗品以外（備品・住宅改修など）">${B.map(o).join('')}</optgroup>` : ''}`;
+}
 function renderProdan(el, f) {
   const d = P().d;
   if (d && d.fac === f.key) { renderDetail(el, f); return; }
@@ -6960,32 +6990,121 @@ function alertHtml(f) {
 }
 const alertCount = a => a.frozen.length + a.low.length + a.idle.length + a.late.length + (a.facLate ? a.facLate.length : 0) + (a.drop ? a.drop.length : 0);
 
-/* ---------- 商品検索（全施設） ---------- */
+/* ---------- 商品検索（全施設）＋見積書をつくる ----------
+   探す：商品名・コード・規格・メーカー・ジャンルを「含む」で（あいまい検索 normQ）。ジャンル（アプリの商品分類）でも絞り込める。
+   見積書：表の［＋］で商品を選び（P().qb.items）、宛先（今の施設、または新しい施設の名前）を決めて「見積書をつくる」→ APP.openQuote。
+     表にない新しい商品も手で入れられる（商品名・規格・単位・仕切り・単価）。今の施設で売ったことがない商品・新しい施設の見積は、
+     参考単価（全施設でいちばん新しい販売単価）を見積単価に入れておく（直せる）。新しい施設の見積は fac＝'new:施設名'。 */
+function refOf(ps) {   // 参考単価・仕切り：全施設でいちばん新しい明細の値
+  let ref = null, rd = '', cost = null, cd = '';
+  ps.forEach(p => DB.linesOfProd(p).forEach(l => { if (l.d > DB.made) return; if (l.price > 0 && l.qty > 0 && l.d >= rd) { rd = l.d; ref = l.price; } if (l.cost > 0 && l.d >= cd) { cd = l.d; cost = l.cost; } }));
+  return {ref, cost};
+}
 function searchRows() {
-  const R = topRange(), q = z2hq((P().sq || '').trim());
-  const g = {};
+  const R = topRange(), tk = qTokens(P().sq), g = P().sg || '', on = !!(tk.length || g);
+  const out = [];
   DB.prods.forEach((x, p) => {
-    if (q && !z2hq(x[0] + ' ' + x[1] + ' ' + x[2]).includes(q)) return;
+    if (isMemoCat(x[4]) || (g && x[4] !== g)) return;
+    if (tk.length && !hitQ(tk, [x[0], x[1], x[2], x[6], catLabel(x[4])].join(' '))) return;
     const L = DB.linesOfProd(p); if (!L.length) return;
     const a = periodOf(L, R.from, R.to, R.tanto, R.cut), b = R.hasPrev ? periodOf(L, R.pfrom, R.pto, R.tanto, R.pcut) : null;
-    if (!a.n && !q) return;   /* 検索語がないときは、期間に売れた商品だけ */
+    if (!a.n && !on) return;   /* 検索語・ジャンルがないときは、期間に売れた商品だけ */
     let last = '', fs = new Set(); L.forEach(l => { if (l.d > DB.made) return; if (l.d > last) last = l.d; fs.add(l.f); });
-    g[p] = {p, code: x[0], name: x[1] + (x[2] ? '　' + x[2] : ''), unit: x[3], cat: x[4], maker: x[6], last, nf: fs.size, qty: a.qty, amt: a.amt, mr: a.amt ? a.gp / a.amt : null, yoy: b && b.amt ? pctTxt(a.amt, b.amt) : null};
+    const rc = refOf([p]);
+    out.push({p, code: x[0], name: x[1] + (x[2] ? '　' + x[2] : ''), unit: x[3], cat: x[4], maker: x[6], last, nf: fs.size, ref: rc.ref, cost: rc.cost, qty: a.qty, amt: a.amt, mr: a.amt ? a.gp / a.amt : null, yoy: b && b.amt ? pctTxt(a.amt, b.amt) : null});
   });
-  return Object.values(g);
+  return out;
 }
+const qbBtn = p => qbHas(p) ? `<button class="small qb-on" data-sqa="${p}" title="見積書の商品から外します" aria-pressed="true">✓</button>` : `<button class="small" data-sqa="${p}" title="見積書の商品に入れます" aria-pressed="false">＋</button>`;
 const SEARCH_COLS = [
+  {k: 'qa', h: '見積', ns: 1, cls: 'c', f: r => qbBtn(r.p)},
   {k: 'name', h: '商品名・規格', f: r => `${esc(r.name)} <span class="ago">［${esc(r.unit)}］</span>`}, {k: 'code', h: 'コード', cls: 'why'}, {k: 'maker', h: 'メーカー', cls: 'why'},
+  {k: 'cat', h: 'ジャンル', cls: 'why', f: r => esc(catLabel(r.cat))},
+  {k: 'ref', h: '参考単価', cls: 'r', num: 1, f: r => r.ref == null ? '' : mny(r.ref)}, {k: 'cost', h: '仕切り', cls: 'r', num: 1, f: r => r.cost == null ? '' : mny(r.cost)},
   {k: 'last', h: '最終販売日', cls: 'nw'}, {k: 'nf', h: '販売先', cls: 'r', num: 1, f: r => r.nf + '施設'},
   {k: 'qty', h: '数量（期間）', cls: 'r', num: 1, f: r => num(r.qty)}, {k: 'amt', h: '売上（期間）', cls: 'r', num: 1, f: r => mnyA(r.amt)}, {k: 'mr', h: '利益率', cls: 'r', num: 1, f: r => pct(r.mr)}, {k: 'yoy', h: '前年同期比', cls: 'r nw', num: 1, f: r => ud(r.yoy)}];
 function searchTable() {
   const rows = searchRows();
-  return `<div class="note">${rows.length}商品。数量・売上・利益率は ${esc(topRange().label)} の実績。行を押すと商品情報（全施設）。</div>` + tableHtml('search', SEARCH_COLS, rows, {k: 'amt', d: -1}, r => ` data-pp="${r.p}" tabindex="0"`, {limit: 300, max: '70vh'});
+  return `<div class="note">${rows.length}商品。数量・売上・利益率は ${esc(topRange().label)} の実績。参考単価・仕切りは全施設でいちばん新しい販売のもの（社内用）。行を押すと商品情報（全施設）。</div>` + tableHtml('search', SEARCH_COLS, rows, {k: 'amt', d: -1}, r => ` data-pp="${r.p}" tabindex="0"`, {limit: 300, max: '70vh'});
+}
+/* 見積書をつくる（選んだ商品・宛先） */
+function qbState() {
+  const p = P(); if (!isObj(p.qb)) p.qb = {};
+  const q = p.qb; if (!Array.isArray(q.items)) q.items = []; if (typeof q.to !== 'string') q.to = ''; if (typeof q.nn !== 'string') q.nn = '';
+  if (q.to && !facOf(q.to)) q.to = '';
+  return q;
+}
+const qbHas = p => qbState().items.some(x => x.p === p);
+const qList = () => { const q = (S.mod || {}).quote; return q && Array.isArray(q.list) ? q.list : []; };
+const qNum = t => { const v = String(t == null ? '' : t).normalize('NFKC').replace(/[,円¥\s]/g, ''); return v === '' ? null : /^\d+(\.\d{1,2})?$/.test(v) && +v > 0 ? +v : NaN; };
+function qbHtml() {
+  const Q = qbState(), n = Q.items.length, L = qList();
+  const facs = DATA.facs.map(f => [f.key, metaOf(f).name]).sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'ja'));
+  let h = `<div class="pd-sec qb" id="pdQb"><h3>見積書をつくる<span class="ago" style="font-size:13px;font-weight:400">表の［＋］で商品を選び、宛先を決めます</span></h3>
+    <div class="pd-bar">宛先 <select id="pdQbTo" title="今の施設、または新しい施設"><option value="">新しい施設（名前を入れる）</option>${facs.map(([k, nm]) => `<option value="${esc(k)}"${k === Q.to ? ' selected' : ''}>${esc(nm)}</option>`).join('')}</select>
+    ${Q.to ? '' : `<input type="text" id="pdQbNew" value="${esc(Q.nn)}" placeholder="新しい施設の名前" autocomplete="off" style="min-width:220px">`}</div>
+    <div class="qb-items">${n ? Q.items.map((x, k) => `<span class="qb-chip">${esc(x.name)}${x.spec ? '　' + esc(x.spec) : ''}${x.unit ? ` <span class="ago">［${esc(x.unit)}］</span>` : ''}${x.m ? ' <span class="ago">（手入力）</span>' : ''}<button class="qb-x" data-qbx="${k}" title="外します" aria-label="外す">×</button></span>`).join('') : '<span class="ago">まだ商品がありません。</span>'}</div>`;
+  if (Q.mo) h += `<div class="pd-bar qb-m" id="pdQbM">表にない商品：<input type="text" id="qbmName" placeholder="商品名" autocomplete="off" style="min-width:200px"><input type="text" id="qbmSpec" placeholder="規格・容量" autocomplete="off" style="width:120px"><input type="text" id="qbmUnit" placeholder="単位" autocomplete="off" style="width:64px">
+    <span class="nw">仕切り <input type="text" id="qbmCost" inputmode="numeric" placeholder="（任意）" autocomplete="off" style="width:84px"></span><span class="nw">単価 <input type="text" id="qbmPrice" inputmode="numeric" placeholder="（任意）" autocomplete="off" style="width:84px"></span><button class="small" data-qba="manualAdd">入れる</button></div>`;
+  h += `<div class="pd-bar"><button class="k-add" data-qba="make"${n ? '' : ' disabled'}>見積書をつくる（${n}品）</button><button class="small" data-qba="manual">${Q.mo ? '手入力を閉じる' : '表にない商品を入れる'}</button>${n ? '<button class="small" data-qba="clear">選んだ商品を空にする</button>' : ''}
+    <span style="flex:1"></span><button class="small" data-qba="list">${Q.lo ? '見積書の一覧を閉じる' : `作った見積書（${L.length}件）`}</button></div><div class="pd-msg" id="pdQbMsg"></div>`;
+  if (Q.lo) {
+    const C = APP.quote && APP.quote.calcQuote;
+    h += L.length ? `<div class="tablewrap" style="border-radius:8px;max-height:360px"><table class="list"><thead><tr><th>見積番号</th><th>見積日</th><th>宛先</th><th>品数</th><th>合計（税込）</th><th></th></tr></thead><tbody>${L.slice().reverse().map(q => {
+      const c = C ? C(q) : null, K = q.kind === 'kaitei';
+      return `<tr><td class="nw"><b>${esc(q.no)}</b></td><td class="nw">${esc(q.date)}</td><td>${esc(q.to)}${String(q.fac || '').startsWith('new:') ? ' <span class="ago">（新しい施設）</span>' : ''}</td><td class="r">${q.items.length}品</td>
+        <td class="r">${K ? '価格改定' : c && c.hasQty ? mny(c.total) : '（単価のみ）'}</td><td class="nw"><button class="small" data-qbl="open" data-no="${esc(q.no)}">開く</button> <button class="small k-xl" data-qbl="xl" data-no="${esc(q.no)}">Excel</button> <button class="small k-pr" data-qbl="print" data-no="${esc(q.no)}">印刷</button> <button class="small" data-qbl="del" data-no="${esc(q.no)}">削除</button></td></tr>`; }).join('')}</tbody></table></div>`
+      : '<div class="empty">まだ見積書はありません。</div>';
+  }
+  return h + '</div>';
+}
+const qbRefresh = () => { const a = document.getElementById('pdQb'); if (a) a.outerHTML = qbHtml(); };
+const qbMsg = t => { const m = document.getElementById('pdQbMsg'); if (m) m.textContent = t; };
+function qbToggle(p, btn) {
+  const Q = qbState(), x = DB.prods[p]; if (!x) return;
+  if (qbHas(p)) Q.items = Q.items.filter(i => i.p !== p);
+  else Q.items.push({p, ps: [p], name: x[1], spec: x[2] || '', unit: x[3] || ''});
+  save(); if (btn) btn.outerHTML = qbBtn(p); qbRefresh();
+}
+function qbManual() {
+  const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; }, name = v('qbmName');
+  if (!name) { qbMsg('商品名を入れてください。'); const e = document.getElementById('qbmName'); if (e) e.focus(); return; }
+  const cost = qNum(v('qbmCost')), price = qNum(v('qbmPrice'));
+  if (Number.isNaN(cost) || Number.isNaN(price)) { qbMsg('仕切り・単価は 0 より大きい数字で入れてください（小数は2けたまで）。'); return; }
+  const Q = qbState(); Q.items.push({m: 1, id: 'm:' + Date.now().toString(36) + Q.items.length, name, spec: v('qbmSpec'), unit: v('qbmUnit'), cost, price});
+  save(); qbRefresh(); qbMsg(`「${name}」を入れました。`); const e = document.getElementById('qbmName'); if (e) e.focus();
+}
+function qbMake() {
+  const Q = qbState();
+  if (!Q.items.length) { qbMsg('表の［＋］で商品を選んでください。'); return; }
+  let f = Q.to ? facOf(Q.to) : null;
+  if (!f) { const nm = Q.nn.trim(); if (!nm) { qbMsg('宛先の施設の名前を入れてください。'); const e = document.getElementById('pdQbNew'); if (e) e.focus(); return; }
+    f = {key: 'new:' + nm, name: nm, isNew: true, items: [], rep: S.me || ''}; }
+  if (!APP.openQuote) { qbMsg('見積書の部品が入っていません。'); return; }
+  const np = {};
+  const items = Q.items.map(x => {
+    if (x.m) { if (x.price != null) np[x.id] = x.price; return {id: x.id, cat: '', name: x.name, spec: x.spec || '', per: null, case: x.unit === 'ケース', unit: x.unit || '', price: null, cost: x.cost, isNew: true}; }
+    const r = f.isNew ? {ps: x.ps, it: null} : toPs(f, {p: x.ps}), it = quoteItemOf(f, r.ps, r.it);
+    if (it.price == null || it.price === '') { const rc = refOf(r.ps); if (rc.ref != null) { it.ref = rc.ref; np[it.id] = rc.ref; } }
+    return it;
+  });
+  APP.openQuote(f, items, f.isNew ? 'normal' : null, {np});
+}
+function qbList(a, no) {
+  const L = qList(), q = L.find(x => x.no === no), Z = APP.quote || {}; if (!q) return;
+  if (a === 'open' && Z.openView) Z.openView(q);
+  else if (a === 'xl' && Z.saveXlsx) Z.saveXlsx(q);
+  else if (a === 'print' && Z.printQuote) Z.printQuote(q);
+  else if (a === 'del') {
+    if (!confirm(`見積書 ${q.no}（${q.to}・${q.items.length}品）を一覧から消します。よろしいですか？`)) return;
+    S.mod.quote.list = L.filter(x => x !== q); save(); qbRefresh();
+  }
 }
 function renderSearch(el) {
   const d = P().d;
   if (d && d.fac == null) { renderDetail(el); return; }
-  el.innerHTML = `<div class="pd-bar"><input type="text" id="pdSq" placeholder="商品名・コードで探す（全施設）" value="${esc(P().sq || '')}" autocomplete="off" class="bigq"></div><div id="pdSearch">${searchTable()}</div>`;
+  el.innerHTML = `<div class="pd-bar"><input type="text" id="pdSq" placeholder="商品名・コード・メーカーで探す（一部だけでも）" value="${esc(P().sq || '')}" autocomplete="off" class="bigq">
+    <select id="pdSg" title="ジャンル（商品分類）で絞り込みます" aria-label="ジャンル">${genreOpts(P().sg || '')}</select></div>${qbHtml()}<div id="pdSearch">${searchTable()}</div>`;
   const i = el.querySelector('#pdSq'); if (i && document.activeElement !== i && !matchMedia('(pointer:coarse)').matches) { i.focus({preventScroll: true}); i.setSelectionRange(i.value.length, i.value.length); }
 }
 
@@ -7075,9 +7194,9 @@ APP.facBlocks.alert = {title: 'アラート',
   value: f => { const a = facAlerts(f); return `${a.frozen.length + a.low.length + a.idle.length + a.late.length}件`; },
   sub: f => { const a = facAlerts(f); return bG([['仕切り上昇・販売単価据え置き', a.frozen.length], ['低利益率', a.low.length], ['動いていない', a.idle.length], ['周期超え', a.late.length]]); },
   render: (el, f) => { el.innerHTML = alertHtml(f); }};
-APP.topBlocks.search = {title: '商品検索',
+APP.topBlocks.search = {title: '商品検索・見積書',
   value: () => { const R = topRange(), set = new Set(); DB.lines().forEach(l => { if (l.ym >= R.from && l.ym <= R.to && (!R.cut || l.d <= R.cut) && (!R.tanto || l.t === R.tanto)) { const q = DB.prods[l.p]; set.add(q ? q.slice(0, 6).join('\t') : l.p); } }); return `${set.size}商品`; },   /* 数値08 A72：商品コード・名前・規格などがまったく同じ商品は1つに数える（売上分析の「売れた商品」とそろえる） */
-  sub: () => bL('期間に売れた商品の数') + bL('商品名・コードで全施設を探す'),
+  sub: () => bL('期間に売れた商品の数') + bL('商品名・ジャンルで探して見積書をつくる'),
   open() { clearD(); S.tpage = 'search'; save(); render(); toTop(); },
   render: renderSearch};
 APP.topBlocks.alert = {title: 'アラート',
@@ -7107,6 +7226,20 @@ document.getElementById('main').addEventListener('click', e => {
     if (g === 'list' || g === 'search') { P().d = null; save(); render(); }
     else if (g === 'cross' && d) openProduct(null, {p: d.ps});
     toTop(); return; }
+  const qa = t.closest('button[data-sqa]');
+  if (qa) { qbToggle(+qa.dataset.sqa, qa); return; }
+  const qx = t.closest('button[data-qbx]');
+  if (qx) { const Q = qbState(); Q.items.splice(+qx.dataset.qbx, 1); save(); qbRefresh(); const box = document.getElementById('pdSearch'); if (box) box.querySelectorAll('button[data-sqa]').forEach(x => { x.outerHTML = qbBtn(+x.dataset.sqa); }); return; }
+  const qbb = t.closest('button[data-qba]');
+  if (qbb) { const a = qbb.dataset.qba, Q = qbState();
+    if (a === 'make') qbMake();
+    else if (a === 'manual') { Q.mo = !Q.mo; save(); qbRefresh(); const e = document.getElementById('qbmName'); if (e) e.focus(); }
+    else if (a === 'manualAdd') qbManual();
+    else if (a === 'list') { Q.lo = !Q.lo; save(); qbRefresh(); }
+    else if (a === 'clear') { if (!confirm(`選んだ商品 ${Q.items.length} 品を空にします。よろしいですか？`)) return; Q.items = []; save(); qbRefresh(); const box = document.getElementById('pdSearch'); if (box) box.innerHTML = searchTable(); }
+    return; }
+  const qbl = t.closest('button[data-qbl]');
+  if (qbl) { qbList(qbl.dataset.qbl, qbl.dataset.no); return; }
   const pp = t.closest('tr[data-pp]');
   if (pp) { openProduct(null, +pp.dataset.pp); return; }
   const pf = t.closest('tr[data-pf]');
@@ -7145,6 +7278,8 @@ document.getElementById('main').addEventListener('click', e => {
 });
 document.getElementById('main').addEventListener('keydown', e => {
   if (!onMyPage() || (e.key !== 'Enter' && e.key !== ' ')) return;
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('#pdQbM input')) { e.preventDefault(); qbManual(); return; }
+  if (e.target.closest && e.target.closest('button, input, select, textarea, a')) return;   /* ボタン・入力欄の Enter はそれ自身に任せる（行を開かない） */
   const x = e.target.closest && e.target.closest('th[data-psk], tr[data-pp], tr[data-pf], tr[data-pfac]');
   if (x) { e.preventDefault(); x.click(); }
 });
@@ -7154,11 +7289,14 @@ document.getElementById('main').addEventListener('input', e => {
   if (t.id === 'pdQ') { P().q = t.value; save(); const f = facOf(S.cur), box = document.getElementById('pdList'); if (f && box) box.innerHTML = prodanTable(f).html; }
   else if (t.id === 'pdMq') { P().mk.q = t.value; save(); const box = document.getElementById('pdMkList'); if (box) { box.outerHTML = '<div id="pdMkList">' + makerListHtml(makerFiltered()).replace(/<\/div>$/, '') + '</div>'; if (APP.wrapWide) APP.wrapWide(); } }
   else if (t.id === 'pdSq') { P().sq = t.value; save(); const box = document.getElementById('pdSearch'); if (box) box.innerHTML = searchTable(); }
+  else if (t.id === 'pdQbNew') { qbState().nn = t.value; save(); }
 });
 document.getElementById('main').addEventListener('change', e => {
   if (!onMyPage()) return;
   const t = e.target;
   if (t.id === 'pdCat') { P().cat = t.value; save(); render(); }
+  else if (t.id === 'pdSg') { P().sg = t.value; save(); const box = document.getElementById('pdSearch'); if (box) box.innerHTML = searchTable(); }
+  else if (t.id === 'pdQbTo') { qbState().to = t.value; save(); qbRefresh(); const e2 = document.getElementById('pdQbNew'); if (e2) e2.focus(); }
   else if (t.id === 'pdSky') { P().sky = +t.value; save(); render(); }
   else if (t.id === 'pdMk') { P().mk.maker = t.value; save(); render(); }
   else if (t.id === 'pdBig') { P().mk.big = t.checked; save(); render(); }
@@ -7168,7 +7306,7 @@ document.getElementById('main').addEventListener('change', e => {
     P().al[k] = v; save(); render();
   }
 });
-APP.product = {itemStats, summarize, linesFP, facAlerts, allAlerts, makerRows, shikiriRows, prodanRows, searchRows, detailData, facRowsOf};   // 確かめ（テスト）用
+APP.product = {itemStats, summarize, linesFP, facAlerts, allAlerts, makerRows, shikiriRows, prodanRows, searchRows, detailData, facRowsOf, normQ, qTokens, hitQ, qbState};   // 確かめ（テスト）用
 
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pdk]'); if (!b) return; P().pdk = b.dataset.pdk; save(); const y = window.scrollY; render(); window.scrollTo(0, y); });
 (() => { const st = document.createElement('style'); st.textContent = '.pd-sw{font-weight:700;color:var(--navy);font-size:14px;margin:0 0 6px;display:flex;gap:8px;align-items:center}'; document.head.appendChild(st); })();
