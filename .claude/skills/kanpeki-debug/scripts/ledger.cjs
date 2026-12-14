@@ -6,7 +6,7 @@
 //   node ledger.cjs add <A|B|C|D|E> "<対象>" [--size "<規模>"] --work <作業フォルダ>
 //   node ledger.cjs mark <ID,ID-ID,...> <ok|ng|na|unk|todo> "<根拠>" --work <作業フォルダ>
 //   node ledger.cjs finding <高|中|低> "<何が起きるか>" "<場所>" ["<根拠>"] --work <作業フォルダ>
-//   node ledger.cjs fset <S01,S02-S04,...> <候補|再現済み|修正済み|確認済み|仕様確認|見送り|誤検出> "<根拠>" --work <作業フォルダ>
+//   node ledger.cjs fset <S01,S02-S04,...> <候補|再現済み|修正済み|確認済み|仕様確認|見送り|誤検出> "<根拠>" [--sev 高|中|低] --work <作業フォルダ>
 //   node ledger.cjs status --work <作業フォルダ>      # 終了してよいかの判定（未決着があれば終了コード 1）
 //
 // 記号: [ ] 未確認  [x] 確かめて問題なし(ok)  [!] 不具合あり(ng: 根拠に所見番号 S.. を書く)
@@ -18,7 +18,7 @@ const L = require('./lib.cjs');
 
 const argv = process.argv.slice(2);
 const cmd = argv.shift();
-const args = L.parseArgs(argv, { flags: ['force', 'include-fixtures', 'help'], values: ['work', 'size', 'ledger'], multi: ['exclude'] });
+const args = L.parseArgs(argv, { flags: ['force', 'include-fixtures', 'help'], values: ['work', 'size', 'ledger', 'sev'], multi: ['exclude'] });
 if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h' || args.help) {
   console.log(L.helpText(__filename));
   process.exit(0);
@@ -292,13 +292,17 @@ function cmdFset() {
   const state = clean(args._[1]); const ev = clean(args._[2]);
   if (!ids.length || !F_STATES.includes(state)) L.die(`使い方: ledger.cjs fset <S01,S02-S04> <${F_STATES.join('|')}> "<根拠>" --work <作業フォルダ>`);
   if (state !== '候補' && !ev) L.die('根拠が空です。再現手順・原因・直し方・直った証拠（誤検出や見送りなら理由）を書いてください。');
+  const sev = args.sev ? clean(args.sev) : null;
+  if (sev && !['高', '中', '低'].includes(sev)) L.die('--sev は 高・中・低 のどれかです');
   const lp = ledgerPath(); const lines = load(lp);
   const want = new Set(ids); const done = [];
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(FROW);
     if (m && want.has(m[2])) {
       const merged = m[6] && ev && !m[6].includes(ev) ? `${m[6]} ／【${state}】${ev}` : (ev ? `【${state}】${ev}` : m[6]);
-      lines[i] = `- <${state}> ${m[2]} | ${m[3]} | ${m[4]} | ${m[5]} | ${merged}`; done.push(m[2]); want.delete(m[2]);
+      const newSev = sev || m[3];
+      const sevNote = sev && sev !== m[3] ? `（重大度 ${m[3]}→${sev}）` : '';
+      lines[i] = `- <${state}> ${m[2]} | ${newSev} | ${m[4]} | ${m[5]} | ${merged}${sevNote}`; done.push(m[2] + sevNote); want.delete(m[2]);
     }
   }
   if (want.size) L.die(`台帳に無い所見: ${[...want].join(', ')}（何も書き換えていません）`);

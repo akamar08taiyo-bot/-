@@ -5,14 +5,18 @@
 //
 //   node baseline.cjs [対象フォルダ] [--work <作業フォルダ>] [--label before|after]
 //                     [--compare <前回の label か json>] [--no-install] [--timeout <秒>]
-//                     [--skip <id,id>] [--only <id,id>] [--exclude <フォルダ>]...
+//                     [--skip <id,id>] [--only <id,id>] [--exclude <フォルダ>]... [--no-snapshot]
+//
+// --label before のときは、測る前に対象のファイル（git が無視するもの・依存パッケージを除く）を
+// <作業フォルダ>/orig/ に写す（すでにあれば写さない）。再現スクリプトを「直す前の版」でも走らせ、
+// 直す前は不具合が出て、直した後は出ないことを両方確かめるために使う。
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const L = require('./lib.cjs');
 
 const args = L.parseArgs(process.argv.slice(2), {
-  flags: ['no-install', 'include-fixtures', 'help'],
+  flags: ['no-install', 'include-fixtures', 'help', 'no-snapshot'],
   values: ['work', 'label', 'compare', 'timeout', 'skip', 'only'],
   multi: ['exclude'],
 });
@@ -31,6 +35,27 @@ const skip = new Set((args.skip || '').split(',').filter(Boolean));
 const only = new Set((args.only || '').split(',').filter(Boolean));
 
 const { files } = L.listFiles(projectDir, { exclude: args.exclude, includeFixtures: args['include-fixtures'] });
+// ---------- 直す前の版を写す ----------
+if (label === 'before' && !args['no-snapshot']) {
+  const origDir = path.join(workDir, 'orig');
+  if (fs.existsSync(origDir)) {
+    console.log(`直す前の版: ${origDir}（前回写したものをそのまま使います。写し直すなら、このフォルダを消してから測り直す）`);
+  } else {
+    let copied = 0; let bytes = 0; const big = [];
+    for (const f of files) {
+      const src = path.join(projectDir, f);
+      let st; try { st = fs.statSync(src); } catch { continue; }
+      if (!st.isFile()) continue;
+      if (st.size > 20 * 1024 * 1024 || bytes + st.size > 500 * 1024 * 1024) { big.push(f); continue; }
+      fs.mkdirSync(path.dirname(path.join(origDir, f)), { recursive: true });
+      fs.copyFileSync(src, path.join(origDir, f));
+      copied++; bytes += st.size;
+    }
+    console.log(`直す前の版を写しました: ${origDir}（${copied} ファイル、${(bytes / 1024 / 1024).toFixed(1)} MB）`);
+    if (big.length) console.log(`  大きすぎて写していないファイル ${big.length} 個: ${big.slice(0, 5).join(', ')}${big.length > 5 ? ' …' : ''}`);
+  }
+}
+
 const checks = [];      // 実行する項目
 const notes = [];       // 実行しなかったもの・気づき（利用者と実行者への申し送り）
 
