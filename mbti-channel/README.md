@@ -104,7 +104,8 @@ python3 tools/post_text_ep.py ep02
 ```bash
 python3 tools/make_script_ep03.py         # 台本（物語のセリフ・ランキングのセリフ）は、このファイルの中を直す
 python3 tools/build_rank.py ep03          # VOICEVOX ENGINE を起動しておく
-tools/render_ep.sh ep03                   # out/ep03/wide.mp4, short1〜3.mp4
+tools/render_ep.sh ep03 short1 short2 short3   # out/ep03/short1〜3.mp4
+CRF=20 tools/render_ep.sh ep03 wide       # 本編は CRF 18 だと100MBを超えるので 20 で（リポジトリの上限）
 npx remotion still out/_bundle Ep03Thumb out/ep03/thumb.png
 python3 tools/qa_ep.py ep03
 python3 tools/post_text_ep.py ep03
