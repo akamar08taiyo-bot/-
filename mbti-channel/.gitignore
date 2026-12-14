@@ -9,13 +9,10 @@ out
 # Python
 __pycache__/
 
-# このリポジトリは公開設定のため、画像・音声・動画は確認が取れるまで Git に入れない。
-# （素材一式は zip で別に渡している。public/ に戻せば書き出せる）
-public/chars/
-public/art/
-public/voice/
-public/audio/
-deliverables/**/*.mp4
-deliverables/**/*.png
-deliverables/**/*.flac
+# 画像・動画・完成音声は、本人の了承を得て Git に入れている（リポジトリは公開設定）。
+# 声だけの音声（行ごとの声・声のステム）は入れない。各キャラクターの利用規約の詳細を確認できていないため。
+# 映像の書き出しは public/audio/ の完成音声だけで足りる。
+public/voice/**/*.wav
+deliverables/**/stems/voice.flac
+# 素材一式の zip は public/ と同じ中身なので入れない
 deliverables/**/*.zip

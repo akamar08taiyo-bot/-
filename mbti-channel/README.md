@@ -79,8 +79,11 @@ npx remotion still out/_bundle Banner out/banner.png --image-format=png
 - **BGM・効果音**：`tools/build_audio.py` が数式から合成。外部の音源は使っていません。
 - **フォント**：Zen Maru Gothic／Zen Old Mincho／Klee One（SIL Open Font License 1.1）。
 
-このリポジトリは公開設定のため、画像・音声・動画（`public/` の素材と `deliverables/` の動画・画像）は Git に入れていません。
-素材一式は zip にまとめて別に渡しています。`public/` に戻せば、そのまま書き出せます。
+画像・動画・完成音声は、このリポジトリに入っています（リポジトリは公開設定）。
+
+声だけの音声（`public/voice/` の行ごとの声と、`deliverables/short01/stems/voice.flac`）は入れていません。各キャラクターの利用規約の詳細を確認できていないためです。映像の書き出しは `public/audio/` の完成音声だけで足ります。音を作り直すときは、VOICEVOX ENGINE を起動して `tools/build_audio.py` を実行すると、行ごとの声から作り直されます（別に渡した素材の zip を `public/` に戻しても同じです）。
+
+音声のクレジット：VOICEVOX:玄野武宏、VOICEVOX:冥鳴ひまり、VOICEVOX:九州そら、VOICEVOX:雀松朱司、VOICEVOX:暁記ミタマ、VOICEVOX:夜語トバリ、VOICEVOX:黒沢冴白、VOICEVOX:東北イタコ、VOICEVOX:春歌ナナ、VOICEVOX:剣崎雌雄、VOICEVOX:小夜/SAYO、VOICEVOX:離途
 
 ## 決まりごと
 
