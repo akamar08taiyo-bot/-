@@ -27,13 +27,14 @@
 import {useEffect, useRef, useState} from 'react';
 import type {DragEvent, PointerEvent as ReactPointerEvent, ReactNode} from 'react';
 import type {EstimateRates} from '../calc.ts';
-import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToast} from '../components/ui.tsx';
+import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToast, useTouchUi} from '../components/ui.tsx';
 import {circled, photoNumbers, renumberPlace, swapPhotoNumbers} from '../estimateForms.ts';
 import {withMovedNumbers} from '../placeRemove.ts';
 import {cleanEdit, clampLight, lightFactor, normRot, turn} from '../photoEdit.ts';
 import {afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
 import {marksBetween, photoBounds, turnMarks} from '../photoMarks.ts';
-import {composeTiles, getPhotos, lightPhoto, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, usePhotoUrls} from '../photos.ts';
+import {composeTiles, getPhotos, lightPhoto, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, setStampColor, stampColor, stampPhoto, stampText, usePhotoUrls} from '../photos.ts';
+import type {StampColor} from '../photos.ts';
 import {bestTiling, MAX_TILES} from '../photoTile.ts';
 import type {TileRect} from '../photoTile.ts';
 import {photoDay, photoNoteAuto, photoPlacement} from '../shinsei.ts';
@@ -229,8 +230,11 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
     }
     return images;
   };
-  /** 写真のファイル（PDF はページごとに写真にする）を入れる：start の枠から（なければ①の改修前から）、改修前の空いた枠に順に */
-  const put = async (files: File[], start?: PhotoKey) => {
+  /**
+   * 写真のファイル（PDF はページごとに写真にする）を入れる：start の枠から（なければ①の改修前から）、改修前の空いた枠に順に。
+   * stamp＝日付入りカメラで撮った写真：今日の日付をその色で写し込み、撮影日も今日にする（2026-12-14）
+   */
+  const put = async (files: File[], start?: PhotoKey, stamp?: StampColor) => {
     const images = await loadImages(files);
     if (images.length === 0) return;
     // 入れる枠：選んだ枠と、そのあとの写真番号の同じ種類（改修前・改修後）の空いた枠（ここでは足りるかを見るだけ。置く枠は placePhoto で決める）
@@ -257,7 +261,10 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
     setBusy((n) => n + used.length);
     for (const [i, {file, name}] of used.entries()) {
       try {
-        const [taken, {blob, w, h}] = await Promise.all([photoTakenDate(file), preparePhoto(file)]);
+        const now = new Date();
+        const [exifDay, prepared] = await Promise.all([photoTakenDate(file), preparePhoto(file)]);
+        const {blob, w, h} = stamp ? await stampPhoto(prepared, stampText(now), stamp) : prepared;
+        const taken = stamp ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` : exifDay;
         const id = await putPhoto({blob, w, h});
         rememberPhotoUrl(id, blob, w, h);
         placePhoto(id, slot, start, i === 0);
@@ -388,19 +395,70 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
 export type PhotoOrdering = {items: {url: string; name: string}[]; dests: string[]; done: (order: number[] | null) => void};
 
 /**
- * 何枚かまとめて入れた写真を、押した順に 1枚目・2枚目… の枠に貼る画面。押すと番号と入る枠が付き、もう一度押すと外す（うしろの番号はつめる）。
- * 「残りを今の順で」で、まだ押していない写真を並びの順に足す。貼るのは番号の付いた写真だけ
+ * 何枚かまとめて入れた写真を、1枚目・2枚目… の枠に貼る順番を決める画面。
+ * 写真をつかんで（ドラッグ＆ドロップ。指でも）並べ替えると、その並びの順に貼る（ユーザーの指示「写真を複数枚撮ったときに、写真の位置を
+ * ドラッグアンドドロップで簡単に変更できるようにする」2026-12-14）。押していけば、押した順にも貼れる（前からの作り。押すと番号、もう一度押すと外す）。
+ * 「残りを今の順で」で、まだ押していない写真を並びの順に足す。押した写真があるときは押した写真だけ、なければ並びの順に全部を貼る
  */
 export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
   const [picked, setPicked] = useState<number[]>([]);
-  useEffect(() => setPicked([]), [ordering]);
+  const [seq, setSeq] = useState<number[]>([]); // 並び（写真の番号の順）
+  const [drag, setDrag] = useState<{i: number; dx: number; dy: number; over: number | null} | null>(null);
+  const start = useRef<{i: number; x: number; y: number; moved: boolean} | null>(null);
+  const swallow = useRef(false); // 並べ替え終わったときの click（離した写真を押したことになる）を捨てる
+  useEffect(() => {
+    setPicked([]);
+    setSeq(ordering ? ordering.items.map((_, i) => i) : []);
+    setDrag(null);
+  }, [ordering]);
   if (!ordering) return null;
   const {items, dests, done} = ordering;
+  const order = seq.length === items.length ? seq : items.map((_, i) => i);
   const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
-  const paste = () => picked.length && done(picked);
+  const chosen = picked.length ? picked : order;
+  const paste = () => chosen.length && done(chosen);
+  /** 写真 i を、写真 j のいる所へ動かす（あいだの写真は1つずつずれる） */
+  const moveTo = (i: number, j: number) =>
+    setSeq(() => {
+      const next = order.filter((x) => x !== i);
+      const at = order.indexOf(j);
+      next.splice(at, 0, i);
+      return next;
+    });
+  // 指・マウスの下の写真（動かしている写真は指の下についてくるので、それを除いた下の写真）
+  const cardAt = (x: number, y: number, self: number) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      const card = el.closest<HTMLElement>('[data-order-card]');
+      if (card && Number(card.dataset.orderCard) !== self) return Number(card.dataset.orderCard);
+    }
+    return null;
+  };
+  const down = (e: ReactPointerEvent<HTMLButtonElement>, i: number) => {
+    if (e.button !== 0) return;
+    start.current = {i, x: e.clientX, y: e.clientY, moved: false};
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const st = start.current;
+    if (!st) return;
+    const dx = e.clientX - st.x;
+    const dy = e.clientY - st.y;
+    if (!st.moved && Math.hypot(dx, dy) < 8) return;
+    st.moved = true;
+    setDrag({i: st.i, dx, dy, over: cardAt(e.clientX, e.clientY, st.i)});
+  };
+  const up = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const st = start.current;
+    start.current = null;
+    if (!st?.moved) return;
+    swallow.current = true;
+    const over = cardAt(e.clientX, e.clientY, st.i);
+    setDrag(null);
+    if (over !== null && over !== st.i) moveTo(st.i, over);
+  };
   return (
     <Modal
-      title="📷 押した順に貼ります"
+      title="📷 貼る順番（つかんで並べ替え・押した順でも）"
       wide
       onClose={() => done(null)}
       footer={
@@ -411,11 +469,11 @@ export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
           <Btn color="white" disabled={picked.length === 0} onClick={() => setPicked([])}>
             選び直す
           </Btn>
-          <Btn color="white" disabled={picked.length === items.length} onClick={() => setPicked((p) => [...p, ...items.map((_, i) => i).filter((i) => !p.includes(i))])}>
+          <Btn color="white" disabled={picked.length === 0 || picked.length === items.length} onClick={() => setPicked((p) => [...p, ...order.filter((i) => !p.includes(i))])}>
             残りを今の順で
           </Btn>
-          <Btn color="softBlue" disabled={picked.length === 0} onClick={paste}>
-            この順番で貼る（{picked.length}枚）
+          <Btn color="softBlue" disabled={chosen.length === 0} onClick={paste}>
+            この順番で貼る（{chosen.length}枚）
           </Btn>
         </>
       }
@@ -425,25 +483,49 @@ export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
         aria-label="貼る写真"
         className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing && picked.length && !(e.target instanceof HTMLButtonElement)) paste();
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing && chosen.length && !(e.target instanceof HTMLButtonElement)) paste();
         }}
       >
-        {items.map((x, i) => {
-          const n = picked.indexOf(i);
+        {order.map((i) => {
+          const x = items[i];
+          const n = chosen.indexOf(i); // 何枚目に貼るか（押した写真があれば押した順、なければ並びの順）
+          const set = picked.includes(i);
+          const moving = drag?.i === i;
           return (
             <button
               key={i}
               type="button"
-              aria-pressed={n >= 0}
+              data-order-card={i}
+              aria-pressed={set}
               aria-label={x.name}
-              onClick={() => toggle(i)}
-              className={`relative flex flex-col overflow-hidden rounded-lg border-2 bg-white text-left ${n >= 0 ? 'border-sky-600 ring-2 ring-sky-200' : 'border-slate-200 hover:border-sky-400'}`}
+              onPointerDown={(e) => down(e, i)}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={() => {
+                start.current = null;
+                setDrag(null);
+              }}
+              onClick={() => {
+                if (swallow.current) {
+                  swallow.current = false;
+                  return;
+                }
+                toggle(i);
+              }}
+              style={moving ? {transform: `translate(${drag.dx}px, ${drag.dy}px)`, zIndex: 10} : undefined}
+              // 指でつかめるように（つかんだまま画面が動かないように）touch-none。動かしている写真は浮かせ、重ねている写真は緑の枠
+              className={`relative flex touch-none select-none flex-col overflow-hidden rounded-lg border-2 bg-white text-left ${moving ? 'cursor-grabbing opacity-90 shadow-xl' : 'cursor-grab'} ${
+                drag?.over === i ? 'border-emerald-500 ring-4 ring-emerald-200' : set ? 'border-sky-600 ring-2 ring-sky-200' : 'border-slate-200 hover:border-sky-400'
+              }`}
             >
               <span className="block aspect-[4/3] overflow-hidden bg-slate-100">
-                <img src={x.url} alt="" className="block h-full w-full object-contain" />
+                <img src={x.url} alt="" draggable={false} className="pointer-events-none block h-full w-full object-contain" />
               </span>
               {n >= 0 && (
-                <span className="absolute left-1.5 top-1.5 flex h-9 min-w-9 items-center justify-center rounded-full bg-sky-600 px-2 text-lg text-white shadow" data-order={n + 1}>
+                <span
+                  className={`absolute left-1.5 top-1.5 flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-lg shadow ${set || !picked.length ? 'bg-sky-600 text-white' : 'bg-white text-slate-500'}`}
+                  data-order={n + 1}
+                >
                   {n + 1}
                 </span>
               )}
@@ -556,6 +638,7 @@ export function PhotoBoard({
   onAdd,
   onDropFiles,
   onMark,
+  onCamera,
   paperSize,
   headFor,
   tailFor,
@@ -584,6 +667,8 @@ export function PhotoBoard({
   // 枠にファイルをドロップしたとき（ShinseiEditor.tsx の dropPhotos：写真のある枠は足して並べる・空いた枠はそこから入れる）。渡さなければ actions.drop（差し替え）
   onDropFiles?: (files: File[], key: PhotoKey) => void;
   onMark?: (key: PhotoKey) => void; // 写真に書き込む（PhotoMarkEditor.tsx）
+  // 日付入りカメラで撮る（スマホ・タブレットだけ。key の枠から入れる。color＝写し込む日付の色）。ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」2026-12-14
+  onCamera?: (key: PhotoKey | undefined, color: StampColor) => void;
   paperSize?: (key: PhotoKey) => {w: number; h: number} | null; // 写真貼付用紙の上の写真の大きさ（書き込みを同じ割合で描く）
 }) {
   const list = photoPlaces(job, rates);
@@ -606,6 +691,14 @@ export function PhotoBoard({
   const lastSheet = sheetNos && sheetNos.size ? Math.max(...sheetNos) : 0;
   const same = (a: PhotoKey | null, b: PhotoKey) => !!a && a.placeId === b.placeId && a.slot === b.slot;
   const pick = onPick;
+  // 日付入りカメラ：指で使う画面（スマホ・タブレット）だけ出す（パソコンにはふつうカメラがない）。日付の色はこの端末で覚える（初めは赤）
+  const touch = useTouchUi();
+  const camera = onCamera && touch ? onCamera : undefined;
+  const [stamp, setStamp] = useState<StampColor>(stampColor);
+  const pickStamp = (c: StampColor) => {
+    setStamp(c);
+    setStampColor(c);
+  };
   // 「＋ 2枚目以降を追加」（上の「📷 写真を選ぶ」の横。ユーザーの指示「2枚目以降の写真を追加するボタン」2026-12-04）：写真のある枠に足して並べる。
   // 写真を選んでいればその枠、写真のある枠が1つだけならその枠。ほかは、足す枠を押してもらう（adding）
   const [adding, setAdding] = useState(false);
@@ -850,6 +943,28 @@ export function PhotoBoard({
           >
             ＋ 2枚目以降を追加
           </button>
+        )}
+        {camera && (
+          <>
+            <Btn color="white" className="min-h-11 px-4 text-sm" disabled={list.length === 0} onClick={() => camera(undefined, stamp)} title="日付入りカメラで撮る（右上に今日の日付）">
+              📷 カメラで撮る
+            </Btn>
+            <span role="group" aria-label="日付の色" className="flex items-center gap-1 text-xs text-slate-600">
+              日付
+              {(['red', 'white'] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={stamp === c}
+                  onClick={() => pickStamp(c)}
+                  className={`flex min-h-11 items-center gap-1 rounded-md border px-2.5 text-sm ${stamp === c ? 'border-sky-600 bg-sky-50 text-sky-900 ring-2 ring-sky-200' : 'border-slate-300 bg-white text-slate-700'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 rounded-full ring-1 ring-slate-400 ${c === 'red' ? 'bg-[#ff2a1a]' : 'bg-white'}`} />
+                  {c === 'red' ? '赤' : '白'}
+                </button>
+              ))}
+            </span>
+          </>
         )}
         {actions.busy > 0 && (
           <span role="status" className="text-xs text-slate-500">
@@ -1129,6 +1244,22 @@ export function PhotoBoard({
                                     </Btn>
                                   )}
                                 </div>
+                              )}
+                              {/* 空いた枠の下：日付入りカメラで、この枠に撮る（スマホ・タブレット） */}
+                              {!id && camera && (
+                                <Btn
+                                  small
+                                  color="white"
+                                  data-no-drag
+                                  className="mt-1 w-full min-h-10 text-sm"
+                                  aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}をカメラで撮る`}
+                                  onClick={() => {
+                                    setSelected(null);
+                                    camera(key, stamp);
+                                  }}
+                                >
+                                  📷 撮る
+                                </Btn>
                               )}
                               {/* 北九州市：改修前の写真を改修後に複製（改修後の枠の下。改修後が改修前と同じ写真のままなら出さない。copyFromBefore） */}
                               {slot === 'after' && pairs && place.photos?.before && !afterMirrors(place) && (

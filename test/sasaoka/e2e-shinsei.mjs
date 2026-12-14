@@ -410,11 +410,27 @@ await chooser.setFiles([
   {name: 'red.png', mimeType: 'image/png', buffer: red},
 ]);
 {
-  const order = page.getByRole('dialog').filter({hasText: '押した順に貼ります'});
+  const order = page.getByRole('dialog').filter({hasText: '貼る順番'});
   const pics = order.getByRole('group', {name: '貼る写真'});
   await pics.waitFor();
   const paste = order.getByRole('button', {name: /^この順番で貼る/});
-  assert.equal(await paste.isDisabled(), true);
+  // 何も押していなければ、並びの順に全部（ファイルの順：blue が1枚目）
+  assert.equal(await paste.innerText(), 'この順番で貼る（2枚）');
+  assert.match(await pics.getByRole('button', {name: 'blue.png'}).innerText(), /1[\s\S]*→ ①玄関 改修前/);
+  // つかんで並べ替える：red を blue の所へドラッグ → red が1枚目（ユーザーの指示「ドラッグアンドドロップで簡単に変更」2026-12-14）
+  {
+    const from = await pics.getByRole('button', {name: 'red.png'}).boundingBox();
+    const to = await pics.getByRole('button', {name: 'blue.png'}).boundingBox();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 - 20, from.y + from.height / 2, {steps: 3});
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {steps: 6});
+    await page.mouse.up();
+    assert.match(await pics.getByRole('button', {name: 'red.png'}).innerText(), /1[\s\S]*→ ①玄関 改修前/);
+    assert.match(await pics.getByRole('button', {name: 'blue.png'}).innerText(), /2[\s\S]*→ ②トイレ 改修前/);
+    assert.equal(await pics.getByRole('button', {name: 'red.png'}).getAttribute('aria-pressed'), 'false', 'ドラッグしても押したことにならない');
+    await page.screenshot({path: path.join(outDir, '85b-photo-order-drag.png')});
+  }
   await pics.getByRole('button', {name: 'blue.png'}).click();
   await pics.getByRole('button', {name: 'red.png'}).click();
   assert.match(await pics.getByRole('button', {name: 'blue.png'}).innerText(), /1[\s\S]*→ ①玄関 改修前/);

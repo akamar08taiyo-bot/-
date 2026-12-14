@@ -16,6 +16,7 @@ import {placeFromDims, plateFromText, withBrackets} from '../cutLink.ts';
 import {newPlace} from '../rows.ts';
 import {withSlots} from '../railSlots.ts';
 import {usePhotoUrls} from '../photos.ts';
+import type {StampColor} from '../photos.ts';
 import {turn} from '../photoEdit.ts';
 import {AREA_LABEL, INSURER_AREAS, insurerAreaName, insurerNoOf} from '../insurerNumbers.ts';
 import {photoBounds} from '../photoMarks.ts';
@@ -296,6 +297,13 @@ export function ShinseiEditor({
     return {w: vb.w, h: vb.h};
   };
   const addPhotos = (key: PhotoKey) => pickPhoto(key, true);
+  // 日付入りカメラ（スマホ・タブレット）：カメラを開く入力（capture）で撮った写真に、今日の日付を写し込んで入れる
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const cameraFor = useRef<{key?: PhotoKey; color: StampColor}>({color: 'red'});
+  const takePhoto = (key: PhotoKey | undefined, color: StampColor) => {
+    cameraFor.current = {key, color};
+    cameraInput.current?.click();
+  };
   // 写真の枠（写真の欄・プレビューの写真貼付用紙）にファイルをドロップ：写真のある枠なら足して並べる（2枚目・3枚目。「＋ 追加」と同じ add。1つの枠に4枚まで）、
   // 空いた枠ならその枠から入れる（add の中で put）。ユーザーの指示「踏み台の部分など、2枚目、3枚目も添付したい時があるので、2枚目いこうもドロップしたら添付できるようにする」
   // 2026-12-02。前は写真のある枠にドロップすると差し替えだった（差し替えは写真を押して「差し替え」）
@@ -757,6 +765,7 @@ export function ShinseiEditor({
               onAdd={addPhotos}
               onDropFiles={dropPhotos}
               onMark={setMarking}
+              onCamera={takePhoto}
               paperSize={paperSize}
               headFor={works.head}
               tailFor={works.tail}
@@ -784,6 +793,20 @@ export function ShinseiEditor({
                 if (!files.length) return;
                 if (add && key) void photoActions.add(files, key, (w, h, edit) => shownSize(key, w, h, edit));
                 else void photoActions.put(files, key);
+              }}
+            />
+            <input
+              ref={cameraInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              aria-label="カメラで撮る"
+              onChange={(e) => {
+                const files = [...(e.target.files ?? [])];
+                e.target.value = '';
+                const {key, color} = cameraFor.current;
+                if (files.length) void photoActions.put(files, key, color);
               }}
             />
             <input

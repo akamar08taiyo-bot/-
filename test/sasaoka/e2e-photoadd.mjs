@@ -367,6 +367,57 @@ const natural = (img) =>
   await ctx.close();
 }
 
+// ---------------- 7. 日付入りカメラ（ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」「日付の色はデフォルトは赤にする。白」
+// 「2026年12月14日　みたいな感じにする」2026-12-14）：iPad・スマホだけ。撮った写真の右上に今日の日付。パソコンには出さない
+{
+  // パソコン：カメラのボタンは出さない
+  {
+    const {ctx, board} = await open({viewport: {width: 1366, height: 900}}, true);
+    await board.getByRole('button', {name: '📷 写真を選ぶ', exact: true}).waitFor();
+    assert.equal(await board.getByRole('button', {name: '📷 カメラで撮る'}).count(), 0, 'パソコンにはカメラのボタンを出さない');
+    await ctx.close();
+  }
+  const {ctx, page, board} = await open({viewport: {width: 1180, height: 820}, deviceScaleFactor: 1, hasTouch: true}, true);
+  const colors = board.getByRole('group', {name: '日付の色'});
+  assert.equal(await colors.getByRole('button', {name: '赤'}).getAttribute('aria-pressed'), 'true', '初めは赤');
+  const shot = board.getByRole('button', {name: '①玄関 改修前をカメラで撮る'});
+  /** 枠の写真の右上（上 12%・右 45%）の、色ごとの点の数 */
+  const corner = (name) =>
+    board.getByRole('button', {name, exact: true}).locator('img').evaluate(async (img) => {
+      await img.decode();
+      const c = document.createElement('canvas');
+      [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const x0 = Math.round(c.width * 0.55);
+      const d = g.getImageData(x0, 0, c.width - x0, Math.round(c.height * 0.12)).data;
+      let red = 0;
+      let white = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) red++;
+        if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) white++;
+      }
+      return {red, white};
+    });
+  const [ch] = await Promise.all([page.waitForEvent('filechooser'), shot.click()]);
+  assert.equal(await ch.element().getAttribute('capture'), 'environment', 'カメラを開く入力');
+  await ch.setFiles([await file(page, 'image.png', 1600, 1200, '#64748b')]);
+  await board.getByRole('button', {name: '①玄関 改修前', exact: true}).locator('img').waitFor();
+  const r = await corner('①玄関 改修前');
+  assert.ok(r.red > 300, `右上に赤い日付 ${JSON.stringify(r)}`);
+  // 白にすると白い日付（この端末で覚える）
+  await colors.getByRole('button', {name: '白'}).click();
+  const [ch2] = await Promise.all([page.waitForEvent('filechooser'), board.getByRole('button', {name: '①玄関 改修後をカメラで撮る'}).click()]);
+  await ch2.setFiles([await file(page, 'image.png', 1600, 1200, '#64748b')]);
+  await board.getByRole('button', {name: '①玄関 改修後', exact: true}).locator('img').waitFor();
+  const w = await corner('①玄関 改修後');
+  assert.ok(w.white > 300 && w.red < 50, `右上に白い日付 ${JSON.stringify(w)}`);
+  assert.equal(await page.evaluate(() => localStorage.getItem('taiyo-sasaoka-stamp-color')), 'white');
+  await board.screenshot({path: path.join(outDir, 'photoadd-7-camera.png')});
+  log('日付入りカメラ：iPad で「📷 撮る」→ 右上に今日の日付（赤・白）。パソコンには出さない OK');
+  await ctx.close();
+}
+
 console.log('\nERRORS:', errors.length ? errors : 'なし');
 await browser.close();
 if (errors.length) process.exit(1);
