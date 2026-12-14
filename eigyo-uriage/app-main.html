@@ -5761,6 +5761,20 @@ css.textContent = `
 .quote-doc.qc2 .greeting{margin-top:3px !important;line-height:1.45 !important}.quote-doc.qc2 .title{margin-bottom:4px !important}.quote-doc.qc2 .grand-total{padding-top:3px !important;padding-bottom:3px !important}
 .quote-doc.qc2:not(.f-list):not(.f-yoko) .items-table td{height:5.4mm !important;line-height:1.25 !important;padding-top:1px !important;padding-bottom:1px !important}.quote-doc.qc2.f-yoko .items-table td{height:5.6mm !important;padding-top:1px !important;padding-bottom:1px !important}
 .quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.pname,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.num,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.cc{font-size:9pt !important;height:5mm !important}.quote-doc.qc3 .stamp .sb{height:10mm !important}
+/* 御見積金額を左の列の下に（gt-in）：左右の列の下の端をそろえる。右は 見積番号・見積日 を上に、発行元と印の枠を下に寄せ、行の間を少し広く */
+.quote-doc .doc-header.gt-in{align-items:stretch}
+.quote-doc .doc-header.gt-in .left{display:flex;flex-direction:column}
+.quote-doc .doc-header.gt-in .terms-small{margin-bottom:4mm}
+.quote-doc .doc-header.gt-in .grand-total{margin:auto 0 0 !important;max-width:118mm;padding:7px 12px}
+.quote-doc .doc-header.gt-in .grand-total .label{letter-spacing:.08em}
+.quote-doc .doc-header.gt-in .grand-total.long .label{letter-spacing:0;font-size:10pt}.quote-doc .doc-header.gt-in .grand-total.long .amount{font-size:15pt}   /* 1,000万円以上（11字〜）は枠に収まるよう少し小さく */
+.quote-doc .doc-header.gt-in .right{display:flex;flex-direction:column}
+.quote-doc .doc-header.gt-in .issuer{flex:1 1 auto;display:flex;flex-direction:column}
+.quote-doc .doc-header.gt-in .issuer-info{margin-top:auto;padding-top:8px}
+.quote-doc .doc-header.gt-in .issuer-info .company{margin-bottom:4px}
+.quote-doc .doc-header.gt-in .issuer-info .office{margin-bottom:4px}
+.quote-doc .doc-header.gt-in .issuer-info .addr{line-height:1.7}
+.quote-doc .doc-header.gt-in .issuer-info .staff{margin-top:4px}
 .quote-doc.qc3.f-list .items-table td{height:4.6mm !important;padding-top:.5px !important;padding-bottom:.5px !important}.quote-doc.qc3.f-yoko .items-table td{height:5mm !important;line-height:1.2 !important}
 `;
 document.head.appendChild(css);
@@ -5792,16 +5806,18 @@ function quoteHtml(q, fmtArg) {
   const rows = dispRows(c, fmt), g3 = thirds(cols.map(x => x.w)).map(([a, b]) => cols.slice(a - 1, b).reduce((s, x) => s + x.w, 0) / tw * 100);
   const sw = k => ` style="flex:0 0 ${g3[k].toFixed(3)}%"`;   // Excel と同じ列の分け方
   let top = '';
-  if (!K && c.hasQty && !CMP) top = `<div class="grand-total"><span class="label">御見積金額　合計（税込）</span><span class="amount">${qm(c.total)}</span></div>`;
+  const gtIn = !K && c.hasQty && !CMP;   // 御見積金額は宛先の列の下（左）に置き、右の発行元・印の枠と下の端をそろえる（依頼者 2026-12-14）
+  if (gtIn) top = `<div class="grand-total${qm(c.total).length > 10 ? ' long' : ''}"><span class="label">御見積金額　合計（税込）</span><span class="amount">${qm(c.total)}</span></div>`;
   else if (CMP && !K && c.hasQty) top = `<div class="cmp-sum"><div${sw(0)}><div class="l">小計（税抜）</div><div class="v">${qm(c.sub)}</div></div><div${sw(1)}><div class="l">消費税（${TAX_RATE}%）</div><div class="v">${qm(c.tax)}</div></div><div${sw(2)}><div class="l">御見積金額　合計（税込）</div><div class="v big">${qm(c.total)}</div></div></div>`;
   else if (CMP && K) { const k = kaiteiCount(c); top = `<div class="cmp-sum"><div${sw(0)}><div class="l">改定する商品</div><div class="v t">${k.up + k.down} 品</div></div><div${sw(1)}><div class="l">据え置き・新規</div><div class="v t">${k.same} 品・${k.nw} 品</div></div><div${sw(2)}><div class="l">適用開始日</div><div class="v t">${esc(jpDate(q.apply))}</div></div></div>`; }
   return `<div class="quote-doc${fmt === 'std' ? '' : ' f-' + fmt}"><div class="page">
-  <div class="doc-header">
+  <div class="doc-header${gtIn ? ' gt-in' : ''}">
     <div class="left">
       <div class="title">${esc(titleOf(q))}</div>
       <div class="client${String(q.to).length > 20 ? ' xs' : String(q.to).length > 14 ? ' sm' : ''}"><span class="cn">${esc(q.to)}</span><span class="suffix">御中</span></div>
       <div class="greeting">${greetLines(q).map(esc).join('<br>')}</div>
       <div class="terms-small"><table class="terms-table-sm">${terms.map(([a, b]) => `<tr><td class="label">${esc(a)}</td><td class="value">${esc(b)}</td></tr>`).join('')}</table></div>
+      ${gtIn ? top : ''}
     </div>
     <div class="right"><div class="issuer">
       <table class="meta-table"><tr><td class="label">見積番号</td><td class="value">${esc(q.no)}</td></tr><tr><td class="label">見積日</td><td class="value">${esc(jpDate(q.date))}</td></tr></table>
@@ -5812,7 +5828,7 @@ function quoteHtml(q, fmtArg) {
     </div>
     <div class="stamps"><div class="stamp"><div class="sl">所長印</div><div class="sb"></div></div><div class="stamp"><div class="sl">担当印</div><div class="sb"></div></div></div></div>
   </div>
-  ${top}
+  ${gtIn ? '' : top}
   <table class="items-table"><colgroup>${cols.map(x => `<col style="width:${(x.w / tw * 100).toFixed(3)}%">`).join('')}</colgroup>
     <thead><tr>${cols.map(x => `<th>${esc(x.h)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => r.grp != null ? `<tr class="grp"><td colspan="${cols.length}">■ ${esc(r.grp)}<small>${r.n} 品</small></td></tr>` : `<tr>${cols.map(x => cell(x, r)).join('')}</tr>`).join('')}</tbody></table>
