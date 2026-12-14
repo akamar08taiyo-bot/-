@@ -1,0 +1,29 @@
+{
+ "hash": "9f6d38091c017ee6",
+ "phrases": [
+  {
+   "kana": "マヨウ",
+   "start": 0.05,
+   "end": 0.423
+  },
+  {
+   "kana": "ジカン",
+   "start": 0.423,
+   "end": 0.803
+  },
+  {
+   "kana": "ゼロ",
+   "start": 0.884,
+   "end": 1.207
+  }
+ ],
+ "onset": 0.086,
+ "said": "マヨウ/ジカン/ゼロ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

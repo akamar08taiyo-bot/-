@@ -1,0 +1,24 @@
+{
+ "hash": "0de29e02a890768e",
+ "phrases": [
+  {
+   "kana": "ジカンマデ",
+   "start": 0.05,
+   "end": 0.679
+  },
+  {
+   "kana": "キマッテル",
+   "start": 0.76,
+   "end": 1.325
+  }
+ ],
+ "onset": 0.099,
+ "said": "ジカンマデ/キマッテル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

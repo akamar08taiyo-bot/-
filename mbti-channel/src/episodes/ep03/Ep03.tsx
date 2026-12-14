@@ -629,13 +629,14 @@ const RankTitle: React.FC<{ t: number; at: number; r: number; size: number }> = 
   );
 };
 
-const TypeLabel: React.FC<{ t: number; type: TypeCode; call: TLine; size: number; nickBelow?: boolean; align?: "left" | "right" }> = ({
+const TypeLabel: React.FC<{ t: number; type: TypeCode; call: TLine; size: number; nickBelow?: boolean; align?: "left" | "right"; nickMax?: number }> = ({
   t,
   type,
   call,
   size,
   nickBelow = false,
   align = "left",
+  nickMax,
 }) => {
   const info = TYPE_INFO[type];
   const times = letterTimes(call);
@@ -648,7 +649,8 @@ const TypeLabel: React.FC<{ t: number; type: TypeCode; call: TLine; size: number
         color: "#fff",
         fontFamily: FONT.ui,
         fontWeight: 900,
-        fontSize: Math.min(size * 0.3, (size * 2.2) / Math.max(4, info.nick.length)),
+        // nickMax: 札の幅の上限（長い呼び名「エンターテイナー」が、右の順位表にかからないように）
+        fontSize: Math.min(size * 0.3, (size * 2.2) / Math.max(4, info.nick.length), nickMax ? (nickMax - size * 0.3 - 10) / info.nick.length : Infinity),
         lineHeight: 1,
         padding: `${size * 0.08}px ${size * 0.15}px ${size * 0.095}px`,
         borderRadius: 999,
@@ -984,7 +986,8 @@ const TierScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, t
   }
   const podium = lo === 1;
   const narr = (
-    <Narr t={t} tl={tl} ids={seg.lines} cx={785} top={podium ? 112 : 120} maxW={1400} cap={116} maxEm={14} slam />
+    // 左上の札（テーマ・お題）と右の順位表のあいだに収める
+    <Narr t={t} tl={tl} ids={seg.lines} cx={1035} top={podium ? 112 : 120} maxW={1060} cap={104} maxEm={11} slam />
   );
   if (podium) {
     const spots = [
@@ -1205,7 +1208,7 @@ const RankScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =>
             </div>
             {revealed ? (
               <div style={{ position: "absolute", left: L.code.x, top: L.code.y }}>
-                <TypeLabel t={t} type={type} call={K} size={L.code.size} />
+                <TypeLabel t={t} type={type} call={K} size={L.code.size} nickMax={320} />
               </div>
             ) : null}
           </>
@@ -1597,7 +1600,7 @@ const StoryScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =
     let far = c.far ?? 1;
     let hopY = 0;
     if (c.walk) {
-      const ws = at(c.walk.at) - 0.55;
+      const ws = Math.max(at(c.walk.at) - 0.55, v0 + 0.25); // 区間の頭で切れないように（場面が変わってから歩き出す）
       const p = easeInOut(ramp(t, ws, ws + 0.85));
       x = lerp(c.x, c.walk.to, p);
       far = lerp(c.far ?? 1, 1, p);
@@ -1689,7 +1692,8 @@ const StoryScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =
       const x1 = left ? Math.max(30, hx + 30 - sz.w) : Math.min(W - 30 - sz.w, hx - 30);
       x = sameSpeaker ? lerp(x0, x1, kSlide) : x0;
       if (twoSides) {
-        x = left ? Math.max(30, Math.min(x, mid - 16 - sz.w)) : Math.min(W - 30 - sz.w, Math.max(x, mid + 16));
+        // 左右は、2人のまん中（mid）を境に決める（3人いて、2人とも画面の左半分にいるときのため）
+        x = hx < mid ? Math.max(30, Math.min(x, mid - 16 - sz.w)) : Math.min(W - 30 - sz.w, Math.max(x, mid + 16));
       }
       y = y0;
       if (k === recent.length - 1 && recent.length === 2 && tl.lines[recent[0].id].role === ln.role) {

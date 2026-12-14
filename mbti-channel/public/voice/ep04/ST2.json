@@ -1,0 +1,29 @@
+{
+ "hash": "8b4db7558d0b32ee",
+ "phrases": [
+  {
+   "kana": "スグ",
+   "start": 0.05,
+   "end": 0.331
+  },
+  {
+   "kana": "キメルド",
+   "start": 0.331,
+   "end": 0.888
+  },
+  {
+   "kana": "トップフォオ",
+   "start": 0.969,
+   "end": 1.579
+  }
+ ],
+ "onset": 0.154,
+ "said": "スグ/キメルド/トップフォオ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "hash": "cbd56dd9ba479f03",
+ "phrases": [
+  {
+   "kana": "フタツナラ",
+   "start": 0.05,
+   "end": 0.81
+  },
+  {
+   "kana": "エラビヤスイデショ",
+   "start": 0.971,
+   "end": 2.151
+  }
+ ],
+ "onset": 0.162,
+ "said": "フタツナラ/エラビヤスイデショ",
+ "voice": "波音リツ",
+ "speaker": 65,
+ "dir": {
+  "speed": 1.04,
+  "intonation": 1.4,
+  "pause": 0.16
+ }
+}

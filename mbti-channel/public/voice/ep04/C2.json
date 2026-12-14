@@ -1,0 +1,19 @@
+{
+ "hash": "f841807e76e8734f",
+ "phrases": [
+  {
+   "kana": "パスタ",
+   "start": 0.049,
+   "end": 0.554
+  }
+ ],
+ "onset": 0.075,
+ "said": "パスタ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 1.06,
+  "intonation": 1.75,
+  "pause": 0.2
+ }
+}

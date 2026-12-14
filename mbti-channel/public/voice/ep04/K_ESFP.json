@@ -1,0 +1,23 @@
+{
+ "hash": "0aa338ce2437580b",
+ "phrases": [
+  {
+   "kana": "イイエス",
+   "start": 0.05,
+   "end": 0.517
+  },
+  {
+   "kana": "エフピイ",
+   "start": 0.517,
+   "end": 0.911
+  }
+ ],
+ "onset": 0.042,
+ "said": "イイエス/エフピイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.18,
+  "intonation": 1.3
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "2c7b552b720503aa",
+ "phrases": [
+  {
+   "kana": "ミンナワ",
+   "start": 0.054,
+   "end": 0.668
+  },
+  {
+   "kana": "ナニガ",
+   "start": 0.798,
+   "end": 1.236
+  },
+  {
+   "kana": "イイ",
+   "start": 1.236,
+   "end": 1.542
+  }
+ ],
+ "onset": 0.12,
+ "said": "ミンナワ/ナニガ/イイ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.7,
+  "pause": 0.12
+ }
+}

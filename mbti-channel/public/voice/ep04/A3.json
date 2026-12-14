@@ -1,0 +1,24 @@
+{
+ "hash": "87f0a931beffd61a",
+ "phrases": [
+  {
+   "kana": "ジャア",
+   "start": 0.054,
+   "end": 0.445
+  },
+  {
+   "kana": "ラアメンワ",
+   "start": 0.575,
+   "end": 1.254
+  }
+ ],
+ "onset": 0.135,
+ "said": "ジャア/ラアメンワ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.65,
+  "pause": 0.12
+ }
+}

@@ -8,6 +8,7 @@
 - `deliverables/00_最初に読む.md` … 納品物の一覧と、次にやること
 - `deliverables/docs/01_企画書.md` … チャンネルの企画（8項目）
 - `deliverables/ep03/` … 第3話【物語で見る】察してほしい度ランキング（第2話を物語で作り直した版。横長の本編＋縦の切り抜き3本）
+- `deliverables/ep04/` … 第4話【物語で見る】「なんでもいい」言っちゃう度ランキング（企画書の投稿順2番目。第3話と同じ作り）
 - `deliverables/ep02/` … 第2話「察してほしい度ランキング」（横長の本編＋縦の切り抜き3本）
 - `deliverables/short01/` … 1本目の動画・表紙・字幕・投稿用テキスト・検査結果
 
@@ -26,6 +27,7 @@ src/
   episodes/ep01/     第1話の試作（「言ってくれたらやるよ」への返し。ご意見を受けて第2話に作り直し、納品していない。音は Git に入れていないので、書き出すときは先に python3 tools/build_ep.py ep01）
   episodes/ep02/     第2話（Ep02.tsx＝画面、script.json＝台本、timeline.*.json＝時刻）
   episodes/ep03/     第3話＝第2話の物語版（Ep03.tsx＝画面〔物語の場面・心の声〕、Scenery.tsx＝紅葉の公園とおうちの背景を図形で描く、script.json＝台本）
+  episodes/ep04/     第4話＝「なんでもいい」言っちゃう度（Ep04.tsx は Ep03.tsx と同じ作りで、画面の言葉・サムネイル・ワンポイントの2人がちがう。背景は ep03/Scenery.tsx を使う）
   kit/Banner.tsx     チャンネルのバナー
 tools/
   build_audio.py     台本 → 声・BGM・効果音・字幕・時刻
@@ -38,6 +40,7 @@ tools/
   build_ep.py        第1話の音（声・BGM・効果音・字幕・時刻）。声と楽器の部品は第2話も使う
   build_rank.py      第2話・第3話（ランキング）の音。ドラムロール・ヒントの音・発表の「ジャン」。第3話の物語の場面（kind: story）と心の声（fx: inner：少し響く声と「ピン、ピン」）にも対応
   make_script_ep03.py 第3話の台本 script.json を作る（声と順位は第2話から引き継ぐ）
+  make_script_ep04.py 第4話の台本 script.json を作る（声と、タイプ名の読み上げは第2話から引き継ぐ）
   qa_voice.py        声の抑揚・速さ・大きさと、機械の聞き取りを行ごとに測る
   qa_stills_ep.sh    エピソードの静止画を秒で書き出す
   render_ep.sh       エピソードの動画をまとめて書き出す
@@ -113,6 +116,21 @@ python3 tools/post_text_ep.py ep03
 
 - 物語の場面は `script.json` の `kind: "story"` の区切りで、登場するキャラ（`cast`：位置・ポーズ・歩く先）、セリフごとのポーズ（`act`）、頭の上の「！」「♪」（`marks`）、昼・夕方（`time`）、ベンチ（`bench`）を決めます。
 - 心の声の行は `"fx": "inner"`。画面では点線の吹き出しになり、ほかの人が暗くなります。
+
+## 第4話を作り直すとき
+
+```bash
+python3 tools/make_script_ep04.py         # 台本はこのファイルの中を直す
+python3 tools/build_rank.py ep04          # VOICEVOX ENGINE を起動しておく。読み（public/voice/ep04/<行>.json の said）を確認
+tools/render_ep.sh ep04 short1 short2 short3
+CRF=20 tools/render_ep.sh ep04 wide
+npx remotion still out/_bundle Ep04Thumb out/ep04/thumb.png
+python3 tools/qa_ep.py ep04
+python3 tools/post_text_ep.py ep04
+```
+
+- 物語の区間の先頭の行に `"pre": 秒` を書くと、声の前に間をとれます（歩いて登場する姿を見せるとき）。
+- 「なんでもいい」は画面の改行で切らないようにしています（Ep04.tsx の `KEEP`）。
 
 ## 2本目を作るとき
 

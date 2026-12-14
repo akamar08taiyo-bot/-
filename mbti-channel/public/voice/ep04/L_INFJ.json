@@ -1,0 +1,29 @@
+{
+ "hash": "b1ba67d6e03c6922",
+ "phrases": [
+  {
+   "kana": "ワタシワ",
+   "start": 0.05,
+   "end": 0.712
+  },
+  {
+   "kana": "ミンナニ",
+   "start": 0.872,
+   "end": 1.385
+  },
+  {
+   "kana": "アワセルヨ",
+   "start": 1.385,
+   "end": 2.106
+  }
+ ],
+ "onset": 0.081,
+ "said": "ワタシワ/ミンナニ/アワセルヨ",
+ "voice": "WhiteCUL",
+ "speaker": 25,
+ "dir": {
+  "speed": 1.0,
+  "intonation": 1.3,
+  "pause": 0.16
+ }
+}

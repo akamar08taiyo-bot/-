@@ -7,6 +7,7 @@
 しくみ（tools/build_ep.py と同じ考え方）
 - 台本は src/episodes/<id>/script.json。並び(programs.*.seq)に、区間ごとの行と「拍への乗せ方」を書く。
     {"gap": 行の前の間(秒), "snap": 何拍の格子に乗せるか, "roll": true=この行の前でドラムロール, "free": true=拍に乗せない}
+    （物語の区間の先頭の行だけ "pre": 声の前の間(秒) も使える）
 - 声は VOICEVOX ENGINE (http://127.0.0.1:50021)。行ごとに public/voice/<id>/ へ保存し、変わっていない行は作り直さない。
 - 行の頭（最初の母音）を拍に乗せる。発表の直前はBGMを止めてドラムロール、発表の瞬間にジャン。
 - BGM・効果音は、並べた結果に合わせてこのスクリプトが数式から合成する（外部素材なし）。
@@ -158,7 +159,8 @@ def build(ep: str, prog_name: str) -> dict:
             fx = line.get("fx", voice["fx"])
             y = inner_fx(x, line.get("gain", 0.0)) if fx == "inner" else voice_fx(x, fx, line.get("gain", 0.0))
             if opt.get("free") or g0 is None:
-                start = cur if first else cur + opt.get("gap", 0.25)
+                # pre: 区間の先頭の行の前にとる間（歩いて登場するなど、声の前に見せたいとき）
+                start = cur + opt.get("pre", 0) if first else cur + opt.get("gap", 0.25)
             else:
                 # 最初の母音を拍に乗せる。区間の先頭の行は、区間の頭（すでに拍の上）で鳴り始める
                 at = snap_up(cur, opt.get("snap", 1)) if first else snap_up(cur + opt.get("gap", 0.1) + onset, opt.get("snap", 1))
@@ -456,8 +458,9 @@ def write_srt(sc: dict, segs: list[dict], tl: dict, path: Path) -> None:
                 items.append((v["start"], tl[nxt]["end"], f"{text_of(lid)}　{ty}（{NICK[ty]}）"))
                 i += 2
                 continue
-            if lid == "M2" and nxt == "K2_ESTJ":
-                items.append((v["start"], tl[nxt]["end"], f"まさかの最下位！ ESTJ（{NICK['ESTJ']}）"))
+            if lid == "M2" and nxt and nxt.startswith("K2_"):
+                ty = nxt[3:]
+                items.append((v["start"], tl[nxt]["end"], f"まさかの最下位！ {ty}（{NICK[ty]}）"))
                 i += 2
                 continue
             role = v["role"]

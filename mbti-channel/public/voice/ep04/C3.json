@@ -1,0 +1,29 @@
+{
+ "hash": "7e9a7c66c51cd0a5",
+ "phrases": [
+  {
+   "kana": "エ",
+   "start": 0.05,
+   "end": 0.232
+  },
+  {
+   "kana": "スグ",
+   "start": 0.333,
+   "end": 0.616
+  },
+  {
+   "kana": "キマッタ",
+   "start": 0.616,
+   "end": 1.132
+  }
+ ],
+ "onset": 0.045,
+ "said": "エ/スグ/キマッタ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.8,
+  "pause": 0.1
+ }
+}
