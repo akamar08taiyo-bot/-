@@ -5765,7 +5765,8 @@ css.textContent = `
 .quote-doc .doc-header.gt-in{align-items:stretch}
 .quote-doc .doc-header.gt-in .left{display:flex;flex-direction:column}
 .quote-doc .doc-header.gt-in .terms-small{margin-bottom:4mm}
-.quote-doc .doc-header.gt-in .grand-total{margin:auto 0 0 !important;max-width:118mm;padding:7px 12px}
+.quote-doc .doc-header.gt-in .grand-total{margin:auto 0 0 !important;max-width:118mm;padding:7px 12px;background:#DDEEF9}
+.quote-doc.f-simple .doc-header.gt-in .grand-total{background:#fff}
 .quote-doc .doc-header.gt-in .grand-total .label{letter-spacing:.08em}
 .quote-doc .doc-header.gt-in .grand-total.long .label{letter-spacing:0;font-size:10pt}.quote-doc .doc-header.gt-in .grand-total.long .amount{font-size:15pt}   /* 1,000万円以上（11字〜）は枠に収まるよう少し小さく */
 .quote-doc .doc-header.gt-in .right{display:flex;flex-direction:column}
@@ -5973,14 +5974,15 @@ function buildQuoteXlsx(q, fmtArg) {
     B.box(ST + 1, c1, ST + 2, c2, null, {border: bx});
   });
   const headEnd = Math.max(r - 1, ST + 2);
-  if (YOKO) for (let k = 1; k <= headEnd; k++) B.rowH[k] = k <= 2 ? 17 : k === 3 ? 26 : k === ST + 1 || k === ST + 2 ? 19 : 13;   // ⑤ 横向きは縦が短いので頭を詰める
-  else for (let k = 1; k <= headEnd; k++) B.rowH[k] = k <= 2 ? 19 : k === 3 ? 30 : k === ST + 1 || k === ST + 2 ? Math.max(B.rowH[k] || 0, 25) : 14.5;
+  const GTIN = !K && c.hasQty && !CMP;   // 御見積金額は左の列の下（印の枠と同じ2行：上に見出し、下に金額）。画面・印刷の gt-in と同じ
+  if (YOKO) for (let k = 1; k <= headEnd; k++) B.rowH[k] = k <= 2 ? 17 : k === 3 ? 26 : k === ST + 1 ? (GTIN ? 16 : 19) : k === ST + 2 ? (GTIN ? 26 : 19) : 13;   // ⑤ 横向きは縦が短いので頭を詰める
+  else for (let k = 1; k <= headEnd; k++) B.rowH[k] = k <= 2 ? 19 : k === 3 ? 30 : k === ST + 1 ? (GTIN ? 20 : Math.max(B.rowH[k] || 0, 25)) : k === ST + 2 ? (GTIN ? 30 : Math.max(B.rowH[k] || 0, 25)) : 14.5;
   // 御見積金額（数量を入れた通常の見積書）／④ 比較型は上に要約の枠（2行：見出し・値）
   r = headEnd + 1; B.rowH[r] = 8; r++;
   let totalRow = null, gtRow = null, sumRow = null;
   const sumTop = CMP && (K || c.hasQty);
   if (sumTop) { sumRow = r; B.rowH[r] = 16; B.rowH[r + 1] = 26; r += 2; B.rowH[r] = 8; r++; }
-  else if (!K && c.hasQty) { gtRow = r; B.rowH[r] = 30; r++; B.rowH[r] = 8; r++; }
+  else if (GTIN) gtRow = ST + 1;   // 表の上に行は足さない（頭の中に入れる）
   // 表
   const head = r; B.rowH[r] = LIST ? 22 : 26;
   cols.forEach((x, i) => B.set(r, i + 1, x.h, {font: F(LIST ? 8 : 8.5, 1, B1), fill: HEADF, align: {h: 'center', wrap: 1},
@@ -6047,9 +6049,11 @@ function buildQuoteXlsx(q, fmtArg) {
         if (tot) totalRow = r;
         r++;
       });
-      const gb = SIMPLE ? ['medium', '000000'] : ['medium', BLUE];
-      B.box(gtRow, 1, gtRow, n - 2, '御見積金額　合計（税込）', {font: F(12, 1, NAVY), fill: PALE, align: {h: 'left', indent: 2}, border: SIMPLE ? {t: gb, b: gb} : {t: gb, b: gb, l: gb}});
-      B.box(gtRow, n - 1, gtRow, n, {f: `${N}${totalRow}`, v: c.total}, {font: F(18, 1, NAVY), fill: PALE, fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: SIMPLE ? {t: gb, b: gb} : {t: gb, b: gb, r: gb}});
+      // 御見積金額：左の列の下、幅およそ100mm（⑤は118mm）まで。水色の地・黒の太枠（② シンプルは塗りなし・上下の線だけ）
+      let ge = 1, gw = W[0]; while (gw < 98 && ge < L2) { ge++; gw += W[ge - 1]; }
+      const gb = ['medium', '000000'], side = SIMPLE ? {} : {l: gb, r: gb};
+      B.box(gtRow, 1, gtRow, ge, '御見積金額　合計（税込）', {font: F(11, 1, INK), fill: PALE, align: {h: 'left', v: 'center', indent: 1}, border: Object.assign({t: gb}, side)});
+      B.box(gtRow + 1, 1, gtRow + 1, ge, {f: `${N}${totalRow}`, v: c.total}, {font: F(18, 1, INK), fill: PALE, fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: gb}, side)});
     }
   } else if (sumTop) {   // ④ 比較型・価格改定：改定する商品・据え置き/新規・適用開始日
     const g = thirds(W), SR = sumRow + 1, kc = kaiteiCount(c);

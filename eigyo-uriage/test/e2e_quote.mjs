@@ -88,9 +88,18 @@ const view = await page.evaluate(() => ({h2: document.querySelector('.q-ov h2').
 ok(/Q-\d{8}-\d\d/.test(view.h2), `見積書が保存される（${view.h2.replace(/^見積書\s*/, '')}）`);
 ok(view.sheet.includes('試験の新しい施設') && view.sheet.includes('試験用の新しい商品'), '書面に新しい施設と手入力の商品が出る');
 ok(!/仕切り|利益率/.test(view.sheet), '書面に仕切り・利益率は出ない');
+const gt = await page.evaluate(() => { const d = document.querySelector('.q-ov .quote-doc'), g = d && d.querySelector('.grand-total'), st = d && d.querySelector('.stamps');
+  return g ? {inLeft: !!g.closest('.doc-header .left'), dy: Math.abs(g.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom), bg: getComputedStyle(g).backgroundColor} : null; });
+ok(gt && gt.inLeft, '御見積金額は宛先の列の下（左）に出る');
+ok(gt && gt.dy < 1, `御見積金額と印の枠の下の端がそろう（差 ${gt ? gt.dy.toFixed(2) : '-'}px）`);
+ok(gt && gt.bg === 'rgb(221, 238, 249)', `御見積金額の枠は水色（${gt ? gt.bg : '-'}）`);
 await shot('3_view');
 const dl = page.waitForEvent('download'); await page.click('.q-ov [data-q=xlsx]'); const d = await dl;
 ok(/^御見積書_Q-\d{8}-\d\d_試験の新しい施設\.xlsx$/.test(d.suggestedFilename()), `Excel で保存できる（${d.suggestedFilename()}）`);
+{ const {createRequire} = await import('module'), X = createRequire(import.meta.url)(path.resolve(XL)), fp = path.join('shots', `q_${tag}.xlsx`); await d.saveAs(fp);
+  const ws = X.read(fs.readFileSync(fp), {type: 'buffer', cellFormula: true}).Sheets['御見積書'], at = v => Object.keys(ws).find(k => k[0] !== '!' && ws[k].v === v), rc = k => X.utils.decode_cell(k);
+  const L = at('御見積金額　合計（税込）'), S = at('担当印'), A = L && X.utils.encode_cell({r: rc(L).r + 1, c: 0});
+  ok(L && S && rc(L).c === 0 && rc(L).r === rc(S).r + 1 && ws[A] && /^[A-Z]+\d+$/.test(ws[A].f || ''), 'Excel も御見積金額は左の列の下（印の枠と同じ行・金額は式）'); }
 await page.click('.q-ov [data-q=close]'); await page.waitForTimeout(200);
 
 // 5) 作った見積書の一覧（この画面）・保存（読み直しても残る）
