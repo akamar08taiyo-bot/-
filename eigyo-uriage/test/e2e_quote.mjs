@@ -89,6 +89,26 @@ await page.click('.q-ov input[name=qtax][value=in]'); await page.waitForTimeout(
 const e1 = await page.evaluate(() => ({fx: document.querySelector('.q-ov textarea[data-qf=fixed]').value, tot: document.querySelector('#qTot').textContent}));
 ok(/税込/.test(e1.fx) && /税込/.test(e1.tot), '作る画面で税込にすると、決まった文と下の合計も税込に');
 await page.click('.q-ov input[name=qtax][value=ex]'); await page.waitForTimeout(100);
+// 納品場所・お支払い条件（初めの値・直せる）と、通常の見積でも仕切りを変えられる
+const e2 = await page.evaluate(() => ({pl: document.querySelector('.q-ov input[data-qf=place]').value, py: document.querySelector('.q-ov input[data-qf=pay]').value, ck: [...document.querySelectorAll('.q-ov input[data-qk]')].map(i => i.value),
+  dl: [...document.querySelectorAll('#qPlaceL option, #qPayL option')].length}));
+ok(e2.pl === '御指定場所' && e2.py === '別途ご相談' && e2.dl >= 4, `納品場所・お支払い条件の初め（新しい施設）：${e2.pl}／${e2.py}（候補 ${e2.dl}）`);
+ok(e2.ck.length === 3, `通常の見積でも仕切りの欄がある（${e2.ck.length} 行）`);
+await page.fill('.q-ov input[data-qk="2"]', 'あ'); await page.click('.q-ov h2'); await page.waitForTimeout(150);
+ok(await page.$eval('.q-ov input[data-qk="2"]', i => i.classList.contains('q-bad')) && /仕切り/.test(await page.$eval('#qMsg', m => m.textContent)), '仕切りに数字でないものを入れると知らせる');
+await page.fill('.q-ov input[data-qk="2"]', '600'); await page.click('.q-ov h2'); await page.waitForTimeout(150);
+const e3 = await page.evaluate(() => ({m: document.querySelector('.q-ov input[data-qm="2"]').value, kn: document.querySelector('.q-ov [data-qkn="2"]').textContent, bad: document.querySelector('.q-ov input[data-qk="2"]').classList.contains('q-bad')}));
+ok(!e3.bad && e3.m === '40.0' && /登録/.test(e3.kn), `仕切りを 600 にすると利益率が変わる（単価 1000 → ${e3.m}%・下に「${e3.kn}」）`);
+await page.fill('.q-ov input[data-qm="2"]', '50'); await page.click('.q-ov h2'); await page.waitForTimeout(150);
+ok(await page.$eval('.q-ov input[data-qn="2"]', i => i.value) === '1200', '利益率 50% を入れると、変えた仕切り 600 から単価 1200 を逆算');
+const k0 = await page.$eval('.q-ov input[data-qk="0"]', i => i.value);
+if (k0 !== '') { const c0 = Math.round(+k0.replace(/,/g, '') * 2), rd = () => page.evaluate(() => document.querySelector('.q-ov input[data-qm="0"]').value + '|' + document.querySelector('.q-ov [data-qr0="0"]').textContent), r0a = await rd();
+  await page.fill('.q-ov input[data-qk="0"]', String(c0)); await page.click('.q-ov h2'); await page.waitForTimeout(150);
+  const r0b = await rd(); ok(r0a !== r0b, `登録のある商品も仕切りを変えると利益率が変わる（${r0a} → ${r0b}）`);
+  await page.fill('.q-ov input[data-qk="0"]', ''); await page.click('.q-ov h2'); await page.waitForTimeout(150);
+  ok(await rd() === r0a && await page.$eval('.q-ov input[data-qk="0"]', i => i.placeholder) !== '', '仕切りを空にすると登録の仕切りに戻る（薄い字で登録の仕切り）');
+} else ok(true, '（仕切りの登録がない商品だけ）');
+await page.fill('.q-ov input[data-qf=place]', '貴施設 1階倉庫'); await page.waitForTimeout(50);
 await shot('2_edit');
 await page.click('.q-ov [data-q=make]'); await page.waitForSelector('.q-ov .q-sheet');
 const view = await page.evaluate(() => ({h2: document.querySelector('.q-ov h2').textContent, sheet: document.querySelector('.q-ov .q-sheet').textContent}));
@@ -111,6 +131,9 @@ const ex = await doc();
 ok(ex.gl === '御見積金額　合計（税抜）' && ex.ga === ex.tb[0][1] && ex.tb[0][0] === '小計（税抜）', `初めは税抜：御見積金額は小計（税抜）と同じ（${ex.ga}）`);
 ok(ex.th.some(t => /単価[\s\S]*税抜/.test(t)) && /税抜/.test(ex.rem), '税抜のときは列の見出し・備考の文も税抜');
 ok(/次回お見積りまで/.test(ex.valid), `有効期限は「次回お見積りまで」（${ex.valid}）`);
+ok(/納品場所\s*貴施設 1階倉庫/.test(ex.valid) && /お支払い条件\s*別途ご相談/.test(ex.valid), '書面の条件の表に納品場所・お支払い条件が出る');
+{ const L = (JSON.parse(await page.evaluate(() => localStorage.getItem('taiyo_eigyo_uriage_v1'))).mod.quote.list || []).slice(-1)[0] || {}, it = (L.items || [])[2] || {};
+  ok(L.place === '貴施設 1階倉庫' && L.pay === '別途ご相談' && it.cost === 600 && it.price === 1200, `保存：納品場所・お支払い条件・変えた仕切り（${it.cost}）・単価（${it.price}）`); }
 ok(ex.tb[1][1] === Math.floor(ex.tb[0][1] * .1) && ex.tb[2][1] === ex.tb[0][1] + ex.tb[1][1], '税抜：消費税＝小計×10%（切り捨て）、合計＝小計＋消費税');
 await shot('3_view');
 const dl = page.waitForEvent('download'); await page.click('.q-ov [data-q=xlsx]'); const d = await dl;
@@ -121,6 +144,8 @@ ok(/^御見積書_Q-\d{8}-\d\d_試験の新しい施設\.xlsx$/.test(d.suggested
   ok(L && S && rc(L).c === 0 && rc(L).r === rc(S).r + 2 && ws[A] && /^[A-Z]+\d+$/.test(ws[A].f || ''), 'Excel も御見積金額は左の列の下（印の枠の下の2行・金額は式）');
   const C = at('所長印'), mg = (ws['!merges'] || []).filter(m => m.s.r === rc(S).r + 1 && m.e.r === rc(S).r + 3), cw = i => (ws['!cols'][i] || {}).width * 10 * 25.4 / 96;   // 列幅（字）→ mm（Excel の決まり：ピクセル＝幅×数字の幅 10px）
   const wd = m => { let t = 0; for (let i = m.s.c; i <= m.e.c; i++) t += cw(i); return t; }, ht = [1, 2, 3].reduce((a, k) => a + (((ws['!rows'] || [])[rc(S).r + k] || {}).hpt || 0), 0);
+  { const P = at('納品場所　貴施設 1階倉庫'), Y = at('お支払い条件　別途ご相談'), V = at('見積有効期限　次回お見積りまで');
+    ok(P && Y && V && rc(P).r === rc(V).r + 1 && rc(Y).r === rc(P).r + 1 && rc(Y).r < rc(L).r, `Excel の条件の表にも納品場所・お支払い条件（有効期限の下・御見積金額より上：${[V, P, Y].join('・')}）`); }
   ok(C && mg.length === 2 && mg.every(m => Math.abs(wd(m) - 20) < .1) && mg[0].e.c - mg[0].s.c === mg[1].e.c - mg[1].s.c && Math.abs(ht - 56.7) < .3, `Excel の所長印・担当印も 20mm 角（幅 ${mg.map(wd).map(v => v.toFixed(1)).join('・')}mm／高さ ${(ht / 72 * 25.4).toFixed(1)}mm）`); }
 // 4b) 見る画面で税込に切り替える（その見積に残る。印刷・Excel も同じ）
 await page.click('.q-ov input[name=qtax][value=in]'); await page.waitForTimeout(200);
@@ -158,6 +183,8 @@ if (fk) {
   await page.click('.q-ov [data-q=normal]'); await page.waitForSelector('.q-ov input[data-qn]');
   const n2 = await page.$$eval('.q-ov input[data-qn]', x => x.length), v2 = await page.$$eval('.q-ov input[data-qn]', x => x.map(i => i.value));
   ok(n2 === 3, `今の施設あてでも3品が入る（${n2}）`); ok(v2[2] === '1000', '種類を選んでも手入力の単価は残る');
+  { const pp = await page.evaluate(() => [document.querySelector('.q-ov input[data-qf=place]').value, document.querySelector('.q-ov input[data-qf=pay]').value]);
+    ok(pp[0] === '御指定場所' && pp[1] === '従来通り', `今の施設の初めは ${pp.join('／')}`); }
   await page.click('.q-ov [data-q=back]'); await page.click('.q-ov [data-q=normal]'); await page.waitForSelector('.q-ov input[data-qn]');
   ok((await page.$$eval('.q-ov input[data-qn]', x => x.map(i => i.value)))[2] === '1000', '種類を選び直しても初めの単価に戻る');
   await page.click('.q-ov [data-q=close]');

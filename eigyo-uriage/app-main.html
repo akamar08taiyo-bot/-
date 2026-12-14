@@ -5390,7 +5390,9 @@ window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() =
    計算：金額＝数量×単価（円未満切り捨て）、小計＝金額の合計、消費税＝小計×10%（円未満切り捨て）、合計＝小計＋消費税。画面・印刷・Excel は calcQuote() の同じ結果を使う。
    税抜・税込（q.tax：'ex'＝税抜（初め）／'in'＝税込。依頼者 2026-12-14）：登録の価格はすべて税抜。税込のときは単価を 税抜×1.1（円未満切り捨て。小数のある単価は 0.01円未満切り捨て）にして書面に出し、
      金額＝数量×税込単価、合計（税込）＝金額の合計、消費税＝合計×10/110（円未満切り捨て）、税抜金額＝合計−消費税。御見積金額は 税抜なら小計（税抜）、税込なら合計（税込）。
-   有効期限（q.valid）：初めは「次回お見積りまで」（依頼者 2026-12-14）。日付で決めることもできる（そのときは 'YYYY/MM/DD'）。 */
+   有効期限（q.valid）：初めは「次回お見積りまで」（依頼者 2026-12-14）。日付で決めることもできる（そのときは 'YYYY/MM/DD'）。
+   納品場所（q.place）・お支払い条件（q.pay）：条件の表に出す（依頼者 2026-12-14）。初めは同じ施設の前の見積の値、なければ「御指定場所」・「従来通り」（新しい施設は「別途ご相談」）。空にすると出さない。
+   仕切り：通常の見積でも作る画面で変えられる（依頼者 2026-12-14）。変えた仕切りは利益率の計算とその見積（items[].cost）にだけ使い、発注書の仕切りは変えない。 */
 const QS = () => {
   const m = (S.mod = S.mod || {}), q = (m.quote = (m.quote && typeof m.quote === 'object') ? m.quote : {});
   if (!Array.isArray(q.list)) q.list = [];
@@ -5404,7 +5406,8 @@ const REG0 = 'T1290001044462', CHIEF0 = '';   // 会社の見積書（見本 202
 const regOf = q => (q && q.regno != null ? q.regno : (QS().regno != null ? QS().regno : REG0));
 APP.qDef = {reg: REG0, chief: CHIEF0, regOf: () => regOf(null), chiefOf: () => chiefOf(null)};
 const chiefOf = q => (q && q.chief != null ? q.chief : (QS().chief != null ? QS().chief : (CHIEF0 || (() => { try { return ((APP.staffOf ? APP.staffOf('行橋') : []).find(s => s.title === '所長') || {}).name || ''; } catch (e) { return ''; } })())));   // 登録番号（インボイス）。空なら書面は空欄（手書き用）
-const VALID_DAYS = 30, TAX_RATE = 10, LOW = 10, VALID_NEXT = '次回お見積りまで';
+const VALID_DAYS = 30, TAX_RATE = 10, LOW = 10, VALID_NEXT = '次回お見積りまで', PLACE0 = '御指定場所', PAY0 = '従来通り', PAY_NEW = '別途ご相談';
+const PLACES = [PLACE0, '貴施設', '貴施設ご指定の場所'], PAYS = [PAY0, PAY_NEW, '月末締め・翌月末払い'];   // 入力の候補（自由に書ける）
 
 /* ---------- 小物 ---------- */
 const z2 = n => String(n).padStart(2, '0');
@@ -5428,6 +5431,10 @@ const safeName = s => String(s).replace(/[\\/:*?"<>|\r\n]/g, '_');
 const taxIn = q => !!q && q.tax === 'in';   // 書面の価格：税込（初めは税抜）
 const incTax = p => { const x = Math.round(p * (100 + TAX_RATE) * 100); return Number.isInteger(+p) ? Math.floor(x / 10000) : Math.floor(x / 100) / 100; };   // 税抜 → 税込（切り捨て）
 const validText = q => toDate(q.valid) ? jpDate(q.valid) : (String(q.valid || '').trim() || VALID_NEXT);   // 有効期限の書き方（日付 or 「次回お見積りまで」）
+const isNewFac = key => String(key || '').startsWith('new:');
+const placeOf = q => q.place != null ? String(q.place).trim() : PLACE0;   // 前に作った見積（place なし）は初めの値で出す
+const payOf = q => q.pay != null ? String(q.pay).trim() : (isNewFac(q.fac) ? PAY_NEW : PAY0);
+const termsOf = q => [['見積有効期限', validText(q)]].concat(q.kind === 'kaitei' ? [['適用開始日', jpDate(q.apply)]] : [], [['納品場所', placeOf(q)], ['お支払い条件', payOf(q)]]).filter(([, v]) => v);   // 条件の表（空の行は出さない）
 const sumLabels = c => [c.IN ? '税抜金額' : '小計（税抜）', `消費税（${TAX_RATE}%）`, '合計（税込）'];   // 合計欄の3行（上＋中＝下）
 const gtLabel = c => `御見積金額　合計（${c.IN ? '税込' : '税抜'}）`;
 const taxCols = (cols, IN) => IN ? cols.map(x => Object.assign({}, x, {h: x.h.replace('税抜', '税込')})) : cols;   // 列の見出しの（税抜）→（税込）
@@ -5834,7 +5841,7 @@ function quoteHtml(q, fmtArg) {
     }
     return '<td></td>';
   };
-  const terms = [['見積有効期限', validText(q)]].concat(K ? [['適用開始日', jpDate(q.apply)]] : []);
+  const terms = termsOf(q);
   const rows = dispRows(c, fmt), g3 = thirds(cols.map(x => x.w)).map(([a, b]) => cols.slice(a - 1, b).reduce((s, x) => s + x.w, 0) / tw * 100);
   const sw = k => ` style="flex:0 0 ${g3[k].toFixed(3)}%"`;   // Excel と同じ列の分け方
   let top = '';
@@ -6006,7 +6013,7 @@ function buildQuoteXlsx(q, fmtArg) {
   X.box(1, 1, 2, L2, '御　見　積　書', {font: F(LIST ? 18 : 20, 1, NAVY), align: {h: 'left', v: 'bottom', shrink: 1}, border: {b: SIMPLE ? T('000000') : ['medium', BLUE]}});
   X.box(3, 1, 3, L2, {rich: [{t: q.to, font: F(textMm(q.to, 15) <= lw * .85 ? 15 : 12, 0, '111827')}, {t: '　御中', font: F(10.5, 0, BLUE)}]}, {align: {h: 'left', v: 'bottom', indent: 1, shrink: 1}, border: {b: T(LB)}});
   const left = greetLines(q).map(t => [t, F(8.5, 0, SUB)]);
-  const terms = [['見積有効期限', validText(q)]].concat(K ? [['適用開始日', jpDate(q.apply)]] : []);
+  const terms = termsOf(q);
   let r = 4;
   left.forEach(([t, fo]) => { X.box(r, 1, r, L2, t, {font: fo, align: {h: 'left', shrink: 1}}); r++; });
   terms.forEach(([a, b]) => { X.box(r, 1, r, L2, `${a}　${b}`, {font: F(8, 0, '374151'), align: {h: 'left', indent: 1}, border: SIMPLE ? {b: ['hair', '000000']} : {t: T(LLB), b: T(LLB), l: T(LLB), r: T(LLB)}, fill: TINT}); r++; });
@@ -6197,7 +6204,7 @@ function openQuote(f, items, kind, opt) {
   const set = new Set(items.map(i => i.id)), its = f.isNew ? [] : sorted(f, 'form').filter(i => set.has(i.id));
   items.forEach(i => { if (!its.some(x => x.id === i.id)) its.push(i); });
   const today = ymd(new Date());
-  ED = {f, kind: kind || null, step: kind ? 'edit' : 'pick', fmt: lastFmt(), to: facName(f), date: today, apply: nextMonth1(today), rep: f.isNew ? (f.rep || '') : repName(metaOf(f).rep), note: '', reflect: true, msg: '', tax: 'ex', validMode: 'next',
+  ED = {f, kind: kind || null, step: kind ? 'edit' : 'pick', fmt: lastFmt(), to: facName(f), date: today, apply: nextMonth1(today), rep: f.isNew ? (f.rep || '') : repName(metaOf(f).rep), note: '', reflect: true, msg: '', tax: 'ex', validMode: 'next', place: lastTerm(f, 'place', PLACE0), pay: lastTerm(f, 'pay', f.isNew ? PAY_NEW : PAY0), ck: {},
     items: its.map(qItem), np: {}, mg: {}, qty: {}, rn: {}, nc: {}, cm: {mode: 'keep', v: ''}, bulk: {mode: 'mg', v: '', unit: 1}, fromCart: !!(opt && opt.fromCart), noPick: !!f.isNew};
   ED.items.forEach(it => { const cc = !f.isNew && APP.costChange ? APP.costChange(f, it) : null; it.oc = cc && cc.old != null ? cc.old : (it.pcost != null ? +it.pcost : it.cost); });   // 改定前の仕切り
   ED.np0 = {};   // 初めに入れておく見積単価（opt.np：商品id → 価格。参考単価・手入力の単価）。種類を選び直しても残す
@@ -6208,6 +6215,10 @@ function openQuote(f, items, kind, opt) {
   drawQ();
 }
 APP.openQuote = openQuote;
+function lastTerm(f, k, def) {   // 納品場所・お支払い条件の初めの値：同じ施設の、いちばん新しい見積の値（なければ def）
+  const L = QS().list; for (let i = L.length - 1; i >= 0; i--) if (L[i].fac === f.key && L[i][k] != null) return String(L[i][k]);
+  return def;
+}
 /* 見積の候補（商品分析などから入れる） */
 APP.quoteAdd = (f, item) => {
   const Q = QS(), a = (Q.cart[f.key] = Array.isArray(Q.cart[f.key]) ? Q.cart[f.key] : []);
@@ -6264,6 +6275,8 @@ function editHtml() {
       <label>営業担当</label><input data-qf="rep" value="${esc(ED.rep)}">
       <label>登録番号</label><input data-qf="regno" value="${esc(regOf(null))}" placeholder="T＋13けた（インボイス）。空なら空欄で出ます" title="適格請求書発行事業者の登録番号。一度入れると、これから作る見積書すべてに出ます">
       <label>有効期限</label><span class="q-dw"><select data-qf="validMode" id="qValidM" title="見積書の有効期限。初めは「${VALID_NEXT}」"><option value="next"${ED.validMode !== 'date' ? ' selected' : ''}>${VALID_NEXT}</option><option value="date"${ED.validMode === 'date' ? ' selected' : ''}>日付で決める</option></select><input type="date" data-qf="valid" id="qValid" value="${esc(isoOf(validOfED()))}" title="見積書の有効期限の日付。初めは見積日から${VALID_DAYS}日。押すとカレンダーで選べます"${ED.validMode === 'date' ? '' : ' hidden'}><span class="q-dn" id="qValidN"${ED.validMode === 'date' ? '' : ' hidden'}>${validNote()}</span></span>
+      <label style="grid-column:1">納品場所</label><input data-qf="place" list="qPlaceL" value="${esc(ED.place)}" placeholder="（空なら書面に出しません）" title="書面の条件の表に出ます。候補から選ぶか、自由に書けます。初めは同じ施設の前の見積と同じ"><datalist id="qPlaceL">${PLACES.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <label>お支払い条件</label><input data-qf="pay" list="qPayL" value="${esc(ED.pay)}" placeholder="（空なら書面に出しません）" title="書面の条件の表に出ます。候補から選ぶか、自由に書けます。初めは同じ施設の前の見積と同じ"><datalist id="qPayL">${PAYS.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       ${K ? `<label>適用開始日</label><span class="q-dw"><input type="date" data-qf="apply" value="${esc(isoOf(ED.apply))}" title="改定後の価格を適用する日。押すとカレンダーで選べます"></span><label></label><label style="color:var(--ink)"><input type="checkbox" data-qf="reflect" ${ED.reflect ? 'checked' : ''} style="width:auto"> 改定後の価格を発注書の単価に反映する</label>` : ''}
       <label style="grid-column:1">備考<br>（決まった文）</label><div class="q-fx" style="grid-column:2 / span 3"><textarea data-qf="fixed" rows="${K ? 2 : 1}" style="height:auto" title="備考欄の最初に出る文。1行に1つ。直せます" aria-label="備考の決まった文">${esc(fixedText())}</textarea><button class="small" data-q="fixreset" title="決まった文を初めの文に戻します">初めの文に戻す</button></div>
       <label style="grid-column:1">備考<br>（自由記入）</label><textarea data-qf="note" style="grid-column:2 / span 3" placeholder="（任意）決まった文の下に続けて出ます">${esc(ED.note)}</textarea>
@@ -6278,15 +6291,15 @@ function editHtml() {
       <input class="q-in" id="qPct" type="text" inputmode="numeric" autocomplete="off" value="${esc(B.v)}" placeholder="${B.mode === 'mg' ? '20' : '5'}" style="width:64px"><span id="qBulkTail">${B.mode === 'mg' ? '% になる価格' : '% 値上げ'}</span>
       端数 <select id="qUnit"><option value="1"${B.unit === 1 ? ' selected' : ''}>1円単位</option><option value="10"${B.unit === 10 ? ' selected' : ''}>10円単位</option></select>（切り上げ）
       <button class="small" data-q="pct" title="全部の行の${K ? '改定後価格' : '見積単価'}を入れます。利益率は仕切りから、値上げは現行価格から計算します（端数は切り上げ）">全部の行に入れる</button></div>`;
-  h += `<div class="q-wrap"><table class="list"><thead><tr><th>No</th><th>商品名</th><th>規格・容量</th><th>単位</th><th title="社内用。書面には出ません">${K ? '改定前の仕切り' : '仕切り'}</th>${K ? '<th title="社内用。書面には出ません。入れると販売価格を計算します">改定後の仕切り</th>' : ''}<th>現行価格</th><th title="社内用。書面には出ません">現行利益率</th>
+  h += `<div class="q-wrap"><table class="list"><thead><tr><th>No</th><th>商品名</th><th>規格・容量</th><th>単位</th><th title="${K ? '社内用。書面には出ません' : '社内用。書面には出ません。変えると、この見積の利益率を変えた仕切りで計算します（発注書の仕切りは変わりません）'}">${K ? '改定前の仕切り' : '仕切り'}</th>${K ? '<th title="社内用。書面には出ません。入れると販売価格を計算します">改定後の仕切り</th>' : ''}<th>現行価格</th><th title="社内用。書面には出ません">現行利益率</th>
     <th>${K ? '改定後価格' : '見積単価'}</th><th title="社内用。書面には出ません。入れると価格を逆算します">${K ? '改定後利益率' : '利益率'}</th><th>改定率</th>${K ? '<th>差額</th>' : '<th>数量</th><th>金額（税抜）</th>'}<th>備考</th></tr></thead><tbody>`;
   ED.items.forEach((i, k) => {
     const cc = K && APP.costChange ? APP.costChange(f, i) : null, r0 = qr(i.price, K ? i.oc : i.cost);
     h += `<tr data-row="${k}"><td class="c">${k + 1}</td><td>${esc(i.name)}${i.isNew ? ' <span class="q-low" title="現行価格がない商品">新規</span>' : ''}</td><td class="c">${esc(i.spec)}</td><td class="c"><span class="unit ${i.case ? 'case' : 'bara'}">${esc(i.unit)}</span></td>
       ${K ? `<td class="r">${qm(i.oc) || '（不明）'}</td><td class="r"><input class="q-in q-nc" type="text" inputmode="numeric" autocomplete="off" data-qc="${k}" value="${ED.nc[k] != null ? esc(ED.nc[k]) : ''}" placeholder="${i.oc != null ? esc((+i.oc).toLocaleString('ja-JP')) : '仕切り'}">${cc && cc.old != null ? '<div class="q-sub">取込済み</div>' : ''}</td>`
-        : `<td class="r">${qm(i.cost) || '（不明）'}${i.pcost != null ? `<div class="q-sub">旧 ${qm(i.pcost)}</div>` : ''}</td>`}<td class="r">${qm(i.price) || '（なし）'}${i.price == null && i.ref != null ? `<div class="q-sub" title="全施設でいちばん新しい販売単価。見積単価に入れてあります（直せます）">参考 ${qm(i.ref)}</div>` : ''}</td><td class="r">${qrt(r0)}${isLowM(r0) ? '<span class="q-low">要確認</span>' : ''}</td>
+        : `<td class="r"><input class="q-in q-nc" type="text" inputmode="numeric" autocomplete="off" data-qk="${k}" value="${ED.ck[k] != null ? esc(ED.ck[k]) : (i.cost != null ? esc(String(i.cost)) : '')}" placeholder="${i.cost != null ? esc((+i.cost).toLocaleString('ja-JP')) : '仕切り'}" aria-label="No.${k + 1} の仕切り"><div class="q-sub" data-qkn="${k}">${i.pcost != null ? `旧 ${qm(i.pcost)}` : ''}</div></td>`}<td class="r">${qm(i.price) || '（なし）'}${i.price == null && i.ref != null ? `<div class="q-sub" title="全施設でいちばん新しい販売単価。見積単価に入れてあります（直せます）">参考 ${qm(i.ref)}</div>` : ''}</td><td class="r" data-qr0="${k}">${qrt(r0)}${isLowM(r0) ? '<span class="q-low">要確認</span>' : ''}</td>
       <td class="r"><input class="q-in" type="text" inputmode="numeric" autocomplete="off" data-qn="${k}" value="${ED.np[k] != null ? esc(ED.np[k]) : ''}" placeholder="${i.price != null ? esc(i.price.toLocaleString('ja-JP')) : '価格'}"></td>
-      <td class="r nw"><input class="q-in q-qty" type="text" inputmode="numeric" autocomplete="off" data-qm="${k}" value="${ED.mg[k] != null ? esc(ED.mg[k]) : ''}" ${effCost(i) == null && !K ? 'disabled title="仕切りが分からないため計算できません"' : ''}>%<span data-qlow="${k}"></span></td>
+      <td class="r nw"><input class="q-in q-qty" type="text" inputmode="numeric" autocomplete="off" data-qm="${k}" value="${ED.mg[k] != null ? esc(ED.mg[k]) : ''}" ${effCost(i) == null && !K ? 'title="仕切りが分からないため計算できません（仕切りを入れると計算できます）"' : ''}>%<span data-qlow="${k}"></span></td>
       <td class="r" data-qup="${k}"></td>
       ${K ? `<td class="r" data-qdiff="${k}"></td>` : `<td class="r"><input class="q-in q-qty" type="text" inputmode="numeric" autocomplete="off" data-qq="${k}" value="${ED.qty[k] != null ? esc(ED.qty[k]) : ''}"></td><td class="r" data-qamt="${k}"></td>`}
       <td><input class="q-note" type="text" autocomplete="off" data-qr="${k}" value="${esc(ED.rn[k] || '')}" placeholder="（任意）"></td></tr>`;
@@ -6318,6 +6331,13 @@ function readEdit() {   // 入力欄 → 数字。だめな欄は q-bad の印
     ED.qty[k] = t === '' ? null : t; it.qtyv = ok && t !== '' ? v : null;
   });
   ov.querySelectorAll('input[data-qr]').forEach(el => { const k = +el.dataset.qr; ED.rn[k] = el.value; ED.items[k].rn = el.value.trim(); });
+  if (!K) ov.querySelectorAll('input[data-qk]').forEach(el => {   // 通常：仕切り（空なら登録の仕切り）
+    const k = +el.dataset.qk, t = el.value.trim(), it = ED.items[k]; let v = null, ok = true;
+    if (t !== '') { v = num(t); ok = !isNaN(v) && v > 0; }
+    el.classList.toggle('q-bad', !ok); el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+    if (!ok) bad.push({k, el, why: `No.${k + 1} の仕切りは 0 より大きい数字で入れてください`});
+    ED.ck[k] = t; it.ncv = ok && t !== '' && v !== it.cost ? v : null;
+  });
   ov.querySelectorAll('input[data-qc]').forEach(el => {
     const k = +el.dataset.qc, t = el.value.trim(), it = ED.items[k]; let v = null, ok = true;
     if (t !== '') { v = num(t); ok = !isNaN(v) && v > 0; }
@@ -6356,6 +6376,10 @@ function updCalc(fill) {
     const mi = ov.querySelector(`input[data-qm="${k}"]`);
     if (mi && document.activeElement !== mi) { mi.value = r1 != null ? r1.toFixed(1) : ''; ED.mg[k] = mi.value || null; }
     const lw = ov.querySelector(`[data-qlow="${k}"]`); if (lw) lw.innerHTML = isLowM(r1) ? '<span class="q-low">要確認</span>' : '';
+    if (!K) {   // 通常：仕切りを変えたら現行利益率も変えた仕切りで。下に登録の仕切りを出す
+      const r0 = qr(it.price, effCost(it)), c0 = ov.querySelector(`[data-qr0="${k}"]`); if (c0) c0.innerHTML = qrt(r0) + (isLowM(r0) ? '<span class="q-low">要確認</span>' : '');
+      const kn = ov.querySelector(`[data-qkn="${k}"]`); if (kn) kn.textContent = it.ncv != null ? `登録 ${qm(it.cost) || '（なし）'}` : (it.pcost != null ? `旧 ${qm(it.pcost)}` : '');
+    }
     const up = ov.querySelector(`[data-qup="${k}"]`); if (up) up.textContent = it.price && p != null && it.npv != null ? ((p - it.price) / it.price * 100 >= 0 ? '+' : '') + ((p - it.price) / it.price * 100).toFixed(1) + '%' : (it.price == null && p != null ? '新規' : '');
     if (K) { const d = ov.querySelector(`[data-qdiff="${k}"]`); if (d) d.textContent = it.npv != null ? qd(r.diff) : ''; }
     else { const a = ov.querySelector(`[data-qamt="${k}"]`); if (a) a.textContent = r.amt != null ? qm(r.amt) : ''; }
@@ -6370,9 +6394,9 @@ function updCalc(fill) {
 }
 function draftQuote(preview) {   // 入力中の内容 → 見積の形（据え置き・空は現行価格）
   const K = ED.kind === 'kaitei';
-  return {no: preview ? '' : null, fac: ED.f.key, kind: K ? 'kaitei' : 'normal', to: ED.to.trim() || facName(ED.f), date: ED.date, valid: ED.validMode === 'date' ? validOfED() : VALID_NEXT, apply: K ? ED.apply : '', tax: ED.tax === 'in' ? 'in' : 'ex',
+  return {no: preview ? '' : null, fac: ED.f.key, kind: K ? 'kaitei' : 'normal', to: ED.to.trim() || facName(ED.f), date: ED.date, valid: ED.validMode === 'date' ? validOfED() : VALID_NEXT, apply: K ? ED.apply : '', tax: ED.tax === 'in' ? 'in' : 'ex', place: String(ED.place || '').trim(), pay: String(ED.pay || '').trim(),
     rep: ED.rep.trim(), note: ED.note.trim(), regno: regOf(null), chief: chiefOf(null), fmt: fmtOf(ED), fixed: fixedText().split(/\r?\n/).map(t => t.trim()).filter(Boolean),
-    items: ED.items.map(i => ({id: i.id, cat: i.cat, name: i.name, spec: i.spec, per: i.per, case: i.case, unit: i.unit, price: K ? i.price : effPrice(i), cur: i.price, cost: i.cost,
+    items: ED.items.map(i => ({id: i.id, cat: i.cat, name: i.name, spec: i.spec, per: i.per, case: i.case, unit: i.unit, price: K ? i.price : effPrice(i), cur: i.price, cost: K ? i.cost : effCost(i), cost0: !K && i.ncv != null ? i.cost : undefined,
       qty: K ? null : (i.qtyv != null ? i.qtyv : null), np: K ? effPrice(i) : null, rn: i.rn || '', ncost: K && i.ncv != null ? i.ncv : null, ocost: K ? i.oc : null}))};
 }
 function makeQuote() {
@@ -6423,7 +6447,7 @@ function onClickQ(e) {
   const a = b.dataset.q;
   if (a === 'close') closeQ();
   else if (a === 'fixreset') { ED.fixedEd = false; ED.fixed = ''; updCalc(); const fx = ov.querySelector('textarea[data-qf=fixed]'); if (fx) fx.value = fixedText(); fitFx(); }
-  else if (a === 'normal' || a === 'kaitei') { ED.fixedEd = false; ED.fixed = ''; ED.kind = a; ED.step = 'edit'; ED.qty = {}; ED.np = Object.assign({}, ED.np0 || {}); ED.mg = {}; ED.nc = {}; if (a === 'kaitei') initKaitei(); drawQ(); }
+  else if (a === 'normal' || a === 'kaitei') { ED.fixedEd = false; ED.fixed = ''; ED.kind = a; ED.step = 'edit'; ED.qty = {}; ED.np = Object.assign({}, ED.np0 || {}); ED.mg = {}; ED.nc = {}; ED.ck = {}; ED.items.forEach(i => { delete i.ncv; }); if (a === 'kaitei') initKaitei(); drawQ(); }
   else if (a === 'back') { ED.step = 'pick'; ED.items.forEach(i => { delete i.qtyv; delete i.npv; }); drawQ(); }
   else if (a === 'pct') bulkFill();
   else if (a === 'cmall') {   // 改定後の仕切りを入れた行を、選んだ方法で計算し直す
@@ -6453,9 +6477,9 @@ function onInputQ(e) {
     updCalc();
   }
   else if (ED && e.target.id === 'qCmV') { ED.cm.v = e.target.value.trim(); }
-  else if (d.qq != null || d.qn != null || d.qr != null) updCalc();
+  else if (d.qq != null || d.qn != null || d.qr != null || d.qk != null) updCalc();
   else if (ED && d.qf === 'regno') { QS().regno = e.target.value.trim(); save(); }
-  else if (ED && ['to', 'rep', 'note'].includes(d.qf)) ED[d.qf] = e.target.value;
+  else if (ED && ['to', 'rep', 'note', 'place', 'pay'].includes(d.qf)) ED[d.qf] = e.target.value;
   else if (ED && d.qf === 'fixed') { ED.fixed = e.target.value; ED.fixedEd = true; fitFx(); }
 }
 function onChangeQ(e) {
