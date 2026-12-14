@@ -99,7 +99,7 @@ lines["RC1"] = N("あなたと、身近な人は、何位だった？", ["あな
 lines["SE1"] = dict(L2["SE1"])
 lines["SE2"] = dict(L2["SE2"])
 lines["SH2"] = N("反対に、休みたいって、すぐ言えるのは？", ["反対に、「休みたい」を", "すぐ言えるのは？"], speed=1.1, intonation=1.65)
-lines["ST2"] = N("すぐ言える度、トップフォー！", ["すぐ言える度 TOP4！"], speed=1.1, intonation=1.6, pause=0.08)
+lines["ST2"] = N("すぐ言える度、トップフォー！", ["すぐ言える度 TOP4！"], kana="ス'グ/イエ'ルド、トップ'フォオ", speed=1.1, intonation=1.6, pause=0.08)  # 読みの指定なしだと「度」を「タビ」と読む
 
 F = {"free": True}
 def g(x): return {"free": True, "gap": x}
