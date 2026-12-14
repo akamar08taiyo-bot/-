@@ -1,0 +1,86 @@
+# mbti-channel
+
+16タイプ・心理・人間関係のYouTubeチャンネル「心に理由がある。」（仮称）の、企画と動画制作のフォルダです。
+既存のアプリ（リポジトリ直下）とは別のプロジェクトです。既存アプリに影響しないよう、直下の2ファイルに1行ずつだけ足しています（`tsconfig.json`＝型チェックの対象から外す、`src/index.css`＝CSS生成の対象から外す）。既存アプリのビルド結果は変わりません。
+
+## まず見るもの
+
+- `deliverables/00_最初に読む.md` … 納品物の一覧と、次にやること
+- `deliverables/docs/01_企画書.md` … チャンネルの企画（8項目）
+- `deliverables/short01/` … 1本目の動画・表紙・字幕・投稿用テキスト・検査結果
+
+## フォルダの中身
+
+```
+deliverables/        納品物（動画・画像・文書）
+src/
+  Root.tsx           書き出せる動画・画像の一覧（Short01 / Banner）
+  lib/brand.ts       チャンネル名・色・フォント・16タイプの呼び名と色
+  lib/chars.tsx      キャラクター画像の切り出し
+  components/        吹き出しなどの部品
+  shorts/short01/    1本目（Short01.tsx＝画面、script.json＝台本、timeline.json＝時刻）
+  shorts/_drafts/    使わなかった試作の台本
+  kit/Banner.tsx     チャンネルのバナー
+tools/
+  build_audio.py     台本 → 声・BGM・効果音・字幕・時刻
+  prep_chars.py      キャラクター画像の背景を抜いて、顔の位置を調べる
+  qa_stills.sh       確認用の静止画を書き出す
+  qa_sheet.py        静止画を並べて、YouTubeの安全な範囲の枠を重ねる
+public/              画像・音声（下の「素材について」を参照）
+```
+
+## 作り直すとき
+
+必要なもの：Node.js 20以上、Python 3（numpy / scipy / Pillow / soundfile / pyloudnorm）、ffmpeg、VOICEVOX ENGINE（声を作り直すときだけ）。
+
+```bash
+npm install
+
+# 1) 台本を直す
+#    src/shorts/short01/script.json
+
+# 2) 声・BGM・効果音・字幕・時刻を作る（VOICEVOX ENGINE を 127.0.0.1:50021 で起動しておく）
+python3 tools/build_audio.py short01
+
+# 3) 確認用の静止画（秒を指定）
+npx remotion bundle --out-dir=out/_bundle
+tools/qa_stills.sh check 3.3 14.3 50.6
+
+# 4) 書き出し
+npx remotion render out/_bundle Short01 out/short01/short01_final.mp4 \
+  --codec=h264 --crf=18 --image-format=png --pixel-format=yuv420p \
+  --color-space=bt709 --audio-bitrate=192k
+
+# バナー
+npx remotion still out/_bundle Banner out/banner.png --image-format=png
+```
+
+- 画面の動きは、すべて `timeline.json`（声の時刻）を見て決まります。台本を直して 2) をやり直せば、絵も字幕も合います。
+- 台本が変わっていない行の声は作り直しません（`public/voice/` に保存）。
+- チャンネル名を変えるときは `src/lib/brand.ts` の `CHANNEL` だけ直します。
+
+## 2本目を作るとき
+
+1. `src/shorts/short01/` を `short02/` として写し、`script.json` の寸劇・16行・結びを書き替える。
+2. 寸劇の吹き出しの位置（`Short01.tsx` の `ArtBubbles`）と、使う絵（`SHOTS`）を場面に合わせる。
+3. `src/Root.tsx` に `Short02` を足す。
+4. 上の 2)〜4) を実行し、`deliverables/docs/01_企画書.md` の5章の検査をする。
+
+## 素材について
+
+- **キャラクター画像・夫婦の絵**：Codexで作成した素材（Googleドライブ）から用意したもの。
+  - `tools/prep_chars.py` が背景を抜き、`public/chars/` と `src/data/chars.json` を作ります。
+  - 16タイプ中15タイプは、ドライブのサムネイルを拡大した画像です（元の zip が接続の上限を超えたため）。元画像があれば `--orig <フォルダ>` で差し替えられます。
+- **声**：VOICEVOX。クレジット表記が必要です（`deliverables/short01/投稿用テキスト.md`）。
+- **BGM・効果音**：`tools/build_audio.py` が数式から合成。外部の音源は使っていません。
+- **フォント**：Zen Maru Gothic／Zen Old Mincho／Klee One（SIL Open Font License 1.1）。
+
+このリポジトリは公開設定のため、画像・音声・動画（`public/` の素材と `deliverables/` の動画・画像）は Git に入れていません。
+素材一式は zip にまとめて別に渡しています。`public/` に戻せば、そのまま書き出せます。
+
+## 決まりごと
+
+- YouTubeへの公開・予約は、指示があるまで行わない。
+- タイプで人や相性を決めつけない。画面と説明欄に「創作例」と書く。
+- 相手の気持ちを断定しない。悩みを診断名や病気と結びつけない。
+- 無料チャットの案内は、無料で使えることを確認してから入れる。

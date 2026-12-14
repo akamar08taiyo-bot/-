@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Python
+__pycache__/
+
+# このリポジトリは公開設定のため、画像・音声・動画は確認が取れるまで Git に入れない。
+# （素材一式は zip で別に渡している。public/ に戻せば書き出せる）
+public/chars/
+public/art/
+public/voice/
+public/audio/
+deliverables/**/*.mp4
+deliverables/**/*.png
+deliverables/**/*.flac
+deliverables/**/*.zip

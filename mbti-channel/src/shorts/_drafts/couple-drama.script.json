@@ -1,0 +1,347 @@
+{
+  "id": "short01",
+  "title": "「言ってくれればやるよ」に、なんて返す？",
+  "fps": 30,
+  "leadIn": 0.12,
+  "endHold": 4.4,
+  "voices": {
+    "husband": {
+      "engine": "voicevox",
+      "speaker": 11,
+      "name": "玄野武宏",
+      "speed": 1.04,
+      "pitch": 0.0,
+      "intonation": 1.05,
+      "fx": "dry",
+      "pause": 0.26
+    },
+    "wife": {
+      "engine": "voicevox",
+      "speaker": 14,
+      "name": "冥鳴ひまり",
+      "speed": 1.03,
+      "pitch": 0.01,
+      "intonation": 1.05,
+      "fx": "dry",
+      "pause": 0.27
+    },
+    "wife_inner": {
+      "engine": "voicevox",
+      "speaker": 14,
+      "name": "冥鳴ひまり",
+      "speed": 1.0,
+      "pitch": -0.03,
+      "intonation": 0.95,
+      "fx": "inner",
+      "pause": 0.3
+    },
+    "narrator": {
+      "engine": "voicevox",
+      "speaker": 16,
+      "name": "九州そら",
+      "speed": 1.38,
+      "pitch": -0.05,
+      "intonation": 0.95,
+      "fx": "narration",
+      "pause": 0.23
+    }
+  },
+  "lines": [
+    {
+      "id": "L01",
+      "scene": "hook",
+      "role": "husband",
+      "text": "言ってくれれば、やるよ。",
+      "cue": "（夫）「言ってくれれば、やるよ」",
+      "gap": 0.38,
+      "kana": "イッテ'/クレレ'バ、ヤル'ヨ"
+    },
+    {
+      "id": "L02",
+      "scene": "inner",
+      "role": "wife_inner",
+      "text": "その、言うを考えるのも、わたしの仕事？",
+      "cue": "（心の声）その“言う”を考えるのも、私の仕事？",
+      "gap": 0.3,
+      "kana": "ソノ'、イウオ'/カンガエ'ルノモ、ワタシノ'/シゴト'？"
+    },
+    {
+      "id": "L03",
+      "scene": "inner",
+      "role": "wife_inner",
+      "text": "わたし、いつから、現場監督に。",
+      "cue": "（心の声）私、いつから現場監督に。",
+      "gap": 0.45
+    },
+    {
+      "id": "L04",
+      "scene": "load",
+      "role": "narrator",
+      "text": "しんどいのは、お皿より、",
+      "cue": "しんどいのは、お皿より——",
+      "gap": 0.14,
+      "kana": "シンド'イノワ、オサラヨ'リ"
+    },
+    {
+      "id": "L05a",
+      "scene": "load",
+      "role": "narrator",
+      "text": "気づく。",
+      "cue": "気づく。考える。頼む。確かめる。",
+      "cueGroup": "L05",
+      "gap": 0.06
+    },
+    {
+      "id": "L05b",
+      "scene": "load",
+      "role": "narrator",
+      "text": "考える。",
+      "cueGroup": "L05",
+      "gap": 0.06,
+      "kana": "カンガエ'ル"
+    },
+    {
+      "id": "L05c",
+      "scene": "load",
+      "role": "narrator",
+      "text": "頼む。",
+      "cueGroup": "L05",
+      "gap": 0.06
+    },
+    {
+      "id": "L05d",
+      "scene": "load",
+      "role": "narrator",
+      "text": "確かめる。",
+      "cueGroup": "L05",
+      "gap": 0.2
+    },
+    {
+      "id": "L06",
+      "scene": "load",
+      "role": "narrator",
+      "text": "この、見えない係が、ひとりに残ること。",
+      "cue": "この“見えない係”が、ひとりに残ること。",
+      "gap": 0.42,
+      "kana": "コノ'、ミエ'ナイ/カ'カリガ、_ヒト'リニ/ノコ'ルコト"
+    },
+    {
+      "id": "L07",
+      "scene": "shift",
+      "role": "narrator",
+      "text": "相手の本心は、わからない。",
+      "cue": "相手の本心は、わからない。",
+      "gap": 0.18,
+      "kana": "アイテノ'/ホ'ンシンワ、ワカラ'ナイ"
+    },
+    {
+      "id": "L08",
+      "scene": "shift",
+      "role": "narrator",
+      "text": "だから、手伝ってじゃなくて、担当ごと、渡してみる。",
+      "cue": "だから「手伝って」じゃなくて、“担当ごと”渡してみる。",
+      "gap": 0.32,
+      "kana": "ダ'カラ、テツダ'ッテジャ/ナ'_クテ、タントオゴト'、ワタシテミ'ル"
+    },
+    {
+      "id": "L09a",
+      "scene": "three",
+      "role": "narrator",
+      "text": "決めるのは、みっつ。",
+      "cue": "決めるのは3つ。いつ・なにを・どこまで。",
+      "cueGroup": "L09",
+      "gap": 0.1,
+      "kana": "キメルノワ'、ミッツ'"
+    },
+    {
+      "id": "L09b",
+      "scene": "three",
+      "role": "narrator",
+      "text": "いつ。",
+      "cueGroup": "L09",
+      "gap": 0.07
+    },
+    {
+      "id": "L09c",
+      "scene": "three",
+      "role": "narrator",
+      "text": "なにを。",
+      "cueGroup": "L09",
+      "gap": 0.07
+    },
+    {
+      "id": "L09d",
+      "scene": "three",
+      "role": "narrator",
+      "text": "どこまで。",
+      "cueGroup": "L09",
+      "gap": 0.36
+    },
+    {
+      "id": "L10",
+      "scene": "ask",
+      "role": "wife",
+      "text": "今週、夕食後のお皿、しまうところまで、お願いできる？",
+      "cue": "（妻）「今週、夕食後のお皿、しまうところまでお願いできる？」",
+      "gap": 0.42,
+      "kana": "コンシュウ'、ユウショクゴノ'/オサラ'、シマウトコロマ'デ、オネガイ'/デキ'ル？"
+    },
+    {
+      "id": "L11",
+      "scene": "reply",
+      "role": "husband",
+      "text": "しまうところまで、ね。わかった。",
+      "cue": "（夫）「しまうところまで、ね。わかった」",
+      "gap": 0.28,
+      "kana": "シマウトコロマ'デ、ネ'、ワカ'ッタ"
+    },
+    {
+      "id": "L12",
+      "scene": "reply",
+      "role": "wife_inner",
+      "text": "鍋は、来週にしよう。",
+      "cue": "（心の声）鍋は……来週にしよう。",
+      "gap": 0.42,
+      "kana": "ナ'ベワ、ライシュウニ'/シヨ'オ"
+    },
+    {
+      "id": "L13a",
+      "scene": "try",
+      "role": "narrator",
+      "text": "一度で決まらなくていい。",
+      "cue": "一度で決まらなくていい。合わなければ、ふたりで直す。",
+      "cueGroup": "L13",
+      "gap": 0.12,
+      "kana": "イチド'デ/キマラナ'_クテ/イ'イ"
+    },
+    {
+      "id": "L13b",
+      "scene": "try",
+      "role": "narrator",
+      "text": "合わなければ、ふたりで直す。",
+      "cueGroup": "L13",
+      "gap": 0.42
+    },
+    {
+      "id": "L14",
+      "scene": "memo",
+      "role": "narrator",
+      "text": "それも言い出せない夜は、これだけ。",
+      "cue": "それも言い出せない夜は、これだけ。",
+      "gap": 0.24
+    },
+    {
+      "id": "L15",
+      "scene": "memo",
+      "role": "wife",
+      "text": "今夜、分担の話を、五分だけできる？",
+      "cue": "（妻）「今夜、分担の話を5分だけできる？」",
+      "gap": 0.5,
+      "kana": "コ'ンヤ、ブンタンノ'/ハナシ'オ、ゴ'フンダケ/デキ'ル？"
+    }
+  ],
+  "sfx": [
+    {
+      "name": "pop",
+      "at": "L01",
+      "offset": -0.06
+    },
+    {
+      "name": "thought",
+      "at": "L02",
+      "offset": -0.1
+    },
+    {
+      "name": "pico",
+      "at": "L03",
+      "offset": 1.35,
+      "rel": "start"
+    },
+    {
+      "name": "swish",
+      "at": "L04",
+      "offset": -0.2
+    },
+    {
+      "name": "tick",
+      "at": "L05a",
+      "offset": 0.0
+    },
+    {
+      "name": "tick",
+      "at": "L05b",
+      "offset": 0.0
+    },
+    {
+      "name": "tick",
+      "at": "L05c",
+      "offset": 0.0
+    },
+    {
+      "name": "tick",
+      "at": "L05d",
+      "offset": 0.0
+    },
+    {
+      "name": "swish",
+      "at": "L07",
+      "offset": -0.22
+    },
+    {
+      "name": "paper",
+      "at": "L08",
+      "offset": 0.0
+    },
+    {
+      "name": "tick",
+      "at": "L09b",
+      "offset": 0.0
+    },
+    {
+      "name": "tick",
+      "at": "L09c",
+      "offset": 0.0
+    },
+    {
+      "name": "tick",
+      "at": "L09d",
+      "offset": 0.0
+    },
+    {
+      "name": "pop",
+      "at": "L10",
+      "offset": -0.06
+    },
+    {
+      "name": "pop",
+      "at": "L11",
+      "offset": -0.06
+    },
+    {
+      "name": "thought",
+      "at": "L12",
+      "offset": -0.1
+    },
+    {
+      "name": "swish",
+      "at": "L13a",
+      "offset": -0.22
+    },
+    {
+      "name": "swish",
+      "at": "L14",
+      "offset": -0.22
+    },
+    {
+      "name": "paper",
+      "at": "L15",
+      "offset": -0.1
+    },
+    {
+      "name": "chime",
+      "at": "L15",
+      "offset": 0.3,
+      "rel": "end"
+    }
+  ]
+}
