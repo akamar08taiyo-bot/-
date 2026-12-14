@@ -1947,32 +1947,29 @@ export const Ep04bThumb: React.FC = () => {
       <Balloon
         t={1}
         at={0}
-        x={hd.x - 860}
-        y={hd.y + 40}
-        w={640}
+        x={60}
+        y={520}
+        w={720}
         h={170}
         fill="#fff"
         stroke={TYPE_INFO[hero].color}
         color={INK}
         lines={[TXT.thumbSay]}
         cap={80}
-        tail={{ side: "right", at: 90, tipX: hd.x - 150 * k, tipY: hd.y + 200 * k, base: 60 }}
+        tail={{ side: "right", at: 85, tipX: hd.x - 170 * k, tipY: hd.y + 230 * k, base: 60 }}
         chip={{ text: TXT.say, bg: INK, color: "#fff" }}
       />
       <Bubble
         t={1}
         at={0}
-        x={hd.x - 860}
-        y={hd.y + 280}
-        w={640}
+        x={60}
+        y={748}
+        w={860}
         h={180}
         lines={[TXT.thumbInner]}
         size={66}
         kind="thought"
-        dots={[
-          { x: hd.x - 196, y: hd.y + 320, r: 20 },
-          { x: hd.x - 160, y: hd.y + 300, r: 13 },
-        ]}
+        dots={[0.3, 0.6].map((f, j) => ({ x: lerp(930, hd.x - 140 * k, f), y: lerp(800, hd.y + 300 * k, f), r: [20, 13][j] }))}
         chip={{ text: TXT.inner, bg: INNER.bg }}
       />
       <div style={{ position: "absolute", left: 60, top: 60, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
