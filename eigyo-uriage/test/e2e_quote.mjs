@@ -89,10 +89,11 @@ ok(/Q-\d{8}-\d\d/.test(view.h2), `見積書が保存される（${view.h2.replac
 ok(view.sheet.includes('試験の新しい施設') && view.sheet.includes('試験用の新しい商品'), '書面に新しい施設と手入力の商品が出る');
 ok(!/仕切り|利益率/.test(view.sheet), '書面に仕切り・利益率は出ない');
 const gt = await page.evaluate(() => { const d = document.querySelector('.q-ov .quote-doc'), g = d && d.querySelector('.grand-total'), st = d && d.querySelector('.stamps');
-  return g ? {inLeft: !!g.closest('.doc-header .left'), dy: Math.abs(g.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom), bg: getComputedStyle(g).backgroundColor} : null; });
+  return g ? {inLeft: !!g.closest('.doc-header .left'), dy: Math.abs(g.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom), bg: getComputedStyle(g.querySelector('.label')).backgroundColor, bgA: getComputedStyle(g).backgroundColor, bgB: getComputedStyle(g.querySelector('.amount')).backgroundColor} : null; });
 ok(gt && gt.inLeft, '御見積金額は宛先の列の下（左）に出る');
 ok(gt && gt.dy < 1, `御見積金額と印の枠の下の端がそろう（差 ${gt ? gt.dy.toFixed(2) : '-'}px）`);
-ok(gt && gt.bg === 'rgb(221, 238, 249)', `御見積金額の枠は水色（${gt ? gt.bg : '-'}）`);
+ok(gt && gt.bg === 'rgb(221, 238, 249)', `御見積金額の見出しの所は水色（${gt ? gt.bg : '-'}）`);
+ok(gt && gt.bgA === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\)/.test(gt.bgB), `金額の所は白（${gt ? gt.bgA + ' / ' + gt.bgB : '-'}）`);
 await shot('3_view');
 const dl = page.waitForEvent('download'); await page.click('.q-ov [data-q=xlsx]'); const d = await dl;
 ok(/^御見積書_Q-\d{8}-\d\d_試験の新しい施設\.xlsx$/.test(d.suggestedFilename()), `Excel で保存できる（${d.suggestedFilename()}）`);

@@ -5765,9 +5765,13 @@ css.textContent = `
 .quote-doc .doc-header.gt-in{align-items:stretch}
 .quote-doc .doc-header.gt-in .left{display:flex;flex-direction:column}
 .quote-doc .doc-header.gt-in .terms-small{margin-bottom:4mm}
-.quote-doc .doc-header.gt-in .grand-total{margin:auto 0 0 !important;max-width:118mm;padding:7px 12px;background:#DDEEF9}
-.quote-doc.f-simple .doc-header.gt-in .grand-total{background:#fff}
-.quote-doc .doc-header.gt-in .grand-total .label{letter-spacing:.08em}
+/* 水色は「御見積金額　合計（税込）」の見出しの所だけ。金額の所は白（依頼者 2026-12-14）。見出しと金額の間に細い線 */
+.quote-doc .doc-header.gt-in .grand-total{margin:auto 0 0 !important;max-width:118mm;padding:0 !important;background:#fff;align-items:stretch}
+.quote-doc .doc-header.gt-in .grand-total .label{letter-spacing:0;background:#DDEEF9;padding:7px 10px;border-right:.5pt solid #000;display:flex;align-items:center;white-space:nowrap}
+.quote-doc .doc-header.gt-in .grand-total .amount{flex:1 1 auto;padding:7px 12px 7px 8px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+.quote-doc .doc-header.gt-in .grand-total.mid .amount{font-size:17pt}   /* 100万円台（10字）は少しだけ小さく */
+.quote-doc.f-simple .doc-header.gt-in .grand-total .label{background:#fff;border-right:none}
+.quote-doc.qc2 .doc-header.gt-in .grand-total .label,.quote-doc.qc2 .doc-header.gt-in .grand-total .amount{padding-top:3px;padding-bottom:3px}
 .quote-doc .doc-header.gt-in .grand-total.long .label{letter-spacing:0;font-size:10pt}.quote-doc .doc-header.gt-in .grand-total.long .amount{font-size:15pt}   /* 1,000万円以上（11字〜）は枠に収まるよう少し小さく */
 .quote-doc .doc-header.gt-in .right{display:flex;flex-direction:column}
 .quote-doc .doc-header.gt-in .issuer{flex:1 1 auto;display:flex;flex-direction:column}
@@ -5808,7 +5812,7 @@ function quoteHtml(q, fmtArg) {
   const sw = k => ` style="flex:0 0 ${g3[k].toFixed(3)}%"`;   // Excel と同じ列の分け方
   let top = '';
   const gtIn = !K && c.hasQty && !CMP;   // 御見積金額は宛先の列の下（左）に置き、右の発行元・印の枠と下の端をそろえる（依頼者 2026-12-14）
-  if (gtIn) top = `<div class="grand-total${qm(c.total).length > 10 ? ' long' : ''}"><span class="label">御見積金額　合計（税込）</span><span class="amount">${qm(c.total)}</span></div>`;
+  if (gtIn) top = `<div class="grand-total${qm(c.total).length > 10 ? ' long' : qm(c.total).length === 10 ? ' mid' : ''}"><span class="label">御見積金額　合計（税込）</span><span class="amount">${qm(c.total)}</span></div>`;
   else if (CMP && !K && c.hasQty) top = `<div class="cmp-sum"><div${sw(0)}><div class="l">小計（税抜）</div><div class="v">${qm(c.sub)}</div></div><div${sw(1)}><div class="l">消費税（${TAX_RATE}%）</div><div class="v">${qm(c.tax)}</div></div><div${sw(2)}><div class="l">御見積金額　合計（税込）</div><div class="v big">${qm(c.total)}</div></div></div>`;
   else if (CMP && K) { const k = kaiteiCount(c); top = `<div class="cmp-sum"><div${sw(0)}><div class="l">改定する商品</div><div class="v t">${k.up + k.down} 品</div></div><div${sw(1)}><div class="l">据え置き・新規</div><div class="v t">${k.same} 品・${k.nw} 品</div></div><div${sw(2)}><div class="l">適用開始日</div><div class="v t">${esc(jpDate(q.apply))}</div></div></div>`; }
   return `<div class="quote-doc${fmt === 'std' ? '' : ' f-' + fmt}"><div class="page">
@@ -6049,11 +6053,11 @@ function buildQuoteXlsx(q, fmtArg) {
         if (tot) totalRow = r;
         r++;
       });
-      // 御見積金額：左の列の下、幅およそ100mm（⑤は118mm）まで。水色の地・黒の太枠（② シンプルは塗りなし・上下の線だけ）
+      // 御見積金額：左の列の下、幅およそ100mm（⑤は118mm）まで。見出しの行だけ水色・間に細い線・黒の太枠（② シンプルは塗りなし・上下の線だけ）
       let ge = 1, gw = W[0]; while (gw < 98 && ge < L2) { ge++; gw += W[ge - 1]; }
       const gb = ['medium', '000000'], side = SIMPLE ? {} : {l: gb, r: gb};
-      B.box(gtRow, 1, gtRow, ge, '御見積金額　合計（税込）', {font: F(11, 1, INK), fill: PALE, align: {h: 'left', v: 'center', indent: 1}, border: Object.assign({t: gb}, side)});
-      B.box(gtRow + 1, 1, gtRow + 1, ge, {f: `${N}${totalRow}`, v: c.total}, {font: F(18, 1, INK), fill: PALE, fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: gb}, side)});
+      B.box(gtRow, 1, gtRow, ge, '御見積金額　合計（税込）', {font: F(11, 1, INK), fill: PALE, align: {h: 'left', v: 'center', indent: 1}, border: Object.assign({t: gb}, SIMPLE ? {} : {b: ['thin', '000000']}, side)});
+      B.box(gtRow + 1, 1, gtRow + 1, ge, {f: `${N}${totalRow}`, v: c.total}, {font: F(18, 1, INK), fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: gb}, side)});   // 金額の所は白（水色は見出しの行だけ）
     }
   } else if (sumTop) {   // ④ 比較型・価格改定：改定する商品・据え置き/新規・適用開始日
     const g = thirds(W), SR = sumRow + 1, kc = kaiteiCount(c);
