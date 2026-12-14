@@ -1900,22 +1900,22 @@ test('久留米市：委任状（受領委任払用）・請求書・委任状�
   assert.ok(benefit > 0);
   // 委任状（受領委任払用）：受任者（設定の会社・営業所・所長、住所・電話）、保険給付額、委任者の住所（「久留米市」のうしろ）。氏名は書かない
   const p = byName.get('委任状（受領委任払用）')!;
-  assert.equal(txt(p, 'X8'), '〒830-0000　福岡県久留米市見本1-1');
-  assert.equal(txt(p, 'AG12'), '0942-00-0000');
-  assert.equal(txt(p, 'X21'), '太陽シルバーサービス株式会社　久留米営業所\n所長　見本 次郎');
-  assert.equal(txt(p, 'J41'), benefit.toLocaleString('en-US'));
-  assert.equal(txt(p, 'AD50'), '見本町2-3');
+  assert.equal(txt(p, 'AA6'), '〒830-0000　福岡県久留米市見本1-1');
+  assert.deepEqual(['AH10', 'AM10', 'AP10'].map((r) => txt(p, r)), ['0942', '00', '0000']);
+  assert.equal(txt(p, 'AA17'), '太陽シルバーサービス株式会社　久留米営業所\n所長　見本 次郎');
+  assert.equal(txt(p, 'L38'), benefit.toLocaleString('en-US'));
+  assert.equal(txt(p, 'AF49'), '見本町2-3');
   assert.doesNotMatch(p, /山田 太郎/);
   // 請求書：金額のマスは右に寄せて頭に￥、〒のマス、住所・氏名（法人名と代表者名）・電話、件名の被保険者氏名
   const c = byName.get('請求書')!;
-  const cells = ['N8', 'U8', 'AD8', 'AM8', 'AU8', 'BH8', 'BQ8', 'BV8', 'CG8', 'CN8', 'CV8'].map((r) => txt(c, r));
+  const cells = ['R8', 'Z8', 'AH8', 'AQ8', 'BA8', 'BL8', 'BT8', 'BZ8', 'CH8', 'CO8', 'CW8'].map((r) => txt(c, r));
   const yen = `￥${benefit}`;
   assert.deepEqual(cells, [...Array(11 - yen.length).fill(''), ...yen]);
-  assert.equal(['X20', 'AB20', 'AG20', 'AR20', 'AW20', 'BC20', 'BI20'].map((r) => txt(c, r)).join(''), '8300000');
-  assert.equal(txt(c, 'V25'), '福岡県久留米市見本1-1');
-  assert.equal(txt(c, 'V31'), '太陽シルバーサービス株式会社　久留米営業所　所長　見本 次郎');
-  assert.deepEqual(['T35', 'AK35', 'BE35'].map((r) => txt(c, r)), ['0942', '00', '0000']);
-  assert.equal(txt(c, 'AF44'), '山田 太郎');
+  assert.equal(['AD19', 'AF19', 'AL19', 'AV19', 'BC19', 'BG19', 'BM19'].map((r) => txt(c, r)).join(''), '8300000');
+  assert.equal(txt(c, 'Z24'), '福岡県久留米市見本1-1');
+  assert.equal(txt(c, 'Z30'), '太陽シルバーサービス株式会社　久留米営業所　所長　見本 次郎');
+  assert.deepEqual(['X34', 'AJ34', 'AX34'].map((r) => txt(c, r)), ['0942', '00', '0000']);
+  assert.equal(txt(c, 'AO43'), '山田 太郎');
   // 委任状（提出用）：来庁する人（担当）・事業所・所在地・連絡先・委任者の住所。住宅改修費事前承認申請・支給申請の2つに丸
   const t = byName.get('委任状（提出用）')!;
   assert.deepEqual(['N6', 'N11', 'N16', 'N20', 'K39'].map((r) => txt(t, r)), ['見本 三郎', '太陽シルバーサービス株式会社　久留米営業所', '〒830-0000　福岡県久留米市見本1-1', '0942-00-0000', '福岡県久留米市見本町2-3']);
@@ -1930,8 +1930,14 @@ test('久留米市：委任状（受領委任払用）・請求書・委任状�
   assert.match(txt(ph('②'), 'B8'), /^□手すりの取付け　　■段差の解消/);
   assert.equal(stxt(files, ph('③'), 'C6'), '工事箇所　：');
   assert.match(stxt(files, ph('③'), 'B8'), /^□手すりの取付け　　□段差の解消/);
-  // 承諾書（賃貸用）・確約書は白紙のまま（アプリは書かない）
+  // 承諾書（賃貸用）・確約書は白紙のまま（アプリは書かない）。承諾書２（賃貸以外用）も、住宅の所有者が本人なら白紙
   assert.doesNotMatch(byName.get('承諾書（賃貸用）')!, /山田|久留米営業所/);
+  assert.deepEqual(['W14', 'S26', 'M32', 'S32'].map((r) => txt(byName.get('承諾書（賃貸以外用）')!, r)), ['', '', '', '']);
+  // 所有者が本人でないとき：被保険者の氏名・住宅の所在地・箇所（改修場所の名前を1行ずつ）・内容（改修の内容の行）
+  const v2 = {...v, texts: {...v.texts, owner: '見本 花子', relation: '子'}};
+  const s2 = sheets(fillShinsei(KURUME, SHINSEI.kurume!, v2)).byName.get('承諾書（賃貸以外用）')!;
+  assert.deepEqual(['W14', 'S26', 'M32'].map((r) => txt(s2, r)), ['山田 太郎', v.address, '浴室\n玄関']);
+  assert.equal(txt(s2, 'S32'), v.works.join('\n'));
   assert.doesNotMatch(byName.get('確約書')!, /山田|久留米営業所/);
 });
 
@@ -1964,7 +1970,7 @@ test('久留米市の登録番号の設定：初めは空・前に保存した�
   assert.equal(settingsForOffice({...defaultSettings(), entrustRegNo: '12345678'}, '久留米営業所').entrustRegNo, '12345678'); // 営業所を替えても消さない
 });
 
-test('久留米市の原本：事前承認申請書・支給申請書・委任状（受領委任払用）・請求書・委任状（提出用）・平面図・写真の用紙8枚・承諾書（賃貸用）・確約書。前の申請の名残りがない', () => {
+test('久留米市の原本：事前承認申請書・支給申請書・委任状（受領委任払用）・請求書・委任状（提出用）・平面図・写真の用紙8枚・承諾書（賃貸用）・承諾書（賃貸以外用）・確約書。前の申請の名残りがない', () => {
   const {files, byName} = sheets(KURUME);
   assert.deepEqual([...byName.keys()], [
     '事前承認申請書',
@@ -1975,21 +1981,22 @@ test('久留米市の原本：事前承認申請書・支給申請書・委任�
     '平面図',
     ...[...'①②③④⑤⑥⑦⑧'].map((n) => `完成後の状態を確認できる書類${n}`),
     '承諾書（賃貸用）',
+    '承諾書（賃貸以外用）',
     '確約書',
   ]);
-  // 委任状・請求書は住宅改修の様式の字（特定福祉用具の原本のシートを写して直した。福祉用具・販売業者の字が残っていない）
+  // 委任状・請求書は市の Word の様式（第6号様式・第7号様式）と同じ字・同じ並び（2026-12-14 に原本から作り直した）
   const at = (name: string, ref: string) => stxt(files, byName.get(name)!, ref);
   const P = '委任状（受領委任払用）';
-  assert.equal(at(P, 'I5'), '（介護保険住宅改修費受領委任払用）');
-  assert.equal(at(P, 'A17'), '（受領委任\n払い取扱\n事業者）');
-  assert.deepEqual(['K22', 'N24', 'L26'].map((r) => at(P, r)), ['名　　称', '及び', '代表者氏名']);
-  assert.deepEqual(['I30', 'I33', 'I37'].map((r) => at(P, r)), ['１　居宅介護(介護予防)住宅改修費の請求に関すること。', '２　居宅介護(介護予防)住宅改修費の受領に関すること。', '３　居宅介護(介護予防)住宅改修費の手続きに関すること。']);
-  assert.equal(at(P, 'D57'), '久留米市長　あて');
-  assert.equal(at('請求書', 'M40'), '介護保険 居宅介護(介護予防)住宅改修費');
+  assert.deepEqual(['A1', 'O4', 'M7', 'K21', 'K23'].map((r) => at(P, r)), ['第６号様式（第１１条関係）', '（介護保険住宅改修費受領委任払用）', '所　在　地', '名称及び代表', '者氏名']);
+  assert.deepEqual(['K27', 'K30', 'K34'].map((r) => at(P, r)), ['１　居宅介護(介護予防)住宅改修費の請求に関すること。', '２　居宅介護(介護予防)住宅改修費の受領に関すること。', '３　居宅介護(介護予防)住宅改修費の手続きに関すること。']);
+  assert.deepEqual(['H50', 'E56'].map((r) => at(P, r)), ['委任者　住　所　久留米市', '久留米市長　あて']);
+  assert.deepEqual(['A1', 'Q39', 'V45'].map((r) => at('請求書', r)), ['第７号様式（第１１条関係）', '介護保険 居宅介護(介護予防)住宅改修費', '被保険者氏名：']);
+  assert.deepEqual(['B1', 'P6', 'L27', 'L30'].map((r) => at('承諾書（賃貸以外用）', r)), ['住宅改修承諾書２（賃貸以外用）', '住宅改修の承諾書', '所在地', '箇所・部位']);
   assert.deepEqual(['L29', 'L31'].map((r) => at('委任状（提出用）', r)), ['・ 居宅介護(介護予防)住宅改修費事前承認申請', '・ 居宅介護(介護予防)住宅改修費支給申請']);
   // 書く欄は空（受任者・保険給付額・委任者の住所、請求書の金額・〒・住所・氏名、提出用の来庁する人・事業所）
-  for (const ref of ['X8', 'AG12', 'X21', 'J41', 'AD50']) assert.equal(at(P, ref), '', ref);
-  for (const ref of ['N8', 'CV8', 'X20', 'V25', 'V31', 'AF44']) assert.equal(at('請求書', ref), '', ref);
+  for (const ref of ['AA6', 'AH10', 'AM10', 'AP10', 'AA17', 'L38', 'AF49']) assert.equal(at(P, ref), '', ref);
+  for (const ref of ['R8', 'CW8', 'AD19', 'Z24', 'Z30', 'AO43']) assert.equal(at('請求書', ref), '', ref);
+  for (const ref of ['W14', 'S26', 'M32', 'S32']) assert.equal(at('承諾書（賃貸以外用）', ref), '', ref);
   for (const ref of ['N6', 'N11', 'N16', 'N20', 'K39']) assert.equal(at('委任状（提出用）', ref), '', ref);
   // 写真の用紙：写真番号（原本にない欄。工事箇所の行の右）・工事箇所の見出し・工事の種類の□。氏名・フリガナの欄は空
   for (const n of '①②③④⑤⑥⑦⑧') {

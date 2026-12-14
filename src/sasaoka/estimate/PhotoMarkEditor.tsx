@@ -56,6 +56,7 @@ import {MarkLayer, markTextCss} from './MarkLayer.tsx';
 import {TEXTURES, textureColor, textureUrl} from '../textures.ts';
 import {lightFactor} from '../photoEdit.ts';
 import type {TextureId} from '../textures.ts';
+import {TOUCH_MEDIA} from '../components/ui.tsx';
 
 type Pt = {x: number; y: number};
 type Tool = 'pen' | 'poly' | 'quad' | 'line' | 'arrow' | 'arrow2' | 'rect' | 'ellipse' | 'text' | 'board' | 'num' | 'eraser' | PlanTool;
@@ -84,7 +85,7 @@ const PLAN_CIRCLE_STYLE: MarkStyle = {...SHAPE_STYLE, line: '0070C0', fill: '007
 /** 平面図の記号のボタン（番号のすぐ右に並べる。名前を出して押しやすく） */
 const PLAN_TOOLS: {key: Tool; label: string; title: string}[] = [
   {key: 'num', label: '① 番号', title: '番号（①②…。押すたびに次の番号）'},
-  {key: 'hbar', label: '― 横棒', title: '横棒（横手すり）：押すとその所に置く・なぞると長さを決める（横か縦にまっすぐ）'},
+  {key: 'hbar', label: '― 横棒', title: '横棒（横手すり）：押すとその所に置く・なぞると長さを決める（まっすぐ。ななめも）'},
   // 塗りつぶして描くので名前も ●（前は ○ で、塗りつぶしの丸がないように見えた。平面図のタブの「● 丸」と同じ。2026-11-30）
   {key: 'circle', label: '● 丸', title: '丸（縦手すり。塗りつぶし）：押すとその所に置く・なぞると大きさを決める'},
   {key: 'square', label: '□ 四角', title: '四角（踏み台など）：押すとその所に置く・なぞると大きさを決める'},
@@ -144,7 +145,7 @@ const KEEP_TOOL = new Set<Tool>(['line', 'poly', 'pen', 'arrow', 'arrow2', 'num'
  * （ユーザーの指示「一度入力をし終えたら、元にもどるので、一度図を書き終えたらデフォルトのモードに戻るようにする」2026-12-02＝選択から折れ線へ矢印。
  * 前は「選択」に戻った）。平面図（planTools）は今までどおり「選択」に戻る
  */
-const afterDraw = (t: Tool | null, plan: boolean): Tool | null => (t && KEEP_TOOL.has(t) ? t : plan ? null : START_TOOL);
+const afterDraw = (t: Tool | null, plan: boolean): Tool | null => (t && KEEP_TOOL.has(t) ? t : plan ? null : startToolNow());
 /**
  * 描く道具のまま、選んでいる図形（描いたばかりの線など）の線の上を押してドラッグすると、その図形を動かす道具（ユーザーの指示「ひいた線は、ドロップしたら位置を動かせるようにする」2026-10-29）。
  * 手書きのペン（ぐしゃぐしゃで消すのを線の上から始める）・折れ線（押すたびに角）・消しゴムは、今までどおり押すと描く
@@ -157,6 +158,13 @@ const MOVE_TOOL = new Set<Tool>(['quad', 'poly', 'line', 'arrow', 'arrow2', 'rec
  * 描き終えたら「選択」に戻るのは今までどおり（KEEP_TOOL に入れない）
  */
 const START_TOOL = 'poly' as const;
+/**
+ * 指で使う画面（スマホ・タブレット）は直線（棒）：折れ線は押すたびに角ができて、指では思ったように引きにくい（ユーザーの指示「パソコンでうつときのデフォルトは
+ * この自在に線が引けるやつでこのまま…自在編集がしづらいため、棒で編集するようにする」2026-12-14。図形の挿入の折れ線から直線「／」へ矢印）。
+ * パソコン（マウス）は今までどおり折れ線。描き終えて戻る道具（afterDraw）も同じ
+ */
+const startToolFor = (touch: boolean): 'line' | 'poly' => (touch ? 'line' : START_TOOL);
+const startToolNow = () => startToolFor(typeof matchMedia === 'function' && matchMedia(TOUCH_MEDIA).matches);
 const LONG_PRESS = 550; // 手書きの線を、止めてからまっすぐにするまでの時間（ミリ秒。iPhone のメモと同じぐらい）
 
 /** 書式の欄の色（よく使う色。黄＝線・ペン、茶＝枠囲み・補強板の初めの色） */
@@ -623,7 +631,7 @@ export function PhotoMarkEditor({
   light = 0,
   onLight,
   what = '写真',
-  startTool = START_TOOL,
+  startTool = startToolNow(),
   planTools = false,
   onReplace,
   onRemove,
@@ -1262,8 +1270,13 @@ export function PhotoMarkEditor({
   /** 描いている図形の形（Shift で 15°・正方形、Ctrl でまん中から） */
   const shapeFrom = (t: Tool, p0: Pt, raw: Pt, shift: boolean, ctrl: boolean): [Pt, Pt] => {
     let p = {x: clamp(raw.x, 0, W), y: clamp(raw.y, 0, H)};
-    // 横棒は横か縦にまっすぐ（近い方）
-    if (t === 'hbar') p = Math.abs(p.x - p0.x) >= Math.abs(p.y - p0.y) ? {x: p.x, y: p0.y} : {x: p0.x, y: p.y};
+    // 横棒は、横・縦に近ければ（10° ほど）横・縦にそろえ、ほかはなぞった向きのまま（平面図のタブの横棒と同じ。ユーザーの指示「横棒や自在棒も
+    // ただの線と同じように、斜めに線をひいたり…」2026-12-14。前はいつも横か縦）
+    if (t === 'hbar') {
+      const [ax, ay] = [Math.abs(p.x - p0.x), Math.abs(p.y - p0.y)];
+      if (ay <= ax * 0.18) p = {x: p.x, y: p0.y};
+      else if (ax <= ay * 0.18) p = {x: p0.x, y: p.y};
+    }
     const isLine = t === 'line' || t === 'arrow' || t === 'arrow2' || t === 'hbar';
     if (isLine) {
       if (shift && t !== 'hbar') p = snap15(p0, p);

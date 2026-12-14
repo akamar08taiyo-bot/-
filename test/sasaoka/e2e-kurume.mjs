@@ -126,19 +126,19 @@ assert.equal(text(b, 'J16'), ' ■ 手すりの取り付け');
 assert.equal(BOXES.map((c) => text(b, `${c}21`) || '_').join(''), '__12345678');
 // 委任状（受領委任払用）・請求書・委任状（提出用）・写真の用紙（2026-11-12 にいただいた様式）
 const p = '委任状（受領委任払用）';
-assert.match(text(p, 'X21'), /^太陽シルバーサービス.*\n所長/s);
-assert.match(text(p, 'J41'), /^[\d,]+$/); // 保険給付額（1割を選んだので）
-assert.equal(text(p, 'AD50'), '見本町1-2-3');
+assert.match(text(p, 'AA17'), /^太陽シルバーサービス.*\n所長/s);
+assert.match(text(p, 'L38'), /^[\d,]+$/); // 保険給付額（1割を選んだので）
+assert.equal(text(p, 'AF49'), '見本町1-2-3');
 const c = '請求書';
-const yen = ['N8', 'U8', 'AD8', 'AM8', 'AU8', 'BH8', 'BQ8', 'BV8', 'CG8', 'CN8', 'CV8'].map((r) => text(c, r)).join('');
-assert.equal(yen, `￥${text(p, 'J41').replace(/,/g, '')}`); // 金額のマス（頭に￥）＝委任状の保険給付額
-assert.equal(text(c, 'AF44'), '（サンプル）山田');
+const yen = ['R8', 'Z8', 'AH8', 'AQ8', 'BA8', 'BL8', 'BT8', 'BZ8', 'CH8', 'CO8', 'CW8'].map((r) => text(c, r)).join('');
+assert.equal(yen, `￥${text(p, 'L38').replace(/,/g, '')}`); // 金額のマス（頭に￥）＝委任状の保険給付額
+assert.equal(text(c, 'AO43'), '（サンプル）山田');
 assert.match(text('委任状（提出用）', 'N11'), /^太陽シルバーサービス/);
 assert.equal(text('委任状（提出用）', 'K39'), '福岡県久留米市見本町1-2-3');
 assert.match(text('完成後の状態を確認できる書類①', 'C6'), /^工事箇所　：　/);
 assert.equal(text('完成後の状態を確認できる書類①', 'C5'), '（サンプル）山田');
-assert.deepEqual([...sheets.keys()].slice(-2), ['承諾書（賃貸用）', '確約書']);
-assert.equal(sheets.size, 16);
+assert.deepEqual([...sheets.keys()].slice(-3), ['承諾書（賃貸用）', '承諾書（賃貸以外用）', '確約書']);
+assert.equal(sheets.size, 17);
 log('Excel（事前承認申請書・支給申請書・委任状・請求書・写真の用紙）OK');
 
 // ---------------- スマホの幅でも横にはみ出さない

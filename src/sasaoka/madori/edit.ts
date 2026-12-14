@@ -20,7 +20,7 @@ export type Tool =
   | {t: 'window'; type: string}
   | {t: 'fix'; type: string}
   | {t: 'stair'; type: string}
-  // 手すり：straight＝横棒（いつもまっすぐ。横か縦）、free＝自在棒（なぞって曲げる。ユーザーの指示「横棒、自在棒（線は真っ直ぐ）」2026-11-10）。
+  // 手すり：straight＝横棒（いつもまっすぐ。ななめになぞればななめ。2026-12-14）、free＝自在棒（なぞって曲げる。ユーザーの指示「横棒、自在棒（線は真っ直ぐ）」2026-11-10）。
   // どちらもないもの（左の「横手すり」）は自在棒と同じ
   | {t: 'rail'; place?: string; len?: number; lshape?: boolean; straight?: boolean; free?: boolean}
   | {t: 'vrail'; place?: string}
@@ -402,8 +402,14 @@ export function railFrom(it: MItem, pts: P[]): MItem {
 }
 
 /**
+ * 手すり（横棒・自在棒）を横・縦にそろえる傾き（tan。10° ほど）。これより傾いていれば、ただの線と同じくなぞった向きのまま
+ * （ユーザーの指示「この横棒や自在棒もただの線と同じように、斜めに線をひいたり、自由に長さの調整をおこなったりできるようにする」2026-12-14）
+ */
+const NEAR_AXIS = 0.18;
+
+/**
  * なぞった道から、曲がり角のある手すり（ユーザーの指示「横棒とL字など、自由自在に曲げれる棒（線は真っ直ぐ）」2026-11-10）：
- * 道を間引いて曲がり角だけを残し（線はまっすぐ）、区間は線と同じく横・縦・45° にそろえ、点は 50mm にそろえる。
+ * 道を間引いて曲がり角だけを残し（線はまっすぐ）、横・縦に近い区間は横・縦にそろえ（ほかはなぞった向きのまま）、点は 50mm にそろえる。
  * 横・縦の区間が壁の近く（250mm 以内）を通るときは壁ぞいに。はじめ・終わりの短いはね（指を離すときのゆれ）は除く。tol＝間引く幅（mm）
  */
 export function railPolyline(path: P[], ws: Wall[], tol: number): P[] {
@@ -415,14 +421,9 @@ export function railPolyline(path: P[], ws: Wall[], tol: number): P[] {
     if (last) {
       const dx = q.x - last.x;
       const dy = q.y - last.y;
-      const ang = Math.abs(Math.atan2(dy, dx) * (180 / Math.PI));
-      const a45 = Math.min(ang, 180 - ang);
-      if (a45 < 22.5) q = {x: q.x, y: last.y};
-      else if (a45 > 67.5) q = {x: last.x, y: q.y};
-      else {
-        const m = Math.max(Math.abs(dx), Math.abs(dy));
-        q = {x: last.x + Math.sign(dx) * m, y: last.y + Math.sign(dy) * m};
-      }
+      // 横・縦に近い区間（NEAR_AXIS まで）だけ横・縦にそろえ、ほかはなぞった向きのまま（ななめも自由。前は 45° にそろえていた）
+      if (Math.abs(dy) <= Math.abs(dx) * NEAR_AXIS) q = {x: q.x, y: last.y};
+      else if (Math.abs(dx) <= Math.abs(dy) * NEAR_AXIS) q = {x: last.x, y: q.y};
       if (q.x === last.x && q.y === last.y) continue;
     }
     out.push(q);
@@ -505,7 +506,12 @@ export function makeItem(tool: Tool, a: P, b: P, clickOnly: boolean, ctx: {items
     case 'fix':
       return placeFixture(tool.type, b, ws);
     case 'rail': {
-      // 横棒：なぞっても曲げない（横か縦のまっすぐ。押しただけなら 600mm）
+      // 横棒：なぞっても曲げない（まっすぐ。押しただけなら横に 600mm）。横・縦に近ければ壁ぞいの横・縦、ななめになぞればその向き・その長さのまま（直線と同じ）
+      if (tool.straight && !clickOnly && Math.abs(b.y - a.y) > Math.abs(b.x - a.x) * NEAR_AXIS && Math.abs(b.x - a.x) > Math.abs(b.y - a.y) * NEAR_AXIS) {
+        const w = snapTo(b.x - a.x, 10);
+        const h = snapTo(b.y - a.y, 10);
+        if (Math.hypot(w, h) >= 100) return {id: mid(), kind: 'rail', x: snapTo(a.x, 10), y: snapTo(a.y, 10), w, h, ...(tool.place ? {place: tool.place} : {})};
+      }
       if (tool.straight) return {id: mid(), kind: 'rail', ...railLine(a, b, ws, clickOnly, tool.len ?? 600), ...(tool.place ? {place: tool.place} : {})};
       // なぞった道が2回より多く曲がっていれば（コ字・クランクなど）、曲がり角のある棒。ななめ（45°）の区間があるときも
       if (!clickOnly && ctx.path && ctx.path.length >= 3 && !tool.lshape) {
@@ -761,12 +767,15 @@ export function resized(it: MItem, h: Handle, p: P, step: number, vertex = false
   }
   if (h === 'p0' || h === 'p1') {
     const end = {x: it.x + it.w, y: it.y + it.h};
-    const s = it.kind === 'line' ? step / 2 : it.kind === 'rail' ? 50 : 10;
+    const s = it.kind === 'line' ? step / 2 : 10; // 手すりも 10mm きざみ（長さを自由に。前は 50mm）
     const q = {x: snapTo(p.x, s), y: snapTo(p.y, s)};
     const fixed = h === 'p0' ? end : {x: it.x, y: it.y};
-    // 手すり・寸法線は横・縦のまま（ななめにしない）。線は 45° まで
+    // 寸法線は横・縦のまま（ななめにしない）。手すりは横・縦に近ければそろえ、ほかはつまんだ所まで（ななめも。2026-12-14）
     let moved = q;
-    if (it.kind !== 'line' && it.kind !== 'shape') moved = Math.abs(q.x - fixed.x) >= Math.abs(q.y - fixed.y) ? {x: q.x, y: fixed.y} : {x: fixed.x, y: q.y};
+    if (it.kind === 'rail') {
+      if (Math.abs(q.y - fixed.y) <= Math.abs(q.x - fixed.x) * NEAR_AXIS) moved = {x: q.x, y: fixed.y};
+      else if (Math.abs(q.x - fixed.x) <= Math.abs(q.y - fixed.y) * NEAR_AXIS) moved = {x: fixed.x, y: q.y};
+    } else if (it.kind !== 'line' && it.kind !== 'shape') moved = Math.abs(q.x - fixed.x) >= Math.abs(q.y - fixed.y) ? {x: q.x, y: fixed.y} : {x: fixed.x, y: q.y};
     return h === 'p0' ? {...it, x: moved.x, y: moved.y, w: fixed.x - moved.x, h: fixed.y - moved.y} : {...it, w: moved.x - it.x, h: moved.y - it.y};
   }
   const roomLike = it.kind === 'room' || it.kind === 'stair';

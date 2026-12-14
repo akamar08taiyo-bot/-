@@ -1229,6 +1229,9 @@ for (const [name, vp, touch] of [
   await board.getByRole('button', {name: '①玄関 改修前の写真を編集'}).click();
   const d2 = p2.getByRole('dialog', {name: '①玄関の改修前の写真に書き込む'});
   await d2.waitFor();
+  // 指で使う画面は、開いたときの道具が直線（棒）。折れ線ではない（パソコンは折れ線のまま＝上のパソコンの確かめ）
+  assert.equal(await d2.getByRole('button', {name: '直線', exact: true}).first().getAttribute('aria-pressed'), 'true', `${name} 開いたときは直線`);
+  assert.equal(await d2.getByRole('button', {name: /^折れ線/}).first().getAttribute('aria-pressed'), 'false', `${name} 折れ線ではない`);
   const st = await d2.locator('[data-photo-stage]').boundingBox();
   assert.ok(st.width > vp.width * 0.8 || st.height > (vp.height - 200) * 0.8, `${name} 写真の大きさ ${st.width}×${st.height}`);
   assert.equal(await p2.evaluate(() => document.documentElement.scrollWidth), vp.width, `${name} 横にはみ出さない`);

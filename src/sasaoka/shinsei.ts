@@ -213,6 +213,7 @@ export type ShinseiTexts = Record<
   // 請求する者（施工業者）の〒のマス（7けた）
   | 'staff'
   | 'claimYen'
+  | 'placeLines' // 改修場所の名前（1行に1つ。久留米市の承諾書２の「箇所・部位」）
   | 'builderZipDigits'
   // 行橋市の請求書（事業所が請求する）：個人負担額（改修費用−保険給付額）・総合計（改修費用）。公費負担額は保険給付額（benefitYen）
   | 'selfYen'
@@ -251,20 +252,24 @@ const boxes = (start: string, n: number, row: number) => Array.from({length: n},
  * 改修場所と箇所の数（市の記入例「（トイレ１箇所、洗面所２箇所）」）。first は「□ 手すりの取り付け」の行（事前承認申請書 13・支給申請書 16）
  */
 /**
- * 久留米市の委任状（受領委任払用）・請求書・委任状（提出用）の欄の番地（2026-11-12）。原本のシートは特定福祉用具のアプリの久留米市の原本（市の PDF の様式から
- * 作った同じ形のシート）を写して字を住宅改修の様式に直したもの（スキルの scripts/make_kurume_jutaku.py）なので、番地は特定福祉用具の kurumeCells.ts と同じ
+ * 久留米市の委任状（受領委任払用）・請求書・承諾書２（賃貸以外用）・委任状（提出用）の欄の番地。
+ * 委任状（受領委任払用）・請求書は、市の Word の様式（第6号様式・第7号様式）を PDF にして同じ形のシートにしたもの（2026-12-14。ユーザーの指示
+ * 「原本に近い形にしてください」。前は特定福祉用具の久留米市の原本を写して字を直したシートだった）。承諾書２（賃貸以外用）も同じ日にいただいた Word から。
+ * 作り方はスキルの scripts/make_kurume_jutaku.py の終わりの注記
  */
-const KURUME_PROXY = {sellerAddress: 'X8', sellerTel: 'AG12', seller: 'X21', benefit: 'J41', address: 'AD50'} as const;
+const KURUME_PROXY = {sellerAddress: 'AA6', telA: 'AH10', telB: 'AM10', telC: 'AP10', seller: 'AA17', benefit: 'L38', address: 'AF49'} as const;
 const KURUME_CLAIM = {
-  amount: ['N8', 'U8', 'AD8', 'AM8', 'AU8', 'BH8', 'BQ8', 'BV8', 'CG8', 'CN8', 'CV8'], // 百億〜円の11マス
-  zip: ['X20', 'AB20', 'AG20', 'AR20', 'AW20', 'BC20', 'BI20'], // 〒の3マス・4マス
-  sellerAddress: 'V25',
-  seller: 'V31',
-  telA: 'T35',
-  telB: 'AK35',
-  telC: 'BE35',
-  name: 'AF44',
+  amount: ['R8', 'Z8', 'AH8', 'AQ8', 'BA8', 'BL8', 'BT8', 'BZ8', 'CH8', 'CO8', 'CW8'], // 百億〜円の11マス
+  zip: ['AD19', 'AF19', 'AL19', 'AV19', 'BC19', 'BG19', 'BM19'], // 〒の3マス・4マス
+  sellerAddress: 'Z24',
+  seller: 'Z30',
+  telA: 'X34',
+  telB: 'AJ34',
+  telC: 'AX34',
+  name: 'AO43',
 };
+// 住宅改修承諾書２（賃貸以外用）：被保険者の氏名・住宅の所在地・住宅改修の概要（箇所・部位／内容）。住宅所有者の住所・氏名・日付は所有者が書く
+const KURUME_SHODAKU2 = {name: 'W14', address: 'S26', places: 'M32', works: 'S32'} as const;
 const KURUME_TEISYUTU = {visitor: 'N6', office: 'N11', sellerAddress: 'N16', sellerTel: 'N20', address: 'K39', jizen: 'L29', shikyu: 'L31'} as const;
 /**
  * 久留米市の完成後の状態を確認できる書類（工事箇所ごとに1枚。写真番号①〜⑧は M6＝原本にない欄で、原本を作るときに工事箇所の行の右に足した）：
@@ -903,8 +908,8 @@ export const SHINSEI: Partial<Record<Insurer, ShinseiMap>> = {
       // 委任者の住所（「久留米市」のうしろ）。日付・委任者の氏名は自署（ほかの保険者の委任状と同じ）
       {
         sheet: '委任状（受領委任払用）',
-        texts: [T(KURUME_PROXY.address, '{cityRest}'), T(KURUME_PROXY.sellerAddress, '{builderZipAddress}'), T(KURUME_PROXY.sellerTel, '{builderTel}'),
-          T(KURUME_PROXY.seller, '{builder}\n{builderRep}'), T(KURUME_PROXY.benefit, '{benefitYen}')],
+        texts: [T(KURUME_PROXY.address, '{cityRest}'), T(KURUME_PROXY.sellerAddress, '{builderZipAddress}'), T(KURUME_PROXY.telA, '{builderTelA}'),
+          T(KURUME_PROXY.telB, '{builderTelB}'), T(KURUME_PROXY.telC, '{builderTelC}'), T(KURUME_PROXY.seller, '{builder}\n{builderRep}'), T(KURUME_PROXY.benefit, '{benefitYen}')],
       },
       // 請求書（第7号様式）：金額の11マス（右に寄せ、頭に￥）＝保険給付額、請求する者（施工業者）の〒・住所・氏名（法人は法人名および代表者名）・電話、
       // 件名の被保険者氏名。日付・口座は書かない（手で）
@@ -923,6 +928,14 @@ export const SHINSEI: Partial<Record<Insurer, ShinseiMap>> = {
           T(KURUME_TEISYUTU.sellerAddress, '{builderZipAddress}'), T(KURUME_TEISYUTU.sellerTel, '{builderTel}')],
       },
       {sheet: '平面図', name: 'C2', nameFormat: '{name}', legend: {box: 'C54:AQ68'}, plan: 'C8:AQ52'},
+      // 住宅改修承諾書２（賃貸以外用）：住宅の所有者が本人でないときだけ書いて出す（福岡市の承諾書と同じ。本人の持家なら Excel に白紙で入る）。
+      // 箇所・部位は改修場所の名前（1行に1つ）、内容は改修の内容の行
+      {
+        sheet: '承諾書（賃貸以外用）',
+        when: 'ownerOther',
+        works: KURUME_SHODAKU2.works,
+        texts: [T(KURUME_SHODAKU2.name, '{name}'), T(KURUME_SHODAKU2.address, '{address}'), T(KURUME_SHODAKU2.places, '{placeLines}')],
+      },
       // 写真は市の「完成後の状態を確認できる書類」（工事箇所ごとに1枚。2026-11-12 にいただいた。前は行橋市の工事写真添付用紙を写していた）。
       // 承諾書（賃貸用）・確約書（被保険者が亡くなったとき）は Excel に白紙で入れる（アプリは書かない。プレビューにも出さない）
       ...KURUME_PHOTO_SHEETS,
@@ -1725,6 +1738,7 @@ export function shinseiValues(job: Job, settings: EstimateSettings & BuilderSett
       builderShort: [s.company?.trim().replace(/株式会社/, '㈱'), s.officeName?.trim()].filter(Boolean).join('\n'),
       staff: job.staff.trim(),
       claimYen: benefit > 0 ? `￥${benefit}` : '',
+      placeLines: [...new Set(workItems(job, s).filter((w) => w.line).map((w) => w.name.trim()).filter(Boolean))].join('\n'),
       // 負担割合を選んでいないとき（保険給付額がない）は、個人負担額・総合計も書かない（公費負担額と合わない数を書かない）
       selfYen: benefit > 0 && cost ? Math.max(0, cost - benefit).toLocaleString('en-US') : '',
       totalYen: benefit > 0 && cost ? cost.toLocaleString('en-US') : '',
@@ -2231,6 +2245,7 @@ export const EMPTY_SHINSEI: ShinseiValues = {
     builderShort: '',
     staff: '',
     claimYen: '',
+    placeLines: '',
     builderZipDigits: '',
     selfYen: '',
     totalYen: '',

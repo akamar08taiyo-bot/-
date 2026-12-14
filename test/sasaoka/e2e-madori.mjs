@@ -181,6 +181,15 @@ await drag([4.4 * M, 4.9 * M], [5.6 * M, 4.9 * M]);
 await page.getByRole('button', {name: '選ぶのをやめる'}).waitFor(); // 描いた棒を選んでいる（右に部品の欄）
 assert.equal(await page.getByRole('combobox', {name: '申請書の箇所'}).count(), 0, '棒には申請書の箇所・番号の欄を出さない');
 await page.keyboard.press('Escape');
+// 横棒はななめにも引ける（ただの線と同じ。ユーザーの指示 2026-12-14）。確かめたら Ctrl+Z で戻す（あとで Ctrl+Z を決まった回数押すので）
+{
+  const slant = /<path d="M[\d.-]+ [\d.-]+l[\d.-]+ -[1-9][\d.]*" stroke="#e01b24"/;
+  await drag([4.5 * M, 4.6 * M], [5.5 * M, 4.0 * M]);
+  assert.match(await art(), slant, '横棒をななめに');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+z');
+  assert.doesNotMatch(await art(), slant);
+}
 await page.getByRole('button', {name: '丸（塗りつぶし）'}).click();
 await click(3.9 * M, 0.7 * M);
 // 置いた丸（選んでいる）の塗りつぶしの色を変えられる：はじめは青 → 茶（ユーザーの指示「塗りつぶしの色も変更できるようにする」2026-12-02）。

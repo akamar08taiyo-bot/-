@@ -257,6 +257,7 @@ const TEXT_FIELD: Record<keyof ShinseiTexts, ShinseiField> = {
   // 久留米市の委任状（提出用）の来庁する人（担当）・請求書の金額のマス（保険給付額）・〒のマス（施工業者）
   staff: 'builder',
   claimYen: 'burden',
+  placeLines: 'works',
   builderZipDigits: 'builder',
   selfYen: 'burden', // 行橋市の請求書の個人負担額・総合計
   totalYen: 'cost',

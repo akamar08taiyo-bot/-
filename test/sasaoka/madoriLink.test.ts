@@ -98,7 +98,16 @@ test('横四角（塗りつぶし）：なぞった大きさの青い四角・�
   const bar = makeItem({t: 'rail', straight: true}, path[0], path[path.length - 1], false, {...ctx, path})!;
   assert.equal(bar.pts, undefined);
   assert.equal(bar.len, undefined);
-  assert.equal(bar.h, 0);
+  // ななめになぞれば、ただの線と同じくその向き・その長さのまま（ユーザーの指示 2026-12-14。前は横か縦にそろえていた）
+  assert.deepEqual([bar.x, bar.y, bar.w, bar.h], [1000, 1000, 1000, 750]);
+  // 横（縦）に近ければ、今までどおり横（縦）のまっすぐ
+  assert.equal(makeItem({t: 'rail', straight: true}, {x: 1000, y: 1000}, {x: 2000, y: 1100}, false, ctx)!.h, 0);
+  assert.equal(makeItem({t: 'rail', straight: true}, {x: 1000, y: 1000}, {x: 1080, y: 2000}, false, ctx)!.w, 0);
+  // 端をつまむ：ななめにも・長さは 10mm きざみ。横に近ければ横にそろう
+  const flat = {id: 'b', kind: 'rail' as const, x: 0, y: 0, w: 900, h: 0};
+  assert.deepEqual(((r) => [r.w, r.h])(resized(flat, 'p1', {x: 1234, y: 618}, 455)), [1230, 620]);
+  assert.deepEqual(((r) => [r.w, r.h])(resized(flat, 'p1', {x: 1234, y: 60}, 455)), [1230, 0]);
+  assert.deepEqual(((r) => [r.x, r.y, r.w, r.h])(resized(flat, 'p0', {x: -300, y: -400}, 455)), [-300, -400, 1200, 400]);
   // 自在棒は同じなぞり方で曲がる
   const free = makeItem({t: 'rail', free: true}, path[0], path[path.length - 1], false, {...ctx, path})!;
   assert.ok(free.pts || free.len);

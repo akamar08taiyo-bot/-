@@ -1684,7 +1684,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       tool: {t: 'rail', straight: true},
       label: '横棒',
       name: '横棒',
-      title: '横棒（横手すり）：なぞった長さのまっすぐな手すり（横か縦）',
+      title: '横棒（横手すり）：なぞった長さ・向きのまっすぐな手すり（ななめも）',
       icon: (
         <svg viewBox="0 0 24 20" className="h-5 w-6">
           <path d="M3 10H21" stroke="#e01b24" strokeWidth="3.4" />
@@ -1697,7 +1697,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       tool: {t: 'rail', free: true},
       label: '自在棒',
       name: '自在棒',
-      title: '自在棒（手すり）：なぞって描く。曲げたい所で曲げると、まっすぐの線のまま曲がる（L字・コ字なども）',
+      title: '自在棒（手すり）：なぞって描く。曲げたい所で曲げると、まっすぐの線のまま曲がる（L字・コ字・ななめも）',
       icon: (
         <svg viewBox="0 0 24 20" className="h-5 w-6">
           <path d="M3 5H15V16H21" fill="none" stroke="#e01b24" strokeWidth="3.4" strokeLinejoin="round" />
