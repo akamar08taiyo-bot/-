@@ -243,6 +243,9 @@ const splitLine = (s: string, maxEm: number): string[] => {
     }
     const a = s.slice(0, i + 1);
     const b = s.slice(i + 1);
+    if ((a.match(/「/g) ?? []).length !== (a.match(/」/g) ?? []).length) {
+      return; // 「」の途中では分けない（例：「どうしたい？」って）
+    }
     const sc = Math.max(em(a), em(b));
     if (sc < score && em(b) > 1) {
       score = sc;
@@ -1484,7 +1487,7 @@ const TipScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) => 
         note: { y: 34 },
         b1: { x: 560, y: 120, w: 820, h: 330, cap: 82 },
         b2: { x: 660, y: 486, w: 680, h: 200, cap: 78 },
-        narr: { cx: 960, bottom: 36, maxW: 1700, cap: 112, maxEm: 15 },
+        narr: { cx: 960, bottom: 36, maxW: 1700, cap: 112, maxEm: 16 },
       }
     : {
         A: { cx: 280, feetY: 1478, h: 540 },
