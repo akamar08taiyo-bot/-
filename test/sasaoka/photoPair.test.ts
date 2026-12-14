@@ -65,7 +65,7 @@ test('様邸ごと：北九州市の箇所だけ合わせる・何も変わら�
   assert.equal(pairJob(old, renamed), renamed);
 });
 
-test('改修前を複製（北九州市の「改修前を複製」）：改修後を改修前と同じ写真・向きと大きさ・並べ方に。改修後の書き込み・撮影日は外し、改修前の書き込みは写さない', () => {
+test('改修前を複製（北九州市の「改修前を複製」）：改修後を改修前と同じ写真・向きと大きさ・並べ方に。改修後の書き込みは外し（撮影日は残す）、改修前の書き込みは写さない', () => {
   const p = place({
     photos: {before: 'a', after: 'c'},
     photoEdits: {before: {rot: 90, scale: 0.8}},
@@ -76,9 +76,21 @@ test('改修前を複製（北九州市の「改修前を複製」）：改修�
   assert.deepEqual(out.photos, {before: 'a', after: 'a'});
   assert.deepEqual(out.photoEdits, {before: {rot: 90, scale: 0.8}, after: {rot: 90, scale: 0.8}});
   assert.deepEqual(out.photoMarks, {before: [line]});
-  assert.equal(out.photoDates, undefined);
+  assert.deepEqual(out.photoDates, {after: '2026-11-05'});
   assert.equal(afterMirrors(out), true);
   // 改修前が空なら何もしない
   const empty = place({photos: {after: 'c'}});
   assert.equal(copyBeforeToAfter(empty), empty);
+});
+
+test('改修前の日付を直しても、改修後の日付は消さない（写真もそのまま）。改修前の写真を差し替えても改修後の日付は残す', () => {
+  const p = place({photos: {before: 'a', after: 'a'}, photoDates: {before: '2026-12-01', after: '2026-12-20'}});
+  const dated = place({photos: {before: 'a', after: 'a'}, photoDates: {before: '2026-12-02', after: '2026-12-20'}});
+  assert.equal(pairPlace(p, dated), dated);
+  const swapped = pairPlace(p, place({photos: {before: 'b', after: 'a'}, photoDates: {before: '2026-12-01', after: '2026-12-20'}}));
+  assert.deepEqual([swapped.photos, swapped.photoDates], [{before: 'b', after: 'b'}, {before: '2026-12-01', after: '2026-12-20'}]);
+  // 様邸ごとに日付を入れた（申請書の一覧の改修前日付）ときも同じ
+  const old = job('kitakyushu', [p]);
+  const next = job('kitakyushu', [dated]);
+  assert.equal(pairJob(old, next), next);
 });

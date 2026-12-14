@@ -23,9 +23,13 @@ export const pairsPhotos = (job: Pick<Job, 'insurer' | 'form' | 'address'>): boo
 const FIELDS = ['photos', 'photoDates', 'photoEdits', 'photoMarks', 'photoTiles'] as const;
 /** もう一方の枠に写すもの（撮影日・書き込みは写さない） */
 const COPIED = new Set<(typeof FIELDS)[number]>(['photos', 'photoEdits', 'photoTiles']);
+/** 写す先の枠に残すもの：撮影日（改修後の日付は申請書の一覧で入れた日付。改修前の写真に合わせて消さない） */
+const KEPT = new Set<(typeof FIELDS)[number]>(['photoDates']);
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-const slotOf = (p: Place, slot: Slot) => FIELDS.map((f) => p[f]?.[slot]);
+// 枠が変わったかは写真・向きと大きさ・書き込み・並べ方で見る。撮影日だけを直したのは写真を直したことにしない
+// （前は改修前の日付を直すと改修後を写し直し、改修後の日付が空になった。ユーザーの答え「いれる」2026-12-14）
+const slotOf = (p: Place, slot: Slot) => FIELDS.filter((f) => !KEPT.has(f)).map((f) => p[f]?.[slot]);
 
 /** 改修後が改修前をそのまま写したものか（同じ写真・同じ向きと大きさ・同じ並べ方で、書き込みがない） */
 export const afterMirrors = (p: Place): boolean =>
@@ -35,10 +39,11 @@ export const afterMirrors = (p: Place): boolean =>
   same(p.photoEdits?.before, p.photoEdits?.after) &&
   same(p.photoTiles?.before, p.photoTiles?.after);
 
-/** from の枠の写真・向きと大きさ・並べたもとの写真を to の枠に写す（to の書き込み・撮影日は外す。from が空なら to も空） */
+/** from の枠の写真・向きと大きさ・並べたもとの写真を to の枠に写す（to の書き込みは外し、撮影日は残す。from が空なら to も空） */
 function copySlot(p: Place, from: Slot, to: Slot): Place {
   const out: Record<string, unknown> = {...p};
   for (const f of FIELDS) {
+    if (KEPT.has(f)) continue;
     const {[to]: _old, ...rest} = (p[f] ?? {}) as Record<string, unknown>;
     const v = COPIED.has(f) ? rest[from] : undefined;
     const next = v === undefined ? rest : {...rest, [to]: v};

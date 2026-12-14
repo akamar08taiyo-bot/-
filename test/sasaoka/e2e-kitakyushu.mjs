@@ -144,6 +144,18 @@ assert.equal(await board.getByRole('button', {name: '②トイレ 改修後の�
 await page.waitForTimeout(400);
 await pageOf('内容報告書（写真）').screenshot({path: path.join(outDir, 'kitakyushu-4b-photo-pair.png')});
 log('改修前に入れた写真が改修後（内容報告書の改修後のイメージ図・完了報告書）にも入る OK');
+// 改修後の日付を入れたあとに改修前の日付を直しても、改修後の日付は消えない（前は改修後を写し直して空になった。ユーザーの答え「いれる」2026-12-14）
+{
+  const afterDate = page.getByLabel('改修後日付', {exact: true});
+  const beforeDate = page.getByLabel('改修前日付', {exact: true});
+  await afterDate.fill('2026-12-20');
+  await beforeDate.fill('2026-12-02');
+  await page.waitForTimeout(300);
+  assert.equal(await beforeDate.inputValue(), '2026-12-02');
+  assert.equal(await afterDate.inputValue(), '2026-12-20', '改修前の日付を直したら改修後の日付が消えた');
+  assert.equal(await board.getByRole('button', {name: '①玄関 改修後の写真を編集', exact: true}).count(), 1, '改修後の写真が消えた');
+  log('改修前の日付を直しても改修後の日付・写真はそのまま OK');
+}
 
 // ---------------- 入れる：フリガナ・郵便番号・電話・負担割合・着工日・完成日
 await form.getByLabel('フリガナ', {exact: true}).fill('サンプル　ヤマダ');
