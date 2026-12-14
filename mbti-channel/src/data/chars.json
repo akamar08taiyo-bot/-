@@ -1,0 +1,1175 @@
+{
+ "note": "tools/prep_chars.py が作る。手で直す場合は tools/chars_overrides.json に書く。単位は画像の幅=1。",
+ "width": 714,
+ "height": 1074,
+ "rowAspect": 0.88014,
+ "images": {
+  "INTJ_01": {
+   "file": "chars/INTJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0599,
+   "cx": 0.5189,
+   "bbox": [
+    0.1134,
+    0.0599,
+    0.8655,
+    1.4286
+   ]
+  },
+  "INTJ_02": {
+   "file": "chars/INTJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0599,
+   "cx": 0.5226,
+   "bbox": [
+    0.1134,
+    0.0599,
+    0.8655,
+    1.4286
+   ]
+  },
+  "INTJ_03": {
+   "file": "chars/INTJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5105,
+   "bbox": [
+    0.1145,
+    0.0609,
+    0.8655,
+    1.4286
+   ]
+  },
+  "INTJ_04": {
+   "file": "chars/INTJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.063,
+   "cx": 0.5021,
+   "bbox": [
+    0.1134,
+    0.063,
+    0.8655,
+    1.4286
+   ]
+  },
+  "INTJ_05": {
+   "file": "chars/INTJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.3729,
+   "cx": 0.6218,
+   "bbox": [
+    0.063,
+    0.3729,
+    0.8876,
+    1.3666
+   ]
+  },
+  "INTP_01": {
+   "file": "chars/INTP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0567,
+   "cx": 0.5142,
+   "bbox": [
+    0.1418,
+    0.0567,
+    0.8403,
+    1.4328
+   ]
+  },
+  "INTP_02": {
+   "file": "chars/INTP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0567,
+   "cx": 0.5173,
+   "bbox": [
+    0.1408,
+    0.0567,
+    0.8036,
+    1.4338
+   ]
+  },
+  "INTP_03": {
+   "file": "chars/INTP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0588,
+   "cx": 0.5368,
+   "bbox": [
+    0.1418,
+    0.0588,
+    0.834,
+    1.4328
+   ]
+  },
+  "INTP_04": {
+   "file": "chars/INTP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0599,
+   "cx": 0.5415,
+   "bbox": [
+    0.145,
+    0.0599,
+    0.7426,
+    1.4328
+   ]
+  },
+  "INTP_05": {
+   "file": "chars/INTP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.4632,
+   "bbox": [
+    0.145,
+    0.0609,
+    0.7532,
+    1.4328
+   ]
+  },
+  "ENTJ_01": {
+   "file": "chars/ENTJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.542,
+   "bbox": [
+    0.0935,
+    0.0641,
+    0.7363,
+    1.4296
+   ],
+   "face": {
+    "s": 0.46,
+    "dx": -0.03
+   }
+  },
+  "ENTJ_02": {
+   "file": "chars/ENTJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.5431,
+   "bbox": [
+    0.0935,
+    0.0641,
+    0.7374,
+    1.4296
+   ]
+  },
+  "ENTJ_03": {
+   "file": "chars/ENTJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0725,
+   "cx": 0.5462,
+   "bbox": [
+    0.0956,
+    0.0725,
+    0.7447,
+    1.4296
+   ]
+  },
+  "ENTJ_04": {
+   "file": "chars/ENTJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.5888,
+   "bbox": [
+    0.1155,
+    0.0641,
+    0.7574,
+    1.4296
+   ]
+  },
+  "ENTJ_05": {
+   "file": "chars/ENTJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.5415,
+   "bbox": [
+    0.0935,
+    0.0641,
+    0.8876,
+    1.4296
+   ],
+   "row": {
+    "w": 0.8,
+    "dx": 0.08
+   }
+  },
+  "ENTP_01": {
+   "file": "chars/ENTP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5268,
+   "bbox": [
+    0.1985,
+    0.0609,
+    0.7574,
+    1.4328
+   ]
+  },
+  "ENTP_02": {
+   "file": "chars/ENTP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5273,
+   "bbox": [
+    0.187,
+    0.0609,
+    0.7574,
+    1.4328
+   ]
+  },
+  "ENTP_03": {
+   "file": "chars/ENTP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5546,
+   "bbox": [
+    0.1817,
+    0.0609,
+    0.7489,
+    1.4328
+   ]
+  },
+  "ENTP_04": {
+   "file": "chars/ENTP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0599,
+   "cx": 0.5336,
+   "bbox": [
+    0.1943,
+    0.0599,
+    0.7605,
+    1.4328
+   ]
+  },
+  "ENTP_05": {
+   "file": "chars/ENTP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5289,
+   "bbox": [
+    0.1985,
+    0.0609,
+    0.8592,
+    1.4328
+   ],
+   "row": {
+    "w": 0.82,
+    "dx": 0.08
+   }
+  },
+  "INFJ_01": {
+   "file": "chars/INFJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5184,
+   "bbox": [
+    0.1061,
+    0.0609,
+    0.8466,
+    1.4317
+   ]
+  },
+  "INFJ_02": {
+   "file": "chars/INFJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5184,
+   "bbox": [
+    0.105,
+    0.0609,
+    0.8456,
+    1.4317
+   ]
+  },
+  "INFJ_03": {
+   "file": "chars/INFJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.5483,
+   "bbox": [
+    0.1155,
+    0.0641,
+    0.8582,
+    1.4317
+   ]
+  },
+  "INFJ_04": {
+   "file": "chars/INFJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.062,
+   "cx": 0.5625,
+   "bbox": [
+    0.1155,
+    0.062,
+    0.8519,
+    1.4317
+   ]
+  },
+  "INFJ_05": {
+   "file": "chars/INFJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0798,
+   "cx": 0.5226,
+   "bbox": [
+    0.0987,
+    0.0798,
+    0.8929,
+    1.4296
+   ]
+  },
+  "INFP_01": {
+   "file": "chars/INFP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0599,
+   "cx": 0.5053,
+   "bbox": [
+    0.1334,
+    0.0599,
+    0.8067,
+    1.4391
+   ]
+  },
+  "INFP_02": {
+   "file": "chars/INFP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0609,
+   "cx": 0.5089,
+   "bbox": [
+    0.1397,
+    0.0609,
+    0.8057,
+    1.4391
+   ]
+  },
+  "INFP_03": {
+   "file": "chars/INFP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.062,
+   "cx": 0.5305,
+   "bbox": [
+    0.146,
+    0.062,
+    0.7059,
+    1.4391
+   ]
+  },
+  "INFP_04": {
+   "file": "chars/INFP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0557,
+   "cx": 0.5284,
+   "bbox": [
+    0.1345,
+    0.0557,
+    0.73,
+    1.4391
+   ]
+  },
+  "INFP_05": {
+   "file": "chars/INFP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0599,
+   "cx": 0.5289,
+   "bbox": [
+    0.1334,
+    0.0599,
+    0.7826,
+    1.4391
+   ]
+  },
+  "ENFJ_01": {
+   "file": "chars/ENFJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0714,
+   "cx": 0.5588,
+   "bbox": [
+    0.1838,
+    0.0714,
+    0.8015,
+    1.4244
+   ]
+  },
+  "ENFJ_02": {
+   "file": "chars/ENFJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0725,
+   "cx": 0.5593,
+   "bbox": [
+    0.1828,
+    0.0725,
+    0.8004,
+    1.4244
+   ]
+  },
+  "ENFJ_03": {
+   "file": "chars/ENFJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0725,
+   "cx": 0.5804,
+   "bbox": [
+    0.1744,
+    0.0725,
+    0.8015,
+    1.4254
+   ]
+  },
+  "ENFJ_04": {
+   "file": "chars/ENFJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0714,
+   "cx": 0.5888,
+   "bbox": [
+    0.187,
+    0.0714,
+    0.8015,
+    1.4254
+   ]
+  },
+  "ENFJ_05": {
+   "file": "chars/ENFJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0725,
+   "cx": 0.5819,
+   "bbox": [
+    0.1576,
+    0.0725,
+    0.7973,
+    1.4254
+   ],
+   "row": {
+    "w": 0.86
+   }
+  },
+  "ENFP_01": {
+   "file": "chars/ENFP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5583,
+   "bbox": [
+    0.1166,
+    0.0683,
+    0.8508,
+    1.4265
+   ],
+   "face": {
+    "s": 0.5
+   }
+  },
+  "ENFP_02": {
+   "file": "chars/ENFP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0693,
+   "cx": 0.5599,
+   "bbox": [
+    0.1166,
+    0.0693,
+    0.8782,
+    1.4265
+   ],
+   "row": {
+    "w": 0.78,
+    "dx": 0.05
+   }
+  },
+  "ENFP_03": {
+   "file": "chars/ENFP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5494,
+   "bbox": [
+    0.1071,
+    0.0683,
+    0.8372,
+    1.4254
+   ]
+  },
+  "ENFP_04": {
+   "file": "chars/ENFP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0704,
+   "cx": 0.5032,
+   "bbox": [
+    0.1113,
+    0.0704,
+    0.8929,
+    1.4275
+   ]
+  },
+  "ENFP_05": {
+   "file": "chars/ENFP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5137,
+   "bbox": [
+    0.1239,
+    0.0683,
+    0.9002,
+    1.4202
+   ]
+  },
+  "ISTJ_01": {
+   "file": "chars/ISTJ_01.webp",
+   "pose": "normal",
+   "source": "original",
+   "aspect": 1.5042,
+   "top": 0.0567,
+   "cx": 0.5021,
+   "bbox": [
+    0.2153,
+    0.0567,
+    0.7258,
+    1.4265
+   ]
+  },
+  "ISTJ_02": {
+   "file": "chars/ISTJ_02.webp",
+   "pose": "smile",
+   "source": "original",
+   "aspect": 1.5042,
+   "top": 0.0567,
+   "cx": 0.5026,
+   "bbox": [
+    0.2048,
+    0.0567,
+    0.7258,
+    1.4265
+   ]
+  },
+  "ISTJ_03": {
+   "file": "chars/ISTJ_03.webp",
+   "pose": "thinking",
+   "source": "original",
+   "aspect": 1.5042,
+   "top": 0.063,
+   "cx": 0.5026,
+   "bbox": [
+    0.1555,
+    0.063,
+    0.7143,
+    1.4265
+   ]
+  },
+  "ISTJ_04": {
+   "file": "chars/ISTJ_04.webp",
+   "pose": "troubled",
+   "source": "original",
+   "aspect": 1.5042,
+   "top": 0.0567,
+   "cx": 0.5236,
+   "bbox": [
+    0.2027,
+    0.0567,
+    0.7237,
+    1.4265
+   ]
+  },
+  "ISTJ_05": {
+   "file": "chars/ISTJ_05.webp",
+   "pose": "signature",
+   "source": "original",
+   "aspect": 1.5042,
+   "top": 0.0567,
+   "cx": 0.5604,
+   "bbox": [
+    0.2059,
+    0.0567,
+    0.7689,
+    1.4265
+   ],
+   "row": {
+    "w": 0.86,
+    "dx": -0.03
+   }
+  },
+  "ISFJ_01": {
+   "file": "chars/ISFJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0672,
+   "cx": 0.5289,
+   "bbox": [
+    0.1218,
+    0.0672,
+    0.8487,
+    1.4296
+   ]
+  },
+  "ISFJ_02": {
+   "file": "chars/ISFJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0662,
+   "cx": 0.5158,
+   "bbox": [
+    0.1218,
+    0.0662,
+    0.8487,
+    1.4296
+   ]
+  },
+  "ISFJ_03": {
+   "file": "chars/ISFJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0704,
+   "cx": 0.5546,
+   "bbox": [
+    0.1218,
+    0.0704,
+    0.8498,
+    1.4296
+   ]
+  },
+  "ISFJ_04": {
+   "file": "chars/ISFJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5278,
+   "bbox": [
+    0.1649,
+    0.0683,
+    0.834,
+    1.4307
+   ]
+  },
+  "ISFJ_05": {
+   "file": "chars/ISFJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0662,
+   "cx": 0.5383,
+   "bbox": [
+    0.1229,
+    0.0662,
+    0.8466,
+    1.4296
+   ]
+  },
+  "ESTJ_01": {
+   "file": "chars/ESTJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.5462,
+   "bbox": [
+    0.2153,
+    0.0651,
+    0.7437,
+    1.4307
+   ]
+  },
+  "ESTJ_02": {
+   "file": "chars/ESTJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.5583,
+   "bbox": [
+    0.2153,
+    0.0641,
+    0.7857,
+    1.4307
+   ]
+  },
+  "ESTJ_03": {
+   "file": "chars/ESTJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0662,
+   "cx": 0.5667,
+   "bbox": [
+    0.1922,
+    0.0662,
+    0.7311,
+    1.4307
+   ]
+  },
+  "ESTJ_04": {
+   "file": "chars/ESTJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0693,
+   "cx": 0.5488,
+   "bbox": [
+    0.2153,
+    0.0693,
+    0.7521,
+    1.4317
+   ]
+  },
+  "ESTJ_05": {
+   "file": "chars/ESTJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.5378,
+   "bbox": [
+    0.2069,
+    0.0641,
+    0.7742,
+    1.4328
+   ],
+   "row": {
+    "w": 0.84,
+    "dx": 0.08
+   }
+  },
+  "ESFJ_01": {
+   "file": "chars/ESFJ_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0578,
+   "cx": 0.5294,
+   "bbox": [
+    0.1901,
+    0.0578,
+    0.7941,
+    1.4286
+   ]
+  },
+  "ESFJ_02": {
+   "file": "chars/ESFJ_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0578,
+   "cx": 0.5299,
+   "bbox": [
+    0.1901,
+    0.0578,
+    0.7931,
+    1.4286
+   ]
+  },
+  "ESFJ_03": {
+   "file": "chars/ESFJ_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.063,
+   "cx": 0.5562,
+   "bbox": [
+    0.1765,
+    0.063,
+    0.7931,
+    1.4286
+   ]
+  },
+  "ESFJ_04": {
+   "file": "chars/ESFJ_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0662,
+   "cx": 0.5326,
+   "bbox": [
+    0.1912,
+    0.0662,
+    0.7952,
+    1.4286
+   ]
+  },
+  "ESFJ_05": {
+   "file": "chars/ESFJ_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0767,
+   "cx": 0.5609,
+   "bbox": [
+    0.1859,
+    0.0767,
+    0.8088,
+    1.4265
+   ],
+   "row": {
+    "w": 0.86
+   }
+  },
+  "ISTP_01": {
+   "file": "chars/ISTP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0714,
+   "cx": 0.521,
+   "bbox": [
+    0.1733,
+    0.0714,
+    0.8067,
+    1.4296
+   ]
+  },
+  "ISTP_02": {
+   "file": "chars/ISTP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0714,
+   "cx": 0.521,
+   "bbox": [
+    0.1313,
+    0.0714,
+    0.8067,
+    1.4296
+   ]
+  },
+  "ISTP_03": {
+   "file": "chars/ISTP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0767,
+   "cx": 0.5452,
+   "bbox": [
+    0.1439,
+    0.0767,
+    0.8067,
+    1.4296
+   ]
+  },
+  "ISTP_04": {
+   "file": "chars/ISTP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0725,
+   "cx": 0.458,
+   "bbox": [
+    0.1996,
+    0.0725,
+    0.8057,
+    1.4296
+   ]
+  },
+  "ISTP_05": {
+   "file": "chars/ISTP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.1912,
+   "cx": 0.5,
+   "bbox": [
+    0.0819,
+    0.1912,
+    0.8897,
+    1.3414
+   ],
+   "row": {
+    "w": 0.97,
+    "dx": 0.0
+   }
+  },
+  "ISFP_01": {
+   "file": "chars/ISFP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5268,
+   "bbox": [
+    0.167,
+    0.0683,
+    0.792,
+    1.4286
+   ]
+  },
+  "ISFP_02": {
+   "file": "chars/ISFP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5373,
+   "bbox": [
+    0.1681,
+    0.0683,
+    0.8151,
+    1.4286
+   ]
+  },
+  "ISFP_03": {
+   "file": "chars/ISFP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0683,
+   "cx": 0.5546,
+   "bbox": [
+    0.1586,
+    0.0683,
+    0.7889,
+    1.4286
+   ]
+  },
+  "ISFP_04": {
+   "file": "chars/ISFP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0693,
+   "cx": 0.5625,
+   "bbox": [
+    0.1712,
+    0.0693,
+    0.7353,
+    1.4286
+   ]
+  },
+  "ISFP_05": {
+   "file": "chars/ISFP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.4737,
+   "bbox": [
+    0.1817,
+    0.0641,
+    0.7616,
+    1.4286
+   ]
+  },
+  "ESTP_01": {
+   "file": "chars/ESTP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.48,
+   "bbox": [
+    0.1786,
+    0.0651,
+    0.7321,
+    1.4191
+   ]
+  },
+  "ESTP_02": {
+   "file": "chars/ESTP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.5137,
+   "bbox": [
+    0.1786,
+    0.0651,
+    0.8466,
+    1.4191
+   ]
+  },
+  "ESTP_03": {
+   "file": "chars/ESTP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0672,
+   "cx": 0.4412,
+   "bbox": [
+    0.1786,
+    0.0672,
+    0.7332,
+    1.4191
+   ]
+  },
+  "ESTP_04": {
+   "file": "chars/ESTP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0672,
+   "cx": 0.479,
+   "bbox": [
+    0.1859,
+    0.0672,
+    0.7311,
+    1.4191
+   ]
+  },
+  "ESTP_05": {
+   "file": "chars/ESTP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0693,
+   "cx": 0.5,
+   "bbox": [
+    0.1282,
+    0.0693,
+    0.8015,
+    1.3929
+   ],
+   "row": {
+    "w": 0.8
+   }
+  },
+  "ESFP_01": {
+   "file": "chars/ESFP_01.webp",
+   "pose": "normal",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.4926,
+   "bbox": [
+    0.1408,
+    0.0651,
+    0.8466,
+    1.4254
+   ],
+   "face": {
+    "s": 0.5
+   }
+  },
+  "ESFP_02": {
+   "file": "chars/ESFP_02.webp",
+   "pose": "smile",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.4926,
+   "bbox": [
+    0.1408,
+    0.0651,
+    0.8456,
+    1.4254
+   ]
+  },
+  "ESFP_03": {
+   "file": "chars/ESFP_03.webp",
+   "pose": "thinking",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0641,
+   "cx": 0.4548,
+   "bbox": [
+    0.1092,
+    0.0641,
+    0.7983,
+    1.4254
+   ]
+  },
+  "ESFP_04": {
+   "file": "chars/ESFP_04.webp",
+   "pose": "troubled",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.4937,
+   "bbox": [
+    0.1408,
+    0.0651,
+    0.8456,
+    1.4254
+   ]
+  },
+  "ESFP_05": {
+   "file": "chars/ESFP_05.webp",
+   "pose": "signature",
+   "source": "upscaled",
+   "aspect": 1.5042,
+   "top": 0.0651,
+   "cx": 0.479,
+   "bbox": [
+    0.1355,
+    0.0651,
+    0.8456,
+    1.4212
+   ],
+   "row": {
+    "w": 0.84,
+    "dx": -0.03
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "hash": "dcbcb9af89d2a878",
+ "phrases": [
+  {
+   "kana": "ラアメン",
+   "start": 0.05,
+   "end": 0.654
+  }
+ ],
+ "onset": 0.09,
+ "said": "ラアメン",
+ "voice": "離途",
+ "speaker": 99,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.2,
+  "pause": 0.2
+ }
+}

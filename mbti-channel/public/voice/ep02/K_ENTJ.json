@@ -1,0 +1,33 @@
+{
+ "hash": "5a5f013c38edf09e",
+ "phrases": [
+  {
+   "kana": "イイ",
+   "start": 0.05,
+   "end": 0.285
+  },
+  {
+   "kana": "エヌ",
+   "start": 0.285,
+   "end": 0.485
+  },
+  {
+   "kana": "ティイ",
+   "start": 0.485,
+   "end": 0.706
+  },
+  {
+   "kana": "ジェエ",
+   "start": 0.706,
+   "end": 0.944
+  }
+ ],
+ "onset": 0.042,
+ "said": "イイ/エヌ/ティイ/ジェエ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.2,
+  "intonation": 1.3
+ }
+}

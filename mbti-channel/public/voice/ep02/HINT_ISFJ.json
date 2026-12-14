@@ -1,0 +1,29 @@
+{
+ "hash": "aeb6ba052da4d0c1",
+ "phrases": [
+  {
+   "kana": "ヒント",
+   "start": 0.05,
+   "end": 0.521
+  },
+  {
+   "kana": "クチグセワ",
+   "start": 0.661,
+   "end": 1.354
+  },
+  {
+   "kana": "ダイジョオブ",
+   "start": 1.494,
+   "end": 2.101
+  }
+ ],
+ "onset": 0.127,
+ "said": "ヒント/クチグセワ/ダイジョオブ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.4,
+  "pause": 0.14
+ }
+}

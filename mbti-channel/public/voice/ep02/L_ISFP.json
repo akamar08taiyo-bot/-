@@ -1,0 +1,25 @@
+{
+ "hash": "62516581ed2f280d",
+ "phrases": [
+  {
+   "kana": "ベツニ",
+   "start": 0.05,
+   "end": 0.557
+  },
+  {
+   "kana": "イイケド",
+   "start": 0.718,
+   "end": 1.208
+  }
+ ],
+ "onset": 0.109,
+ "said": "ベツニ/イイケド",
+ "voice": "暁記ミタマ",
+ "speaker": 125,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.25,
+  "pause": 0.16,
+  "end": -0.2
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "0a908d9ff4d53be3",
+ "phrases": [
+  {
+   "kana": "ラアメンワ",
+   "start": 0.051,
+   "end": 0.943
+  },
+  {
+   "kana": "キノオ",
+   "start": 1.166,
+   "end": 1.658
+  },
+  {
+   "kana": "タベタ",
+   "start": 1.88,
+   "end": 2.434
+  }
+ ],
+ "onset": 0.112,
+ "said": "ラアメンワ/キノオ/タベタ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.4,
+  "pause": 0.22
+ }
+}

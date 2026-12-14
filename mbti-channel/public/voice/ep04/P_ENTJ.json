@@ -1,0 +1,29 @@
+{
+ "hash": "0d57b3329eca6607",
+ "phrases": [
+  {
+   "kana": "キク",
+   "start": 0.05,
+   "end": 0.257
+  },
+  {
+   "kana": "マエニ",
+   "start": 0.257,
+   "end": 0.685
+  },
+  {
+   "kana": "ヨヤクズミ",
+   "start": 0.765,
+   "end": 1.42
+  }
+ ],
+ "onset": 0.099,
+ "said": "キク/マエニ/ヨヤクズミ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

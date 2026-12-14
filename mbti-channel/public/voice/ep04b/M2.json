@@ -1,0 +1,29 @@
+{
+ "hash": "ede98ddef2b5705f",
+ "phrases": [
+  {
+   "kana": "スグ",
+   "start": 0.049,
+   "end": 0.332
+  },
+  {
+   "kana": "キメル",
+   "start": 0.332,
+   "end": 0.756
+  },
+  {
+   "kana": "タイプ",
+   "start": 0.854,
+   "end": 1.29
+  }
+ ],
+ "onset": 0.156,
+ "said": "スグ/キメル/タイプ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.06,
+  "intonation": 1.7,
+  "pause": 0.1
+ }
+}

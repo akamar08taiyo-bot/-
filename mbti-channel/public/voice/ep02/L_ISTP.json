@@ -1,0 +1,34 @@
+{
+ "hash": "c94babe5e1474dcf",
+ "phrases": [
+  {
+   "kana": "サッシテホシイ",
+   "start": 0.054,
+   "end": 0.938
+  },
+  {
+   "kana": "コト",
+   "start": 0.938,
+   "end": 1.361
+  },
+  {
+   "kana": "トクニ",
+   "start": 1.726,
+   "end": 2.062
+  },
+  {
+   "kana": "ナイ",
+   "start": 2.062,
+   "end": 2.41
+  }
+ ],
+ "onset": 0.175,
+ "said": "サッシテホシイ/コト/トクニ/ナイ",
+ "voice": "離途",
+ "speaker": 99,
+ "dir": {
+  "speed": 1.0,
+  "intonation": 1.2,
+  "pause": 0.34
+ }
+}

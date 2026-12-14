@@ -1,0 +1,23 @@
+{
+ "hash": "76e5728e66c0a0ae",
+ "phrases": [
+  {
+   "kana": "ダイ",
+   "start": 0.051,
+   "end": 0.295
+  },
+  {
+   "kana": "キュウイ",
+   "start": 0.295,
+   "end": 0.651
+  }
+ ],
+ "onset": 0.087,
+ "said": "ダイ/キュウイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.6
+ }
+}

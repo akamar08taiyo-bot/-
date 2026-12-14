@@ -1,0 +1,24 @@
+{
+ "hash": "105a363936e078f5",
+ "phrases": [
+  {
+   "kana": "スグ",
+   "start": 0.05,
+   "end": 0.46
+  },
+  {
+   "kana": "キマッタネ",
+   "start": 0.581,
+   "end": 1.247
+  }
+ ],
+ "onset": 0.164,
+ "said": "スグ/キマッタネ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.75,
+  "pause": 0.12
+ }
+}

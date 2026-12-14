@@ -1,0 +1,23 @@
+{
+ "hash": "d2dd50619f6be610",
+ "phrases": [
+  {
+   "kana": "シズカニ",
+   "start": 0.05,
+   "end": 0.576
+  },
+  {
+   "kana": "ヘエテン",
+   "start": 0.576,
+   "end": 1.044
+  }
+ ],
+ "onset": 0.153,
+ "said": "シズカニ/ヘエテン",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.45
+ }
+}

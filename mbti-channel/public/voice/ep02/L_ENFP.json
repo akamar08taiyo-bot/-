@@ -1,0 +1,24 @@
+{
+ "hash": "cbc9e85c1d805be6",
+ "phrases": [
+  {
+   "kana": "チラッ",
+   "start": 0.05,
+   "end": 0.427
+  },
+  {
+   "kana": "チラッ",
+   "start": 0.83,
+   "end": 1.188
+  }
+ ],
+ "onset": 0.145,
+ "said": "チラッ/チラッ",
+ "voice": "猫使アル",
+ "speaker": 57,
+ "dir": {
+  "speed": 1.0,
+  "intonation": 1.7,
+  "pause": 0.4
+ }
+}

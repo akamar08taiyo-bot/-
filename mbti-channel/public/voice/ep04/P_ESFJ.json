@@ -1,0 +1,29 @@
+{
+ "hash": "97255d3a88b6fd55",
+ "phrases": [
+  {
+   "kana": "マズ",
+   "start": 0.05,
+   "end": 0.379
+  },
+  {
+   "kana": "ミンナニ",
+   "start": 0.459,
+   "end": 0.905
+  },
+  {
+   "kana": "キク",
+   "start": 0.905,
+   "end": 1.186
+  }
+ ],
+ "onset": 0.091,
+ "said": "マズ/ミンナニ/キク",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

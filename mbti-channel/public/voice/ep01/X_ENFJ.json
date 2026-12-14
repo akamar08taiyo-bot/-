@@ -1,0 +1,23 @@
+{
+ "hash": "9977b6fb34403b40",
+ "phrases": [
+  {
+   "kana": "ソダテル",
+   "start": 0.049,
+   "end": 0.535
+  },
+  {
+   "kana": "キダ",
+   "start": 0.535,
+   "end": 0.824
+  }
+ ],
+ "onset": 0.128,
+ "said": "ソダテル/キダ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.5
+ }
+}

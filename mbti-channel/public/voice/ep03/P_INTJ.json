@@ -1,0 +1,29 @@
+{
+ "hash": "2f4de5b3014eae8f",
+ "phrases": [
+  {
+   "kana": "ツカレタ",
+   "start": 0.05,
+   "end": 0.572
+  },
+  {
+   "kana": "トワ",
+   "start": 0.653,
+   "end": 0.888
+  },
+  {
+   "kana": "イワナイ",
+   "start": 0.888,
+   "end": 1.324
+  }
+ ],
+ "onset": 0.112,
+ "said": "ツカレタ/トワ/イワナイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

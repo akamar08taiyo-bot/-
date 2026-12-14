@@ -1,0 +1,34 @@
+{
+ "hash": "ab3f0821fba22bed",
+ "phrases": [
+  {
+   "kana": "ヤスミタイ",
+   "start": 0.049,
+   "end": 0.656
+  },
+  {
+   "kana": "オ",
+   "start": 0.735,
+   "end": 0.811
+  },
+  {
+   "kana": "リクツデ",
+   "start": 0.811,
+   "end": 1.269
+  },
+  {
+   "kana": "イウ",
+   "start": 1.269,
+   "end": 1.432
+  }
+ ],
+ "onset": 0.1,
+ "said": "ヤスミタイ/オ/リクツデ/イウ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

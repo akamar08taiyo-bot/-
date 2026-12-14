@@ -1,0 +1,29 @@
+{
+ "hash": "11fac4ac30a6fd6f",
+ "phrases": [
+  {
+   "kana": "ジブンノ",
+   "start": 0.05,
+   "end": 0.486
+  },
+  {
+   "kana": "キモチモ",
+   "start": 0.486,
+   "end": 1.04
+  },
+  {
+   "kana": "ブンセキチュウ",
+   "start": 1.12,
+   "end": 1.762
+  }
+ ],
+ "onset": 0.112,
+ "said": "ジブンノ/キモチモ/ブンセキチュウ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

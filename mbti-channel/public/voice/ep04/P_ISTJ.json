@@ -1,0 +1,29 @@
+{
+ "hash": "9418a978ebe3b0f7",
+ "phrases": [
+  {
+   "kana": "イツモノ",
+   "start": 0.049,
+   "end": 0.559
+  },
+  {
+   "kana": "ガ",
+   "start": 0.638,
+   "end": 0.759
+  },
+  {
+   "kana": "アンシン",
+   "start": 0.759,
+   "end": 1.198
+  }
+ ],
+ "onset": 0.043,
+ "said": "イツモノ/ガ/アンシン",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

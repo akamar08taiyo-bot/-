@@ -1,0 +1,29 @@
+{
+ "hash": "cc4c5140c2dace26",
+ "phrases": [
+  {
+   "kana": "フウ",
+   "start": 0.05,
+   "end": 0.399
+  },
+  {
+   "kana": "ケッコオ",
+   "start": 0.599,
+   "end": 1.239
+  },
+  {
+   "kana": "アルイタネエ",
+   "start": 1.439,
+   "end": 2.214
+  }
+ ],
+ "onset": 0.156,
+ "said": "フウ/ケッコオ/アルイタネエ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.02,
+  "intonation": 1.6,
+  "pause": 0.2
+ }
+}

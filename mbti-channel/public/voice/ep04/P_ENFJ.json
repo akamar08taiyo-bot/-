@@ -1,0 +1,34 @@
+{
+ "hash": "cd0cf0dce0e51c8f",
+ "phrases": [
+  {
+   "kana": "ミンナノ",
+   "start": 0.05,
+   "end": 0.506
+  },
+  {
+   "kana": "タベタイ",
+   "start": 0.506,
+   "end": 1.005
+  },
+  {
+   "kana": "ガ",
+   "start": 1.086,
+   "end": 1.184
+  },
+  {
+   "kana": "サイユウセン",
+   "start": 1.184,
+   "end": 1.922
+  }
+ ],
+ "onset": 0.089,
+ "said": "ミンナノ/タベタイ/ガ/サイユウセン",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

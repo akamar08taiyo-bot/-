@@ -1,0 +1,29 @@
+{
+ "hash": "e1681c15ccbd05aa",
+ "phrases": [
+  {
+   "kana": "ジカンデ",
+   "start": 0.05,
+   "end": 0.567
+  },
+  {
+   "kana": "トオマワシニ",
+   "start": 0.646,
+   "end": 1.344
+  },
+  {
+   "kana": "アピイル",
+   "start": 1.344,
+   "end": 1.816
+  }
+ ],
+ "onset": 0.098,
+ "said": "ジカンデ/トオマワシニ/アピイル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

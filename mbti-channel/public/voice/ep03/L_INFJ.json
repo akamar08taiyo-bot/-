@@ -1,0 +1,34 @@
+{
+ "hash": "8ce607ab28af7878",
+ "phrases": [
+  {
+   "kana": "ウウン",
+   "start": 0.05,
+   "end": 0.391
+  },
+  {
+   "kana": "ヘエキ",
+   "start": 0.572,
+   "end": 1.015
+  },
+  {
+   "kana": "キニ",
+   "start": 1.196,
+   "end": 1.449
+  },
+  {
+   "kana": "シナイデ",
+   "start": 1.449,
+   "end": 2.008
+  }
+ ],
+ "onset": 0.051,
+ "said": "ウウン/ヘエキ/キニ/シナイデ",
+ "voice": "WhiteCUL",
+ "speaker": 25,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.25,
+  "pause": 0.18
+ }
+}

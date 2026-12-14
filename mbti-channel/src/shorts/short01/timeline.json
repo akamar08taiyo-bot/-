@@ -1,0 +1,817 @@
+{
+ "id": "short01",
+ "fps": 30,
+ "durationInFrames": 1737,
+ "duration": 57.9,
+ "lines": {
+  "H1": {
+   "start": 0.1,
+   "end": 1.572,
+   "role": "husband",
+   "scene": "hook",
+   "phrases": [
+    {
+     "kana": "イッテ",
+     "start": 0.15,
+     "end": 0.426
+    },
+    {
+     "kana": "クレタラ",
+     "start": 0.426,
+     "end": 0.886
+    },
+    {
+     "kana": "ヤルヨ",
+     "start": 1.105,
+     "end": 1.502
+    }
+   ]
+  },
+  "H2": {
+   "start": 1.872,
+   "end": 4.261,
+   "role": "wife_inner",
+   "scene": "hook",
+   "phrases": [
+    {
+     "kana": "ジャア",
+     "start": 1.926,
+     "end": 2.25
+    },
+    {
+     "kana": "イウ",
+     "start": 2.487,
+     "end": 2.664
+    },
+    {
+     "kana": "カカリワ",
+     "start": 2.664,
+     "end": 3.211
+    },
+    {
+     "kana": "イッショオ",
+     "start": 3.211,
+     "end": 3.656
+    },
+    {
+     "kana": "ワタシ",
+     "start": 3.656,
+     "end": 4.186
+    }
+   ]
+  },
+  "K2": {
+   "start": 4.641,
+   "end": 5.985,
+   "role": "wife",
+   "scene": "skit",
+   "phrases": [
+    {
+     "kana": "ジャ",
+     "start": 4.691,
+     "end": 4.897
+    },
+    {
+     "kana": "オサラ",
+     "start": 5.119,
+     "end": 5.411
+    },
+    {
+     "kana": "オネガイ",
+     "start": 5.411,
+     "end": 5.921
+    }
+   ]
+  },
+  "K3a": {
+   "start": 6.245,
+   "end": 7.195,
+   "role": "husband",
+   "scene": "skit",
+   "phrases": [
+    {
+     "kana": "スポンジ",
+     "start": 6.304,
+     "end": 6.83
+    },
+    {
+     "kana": "ドレ",
+     "start": 6.83,
+     "end": 7.112
+    }
+   ]
+  },
+  "K3b": {
+   "start": 7.255,
+   "end": 8.172,
+   "role": "husband",
+   "scene": "skit",
+   "phrases": [
+    {
+     "kana": "センザイ",
+     "start": 7.313,
+     "end": 7.786
+    },
+    {
+     "kana": "ドコ",
+     "start": 7.786,
+     "end": 8.097
+    }
+   ]
+  },
+  "K3c": {
+   "start": 8.232,
+   "end": 9.608,
+   "role": "husband",
+   "scene": "skit",
+   "phrases": [
+    {
+     "kana": "コレ",
+     "start": 8.287,
+     "end": 8.594
+    },
+    {
+     "kana": "ドコニ",
+     "start": 8.837,
+     "end": 9.159
+    },
+    {
+     "kana": "シマウ",
+     "start": 9.159,
+     "end": 9.536
+    }
+   ]
+  },
+  "K4": {
+   "start": 9.928,
+   "end": 12.52,
+   "role": "wife_inner",
+   "scene": "skit",
+   "phrases": [
+    {
+     "kana": "ワタシ",
+     "start": 9.978,
+     "end": 10.449
+    },
+    {
+     "kana": "サッキカラ",
+     "start": 10.67,
+     "end": 11.239
+    },
+    {
+     "kana": "イチドモ",
+     "start": 11.239,
+     "end": 11.686
+    },
+    {
+     "kana": "スワレテナイ",
+     "start": 11.686,
+     "end": 12.453
+    }
+   ]
+  },
+  "T_INTJ": {
+   "start": 12.98,
+   "end": 14.761,
+   "role": "c_INTJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "ツギカラ",
+     "start": 13.029,
+     "end": 13.464
+    },
+    {
+     "kana": "マヨワナイ",
+     "start": 13.464,
+     "end": 13.942
+    },
+    {
+     "kana": "シクミニ",
+     "start": 13.942,
+     "end": 14.307
+    },
+    {
+     "kana": "シヨオ",
+     "start": 14.307,
+     "end": 14.701
+    }
+   ]
+  },
+  "T_INTP": {
+   "start": 14.861,
+   "end": 16.685,
+   "role": "c_INTP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "ナゼ",
+     "start": 14.911,
+     "end": 15.178
+    },
+    {
+     "kana": "ワタシガ",
+     "start": 15.178,
+     "end": 15.599
+    },
+    {
+     "kana": "セツメエショナンダロオ",
+     "start": 15.599,
+     "end": 16.624
+    }
+   ]
+  },
+  "T_ENTJ": {
+   "start": 16.785,
+   "end": 18.385,
+   "role": "c_ENTJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "サイゴマデ",
+     "start": 16.835,
+     "end": 17.384
+    },
+    {
+     "kana": "マルゴト",
+     "start": 17.384,
+     "end": 17.783
+    },
+    {
+     "kana": "マカセタイ",
+     "start": 17.783,
+     "end": 18.332
+    }
+   ]
+  },
+  "T_ENTP": {
+   "start": 18.485,
+   "end": 20.544,
+   "role": "c_ENTP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "コオタイデ",
+     "start": 18.539,
+     "end": 19.091
+    },
+    {
+     "kana": "ワタシモ",
+     "start": 19.091,
+     "end": 19.592
+    },
+    {
+     "kana": "ゼンブ",
+     "start": 19.592,
+     "end": 19.92
+    },
+    {
+     "kana": "キイテ",
+     "start": 19.92,
+     "end": 20.233
+    },
+    {
+     "kana": "ミル",
+     "start": 20.233,
+     "end": 20.466
+    }
+   ]
+  },
+  "T_INFJ": {
+   "start": 21.344,
+   "end": 23.051,
+   "role": "c_INFJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "タノンダ",
+     "start": 21.393,
+     "end": 21.813
+    },
+    {
+     "kana": "ワタシガ",
+     "start": 21.813,
+     "end": 22.24
+    },
+    {
+     "kana": "キオ",
+     "start": 22.24,
+     "end": 22.469
+    },
+    {
+     "kana": "ツカッテル",
+     "start": 22.469,
+     "end": 22.994
+    }
+   ]
+  },
+  "T_INFP": {
+   "start": 23.151,
+   "end": 24.751,
+   "role": "c_INFP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "キズイテ",
+     "start": 23.2,
+     "end": 23.611
+    },
+    {
+     "kana": "クレタラ",
+     "start": 23.611,
+     "end": 23.992
+    },
+    {
+     "kana": "ウレシカッタ",
+     "start": 23.992,
+     "end": 24.697
+    }
+   ]
+  },
+  "T_ENFJ": {
+   "start": 24.851,
+   "end": 26.451,
+   "role": "c_ENFJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "フタリデ",
+     "start": 24.901,
+     "end": 25.307
+    },
+    {
+     "kana": "ヤスメル",
+     "start": 25.307,
+     "end": 25.735
+    },
+    {
+     "kana": "ヨオニ",
+     "start": 25.735,
+     "end": 26.023
+    },
+    {
+     "kana": "シタイ",
+     "start": 26.023,
+     "end": 26.397
+    }
+   ]
+  },
+  "T_ENFP": {
+   "start": 26.551,
+   "end": 28.428,
+   "role": "c_ENFP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "オンガク",
+     "start": 26.601,
+     "end": 26.992
+    },
+    {
+     "kana": "カケテ",
+     "start": 26.992,
+     "end": 27.307
+    },
+    {
+     "kana": "イッショニ",
+     "start": 27.307,
+     "end": 27.676
+    },
+    {
+     "kana": "オワラセヨオ",
+     "start": 27.676,
+     "end": 28.372
+    }
+   ]
+  },
+  "T_ISTJ": {
+   "start": 29.278,
+   "end": 31.347,
+   "role": "c_ISTJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "マエニモ",
+     "start": 29.328,
+     "end": 29.766
+    },
+    {
+     "kana": "オナジ",
+     "start": 29.766,
+     "end": 30.011
+    },
+    {
+     "kana": "コト",
+     "start": 30.011,
+     "end": 30.287
+    },
+    {
+     "kana": "セツメエ",
+     "start": 30.446,
+     "end": 30.867
+    },
+    {
+     "kana": "シタヨネ",
+     "start": 30.867,
+     "end": 31.291
+    }
+   ]
+  },
+  "T_ISFJ": {
+   "start": 31.447,
+   "end": 33.463,
+   "role": "c_ISFJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "アリガトオ",
+     "start": 31.496,
+     "end": 32.031
+    },
+    {
+     "kana": "デモ",
+     "start": 32.228,
+     "end": 32.438
+    },
+    {
+     "kana": "ワタシモ",
+     "start": 32.438,
+     "end": 32.842
+    },
+    {
+     "kana": "スワリタイ",
+     "start": 32.842,
+     "end": 33.405
+    }
+   ]
+  },
+  "T_ESTJ": {
+   "start": 33.563,
+   "end": 35.323,
+   "role": "c_ESTJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "カクニンスル",
+     "start": 33.613,
+     "end": 34.231
+    },
+    {
+     "kana": "トコロマデ",
+     "start": 34.231,
+     "end": 34.725
+    },
+    {
+     "kana": "タントオネ",
+     "start": 34.725,
+     "end": 35.263
+    }
+   ]
+  },
+  "T_ESFJ": {
+   "start": 35.423,
+   "end": 37.194,
+   "role": "c_ESFJ",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "ワタシニモ",
+     "start": 35.472,
+     "end": 36.014
+    },
+    {
+     "kana": "オツカレサマッテ",
+     "start": 36.014,
+     "end": 36.737
+    },
+    {
+     "kana": "イッテ",
+     "start": 36.737,
+     "end": 37.141
+    }
+   ]
+  },
+  "T_ISTP": {
+   "start": 38.094,
+   "end": 40.11,
+   "role": "c_ISTP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "イッカイ",
+     "start": 38.144,
+     "end": 38.466
+    },
+    {
+     "kana": "タメシテ",
+     "start": 38.466,
+     "end": 39.0
+    },
+    {
+     "kana": "コマッタラ",
+     "start": 39.179,
+     "end": 39.663
+    },
+    {
+     "kana": "ヨンデ",
+     "start": 39.663,
+     "end": 40.05
+    }
+   ]
+  },
+  "T_ISFP": {
+   "start": 40.21,
+   "end": 41.991,
+   "role": "c_ISFP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "イマダケ",
+     "start": 40.26,
+     "end": 40.65
+    },
+    {
+     "kana": "シズカニ",
+     "start": 40.65,
+     "end": 41.104
+    },
+    {
+     "kana": "オチャオ",
+     "start": 41.104,
+     "end": 41.395
+    },
+    {
+     "kana": "ノマセテ",
+     "start": 41.395,
+     "end": 41.93
+    }
+   ]
+  },
+  "T_ESTP": {
+   "start": 42.091,
+   "end": 43.638,
+   "role": "c_ESTP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "ジャア",
+     "start": 42.141,
+     "end": 42.396
+    },
+    {
+     "kana": "イマ",
+     "start": 42.396,
+     "end": 42.583
+    },
+    {
+     "kana": "ココデ",
+     "start": 42.583,
+     "end": 42.909
+    },
+    {
+     "kana": "イッショニ",
+     "start": 42.909,
+     "end": 43.238
+    },
+    {
+     "kana": "ヤロオ",
+     "start": 43.238,
+     "end": 43.566
+    }
+   ]
+  },
+  "T_ESFP": {
+   "start": 43.738,
+   "end": 45.199,
+   "role": "c_ESFP",
+   "scene": "types",
+   "phrases": [
+    {
+     "kana": "オワッタラ",
+     "start": 43.788,
+     "end": 44.271
+    },
+    {
+     "kana": "フタリデ",
+     "start": 44.271,
+     "end": 44.651
+    },
+    {
+     "kana": "アイスネ",
+     "start": 44.651,
+     "end": 45.143
+    }
+   ]
+  },
+  "N2": {
+   "start": 46.199,
+   "end": 49.57,
+   "role": "narrator",
+   "scene": "close",
+   "phrases": [
+    {
+     "kana": "カゾクニ",
+     "start": 46.25,
+     "end": 46.739
+    },
+    {
+     "kana": "ヤサシイ",
+     "start": 46.739,
+     "end": 47.256
+    },
+    {
+     "kana": "アナタモ",
+     "start": 47.256,
+     "end": 47.808
+    },
+    {
+     "kana": "タイセツナ",
+     "start": 48.031,
+     "end": 48.643
+    },
+    {
+     "kana": "カゾクノ",
+     "start": 48.643,
+     "end": 49.156
+    },
+    {
+     "kana": "ヒトリ",
+     "start": 49.156,
+     "end": 49.516
+    }
+   ]
+  },
+  "N3": {
+   "start": 50.37,
+   "end": 53.389,
+   "role": "narrator",
+   "scene": "ask",
+   "phrases": [
+    {
+     "kana": "アナタガ",
+     "start": 50.422,
+     "end": 50.876
+    },
+    {
+     "kana": "マカセタイノワ",
+     "start": 50.876,
+     "end": 51.808
+    },
+    {
+     "kana": "ドコカラ",
+     "start": 52.036,
+     "end": 52.555
+    },
+    {
+     "kana": "ドコマデ",
+     "start": 52.782,
+     "end": 53.335
+    }
+   ]
+  }
+ },
+ "sfx": [
+  {
+   "name": "pop",
+   "time": 0.05
+  },
+  {
+   "name": "thought",
+   "time": 1.772
+  },
+  {
+   "name": "pop",
+   "time": 4.591
+  },
+  {
+   "name": "swish",
+   "time": 5.965
+  },
+  {
+   "name": "tick",
+   "time": 6.215
+  },
+  {
+   "name": "tick",
+   "time": 7.225
+  },
+  {
+   "name": "tick",
+   "time": 8.202
+  },
+  {
+   "name": "thought",
+   "time": 9.808
+  },
+  {
+   "name": "swish",
+   "time": 12.56
+  },
+  {
+   "name": "pop",
+   "time": 12.92
+  },
+  {
+   "name": "pop",
+   "time": 14.801
+  },
+  {
+   "name": "pop",
+   "time": 16.725
+  },
+  {
+   "name": "pop",
+   "time": 18.425
+  },
+  {
+   "name": "swish",
+   "time": 20.944
+  },
+  {
+   "name": "pop",
+   "time": 21.284
+  },
+  {
+   "name": "pop",
+   "time": 23.091
+  },
+  {
+   "name": "pop",
+   "time": 24.791
+  },
+  {
+   "name": "pop",
+   "time": 26.491
+  },
+  {
+   "name": "swish",
+   "time": 28.878
+  },
+  {
+   "name": "pop",
+   "time": 29.218
+  },
+  {
+   "name": "pop",
+   "time": 31.387
+  },
+  {
+   "name": "pop",
+   "time": 33.503
+  },
+  {
+   "name": "pop",
+   "time": 35.363
+  },
+  {
+   "name": "swish",
+   "time": 37.694
+  },
+  {
+   "name": "pop",
+   "time": 38.034
+  },
+  {
+   "name": "pop",
+   "time": 40.15
+  },
+  {
+   "name": "pop",
+   "time": 42.031
+  },
+  {
+   "name": "pop",
+   "time": 43.678
+  },
+  {
+   "name": "swish",
+   "time": 45.779
+  },
+  {
+   "name": "paper",
+   "time": 50.25
+  },
+  {
+   "name": "chime",
+   "time": 54.289
+  }
+ ],
+ "audio": {
+  "lufs": -14.03,
+  "samplePeakDb": -1.5
+ },
+ "voices": [
+  "九州そら",
+  "冥鳴ひまり",
+  "剣崎雌雄",
+  "夜語トバリ",
+  "小夜/SAYO",
+  "春歌ナナ",
+  "暁記ミタマ",
+  "東北イタコ",
+  "玄野武宏",
+  "雀松朱司",
+  "離途",
+  "黒沢冴白"
+ ]
+}

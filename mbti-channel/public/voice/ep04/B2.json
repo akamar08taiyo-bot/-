@@ -1,0 +1,24 @@
+{
+ "hash": "6dc7807916ceea21",
+ "phrases": [
+  {
+   "kana": "ウウン",
+   "start": 0.05,
+   "end": 0.582
+  },
+  {
+   "kana": "ドレデモ",
+   "start": 0.821,
+   "end": 1.486
+  }
+ ],
+ "onset": 0.051,
+ "said": "ウウン/ドレデモ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.35,
+  "pause": 0.24
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "bccd91f645e7bbb5",
+ "phrases": [
+  {
+   "kana": "キメルノ",
+   "start": 0.054,
+   "end": 0.78
+  },
+  {
+   "kana": "ゼンブ",
+   "start": 0.995,
+   "end": 1.569
+  },
+  {
+   "kana": "ワタシ",
+   "start": 1.785,
+   "end": 2.385
+  }
+ ],
+ "onset": 0.153,
+ "said": "キメルノ/ゼンブ/ワタシ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 0.96,
+  "intonation": 1.15,
+  "pause": 0.2
+ }
+}

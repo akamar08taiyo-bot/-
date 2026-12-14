@@ -1,0 +1,29 @@
+{
+ "hash": "1ee028bf337f8b8c",
+ "phrases": [
+  {
+   "kana": "モオ",
+   "start": 0.05,
+   "end": 0.331
+  },
+  {
+   "kana": "シクミカ",
+   "start": 0.41,
+   "end": 0.881
+  },
+  {
+   "kana": "シテル",
+   "start": 0.881,
+   "end": 1.219
+  }
+ ],
+ "onset": 0.098,
+ "said": "モオ/シクミカ/シテル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.14,
+  "intonation": 1.5,
+  "pause": 0.08
+ }
+}

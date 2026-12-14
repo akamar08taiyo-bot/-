@@ -1,0 +1,39 @@
+{
+ "hash": "e63dda81a23abd9d",
+ "phrases": [
+  {
+   "kana": "ハイ",
+   "start": 0.049,
+   "end": 0.407
+  },
+  {
+   "kana": "イッタ",
+   "start": 0.495,
+   "end": 0.928
+  },
+  {
+   "kana": "イマ",
+   "start": 1.016,
+   "end": 1.195
+  },
+  {
+   "kana": "スグ",
+   "start": 1.195,
+   "end": 1.521
+  },
+  {
+   "kana": "タッテ",
+   "start": 1.609,
+   "end": 2.038
+  }
+ ],
+ "onset": 0.15,
+ "said": "ハイ/イッタ/イマ/スグ/タッテ",
+ "voice": "満別花丸",
+ "speaker": 73,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.8,
+  "pause": 0.09
+ }
+}

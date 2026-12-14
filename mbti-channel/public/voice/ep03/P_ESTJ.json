@@ -1,0 +1,29 @@
+{
+ "hash": "181f3d5bfb53cd30",
+ "phrases": [
+  {
+   "kana": "キュウケエモ",
+   "start": 0.05,
+   "end": 0.678
+  },
+  {
+   "kana": "ヨテエニ",
+   "start": 0.758,
+   "end": 1.234
+  },
+  {
+   "kana": "イレル",
+   "start": 1.234,
+   "end": 1.57
+  }
+ ],
+ "onset": 0.136,
+ "said": "キュウケエモ/ヨテエニ/イレル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

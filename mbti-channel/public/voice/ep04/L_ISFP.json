@@ -1,0 +1,24 @@
+{
+ "hash": "27585dd4a2e701b0",
+ "phrases": [
+  {
+   "kana": "オイシイナラ",
+   "start": 0.05,
+   "end": 0.834
+  },
+  {
+   "kana": "ナンデモ",
+   "start": 1.015,
+   "end": 1.582
+  }
+ ],
+ "onset": 0.051,
+ "said": "オイシイナラ/ナンデモ",
+ "voice": "暁記ミタマ",
+ "speaker": 125,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.25,
+  "pause": 0.18
+ }
+}

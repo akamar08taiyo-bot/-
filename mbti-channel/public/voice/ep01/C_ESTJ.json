@@ -1,0 +1,23 @@
+{
+ "hash": "03559f3d2ff8f034",
+ "phrases": [
+  {
+   "kana": "イイエス",
+   "start": 0.051,
+   "end": 0.497
+  },
+  {
+   "kana": "ティイジェエ",
+   "start": 0.497,
+   "end": 0.963
+  }
+ ],
+ "onset": 0.044,
+ "said": "イイエス/ティイジェエ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.18,
+  "intonation": 1.3
+ }
+}

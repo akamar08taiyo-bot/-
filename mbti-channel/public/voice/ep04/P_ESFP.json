@@ -1,0 +1,24 @@
+{
+ "hash": "57499f7d302a1355",
+ "phrases": [
+  {
+   "kana": "バエデ",
+   "start": 0.049,
+   "end": 0.477
+  },
+  {
+   "kana": "ソッケツ",
+   "start": 0.556,
+   "end": 1.08
+  }
+ ],
+ "onset": 0.091,
+ "said": "バエデ/ソッケツ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

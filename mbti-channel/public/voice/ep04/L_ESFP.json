@@ -1,0 +1,29 @@
+{
+ "hash": "d8ce67c90bbdbf02",
+ "phrases": [
+  {
+   "kana": "パンケエキ",
+   "start": 0.05,
+   "end": 0.781
+  },
+  {
+   "kana": "シャシン",
+   "start": 0.902,
+   "end": 1.401
+  },
+  {
+   "kana": "トリタイ",
+   "start": 1.522,
+   "end": 2.05
+  }
+ ],
+ "onset": 0.12,
+ "said": "パンケエキ/シャシン/トリタイ",
+ "voice": "春歌ナナ",
+ "speaker": 54,
+ "dir": {
+  "speed": 1.14,
+  "intonation": 1.8,
+  "pause": 0.12
+ }
+}

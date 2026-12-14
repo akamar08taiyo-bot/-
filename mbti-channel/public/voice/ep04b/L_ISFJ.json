@@ -1,0 +1,29 @@
+{
+ "hash": "cf0dd008cdb67e96",
+ "phrases": [
+  {
+   "kana": "ミンナ",
+   "start": 0.056,
+   "end": 0.509
+  },
+  {
+   "kana": "モオ",
+   "start": 0.642,
+   "end": 0.863
+  },
+  {
+   "kana": "キマッタ",
+   "start": 0.863,
+   "end": 1.45
+  }
+ ],
+ "onset": 0.122,
+ "said": "ミンナ/モオ/キマッタ",
+ "voice": "冥鳴ひまり",
+ "speaker": 14,
+ "dir": {
+  "speed": 1.04,
+  "intonation": 1.5,
+  "pause": 0.12
+ }
+}

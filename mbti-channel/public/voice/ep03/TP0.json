@@ -1,0 +1,24 @@
+{
+ "hash": "9a34b5b9bf5fcc35",
+ "phrases": [
+  {
+   "kana": "オウチデモ",
+   "start": 0.05,
+   "end": 0.662
+  },
+  {
+   "kana": "オナジ",
+   "start": 0.781,
+   "end": 1.205
+  }
+ ],
+ "onset": 0.046,
+ "said": "オウチデモ/オナジ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.55,
+  "pause": 0.12
+ }
+}

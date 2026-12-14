@@ -1,0 +1,19 @@
+{
+ "hash": "2043aaedb09b2e20",
+ "phrases": [
+  {
+   "kana": "プリン",
+   "start": 0.05,
+   "end": 0.527
+  }
+ ],
+ "onset": 0.113,
+ "said": "プリン",
+ "voice": "波音リツ",
+ "speaker": 65,
+ "dir": {
+  "speed": 1.0,
+  "intonation": 1.3,
+  "pause": 0.16
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "aeae2e16c9a2926e",
+ "phrases": [
+  {
+   "kana": "アナタノ",
+   "start": 0.055,
+   "end": 0.578
+  },
+  {
+   "kana": "タイプワ",
+   "start": 0.578,
+   "end": 1.157
+  },
+  {
+   "kana": "ナンイ",
+   "start": 1.266,
+   "end": 1.68
+  }
+ ],
+ "onset": 0.05,
+ "said": "アナタノ/タイプワ/ナンイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.6,
+  "pause": 0.1
+ }
+}

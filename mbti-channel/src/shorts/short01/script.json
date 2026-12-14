@@ -1,0 +1,811 @@
+{
+ "id": "short01",
+ "title": "MBTI別「言ってくれたらやるよ」にモヤッとする理由【全16タイプ】",
+ "fps": 30,
+ "leadIn": 0.1,
+ "endHold": 4.5,
+ "sections": {
+  "lift": "T_INTJ",
+  "settle": "N2",
+  "percussion": [
+   "T_INTJ",
+   "T_ESFP"
+  ]
+ },
+ "voices": {
+  "husband": {
+   "engine": "voicevox",
+   "speaker": 11,
+   "name": "玄野武宏",
+   "rate": 8.8,
+   "pitch": 0.0,
+   "intonation": 1.05,
+   "pause": 0.22,
+   "fx": "dry"
+  },
+  "wife": {
+   "engine": "voicevox",
+   "speaker": 14,
+   "name": "冥鳴ひまり",
+   "rate": 8.0,
+   "pitch": 0.01,
+   "intonation": 1.05,
+   "pause": 0.22,
+   "fx": "dry"
+  },
+  "wife_inner": {
+   "engine": "voicevox",
+   "speaker": 14,
+   "name": "冥鳴ひまり",
+   "rate": 8.0,
+   "pitch": -0.03,
+   "intonation": 0.95,
+   "pause": 0.22,
+   "fx": "inner"
+  },
+  "narrator": {
+   "engine": "voicevox",
+   "speaker": 16,
+   "name": "九州そら",
+   "rate": 8.0,
+   "pitch": -0.04,
+   "intonation": 0.95,
+   "pause": 0.22,
+   "fx": "narration"
+  },
+  "c_INTJ": {
+   "engine": "voicevox",
+   "speaker": 52,
+   "name": "雀松朱司",
+   "rate": 9.4,
+   "pitch": 0.05,
+   "intonation": 1.0,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_INTP": {
+   "engine": "voicevox",
+   "speaker": 41,
+   "name": "玄野武宏",
+   "rate": 9.4,
+   "pitch": 0.04,
+   "intonation": 1.0,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ENTJ": {
+   "engine": "voicevox",
+   "speaker": 122,
+   "name": "暁記ミタマ",
+   "rate": 9.4,
+   "pitch": 0.02,
+   "intonation": 1.05,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ENTP": {
+   "engine": "voicevox",
+   "speaker": 39,
+   "name": "玄野武宏",
+   "rate": 9.6,
+   "pitch": 0.0,
+   "intonation": 1.05,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_INFJ": {
+   "engine": "voicevox",
+   "speaker": 118,
+   "name": "夜語トバリ",
+   "rate": 9.2,
+   "pitch": 0.02,
+   "intonation": 1.0,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_INFP": {
+   "engine": "voicevox",
+   "speaker": 100,
+   "name": "黒沢冴白",
+   "rate": 9.2,
+   "pitch": 0.05,
+   "intonation": 1.0,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ENFJ": {
+   "engine": "voicevox",
+   "speaker": 109,
+   "name": "東北イタコ",
+   "rate": 9.4,
+   "pitch": 0.0,
+   "intonation": 1.05,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ENFP": {
+   "engine": "voicevox",
+   "speaker": 54,
+   "name": "春歌ナナ",
+   "rate": 9.6,
+   "pitch": 0.0,
+   "intonation": 1.1,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ISTJ": {
+   "engine": "voicevox",
+   "speaker": 21,
+   "name": "剣崎雌雄",
+   "rate": 9.4,
+   "pitch": 0.05,
+   "intonation": 1.0,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ISFJ": {
+   "engine": "voicevox",
+   "speaker": 14,
+   "name": "冥鳴ひまり",
+   "rate": 9.2,
+   "pitch": 0.03,
+   "intonation": 1.05,
+   "pause": 0.2,
+   "fx": "dry"
+  },
+  "c_ESTJ": {
+   "engine": "voicevox",
+   "speaker": 119,
+   "name": "夜語トバリ",
+   "rate": 9.6,
+   "pitch": 0.0,
+   "intonation": 1.05,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ESFJ": {
+   "engine": "voicevox",
+   "speaker": 46,
+   "name": "小夜/SAYO",
+   "rate": 9.4,
+   "pitch": 0.0,
+   "intonation": 1.05,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ISTP": {
+   "engine": "voicevox",
+   "speaker": 99,
+   "name": "離途",
+   "rate": 9.2,
+   "pitch": 0.05,
+   "intonation": 0.95,
+   "pause": 0.18,
+   "fx": "dry"
+  },
+  "c_ISFP": {
+   "engine": "voicevox",
+   "speaker": 14,
+   "name": "冥鳴ひまり",
+   "rate": 9.0,
+   "pitch": 0.05,
+   "intonation": 0.95,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ESTP": {
+   "engine": "voicevox",
+   "speaker": 39,
+   "name": "玄野武宏",
+   "rate": 9.8,
+   "pitch": 0.02,
+   "intonation": 1.1,
+   "pause": 0.16,
+   "fx": "dry"
+  },
+  "c_ESFP": {
+   "engine": "voicevox",
+   "speaker": 54,
+   "name": "春歌ナナ",
+   "rate": 9.6,
+   "pitch": -0.02,
+   "intonation": 1.1,
+   "pause": 0.16,
+   "fx": "dry"
+  }
+ },
+ "lines": [
+  {
+   "id": "H1",
+   "scene": "hook",
+   "role": "husband",
+   "text": "言ってくれたら、やるよ。",
+   "disp": [
+    "言ってくれたら、",
+    "やるよ"
+   ],
+   "gap": 0.3,
+   "kana": "イッテ'/クレタ'ラ、ヤル'ヨ",
+   "cue": "（夫）「言ってくれたら、やるよ」"
+  },
+  {
+   "id": "H2",
+   "scene": "hook",
+   "role": "wife_inner",
+   "text": "じゃあ、言う係は一生わたし？",
+   "disp": [
+    "じゃあ、言う係は",
+    "一生わたし？"
+   ],
+   "gap": 0.38,
+   "cue": "（心の声）じゃあ、言う係は一生わたし？",
+   "kana": "ジャ'ア、イウ'/カ'カリワ/イッショオ'/ワタシ'？"
+  },
+  {
+   "id": "K2",
+   "scene": "skit",
+   "role": "wife",
+   "text": "じゃ、お皿お願い。",
+   "disp": [
+    "じゃ、お皿お願い"
+   ],
+   "gap": 0.26,
+   "kana": "ジャ'、オサラ'/オネガイ'",
+   "cue": "（私）「じゃ、お皿お願い」"
+  },
+  {
+   "id": "K3a",
+   "scene": "skit",
+   "role": "husband",
+   "text": "スポンジどれ？",
+   "disp": [
+    "スポンジどれ？"
+   ],
+   "gap": 0.06,
+   "kana": "_スポンジ'/ド'レ？",
+   "cue": "（夫）「スポンジどれ？ 洗剤どこ？ これ、どこにしまう？」",
+   "cueGroup": "K3"
+  },
+  {
+   "id": "K3b",
+   "scene": "skit",
+   "role": "husband",
+   "text": "洗剤どこ？",
+   "disp": [
+    "洗剤どこ？"
+   ],
+   "gap": 0.06,
+   "kana": "センザイ'/ド'コ？",
+   "cue": "洗剤どこ？",
+   "cueGroup": "K3"
+  },
+  {
+   "id": "K3c",
+   "scene": "skit",
+   "role": "husband",
+   "text": "これ、どこにしまう？",
+   "disp": [
+    "これ、どこにしまう？"
+   ],
+   "gap": 0.32,
+   "cue": "これ、どこにしまう？",
+   "cueGroup": "K3"
+  },
+  {
+   "id": "K4",
+   "scene": "skit",
+   "role": "wife_inner",
+   "text": "わたし、さっきから一度も座れてない。",
+   "disp": [
+    "……私、さっきから",
+    "一度も座れてない"
+   ],
+   "gap": 0.46,
+   "kana": "ワタシ'、サ'ッ_キカラ/イチド'モ/スワレテナ'イ",
+   "cue": "（心の声）……私、さっきから一度も座れてない"
+  },
+  {
+   "id": "T_INTJ",
+   "scene": "types",
+   "role": "c_INTJ",
+   "text": "次から迷わない仕組みにしよう。",
+   "disp": [
+    "次から迷わない",
+    "仕組みにしよう"
+   ],
+   "gap": 0.1,
+   "kana": "ツギ'カラ/マヨワ'ナイ/_シクミニ'/シヨ'オ",
+   "cue": "INTJ：次から迷わない仕組みにしよう",
+   "type": "INTJ",
+   "nick": "建築家",
+   "poses": [
+    "04",
+    "03"
+   ],
+   "group": 0
+  },
+  {
+   "id": "T_INTP",
+   "scene": "types",
+   "role": "c_INTP",
+   "text": "なぜ私が説明書なんだろう。",
+   "disp": [
+    "なぜ私が",
+    "説明書なんだろう"
+   ],
+   "gap": 0.1,
+   "kana": "ナ'ゼ/ワタシガ'/セツメエショナ'ンダロオ",
+   "cue": "INTP：なぜ私が説明書なんだろう",
+   "type": "INTP",
+   "nick": "論理学者",
+   "poses": [
+    "03",
+    "04"
+   ],
+   "group": 0
+  },
+  {
+   "id": "T_ENTJ",
+   "scene": "types",
+   "role": "c_ENTJ",
+   "text": "最後まで丸ごと任せたい。",
+   "disp": [
+    "最後まで",
+    "丸ごと任せたい"
+   ],
+   "gap": 0.1,
+   "cue": "ENTJ：最後まで丸ごと任せたい",
+   "type": "ENTJ",
+   "nick": "指揮官",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 0
+  },
+  {
+   "id": "T_ENTP",
+   "scene": "types",
+   "role": "c_ENTP",
+   "text": "交代で私も全部聞いてみる？",
+   "disp": [
+    "交代で私も",
+    "全部聞いてみる？"
+   ],
+   "gap": 0.8,
+   "cue": "ENTP：交代で私も全部聞いてみる？",
+   "type": "ENTP",
+   "nick": "討論者",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 0
+  },
+  {
+   "id": "T_INFJ",
+   "scene": "types",
+   "role": "c_INFJ",
+   "text": "頼んだ私が気を使ってる。",
+   "disp": [
+    "頼んだ私が",
+    "気を使ってる"
+   ],
+   "gap": 0.1,
+   "kana": "タノ'ンダ/ワタシガ'/キオ'/_ツカッテル'",
+   "cue": "INFJ：頼んだ私が気を使ってる",
+   "type": "INFJ",
+   "nick": "提唱者",
+   "poses": [
+    "03",
+    "04"
+   ],
+   "group": 1
+  },
+  {
+   "id": "T_INFP",
+   "scene": "types",
+   "role": "c_INFP",
+   "text": "気づいてくれたら嬉しかった。",
+   "disp": [
+    "気づいてくれたら",
+    "嬉しかった"
+   ],
+   "gap": 0.1,
+   "kana": "キズ'イテ/クレタ'ラ/ウレ'シカッタ",
+   "cue": "INFP：気づいてくれたら嬉しかった",
+   "type": "INFP",
+   "nick": "仲介者",
+   "poses": [
+    "01",
+    "04"
+   ],
+   "group": 1
+  },
+  {
+   "id": "T_ENFJ",
+   "scene": "types",
+   "role": "c_ENFJ",
+   "text": "二人で休めるようにしたい。",
+   "disp": [
+    "二人で休める",
+    "ようにしたい"
+   ],
+   "gap": 0.1,
+   "kana": "_フタリ'デ/ヤスメ'ル/ヨ'オニ/_シタイ'",
+   "cue": "ENFJ：二人で休めるようにしたい",
+   "type": "ENFJ",
+   "nick": "主人公",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 1
+  },
+  {
+   "id": "T_ENFP",
+   "scene": "types",
+   "role": "c_ENFP",
+   "text": "音楽かけて一緒に終わらせよう。",
+   "disp": [
+    "音楽かけて一緒に",
+    "終わらせよう"
+   ],
+   "gap": 0.85,
+   "kana": "オ'ンガ_ク/カ'ケテ/イッショニ'/オワラセヨ'オ",
+   "cue": "ENFP：音楽かけて一緒に終わらせよう",
+   "type": "ENFP",
+   "nick": "広報運動家",
+   "poses": [
+    "04",
+    "02"
+   ],
+   "group": 1
+  },
+  {
+   "id": "T_ISTJ",
+   "scene": "types",
+   "role": "c_ISTJ",
+   "text": "前にも同じこと、説明したよね。",
+   "disp": [
+    "前にも同じこと、",
+    "説明したよね"
+   ],
+   "gap": 0.1,
+   "cue": "ISTJ：前にも同じこと、説明したよね",
+   "type": "ISTJ",
+   "nick": "管理者",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 2
+  },
+  {
+   "id": "T_ISFJ",
+   "scene": "types",
+   "role": "c_ISFJ",
+   "text": "ありがとう。でも私も座りたい。",
+   "disp": [
+    "ありがとう。",
+    "でも私も座りたい"
+   ],
+   "gap": 0.1,
+   "kana": "アリ'ガトオ、デ'モ/ワタシモ'/スワリタイ'",
+   "cue": "ISFJ：ありがとう。でも私も座りたい",
+   "type": "ISFJ",
+   "nick": "擁護者",
+   "poses": [
+    "03",
+    "02",
+    "04"
+   ],
+   "group": 2,
+   "poseAt": "デモ"
+  },
+  {
+   "id": "T_ESTJ",
+   "scene": "types",
+   "role": "c_ESTJ",
+   "text": "確認するところまで担当ね。",
+   "disp": [
+    "確認するところまで",
+    "担当ね"
+   ],
+   "gap": 0.1,
+   "kana": "カクニンスル'/トコロマ'デ/タントオネ'",
+   "cue": "ESTJ：確認するところまで担当ね",
+   "type": "ESTJ",
+   "nick": "幹部",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 2
+  },
+  {
+   "id": "T_ESFJ",
+   "scene": "types",
+   "role": "c_ESFJ",
+   "text": "私にもお疲れさまって言って。",
+   "disp": [
+    "私にも「お疲れさま」",
+    "って言って"
+   ],
+   "gap": 0.9,
+   "kana": "ワタシニモ'/オ_ツカレサマッテ'/イッテ'",
+   "cue": "ESFJ：私にも「お疲れさま」って言って",
+   "type": "ESFJ",
+   "nick": "領事",
+   "poses": [
+    "03",
+    "05",
+    "04"
+   ],
+   "group": 2,
+   "poseAt": "オツカレ"
+  },
+  {
+   "id": "T_ISTP",
+   "scene": "types",
+   "role": "c_ISTP",
+   "text": "一回試して、困ったら呼んで。",
+   "disp": [
+    "一回試して、",
+    "困ったら呼んで"
+   ],
+   "gap": 0.1,
+   "kana": "イッカイ'/タメ'シテ、コマ'ッタラ/ヨンデ'",
+   "cue": "ISTP：一回試して、困ったら呼んで",
+   "type": "ISTP",
+   "nick": "巨匠",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 3
+  },
+  {
+   "id": "T_ISFP",
+   "scene": "types",
+   "role": "c_ISFP",
+   "text": "今だけ静かにお茶を飲ませて。",
+   "disp": [
+    "今だけ静かに",
+    "お茶を飲ませて"
+   ],
+   "gap": 0.1,
+   "kana": "イ'マダケ/シ'ズカニ/オチャオ'/ノマ'セテ",
+   "cue": "ISFP：今だけ静かにお茶を飲ませて",
+   "type": "ISFP",
+   "nick": "冒険家",
+   "poses": [
+    "03",
+    "04"
+   ],
+   "group": 3
+  },
+  {
+   "id": "T_ESTP",
+   "scene": "types",
+   "role": "c_ESTP",
+   "text": "じゃあ今ここで一緒にやろう。",
+   "disp": [
+    "じゃあ今ここで",
+    "一緒にやろう"
+   ],
+   "gap": 0.1,
+   "kana": "ジャ'ア/イ'マ/ココデ'/イッショニ'/ヤロ'オ",
+   "cue": "ESTP：じゃあ今ここで一緒にやろう",
+   "type": "ESTP",
+   "nick": "起業家",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 3
+  },
+  {
+   "id": "T_ESFP",
+   "scene": "types",
+   "role": "c_ESFP",
+   "text": "終わったら二人でアイスね。",
+   "disp": [
+    "終わったら",
+    "二人でアイスね"
+   ],
+   "gap": 1.0,
+   "cue": "ESFP：終わったら二人でアイスね",
+   "type": "ESFP",
+   "nick": "エンターテイナー",
+   "poses": [
+    "04",
+    "05"
+   ],
+   "group": 3
+  },
+  {
+   "id": "N2",
+   "scene": "close",
+   "role": "narrator",
+   "text": "家族に優しいあなたも、大切な家族のひとり。",
+   "disp": [
+    "家族に優しいあなたも、",
+    "大切な家族のひとり。"
+   ],
+   "gap": 0.8,
+   "cue": "家族に優しいあなたも、大切な家族のひとり。"
+  },
+  {
+   "id": "N3",
+   "scene": "ask",
+   "role": "narrator",
+   "text": "あなたが任せたいのは、どこから、どこまで？",
+   "disp": [
+    "あなたが任せたいのは、",
+    "どこから、どこまで？"
+   ],
+   "gap": 0.3,
+   "kana": "アナ'タガ/マカセタ'イノワ、ド'コカラ、ド'コマデ？",
+   "cue": "あなたが任せたいのは、どこから、どこまで？"
+  }
+ ],
+ "sfx": [
+  {
+   "name": "pop",
+   "at": "H1",
+   "offset": -0.05
+  },
+  {
+   "name": "thought",
+   "at": "H2",
+   "offset": -0.1
+  },
+  {
+   "name": "pop",
+   "at": "K2",
+   "offset": -0.05
+  },
+  {
+   "name": "swish",
+   "at": "K3a",
+   "offset": -0.28
+  },
+  {
+   "name": "tick",
+   "at": "K3a",
+   "offset": -0.03
+  },
+  {
+   "name": "tick",
+   "at": "K3b",
+   "offset": -0.03
+  },
+  {
+   "name": "tick",
+   "at": "K3c",
+   "offset": -0.03
+  },
+  {
+   "name": "thought",
+   "at": "K4",
+   "offset": -0.12
+  },
+  {
+   "name": "swish",
+   "at": "T_INTJ",
+   "offset": -0.42
+  },
+  {
+   "name": "pop",
+   "at": "T_INTJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_INTP",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ENTJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ENTP",
+   "offset": -0.06
+  },
+  {
+   "name": "swish",
+   "at": "T_INFJ",
+   "offset": -0.4
+  },
+  {
+   "name": "pop",
+   "at": "T_INFJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_INFP",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ENFJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ENFP",
+   "offset": -0.06
+  },
+  {
+   "name": "swish",
+   "at": "T_ISTJ",
+   "offset": -0.4
+  },
+  {
+   "name": "pop",
+   "at": "T_ISTJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ISFJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ESTJ",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ESFJ",
+   "offset": -0.06
+  },
+  {
+   "name": "swish",
+   "at": "T_ISTP",
+   "offset": -0.4
+  },
+  {
+   "name": "pop",
+   "at": "T_ISTP",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ISFP",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ESTP",
+   "offset": -0.06
+  },
+  {
+   "name": "pop",
+   "at": "T_ESFP",
+   "offset": -0.06
+  },
+  {
+   "name": "swish",
+   "at": "N2",
+   "offset": -0.42
+  },
+  {
+   "name": "paper",
+   "at": "N3",
+   "offset": -0.12
+  },
+  {
+   "name": "chime",
+   "at": "N3",
+   "offset": 0.9,
+   "rel": "end"
+  }
+ ]
+}

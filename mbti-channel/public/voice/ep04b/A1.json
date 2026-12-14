@@ -1,0 +1,24 @@
+{
+ "hash": "0262b0baf736a98e",
+ "phrases": [
+  {
+   "kana": "ナニ",
+   "start": 0.058,
+   "end": 0.372
+  },
+  {
+   "kana": "タベル",
+   "start": 0.372,
+   "end": 0.842
+  }
+ ],
+ "onset": 0.116,
+ "said": "ナニ/タベル",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.7,
+  "pause": 0.12
+ }
+}

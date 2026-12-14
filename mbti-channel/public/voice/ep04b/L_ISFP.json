@@ -1,0 +1,19 @@
+{
+ "hash": "a363a90639d3f870",
+ "phrases": [
+  {
+   "kana": "ウウン",
+   "start": 0.051,
+   "end": 0.491
+  }
+ ],
+ "onset": 0.053,
+ "said": "ウウン",
+ "voice": "暁記ミタマ",
+ "speaker": 125,
+ "dir": {
+  "speed": 0.96,
+  "intonation": 1.25,
+  "pause": 0.2
+ }
+}

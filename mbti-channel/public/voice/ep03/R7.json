@@ -1,0 +1,23 @@
+{
+ "hash": "552caa7c0f647735",
+ "phrases": [
+  {
+   "kana": "ダイ",
+   "start": 0.049,
+   "end": 0.254
+  },
+  {
+   "kana": "ナナイ",
+   "start": 0.254,
+   "end": 0.61
+  }
+ ],
+ "onset": 0.084,
+ "said": "ダイ/ナナイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.6
+ }
+}

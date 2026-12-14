@@ -1,0 +1,30 @@
+{
+ "hash": "4d7888b181907ff4",
+ "phrases": [
+  {
+   "kana": "キョク",
+   "start": 0.055,
+   "end": 0.436
+  },
+  {
+   "kana": "ナニニ",
+   "start": 0.547,
+   "end": 0.883
+  },
+  {
+   "kana": "スル",
+   "start": 0.883,
+   "end": 1.155
+  }
+ ],
+ "onset": 0.123,
+ "said": "キョク/ナニニ/スル",
+ "voice": "玄野武宏",
+ "speaker": 11,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.45,
+  "pause": 0.1,
+  "pitch": 0.02
+ }
+}

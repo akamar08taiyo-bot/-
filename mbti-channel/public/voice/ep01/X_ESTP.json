@@ -1,0 +1,23 @@
+{
+ "hash": "4fa97dad372285bc",
+ "phrases": [
+  {
+   "kana": "モオ",
+   "start": 0.05,
+   "end": 0.328
+  },
+  {
+   "kana": "ウゴイテル",
+   "start": 0.328,
+   "end": 0.856
+  }
+ ],
+ "onset": 0.093,
+ "said": "モオ/ウゴイテル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.14,
+  "intonation": 1.5
+ }
+}

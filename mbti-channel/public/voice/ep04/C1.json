@@ -1,0 +1,34 @@
+{
+ "hash": "cec3d4dbaa870ce4",
+ "phrases": [
+  {
+   "kana": "パスタト",
+   "start": 0.053,
+   "end": 0.72
+  },
+  {
+   "kana": "ワショク",
+   "start": 0.93,
+   "end": 1.54
+  },
+  {
+   "kana": "ドッチガ",
+   "start": 1.75,
+   "end": 2.318
+  },
+  {
+   "kana": "イイ",
+   "start": 2.318,
+   "end": 2.608
+  }
+ ],
+ "onset": 0.118,
+ "said": "パスタト/ワショク/ドッチガ/イイ",
+ "voice": "波音リツ",
+ "speaker": 65,
+ "dir": {
+  "speed": 1.06,
+  "intonation": 1.5,
+  "pause": 0.2
+ }
+}

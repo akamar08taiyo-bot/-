@@ -1,0 +1,23 @@
+{
+ "hash": "092cabe790c27a88",
+ "phrases": [
+  {
+   "kana": "イイエス",
+   "start": 0.05,
+   "end": 0.516
+  },
+  {
+   "kana": "エフジェエ",
+   "start": 0.516,
+   "end": 0.944
+  }
+ ],
+ "onset": 0.042,
+ "said": "イイエス/エフジェエ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.18,
+  "intonation": 1.3
+ }
+}

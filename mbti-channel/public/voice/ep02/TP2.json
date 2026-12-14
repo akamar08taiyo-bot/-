@@ -1,0 +1,29 @@
+{
+ "hash": "f5d7afba827baa56",
+ "phrases": [
+  {
+   "kana": "ワカッタ",
+   "start": 0.053,
+   "end": 0.651
+  },
+  {
+   "kana": "キゲンワ",
+   "start": 0.799,
+   "end": 1.45
+  },
+  {
+   "kana": "イツ",
+   "start": 1.599,
+   "end": 2.09
+  }
+ ],
+ "onset": 0.089,
+ "said": "ワカッタ/キゲンワ/イツ",
+ "voice": "中部つるぎ",
+ "speaker": 95,
+ "dir": {
+  "speed": 1.14,
+  "intonation": 1.7,
+  "pause": 0.14
+ }
+}

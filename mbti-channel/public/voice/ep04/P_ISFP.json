@@ -1,0 +1,29 @@
+{
+ "hash": "815116dafad7b3f0",
+ "phrases": [
+  {
+   "kana": "ホントワ",
+   "start": 0.05,
+   "end": 0.596
+  },
+  {
+   "kana": "キブンデ",
+   "start": 0.676,
+   "end": 1.096
+  },
+  {
+   "kana": "キメタイ",
+   "start": 1.096,
+   "end": 1.559
+  }
+ ],
+ "onset": 0.101,
+ "said": "ホントワ/キブンデ/キメタイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

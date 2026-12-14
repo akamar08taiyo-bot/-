@@ -1,0 +1,29 @@
+{
+ "hash": "652b2f0f026e8de8",
+ "phrases": [
+  {
+   "kana": "マズワ",
+   "start": 0.05,
+   "end": 0.503
+  },
+  {
+   "kana": "ブンセキカ",
+   "start": 0.602,
+   "end": 1.172
+  },
+  {
+   "kana": "チイム",
+   "start": 1.172,
+   "end": 1.558
+  }
+ ],
+ "onset": 0.088,
+ "said": "マズワ/ブンセキカ/チイム",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.4,
+  "pause": 0.1
+ }
+}

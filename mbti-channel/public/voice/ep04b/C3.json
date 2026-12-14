@@ -1,0 +1,24 @@
+{
+ "hash": "8469ceab66f9e57c",
+ "phrases": [
+  {
+   "kana": "フタツナラ",
+   "start": 0.051,
+   "end": 0.911
+  },
+  {
+   "kana": "イエタ",
+   "start": 1.114,
+   "end": 1.665
+  }
+ ],
+ "onset": 0.149,
+ "said": "フタツナラ/イエタ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 0.96,
+  "intonation": 1.3,
+  "pause": 0.2
+ }
+}

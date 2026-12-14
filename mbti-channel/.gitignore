@@ -1,0 +1,20 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Python
+__pycache__/
+
+# 画像・動画・完成音声は、本人の了承を得て Git に入れている（リポジトリは公開設定）。
+# 声だけの音声（行ごとの声・声のステム）は入れない。各キャラクターの利用規約の詳細を確認できていないため。
+# 映像の書き出しは public/audio/ の完成音声だけで足りる。
+public/voice/**/*.wav
+deliverables/**/voice.flac
+# 第1話の作り直し（実写風の画像を使った版）は試作で、納品していない。音だけ残っているので入れない
+public/audio/ep01/
+# 素材一式の zip は public/ と同じ中身なので入れない
+deliverables/**/*.zip

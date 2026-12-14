@@ -1,0 +1,24 @@
+{
+ "hash": "474efafb302e3b80",
+ "phrases": [
+  {
+   "kana": "シタシラベワ",
+   "start": 0.05,
+   "end": 0.841
+  },
+  {
+   "kana": "カンペキ",
+   "start": 0.922,
+   "end": 1.474
+  }
+ ],
+ "onset": 0.123,
+ "said": "シタシラベワ/カンペキ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

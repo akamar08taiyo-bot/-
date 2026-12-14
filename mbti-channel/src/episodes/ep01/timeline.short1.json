@@ -1,0 +1,732 @@
+{
+ "id": "ep01",
+ "program": "short1",
+ "layout": "tall",
+ "width": 1080,
+ "height": 1920,
+ "group": 0,
+ "fps": 30,
+ "durationInFrames": 1357,
+ "duration": 45.233,
+ "bpm": 124,
+ "grid0": 2.4107,
+ "segments": [
+  {
+   "key": "cold",
+   "kind": "cold",
+   "lines": [
+    "H0"
+   ],
+   "tail": 0.5,
+   "start": 0.3,
+   "end": 2.4107
+  },
+  {
+   "key": "title",
+   "kind": "title",
+   "group": 0,
+   "lines": [
+    "SN1"
+   ],
+   "tail": 0.2,
+   "start": 2.4107,
+   "end": 6.2816
+  },
+  {
+   "key": "t_INTJ",
+   "kind": "type",
+   "group": 0,
+   "type": "INTJ",
+   "index": 0,
+   "call": "C_INTJ",
+   "line": "T_INTJ",
+   "third": "X_INTJ",
+   "thirdKind": "tsukkomi",
+   "poses": [
+    "01",
+    "03",
+    "05"
+   ],
+   "lines": [
+    "C_INTJ",
+    "T_INTJ",
+    "X_INTJ"
+   ],
+   "tail": 0.16,
+   "start": 6.2816,
+   "end": 11.1203
+  },
+  {
+   "key": "t_INTP",
+   "kind": "type",
+   "group": 0,
+   "type": "INTP",
+   "index": 1,
+   "call": "C_INTP",
+   "line": "T_INTP",
+   "third": "X_INTP",
+   "thirdKind": "tsukkomi",
+   "poses": [
+    "01",
+    "03",
+    "03"
+   ],
+   "lines": [
+    "C_INTP",
+    "T_INTP",
+    "X_INTP"
+   ],
+   "tail": 0.16,
+   "start": 11.1203,
+   "end": 17.8945
+  },
+  {
+   "key": "t_ENTJ",
+   "kind": "type",
+   "group": 0,
+   "type": "ENTJ",
+   "index": 2,
+   "call": "C_ENTJ",
+   "line": "T_ENTJ",
+   "third": "X_ENTJ",
+   "thirdKind": "tsukkomi",
+   "poses": [
+    "01",
+    "05",
+    "02"
+   ],
+   "lines": [
+    "C_ENTJ",
+    "T_ENTJ",
+    "X_ENTJ"
+   ],
+   "tail": 0.16,
+   "start": 17.8945,
+   "end": 23.701
+  },
+  {
+   "key": "t_ENTP",
+   "kind": "type",
+   "group": 0,
+   "type": "ENTP",
+   "index": 3,
+   "call": "C_ENTP",
+   "line": "T_ENTP",
+   "third": "R_ENTP",
+   "thirdKind": "react",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "lines": [
+    "C_ENTP",
+    "T_ENTP",
+    "R_ENTP"
+   ],
+   "tail": 0.16,
+   "start": 23.701,
+   "end": 29.5074
+  },
+  {
+   "key": "more",
+   "kind": "more",
+   "lines": [
+    "SO1"
+   ],
+   "tail": 0.2,
+   "start": 29.5074,
+   "end": 32.4107
+  },
+  {
+   "key": "tip",
+   "kind": "tip",
+   "lines": [
+    "N4",
+    "N5",
+    "H5"
+   ],
+   "tail": 0.2,
+   "start": 32.4107,
+   "end": 41.1203
+  },
+  {
+   "key": "cta",
+   "kind": "cta",
+   "lines": [
+    "N6"
+   ],
+   "tail": 0.1,
+   "last": true,
+   "start": 41.1203,
+   "end": 44.0236,
+   "jan": 44.024
+  }
+ ],
+ "lines": {
+  "H0": {
+   "start": 0.3,
+   "onset": 0.353,
+   "end": 1.911,
+   "role": "H",
+   "seg": "cold",
+   "phrases": [
+    {
+     "kana": "イッテ",
+     "start": 0.35,
+     "end": 0.647
+    },
+    {
+     "kana": "クレタラ",
+     "start": 0.647,
+     "end": 1.139
+    },
+    {
+     "kana": "ヤルヨ",
+     "start": 1.3,
+     "end": 1.836
+    }
+   ]
+  },
+  "SN1": {
+   "start": 2.314,
+   "onset": 2.411,
+   "end": 5.236,
+   "role": "N",
+   "seg": "title",
+   "phrases": [
+    {
+     "kana": "コノ",
+     "start": 2.364,
+     "end": 2.59
+    },
+    {
+     "kana": "ヒトコトエノ",
+     "start": 2.59,
+     "end": 3.25
+    },
+    {
+     "kana": "カエシ",
+     "start": 3.25,
+     "end": 3.691
+    },
+    {
+     "kana": "ブンセキカ",
+     "start": 3.81,
+     "end": 4.374
+    },
+    {
+     "kana": "チイムノ",
+     "start": 4.374,
+     "end": 4.835
+    },
+    {
+     "kana": "バアイ",
+     "start": 4.835,
+     "end": 5.174
+    }
+   ]
+  },
+  "C_INTJ": {
+   "start": 6.24,
+   "onset": 6.282,
+   "end": 7.242,
+   "role": "N",
+   "seg": "t_INTJ",
+   "phrases": [
+    {
+     "kana": "アイ",
+     "start": 6.29,
+     "end": 6.523
+    },
+    {
+     "kana": "エヌ",
+     "start": 6.523,
+     "end": 6.726
+    },
+    {
+     "kana": "ティイ",
+     "start": 6.726,
+     "end": 6.946
+    },
+    {
+     "kana": "ジェエ",
+     "start": 6.946,
+     "end": 7.184
+    }
+   ]
+  },
+  "T_INTJ": {
+   "start": 7.37,
+   "onset": 7.491,
+   "end": 8.917,
+   "role": "c_INTJ",
+   "seg": "t_INTJ",
+   "phrases": [
+    {
+     "kana": "ヨシ",
+     "start": 7.42,
+     "end": 7.834
+    },
+    {
+     "kana": "マニュアル",
+     "start": 7.953,
+     "end": 8.367
+    },
+    {
+     "kana": "ツクロオ",
+     "start": 8.367,
+     "end": 8.856
+    }
+   ]
+  },
+  "X_INTJ": {
+   "start": 9.087,
+   "onset": 9.185,
+   "end": 10.367,
+   "role": "N",
+   "seg": "t_INTJ",
+   "phrases": [
+    {
+     "kana": "モオ",
+     "start": 9.137,
+     "end": 9.418
+    },
+    {
+     "kana": "シクミカ",
+     "start": 9.497,
+     "end": 9.968
+    },
+    {
+     "kana": "シテル",
+     "start": 9.968,
+     "end": 10.306
+    }
+   ]
+  },
+  "C_INTP": {
+   "start": 11.07,
+   "onset": 11.12,
+   "end": 12.244,
+   "role": "N",
+   "seg": "t_INTP",
+   "phrases": [
+    {
+     "kana": "アイ",
+     "start": 11.12,
+     "end": 11.417
+    },
+    {
+     "kana": "エヌ",
+     "start": 11.417,
+     "end": 11.656
+    },
+    {
+     "kana": "ティイ",
+     "start": 11.656,
+     "end": 11.903
+    },
+    {
+     "kana": "ピイ",
+     "start": 11.903,
+     "end": 12.174
+    }
+   ]
+  },
+  "T_INTP": {
+   "start": 12.522,
+   "onset": 12.572,
+   "end": 15.21,
+   "role": "c_INTP",
+   "seg": "t_INTP",
+   "phrases": [
+    {
+     "kana": "イワナイト",
+     "start": 12.572,
+     "end": 13.237
+    },
+    {
+     "kana": "ウゴカナイ",
+     "start": 13.237,
+     "end": 13.923
+    },
+    {
+     "kana": "キョオミブカイ",
+     "start": 14.224,
+     "end": 15.14
+    }
+   ]
+  },
+  "X_INTP": {
+   "start": 15.381,
+   "onset": 15.475,
+   "end": 16.907,
+   "role": "N",
+   "seg": "t_INTP",
+   "phrases": [
+    {
+     "kana": "ケンキュウタイショオニ",
+     "start": 15.431,
+     "end": 16.423
+    },
+    {
+     "kana": "サレタ",
+     "start": 16.423,
+     "end": 16.844
+    }
+   ]
+  },
+  "C_ENTJ": {
+   "start": 17.853,
+   "onset": 17.895,
+   "end": 18.855,
+   "role": "N",
+   "seg": "t_ENTJ",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 17.903,
+     "end": 18.138
+    },
+    {
+     "kana": "エヌ",
+     "start": 18.138,
+     "end": 18.338
+    },
+    {
+     "kana": "ティイ",
+     "start": 18.338,
+     "end": 18.559
+    },
+    {
+     "kana": "ジェエ",
+     "start": 18.559,
+     "end": 18.797
+    }
+   ]
+  },
+  "T_ENTJ": {
+   "start": 18.965,
+   "onset": 19.104,
+   "end": 21.525,
+   "role": "c_ENTJ",
+   "seg": "t_ENTJ",
+   "phrases": [
+    {
+     "kana": "ジャア",
+     "start": 19.015,
+     "end": 19.31
+    },
+    {
+     "kana": "キョオカラ",
+     "start": 19.31,
+     "end": 19.915
+    },
+    {
+     "kana": "サラアライ",
+     "start": 20.016,
+     "end": 20.702
+    },
+    {
+     "kana": "ブチョオネ",
+     "start": 20.803,
+     "end": 21.46
+    }
+   ]
+  },
+  "X_ENTJ": {
+   "start": 22.142,
+   "onset": 22.249,
+   "end": 23.476,
+   "role": "N",
+   "seg": "t_ENTJ",
+   "phrases": [
+    {
+     "kana": "ジンジイドオガ",
+     "start": 22.192,
+     "end": 23.048
+    },
+    {
+     "kana": "デタ",
+     "start": 23.108,
+     "end": 23.414
+    }
+   ]
+  },
+  "C_ENTP": {
+   "start": 23.651,
+   "onset": 23.701,
+   "end": 24.835,
+   "role": "N",
+   "seg": "t_ENTP",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 23.701,
+     "end": 24.007
+    },
+    {
+     "kana": "エヌ",
+     "start": 24.007,
+     "end": 24.246
+    },
+    {
+     "kana": "ティイ",
+     "start": 24.246,
+     "end": 24.494
+    },
+    {
+     "kana": "ピイ",
+     "start": 24.494,
+     "end": 24.765
+    }
+   ]
+  },
+  "T_ENTP": {
+   "start": 25.025,
+   "onset": 25.153,
+   "end": 26.955,
+   "role": "c_ENTP",
+   "seg": "t_ENTP",
+   "phrases": [
+    {
+     "kana": "ジャア",
+     "start": 25.074,
+     "end": 25.313
+    },
+    {
+     "kana": "ワタシモ",
+     "start": 25.313,
+     "end": 25.822
+    },
+    {
+     "kana": "イッテ",
+     "start": 25.92,
+     "end": 26.197
+    },
+    {
+     "kana": "クレタラ",
+     "start": 26.197,
+     "end": 26.527
+    },
+    {
+     "kana": "ヤルネ",
+     "start": 26.527,
+     "end": 26.893
+    }
+   ]
+  },
+  "R_ENTP": {
+   "start": 27.514,
+   "onset": 27.572,
+   "end": 28.655,
+   "role": "H",
+   "seg": "t_ENTP",
+   "phrases": [
+    {
+     "kana": "エッ",
+     "start": 27.572,
+     "end": 27.805
+    },
+    {
+     "kana": "ゴハンワ",
+     "start": 27.967,
+     "end": 28.574
+    }
+   ]
+  },
+  "SO1": {
+   "start": 29.407,
+   "onset": 29.507,
+   "end": 31.647,
+   "role": "N",
+   "seg": "more",
+   "phrases": [
+    {
+     "kana": "ホカノ",
+     "start": 29.461,
+     "end": 29.868
+    },
+    {
+     "kana": "タイプワ",
+     "start": 29.868,
+     "end": 30.438
+    },
+    {
+     "kana": "ナンテ",
+     "start": 30.545,
+     "end": 30.914
+    },
+    {
+     "kana": "カエスカナ",
+     "start": 30.914,
+     "end": 31.579
+    }
+   ]
+  },
+  "N4": {
+   "start": 32.286,
+   "onset": 32.411,
+   "end": 36.894,
+   "role": "N",
+   "seg": "tip",
+   "phrases": [
+    {
+     "kana": "チナミニ",
+     "start": 32.336,
+     "end": 32.927
+    },
+    {
+     "kana": "タノム",
+     "start": 33.046,
+     "end": 33.405
+    },
+    {
+     "kana": "トキワ",
+     "start": 33.405,
+     "end": 33.851
+    },
+    {
+     "kana": "ドコマデ",
+     "start": 33.971,
+     "end": 34.53
+    },
+    {
+     "kana": "オ",
+     "start": 34.649,
+     "end": 34.702
+    },
+    {
+     "kana": "サキニ",
+     "start": 34.702,
+     "end": 35.144
+    },
+    {
+     "kana": "イウト",
+     "start": 35.144,
+     "end": 35.557
+    },
+    {
+     "kana": "ツタワリヤスイカモ",
+     "start": 35.677,
+     "end": 36.829
+    }
+   ]
+  },
+  "N5": {
+   "start": 37.199,
+   "onset": 37.249,
+   "end": 39.834,
+   "role": "W",
+   "seg": "tip",
+   "phrases": [
+    {
+     "kana": "オサラオ",
+     "start": 37.252,
+     "end": 37.755
+    },
+    {
+     "kana": "シマウ",
+     "start": 37.755,
+     "end": 38.151
+    },
+    {
+     "kana": "トコロマデ",
+     "start": 38.151,
+     "end": 38.802
+    },
+    {
+     "kana": "オネガイ",
+     "start": 38.928,
+     "end": 39.365
+    },
+    {
+     "kana": "デキル",
+     "start": 39.365,
+     "end": 39.764
+    }
+   ]
+  },
+  "H5": {
+   "start": 40.055,
+   "onset": 40.153,
+   "end": 40.673,
+   "role": "H",
+   "seg": "tip",
+   "phrases": [
+    {
+     "kana": "マカセテ",
+     "start": 40.104,
+     "end": 40.608
+    }
+   ]
+  },
+  "N6": {
+   "start": 41.075,
+   "onset": 41.12,
+   "end": 43.539,
+   "role": "N",
+   "seg": "cta",
+   "phrases": [
+    {
+     "kana": "アナタノ",
+     "start": 41.125,
+     "end": 41.594
+    },
+    {
+     "kana": "カエシモ",
+     "start": 41.594,
+     "end": 42.128
+    },
+    {
+     "kana": "コメントデ",
+     "start": 42.227,
+     "end": 42.779
+    },
+    {
+     "kana": "オシエテネ",
+     "start": 42.779,
+     "end": 43.476
+    }
+   ]
+  }
+ },
+ "sfx": [
+  {
+   "name": "piki",
+   "time": 1.891
+  },
+  {
+   "name": "whoosh",
+   "time": 2.111
+  },
+  {
+   "name": "sparkle",
+   "time": 2.471
+  },
+  {
+   "name": "pop",
+   "time": 6.252
+  },
+  {
+   "name": "pop",
+   "time": 11.09
+  },
+  {
+   "name": "pop",
+   "time": 17.864
+  },
+  {
+   "name": "pop",
+   "time": 23.671
+  },
+  {
+   "name": "pinpon",
+   "time": 32.361
+  }
+ ],
+ "audio": {
+  "lufs": -14.02,
+  "samplePeakDb": -1.5
+ }
+}

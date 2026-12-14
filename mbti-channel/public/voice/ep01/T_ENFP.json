@@ -1,0 +1,29 @@
+{
+ "hash": "f959dbb9cf8af18a",
+ "phrases": [
+  {
+   "kana": "オンガク",
+   "start": 0.05,
+   "end": 0.41
+  },
+  {
+   "kana": "カケテ",
+   "start": 0.41,
+   "end": 0.835
+  },
+  {
+   "kana": "ヤロ",
+   "start": 0.916,
+   "end": 1.195
+  }
+ ],
+ "onset": 0.046,
+ "said": "オンガク/カケテ/ヤロ",
+ "voice": "猫使アル",
+ "speaker": 57,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.45,
+  "pause": 0.08
+ }
+}

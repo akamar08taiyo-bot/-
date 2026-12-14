@@ -1,0 +1,24 @@
+{
+ "hash": "6a3a3b631d815cff",
+ "phrases": [
+  {
+   "kana": "ヤスムヨリ",
+   "start": 0.051,
+   "end": 0.709
+  },
+  {
+   "kana": "シャベリタイ",
+   "start": 0.79,
+   "end": 1.409
+  }
+ ],
+ "onset": 0.103,
+ "said": "ヤスムヨリ/シャベリタイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "hash": "acaba71cd4908b12",
+ "phrases": [
+  {
+   "kana": "ダイジュウ",
+   "start": 0.05,
+   "end": 0.51
+  },
+  {
+   "kana": "ロクイ",
+   "start": 0.51,
+   "end": 0.876
+  }
+ ],
+ "onset": 0.085,
+ "said": "ダイジュウ/ロクイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.6
+ }
+}
