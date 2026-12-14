@@ -21,7 +21,7 @@ src/
   components/        吹き出しなどの部品
   shorts/short01/    1本目（Short01.tsx＝画面、script.json＝台本、timeline.json＝時刻）
   shorts/_drafts/    使わなかった試作の台本
-  episodes/parts.tsx エピソードで使い回す部品（舞台・白フチのキャラ・吹き出し・明朝体の大きな字・王冠など）
+  episodes/parts.tsx エピソードで使い回す部品（舞台・白フチのキャラとその動き〔moveOf：話す・跳ねる・回る・震える・拍〕・吹き出し・明朝体の大きな字・王冠など）
   episodes/ep01/     第1話の試作（「言ってくれたらやるよ」への返し。ご意見を受けて第2話に作り直し、納品していない。音は Git に入れていないので、書き出すときは先に python3 tools/build_ep.py ep01）
   episodes/ep02/     第2話（Ep02.tsx＝画面、script.json＝台本、timeline.*.json＝時刻）
   kit/Banner.tsx     チャンネルのバナー

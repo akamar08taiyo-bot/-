@@ -1452,7 +1452,7 @@ const TipScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) => 
         note: { y: 34 },
         b1: { x: 560, y: 120, w: 820, h: 330, cap: 82 },
         b2: { x: 660, y: 486, w: 680, h: 200, cap: 78 },
-        narr: { cx: 960, bottom: 36, maxW: 1700, cap: 112, maxEm: 13 },
+        narr: { cx: 960, bottom: 36, maxW: 1700, cap: 112, maxEm: 15 },
       }
     : {
         A: { cx: 280, feetY: 1478, h: 540 },
