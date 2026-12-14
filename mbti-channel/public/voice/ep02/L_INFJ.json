@@ -1,0 +1,19 @@
+{
+ "hash": "b9332b996545f7de",
+ "phrases": [
+  {
+   "kana": "ナンデモナイ",
+   "start": 0.05,
+   "end": 0.843
+  }
+ ],
+ "onset": 0.097,
+ "said": "ナンデモナイ",
+ "voice": "WhiteCUL",
+ "speaker": 25,
+ "dir": {
+  "speed": 0.94,
+  "intonation": 1.2,
+  "pause": 0.1
+ }
+}

@@ -54,5 +54,69 @@ def phrase_times(query: dict) -> list[dict]:
             if base is None:
                 base = pm.get("vowel_length") or 0.0
             t += base * pause_scale / speed
-        out.append({"kana": kana, "start": round(start, 3), "end": round(end, 3)})
+        out.append({"kana": kana, "start": round(start, 3), "end": round(end, 3), "accent": ap.get("accent", 0)})
     return out
+
+
+def render(
+    text: str,
+    speaker: int,
+    *,
+    kana: str | None = None,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    intonation: float = 1.0,
+    pause: float | None = None,
+    stretch: float | None = None,
+    end: float | None = None,
+    emph: list | None = None,
+    lens: list | None = None,
+    pre: float = 0.05,
+    post: float = 0.07,
+    sr: int = 48000,
+) -> tuple[bytes, list[dict], float]:
+    """演技の指示つきで1文を合成する。戻り値は (WAVのバイト列, 文節ごとの時刻, 最初の母音が鳴る時刻)。
+
+    speed      … 話す速さ（1.0 がその声のふつう）
+    pitch      … 声の高さ（-0.15〜0.15）
+    intonation … 抑揚の大きさ（1.0 がふつう。大きいほど上げ下げが大きい）
+    pause      … 読点の間（できあがりの秒数）
+    stretch    … 最後の音をのばす倍率（「やるよー」の「ー」）
+    end        … 文末の高さを上げ下げする量（+で上げる、-で下げる）
+    emph       … [[文節の番号, 高さを足す量], …] 強く言いたい文節を持ち上げる
+    lens       … [[文節の番号, 拍の番号, のばす倍率], …]
+    """
+    q = audio_query(text, speaker)
+    if kana:
+        q["accent_phrases"] = json.loads(_post("/accent_phrases", {"text": kana, "speaker": speaker, "is_kana": "true"}))
+    aps = q["accent_phrases"]
+    for i, d in emph or []:
+        for m in aps[i]["moras"]:
+            if m["pitch"] > 0:
+                m["pitch"] += d
+    for i, j, f in lens or []:
+        aps[i]["moras"][j]["vowel_length"] *= f
+    if aps and stretch:
+        aps[-1]["moras"][-1]["vowel_length"] *= stretch
+    if aps and end:
+        voiced = [m for m in aps[-1]["moras"] if m["pitch"] > 0]
+        if voiced:
+            voiced[-1]["pitch"] += end
+            if len(voiced) > 1:
+                voiced[-2]["pitch"] += end * 0.4
+    q.update(
+        speedScale=round(speed, 3),
+        pitchScale=pitch,
+        intonationScale=intonation,
+        volumeScale=1.0,
+        prePhonemeLength=pre,
+        postPhonemeLength=post,
+        outputSamplingRate=sr,
+        outputStereo=False,
+    )
+    if pause is not None:
+        q.update(pauseLength=pause * q["speedScale"], pauseLengthScale=1.0)
+    raw = synthesis(q, speaker)
+    first = aps[0]["moras"][0] if aps else None
+    onset = (pre + (first.get("consonant_length") or 0.0)) / q["speedScale"] if first else 0.0
+    return raw, phrase_times(q), onset

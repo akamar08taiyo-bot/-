@@ -7,6 +7,7 @@
 
 - `deliverables/00_最初に読む.md` … 納品物の一覧と、次にやること
 - `deliverables/docs/01_企画書.md` … チャンネルの企画（8項目）
+- `deliverables/ep02/` … 第2話「察してほしい度ランキング」（横長の本編＋縦の切り抜き3本）
 - `deliverables/short01/` … 1本目の動画・表紙・字幕・投稿用テキスト・検査結果
 
 ## フォルダの中身
@@ -20,6 +21,9 @@ src/
   components/        吹き出しなどの部品
   shorts/short01/    1本目（Short01.tsx＝画面、script.json＝台本、timeline.json＝時刻）
   shorts/_drafts/    使わなかった試作の台本
+  episodes/parts.tsx エピソードで使い回す部品（舞台・白フチのキャラ・吹き出し・明朝体の大きな字・王冠など）
+  episodes/ep01/     第1話の試作（「言ってくれたらやるよ」への返し。ご意見を受けて第2話に作り直し、納品していない。音は Git に入れていないので、書き出すときは先に python3 tools/build_ep.py ep01）
+  episodes/ep02/     第2話（Ep02.tsx＝画面、script.json＝台本、timeline.*.json＝時刻）
   kit/Banner.tsx     チャンネルのバナー
 tools/
   build_audio.py     台本 → 声・BGM・効果音・字幕・時刻
@@ -27,6 +31,15 @@ tools/
   prep_chars.py      キャラクター画像の背景を抜いて、顔の位置を調べる
   qa_stills.sh       確認用の静止画を書き出す
   qa_sheet.py        静止画を並べて、YouTubeの安全な範囲の枠を重ねる
+  prep_outline.py    キャラクター80枚（16タイプ×5ポーズ）に白フチをつける → public/chars_o/
+  voicevox.py        VOICEVOX ENGINE に読ませる（アクセント・間・強調の指定）
+  build_ep.py        第1話の音（声・BGM・効果音・字幕・時刻）。声と楽器の部品は第2話も使う
+  build_rank.py      第2話（ランキング）の音。ドラムロール・ヒントの音・発表の「ジャン」
+  qa_voice.py        声の抑揚・速さ・大きさと、機械の聞き取りを行ごとに測る
+  qa_stills_ep.sh    エピソードの静止画を秒で書き出す
+  render_ep.sh       エピソードの動画をまとめて書き出す
+  qa_ep.py           書き出した MP4 の検査（全コマのデコード・音量・つぶれ・字幕・聞き取り）
+  post_text_ep.py    題名・説明欄・チャプター・声のクレジットを台本から作る
 public/              画像・音声（下の「素材について」を参照）
 ```
 
@@ -63,6 +76,26 @@ npx remotion still out/_bundle Banner out/banner.png --image-format=png
 - BGMの大きさは、台本に `"mix": {"duckDb": -20}` のように書くと動画ごとに変えられます（声がある間にBGMを下げる量。0に近いほどBGMが大きい）。変えたら `tools/qa_audio.py` で確かめます。
 - チャンネル名を変えるときは `src/lib/brand.ts` の `CHANNEL` だけ直します。
 
+## エピソード（第2話）を作り直すとき
+
+```bash
+# 1) 台本を直す: src/episodes/ep02/script.json（声の指示・画面の文・並び）
+# 2) 声・BGM・効果音・字幕・時刻（VOICEVOX ENGINE を 127.0.0.1:50021 で起動しておく）
+python3 tools/build_rank.py ep02
+python3 tools/qa_voice.py ep02            # 抑揚・速さ・聞き取り（VOSK_MODEL を指定すると機械で聞き取る）
+# 3) 静止画で確認 → 書き出し
+npx remotion bundle --out-dir=out/_bundle
+tools/qa_stills_ep.sh Ep02Wide w 15.0 104.0 143.6
+tools/render_ep.sh ep02                   # out/ep02/wide.mp4, short1〜3.mp4
+npx remotion still out/_bundle Ep02Thumb out/ep02/thumb.png
+# 4) 検査と投稿用テキスト
+python3 tools/qa_ep.py ep02
+python3 tools/post_text_ep.py ep02
+```
+
+- 順位・ヒント・相性の相手は `script.json` の `rank` と `programs` で決まります。画面はそれを読むだけです。
+- 発表の瞬間（シルエットに色がつく時刻）は、タイプ名を呼ぶ声の始まりです。秒は書いていません。
+
 ## 2本目を作るとき
 
 1. `src/shorts/short01/` を `short02/` として写し、`script.json` の寸劇・16行・結びを書き替える。
@@ -75,7 +108,8 @@ npx remotion still out/_bundle Banner out/banner.png --image-format=png
 - **キャラクター画像・夫婦の絵**：Codexで作成した素材（Googleドライブ）から用意したもの。
   - `tools/prep_chars.py` が背景を抜き、`public/chars/` と `src/data/chars.json` を作ります。
   - 16タイプ中15タイプは、ドライブのサムネイルを拡大した画像です（元の zip が接続の上限を超えたため）。元画像があれば `--orig <フォルダ>` で差し替えられます。
-- **声**：VOICEVOX。クレジット表記が必要です（`deliverables/short01/投稿用テキスト.md`）。
+- **白フチつきのキャラクター**：`tools/prep_outline.py` が `public/chars_o/` と `src/data/chars_o.json` を作ります（第1話・第2話で使用）。
+- **声**：VOICEVOX。クレジット表記が必要です（`deliverables/short01/投稿用テキスト.md`、第2話は `deliverables/ep02/投稿用テキスト.md`）。
 - **BGM・効果音**：`tools/build_audio.py` が数式から合成。外部の音源は使っていません。
 - **フォント**：Zen Maru Gothic／Zen Old Mincho／Klee One（SIL Open Font License 1.1）。
 

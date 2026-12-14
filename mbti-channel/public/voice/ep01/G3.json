@@ -1,0 +1,24 @@
+{
+ "hash": "13f224820ddebbc7",
+ "phrases": [
+  {
+   "kana": "オツギワ",
+   "start": 0.049,
+   "end": 0.574
+  },
+  {
+   "kana": "バンニンチイム",
+   "start": 0.672,
+   "end": 1.505
+  }
+ ],
+ "onset": 0.045,
+ "said": "オツギワ/バンニンチイム",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.44,
+  "pause": 0.1
+ }
+}

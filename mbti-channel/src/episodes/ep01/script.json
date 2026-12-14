@@ -1,0 +1,1381 @@
+{
+ "id": "ep01",
+ "title": "全16タイプの「言ってくれたらやるよ」への返しが違いすぎたwww【16タイプ】",
+ "note": "声・演技の指示(dir)・画面に出す文(disp)の台本。tools/build_ep.py が読む。時刻は秒で書かない（声を作り直しても全部ついてくる）。",
+ "fps": 30,
+ "bpm": 124,
+ "leadIn": 0.3,
+ "endHold": 1.2,
+ "voices": {
+  "N": {
+   "engine": "voicevox",
+   "name": "琴詠ニア",
+   "speaker": 74,
+   "fx": "narr"
+  },
+  "H": {
+   "engine": "voicevox",
+   "name": "玄野武宏",
+   "speaker": 11,
+   "fx": "off"
+  },
+  "W": {
+   "engine": "voicevox",
+   "name": "夜語トバリ",
+   "speaker": 119,
+   "fx": "char"
+  },
+  "c_INTJ": {
+   "engine": "voicevox",
+   "name": "雀松朱司",
+   "speaker": 52,
+   "fx": "char"
+  },
+  "c_INTP": {
+   "engine": "voicevox",
+   "name": "黒沢冴白",
+   "speaker": 100,
+   "fx": "char"
+  },
+  "c_ENTJ": {
+   "engine": "voicevox",
+   "name": "波音リツ",
+   "speaker": 65,
+   "fx": "char"
+  },
+  "c_ENTP": {
+   "engine": "voicevox",
+   "name": "†聖騎士 紅桜†",
+   "speaker": 51,
+   "fx": "char"
+  },
+  "c_INFJ": {
+   "engine": "voicevox",
+   "name": "WhiteCUL",
+   "speaker": 25,
+   "fx": "char"
+  },
+  "c_INFP": {
+   "engine": "voicevox",
+   "name": "白上虎太郎",
+   "speaker": 33,
+   "fx": "char"
+  },
+  "c_ENFJ": {
+   "engine": "voicevox",
+   "name": "東北イタコ",
+   "speaker": 109,
+   "fx": "char"
+  },
+  "c_ENFP": {
+   "engine": "voicevox",
+   "name": "猫使アル",
+   "speaker": 57,
+   "fx": "char"
+  },
+  "c_ISTJ": {
+   "engine": "voicevox",
+   "name": "剣崎雌雄",
+   "speaker": 21,
+   "fx": "char"
+  },
+  "c_ISFJ": {
+   "engine": "voicevox",
+   "name": "冥鳴ひまり",
+   "speaker": 14,
+   "fx": "char"
+  },
+  "c_ESTJ": {
+   "engine": "voicevox",
+   "name": "中部つるぎ",
+   "speaker": 95,
+   "fx": "char"
+  },
+  "c_ESFJ": {
+   "engine": "voicevox",
+   "name": "雨晴はう",
+   "speaker": 10,
+   "fx": "char"
+  },
+  "c_ISTP": {
+   "engine": "voicevox",
+   "name": "離途",
+   "speaker": 99,
+   "fx": "char"
+  },
+  "c_ISFP": {
+   "engine": "voicevox",
+   "name": "暁記ミタマ",
+   "speaker": 125,
+   "fx": "char"
+  },
+  "c_ESTP": {
+   "engine": "voicevox",
+   "name": "満別花丸",
+   "speaker": 73,
+   "fx": "char"
+  },
+  "c_ESFP": {
+   "engine": "voicevox",
+   "name": "春歌ナナ",
+   "speaker": 54,
+   "fx": "char"
+  }
+ },
+ "lines": {
+  "H0": {
+   "role": "H",
+   "text": "言ってくれたら、やるよ。",
+   "disp": [
+    "言ってくれたら、",
+    "やるよ〜"
+   ],
+   "kana": "イッテ'/クレタ'ラ、ヤル'ヨ",
+   "dir": {
+    "speed": 0.94,
+    "intonation": 1.35,
+    "pause": 0.16,
+    "stretch": 1.9
+   }
+  },
+  "N1": {
+   "role": "N",
+   "text": "このひとことへの返し、十六タイプで、違いすぎた！",
+   "disp": [
+    "この一言への返し、",
+    "16タイプで違いすぎた！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "cue": "この一言への返し、16タイプで違いすぎた！"
+  },
+  "N2": {
+   "role": "N",
+   "text": "あなたに近いのは、どのタイプ？ぜんぶ、たとえ話で、どうぞ！",
+   "disp": [
+    "あなたに近いのは、どのタイプ？",
+    "ぜんぶ、たとえ話でどうぞ！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "cue": "あなたに近いのは、どのタイプ？ ぜんぶ、たとえ話でどうぞ！"
+  },
+  "G1": {
+   "role": "N",
+   "text": "まずは、分析家チーム！",
+   "disp": [
+    "まずは、分析家チーム！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.4,
+    "pause": 0.1
+   }
+  },
+  "G2": {
+   "role": "N",
+   "text": "つづいて、外交官チーム！",
+   "disp": [
+    "つづいて、外交官チーム！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.42,
+    "pause": 0.1
+   }
+  },
+  "G3": {
+   "role": "N",
+   "text": "お次は、番人チーム！",
+   "disp": [
+    "お次は、番人チーム！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.44,
+    "pause": 0.1
+   }
+  },
+  "G4": {
+   "role": "N",
+   "text": "ラストは、探検家チーム！",
+   "disp": [
+    "ラストは、探検家チーム！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.46,
+    "pause": 0.1
+   }
+  },
+  "C_INTJ": {
+   "role": "N",
+   "text": "INTJ",
+   "disp": [
+    "INTJ"
+   ],
+   "kana": "ア'イ/エ'ヌ/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "INTJ！"
+  },
+  "T_INTJ": {
+   "role": "c_INTJ",
+   "text": "よし、マニュアル作ろう。",
+   "disp": [
+    "よし、",
+    "マニュアル作ろう。"
+   ],
+   "kana": "ヨ'シ、マニュアル'/ツクロ'オ",
+   "dir": {
+    "speed": 1.15,
+    "intonation": 1.6,
+    "pause": 0.12,
+    "emph": [
+     [
+      0,
+      0.25
+     ]
+    ]
+   },
+   "hl": "マニュアル"
+  },
+  "X_INTJ": {
+   "role": "N",
+   "text": "もう、仕組み化してる！",
+   "disp": [
+    "もう、仕組み化してる！"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.5,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "C_INTP": {
+   "role": "N",
+   "text": "INTP",
+   "disp": [
+    "INTP"
+   ],
+   "kana": "ア'イ/エ'ヌ/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04
+   },
+   "gain": 0.5,
+   "cue": "INTP！"
+  },
+  "T_INTP": {
+   "role": "c_INTP",
+   "text": "言わないと動かない……興味深い。",
+   "disp": [
+    "言わないと動かない……",
+    "興味深い。"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "pause": 0.3
+   },
+   "gain": -0.5,
+   "hl": "興味深い"
+  },
+  "X_INTP": {
+   "role": "N",
+   "text": "研究対象にされた！",
+   "disp": [
+    "研究対象にされた！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.45
+   },
+   "gain": 0.8
+  },
+  "C_ENTJ": {
+   "role": "N",
+   "text": "ENTJ",
+   "disp": [
+    "ENTJ"
+   ],
+   "kana": "イ'イ/エ'ヌ/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ENTJ！"
+  },
+  "T_ENTJ": {
+   "role": "c_ENTJ",
+   "text": "じゃあ今日から、皿洗い部長ね。",
+   "disp": [
+    "じゃあ今日から、",
+    "皿洗い部長ね。"
+   ],
+   "kana": "ジャ'ア/キョ'オカラ、サラア'ライ、ブチョオネ'",
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.35,
+    "pause": 0.1
+   },
+   "gain": 1.5,
+   "hl": "皿洗い部長"
+  },
+  "X_ENTJ": {
+   "role": "N",
+   "text": "人事異動が、出た！",
+   "disp": [
+    "人事異動が、出た！"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.5,
+    "pause": 0.06
+   },
+   "gain": 0.8
+  },
+  "C_ENTP": {
+   "role": "N",
+   "text": "ENTP",
+   "disp": [
+    "ENTP"
+   ],
+   "kana": "イ'イ/エ'ヌ/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04
+   },
+   "gain": 0.5,
+   "cue": "ENTP！"
+  },
+  "T_ENTP": {
+   "role": "c_ENTP",
+   "text": "じゃあ私も、言ってくれたらやるね。",
+   "disp": [
+    "じゃあ私も、",
+    "言ってくれたらやるね。"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.45,
+    "pause": 0.1
+   },
+   "hl": "言ってくれたら"
+  },
+  "R_ENTP": {
+   "role": "H",
+   "text": "えっ、ごはんは……？",
+   "disp": [
+    "えっ、ごはんは……？"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.5,
+    "pause": 0.14,
+    "pitch": 0.03
+   },
+   "gain": 0.5
+  },
+  "C_INFJ": {
+   "role": "N",
+   "text": "INFJ",
+   "disp": [
+    "INFJ"
+   ],
+   "kana": "ア'イ/エ'ヌ/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "INFJ！"
+  },
+  "T_INFJ": {
+   "role": "c_INFJ",
+   "text": "頼み方を考えてたら、朝になった……",
+   "disp": [
+    "頼み方を考えてたら、",
+    "朝になった……"
+   ],
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.5,
+    "pause": 0.18
+   },
+   "gain": -1.2,
+   "hl": "朝になった"
+  },
+  "X_INFJ": {
+   "role": "N",
+   "text": "考えすぎて、朝！",
+   "disp": [
+    "考えすぎて、朝！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.5,
+    "pause": 0.1
+   },
+   "gain": 0.8
+  },
+  "C_INFP": {
+   "role": "N",
+   "text": "INFP",
+   "disp": [
+    "INFP"
+   ],
+   "kana": "ア'イ/エ'ヌ/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "INFP！"
+  },
+  "T_INFP": {
+   "role": "c_INFP",
+   "text": "気づいて、ほしかったな……",
+   "disp": [
+    "気づいて、",
+    "ほしかったな……"
+   ],
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.3,
+    "pause": 0.2
+   },
+   "gain": -1.0,
+   "hl": "気づいて"
+  },
+  "X_INFP": {
+   "role": "N",
+   "text": "テレパシー希望！",
+   "disp": [
+    "テレパシー希望！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.5
+   },
+   "gain": 0.8
+  },
+  "C_ENFJ": {
+   "role": "N",
+   "text": "ENFJ",
+   "disp": [
+    "ENFJ"
+   ],
+   "kana": "イ'イ/エ'ヌ/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ENFJ！"
+  },
+  "T_ENFJ": {
+   "role": "c_ENFJ",
+   "text": "じゃあ一緒にやろ？すぐ覚えられるよ！",
+   "disp": [
+    "じゃあ一緒にやろ？",
+    "すぐ覚えられるよ！"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "gain": 0.5,
+   "hl": "一緒に"
+  },
+  "X_ENFJ": {
+   "role": "N",
+   "text": "育てる気だ！",
+   "disp": [
+    "育てる気だ！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.5
+   },
+   "gain": 0.8
+  },
+  "C_ENFP": {
+   "role": "N",
+   "text": "ENFP",
+   "disp": [
+    "ENFP"
+   ],
+   "kana": "イ'イ/エ'ヌ/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.25,
+    "lens": [
+     [
+      0,
+      0,
+      1.25
+     ]
+    ]
+   },
+   "gain": 0.5,
+   "cue": "ENFP！"
+  },
+  "T_ENFP": {
+   "role": "c_ENFP",
+   "text": "音楽かけて、やろ！",
+   "disp": [
+    "音楽かけて、",
+    "やろ！"
+   ],
+   "kana": "オ'ンガク/カ'ケテ、ヤロ'",
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.45,
+    "pause": 0.08
+   },
+   "gain": 1.2,
+   "hl": "音楽"
+  },
+  "R_ENFP": {
+   "role": "H",
+   "text": "曲、何にする？",
+   "disp": [
+    "曲、何にする？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.45,
+    "pause": 0.1,
+    "pitch": 0.02
+   },
+   "gain": 0.5
+  },
+  "C_ISTJ": {
+   "role": "N",
+   "text": "ISTJ",
+   "disp": [
+    "ISTJ"
+   ],
+   "kana": "ア'イ/エ'ス/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.25,
+    "lens": [
+     [
+      0,
+      0,
+      1.25
+     ]
+    ]
+   },
+   "gain": 0.5,
+   "cue": "ISTJ！"
+  },
+  "T_ISTJ": {
+   "role": "c_ISTJ",
+   "text": "それ、先週の火曜にも言いました。",
+   "disp": [
+    "それ、先週の火曜にも",
+    "言いました。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.05,
+    "pause": 0.16
+   },
+   "hl": "先週の火曜"
+  },
+  "X_ISTJ": {
+   "role": "N",
+   "text": "曜日まで覚えてる！",
+   "disp": [
+    "曜日まで覚えてる！"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.5
+   },
+   "gain": 0.8
+  },
+  "C_ISFJ": {
+   "role": "N",
+   "text": "ISFJ",
+   "disp": [
+    "ISFJ"
+   ],
+   "kana": "ア'イ/エ'ス/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ISFJ！"
+  },
+  "T_ISFJ": {
+   "role": "c_ISFJ",
+   "text": "ありがとう……でも、私も座りたい。",
+   "disp": [
+    "ありがとう……",
+    "でも、私も座りたい。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.7,
+    "pause": 0.2,
+    "end": -0.3
+   },
+   "gain": -0.5,
+   "hl": "私も座りたい"
+  },
+  "X_ISFJ": {
+   "role": "N",
+   "text": "本音が、もれた！",
+   "disp": [
+    "本音が、もれた！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.06
+   },
+   "gain": 0.8
+  },
+  "C_ESTJ": {
+   "role": "N",
+   "text": "ESTJ",
+   "disp": [
+    "ESTJ"
+   ],
+   "kana": "イイエ'ス/ティイジェ'エ",
+   "dir": {
+    "speed": 1.18,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ESTJ！"
+  },
+  "T_ESTJ": {
+   "role": "c_ESTJ",
+   "text": "言うね。皿洗い、毎日、夜九時まで。",
+   "disp": [
+    "言うね。皿洗い、",
+    "毎日、夜9時まで。"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.35,
+    "pause": 0.12
+   },
+   "gain": 1.0,
+   "hl": "毎日、夜9時まで"
+  },
+  "X_ESTJ": {
+   "role": "N",
+   "text": "業務命令だ！",
+   "disp": [
+    "業務命令だ！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.5
+   },
+   "gain": 0.8
+  },
+  "C_ESFJ": {
+   "role": "N",
+   "text": "ESFJ",
+   "disp": [
+    "ESFJ"
+   ],
+   "kana": "イイエ'ス/エフジェ'エ",
+   "dir": {
+    "speed": 1.18,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ESFJ！"
+  },
+  "T_ESFJ": {
+   "role": "c_ESFJ",
+   "text": "お疲れさまって、言って！",
+   "disp": [
+    "「お疲れさま」って、",
+    "言って！"
+   ],
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.4,
+    "pause": 0.1,
+    "stretch": 1.4
+   },
+   "hl": "お疲れさま"
+  },
+  "R_ESFJ": {
+   "role": "H",
+   "text": "お、お疲れさまです！",
+   "disp": [
+    "お、お疲れさまです！"
+   ],
+   "kana": "オ'、オツカレサマデ'ス",
+   "dir": {
+    "speaker": 39,
+    "speed": 1.12,
+    "intonation": 1.3,
+    "pause": 0.08
+   },
+   "gain": 0.5
+  },
+  "C_ISTP": {
+   "role": "N",
+   "text": "ISTP",
+   "disp": [
+    "ISTP"
+   ],
+   "kana": "ア'イ/エ'ス/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ISTP！"
+  },
+  "T_ISTP": {
+   "role": "c_ISTP",
+   "text": "背中を見て、覚えて。",
+   "disp": [
+    "背中を見て、",
+    "覚えて。"
+   ],
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.24,
+    "pitch": -0.02
+   },
+   "gain": -0.5,
+   "hl": "背中"
+  },
+  "X_ISTP": {
+   "role": "N",
+   "text": "職人か！",
+   "disp": [
+    "職人か！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.55
+   },
+   "gain": 0.8
+  },
+  "C_ISFP": {
+   "role": "N",
+   "text": "ISFP",
+   "disp": [
+    "ISFP"
+   ],
+   "kana": "ア'イ/エ'ス/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ISFP！"
+  },
+  "T_ISFP": {
+   "role": "c_ISFP",
+   "text": "いまは、しずかに、お茶。",
+   "disp": [
+    "今は、静かに",
+    "お茶……"
+   ],
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.2,
+    "pause": 0.2
+   },
+   "gain": -2.0,
+   "hl": "お茶",
+   "hush": true
+  },
+  "X_ISFP": {
+   "role": "N",
+   "text": "静かに閉店！",
+   "disp": [
+    "静かに閉店！"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.45
+   },
+   "gain": 0.8
+  },
+  "C_ESTP": {
+   "role": "N",
+   "text": "ESTP",
+   "disp": [
+    "ESTP"
+   ],
+   "kana": "イ'イ/エ'ス/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04
+   },
+   "gain": 0.5,
+   "cue": "ESTP！"
+  },
+  "T_ESTP": {
+   "role": "c_ESTP",
+   "text": "はい言った、今すぐ立って！",
+   "disp": [
+    "はい言った！",
+    "今すぐ立って！"
+   ],
+   "kana": "ハ'イ、イッタ'、イ'マ/ス'グ、タ'ッテ",
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.8,
+    "pause": 0.09
+   },
+   "gain": 1.8,
+   "hl": "今すぐ"
+  },
+  "X_ESTP": {
+   "role": "N",
+   "text": "もう動いてる！",
+   "disp": [
+    "もう動いてる！"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.5
+   },
+   "gain": 0.8
+  },
+  "C_ESFP": {
+   "role": "N",
+   "text": "ESFP",
+   "disp": [
+    "ESFP"
+   ],
+   "kana": "イイエ'ス/エフピ'イ",
+   "dir": {
+    "speed": 1.18,
+    "intonation": 1.3
+   },
+   "gain": 0.5,
+   "cue": "ESFP！"
+  },
+  "T_ESFP": {
+   "role": "c_ESFP",
+   "text": "終わったら、アイスね！",
+   "disp": [
+    "終わったら、",
+    "アイスね！"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.45,
+    "pause": 0.08,
+    "stretch": 1.4,
+    "pitch": -0.04
+   },
+   "gain": 1.2,
+   "hl": "アイス"
+  },
+  "R_ESFP": {
+   "role": "H",
+   "text": "アイス、買ってくる！",
+   "disp": [
+    "アイス、買ってくる！"
+   ],
+   "dir": {
+    "speed": 1.15,
+    "intonation": 1.5,
+    "pause": 0.08,
+    "pitch": 0.05
+   },
+   "gain": 0.5
+  },
+  "N3": {
+   "role": "N",
+   "text": "あなたに近いのは、どれだった？",
+   "disp": [
+    "あなたに近いのは、",
+    "どれだった？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.35,
+    "pause": 0.1
+   }
+  },
+  "N4": {
+   "role": "N",
+   "text": "ちなみに、頼むときは、どこまで、を先に言うと、伝わりやすいかも。",
+   "disp": [
+    "頼むときは「どこまで」を",
+    "先に言うと、伝わりやすいかも。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.3,
+    "pause": 0.12
+   },
+   "cue": "ちなみに、頼むときは「どこまで」を先に言うと、伝わりやすいかも。"
+  },
+  "N5": {
+   "role": "W",
+   "text": "お皿をしまうところまで、お願いできる？",
+   "disp": [
+    "お皿をしまうところまで",
+    "お願いできる？"
+   ],
+   "kana": "オサラオ'/シマウ'/トコロマ'デ、オネガイ'/デキ'ル？",
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.3,
+    "pause": 0.12
+   }
+  },
+  "H5": {
+   "role": "H",
+   "text": "まかせて！",
+   "disp": [
+    "まかせて！"
+   ],
+   "dir": {
+    "speaker": 39,
+    "speed": 1.05,
+    "intonation": 1.3
+   },
+   "gain": 0.5
+  },
+  "N6": {
+   "role": "N",
+   "text": "あなたの返しも、コメントで教えてね！",
+   "disp": [
+    "あなたの返しも、",
+    "コメントで教えてね！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "SN1": {
+   "role": "N",
+   "text": "このひとことへの返し、分析家チームの場合！",
+   "disp": [
+    "この一言への返し、",
+    "分析家チームの場合！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "cue": "この一言への返し、分析家チームの場合！"
+  },
+  "SN2": {
+   "role": "N",
+   "text": "このひとことへの返し、外交官チームの場合！",
+   "disp": [
+    "この一言への返し、",
+    "外交官チームの場合！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "cue": "この一言への返し、外交官チームの場合！"
+  },
+  "SN3": {
+   "role": "N",
+   "text": "このひとことへの返し、番人チームの場合！",
+   "disp": [
+    "この一言への返し、",
+    "番人チームの場合！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "cue": "この一言への返し、番人チームの場合！"
+  },
+  "SN4": {
+   "role": "N",
+   "text": "このひとことへの返し、探検家チームの場合！",
+   "disp": [
+    "この一言への返し、",
+    "探検家チームの場合！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.4,
+    "pause": 0.12
+   },
+   "cue": "この一言への返し、探検家チームの場合！"
+  },
+  "SO1": {
+   "role": "N",
+   "text": "ほかのタイプは、なんて返すかな？",
+   "disp": [
+    "ほかのタイプは、",
+    "なんて返すかな？"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.4,
+    "pause": 0.1
+   }
+  }
+ },
+ "types": {
+  "INTJ": {
+   "call": "C_INTJ",
+   "line": "T_INTJ",
+   "poses": [
+    "01",
+    "03",
+    "05"
+   ],
+   "tsukkomi": "X_INTJ"
+  },
+  "INTP": {
+   "call": "C_INTP",
+   "line": "T_INTP",
+   "poses": [
+    "01",
+    "03",
+    "03"
+   ],
+   "tsukkomi": "X_INTP"
+  },
+  "ENTJ": {
+   "call": "C_ENTJ",
+   "line": "T_ENTJ",
+   "poses": [
+    "01",
+    "05",
+    "02"
+   ],
+   "tsukkomi": "X_ENTJ"
+  },
+  "ENTP": {
+   "call": "C_ENTP",
+   "line": "T_ENTP",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "react": "R_ENTP"
+  },
+  "INFJ": {
+   "call": "C_INFJ",
+   "line": "T_INFJ",
+   "poses": [
+    "01",
+    "04",
+    "04"
+   ],
+   "tsukkomi": "X_INFJ"
+  },
+  "INFP": {
+   "call": "C_INFP",
+   "line": "T_INFP",
+   "poses": [
+    "01",
+    "04",
+    "04"
+   ],
+   "tsukkomi": "X_INFP"
+  },
+  "ENFJ": {
+   "call": "C_ENFJ",
+   "line": "T_ENFJ",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "tsukkomi": "X_ENFJ"
+  },
+  "ENFP": {
+   "call": "C_ENFP",
+   "line": "T_ENFP",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "react": "R_ENFP"
+  },
+  "ISTJ": {
+   "call": "C_ISTJ",
+   "line": "T_ISTJ",
+   "poses": [
+    "01",
+    "05",
+    "03"
+   ],
+   "tsukkomi": "X_ISTJ"
+  },
+  "ISFJ": {
+   "call": "C_ISFJ",
+   "line": "T_ISFJ",
+   "poses": [
+    "02",
+    "04",
+    "04"
+   ],
+   "tsukkomi": "X_ISFJ"
+  },
+  "ESTJ": {
+   "call": "C_ESTJ",
+   "line": "T_ESTJ",
+   "poses": [
+    "01",
+    "05",
+    "02"
+   ],
+   "tsukkomi": "X_ESTJ"
+  },
+  "ESFJ": {
+   "call": "C_ESFJ",
+   "line": "T_ESFJ",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "react": "R_ESFJ"
+  },
+  "ISTP": {
+   "call": "C_ISTP",
+   "line": "T_ISTP",
+   "poses": [
+    "01",
+    "05",
+    "03"
+   ],
+   "tsukkomi": "X_ISTP"
+  },
+  "ISFP": {
+   "call": "C_ISFP",
+   "line": "T_ISFP",
+   "poses": [
+    "01",
+    "03",
+    "05"
+   ],
+   "tsukkomi": "X_ISFP"
+  },
+  "ESTP": {
+   "call": "C_ESTP",
+   "line": "T_ESTP",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "tsukkomi": "X_ESTP"
+  },
+  "ESFP": {
+   "call": "C_ESFP",
+   "line": "T_ESFP",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "react": "R_ESFP"
+  }
+ },
+ "groups": [
+  {
+   "key": "NT",
+   "name": "分析家",
+   "head": "G1",
+   "sintro": "SN1",
+   "color": "#6a4a9c",
+   "types": [
+    "INTJ",
+    "INTP",
+    "ENTJ",
+    "ENTP"
+   ]
+  },
+  {
+   "key": "NF",
+   "name": "外交官",
+   "head": "G2",
+   "sintro": "SN2",
+   "color": "#2f7d54",
+   "types": [
+    "INFJ",
+    "INFP",
+    "ENFJ",
+    "ENFP"
+   ]
+  },
+  {
+   "key": "SJ",
+   "name": "番人",
+   "head": "G3",
+   "sintro": "SN3",
+   "color": "#2a5d9a",
+   "types": [
+    "ISTJ",
+    "ISFJ",
+    "ESTJ",
+    "ESFJ"
+   ]
+  },
+  {
+   "key": "SP",
+   "name": "探検家",
+   "head": "G4",
+   "sintro": "SN4",
+   "color": "#b06a14",
+   "types": [
+    "ISTP",
+    "ISFP",
+    "ESTP",
+    "ESFP"
+   ]
+  }
+ ],
+ "programs": {
+  "wide": {
+   "layout": "wide",
+   "width": 1920,
+   "height": 1080,
+   "seq": [
+    "cold",
+    "title",
+    "group:0",
+    "group:1",
+    "group:2",
+    "group:3",
+    "recap",
+    "tip",
+    "cta"
+   ]
+  },
+  "short1": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "group": 0,
+   "seq": [
+    "cold",
+    "stitle:0",
+    "types:0",
+    "more",
+    "tip",
+    "cta"
+   ]
+  },
+  "short2": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "group": 1,
+   "seq": [
+    "cold",
+    "stitle:1",
+    "types:1",
+    "more",
+    "tip",
+    "cta"
+   ]
+  },
+  "short3": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "group": 2,
+   "seq": [
+    "cold",
+    "stitle:2",
+    "types:2",
+    "more",
+    "tip",
+    "cta"
+   ]
+  },
+  "short4": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "group": 3,
+   "seq": [
+    "cold",
+    "stitle:3",
+    "types:3",
+    "more",
+    "tip",
+    "cta"
+   ]
+  }
+ }
+}

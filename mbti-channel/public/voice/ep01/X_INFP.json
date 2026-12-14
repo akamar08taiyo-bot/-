@@ -1,0 +1,18 @@
+{
+ "hash": "a939e613677e9169",
+ "phrases": [
+  {
+   "kana": "テレパシイキボオ",
+   "start": 0.05,
+   "end": 1.036
+  }
+ ],
+ "onset": 0.08,
+ "said": "テレパシイキボオ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.5
+ }
+}

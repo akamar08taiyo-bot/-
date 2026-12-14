@@ -1,0 +1,34 @@
+{
+ "hash": "95065e4d2ba5caf8",
+ "phrases": [
+  {
+   "kana": "イチイオ",
+   "start": 0.05,
+   "end": 0.608
+  },
+  {
+   "kana": "ヨソオ",
+   "start": 0.688,
+   "end": 1.037
+  },
+  {
+   "kana": "シテ",
+   "start": 1.037,
+   "end": 1.234
+  },
+  {
+   "kana": "ミテ",
+   "start": 1.234,
+   "end": 1.568
+  }
+ ],
+ "onset": 0.045,
+ "said": "イチイオ/ヨソオ/シテ/ミテ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

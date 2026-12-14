@@ -1,0 +1,29 @@
+{
+ "hash": "dcd95e9ae8ff21a5",
+ "phrases": [
+  {
+   "kana": "ツタワルマデ",
+   "start": 0.051,
+   "end": 0.805
+  },
+  {
+   "kana": "チョット",
+   "start": 0.886,
+   "end": 1.225
+  },
+  {
+   "kana": "トオマワリ",
+   "start": 1.225,
+   "end": 1.836
+  }
+ ],
+ "onset": 0.114,
+ "said": "ツタワルマデ/チョット/トオマワリ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

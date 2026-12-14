@@ -1,0 +1,30 @@
+{
+ "hash": "f01d07e61a6f0746",
+ "phrases": [
+  {
+   "kana": "ワタシワ",
+   "start": 0.05,
+   "end": 0.647
+  },
+  {
+   "kana": "ドッチデモ",
+   "start": 0.747,
+   "end": 1.331
+  },
+  {
+   "kana": "イイヨ",
+   "start": 1.331,
+   "end": 1.812
+  }
+ ],
+ "onset": 0.079,
+ "said": "ワタシワ/ドッチデモ/イイヨ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.06,
+  "intonation": 1.6,
+  "pause": 0.1,
+  "stretch": 1.3
+ }
+}

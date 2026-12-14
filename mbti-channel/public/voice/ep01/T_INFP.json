@@ -1,0 +1,24 @@
+{
+ "hash": "c3c6f151fd7cc03f",
+ "phrases": [
+  {
+   "kana": "キズイテ",
+   "start": 0.05,
+   "end": 0.705
+  },
+  {
+   "kana": "ホシカッタナ",
+   "start": 0.906,
+   "end": 1.84
+  }
+ ],
+ "onset": 0.118,
+ "said": "キズイテ/ホシカッタナ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 1.02,
+  "intonation": 1.3,
+  "pause": 0.2
+ }
+}

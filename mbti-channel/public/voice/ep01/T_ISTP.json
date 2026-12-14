@@ -1,0 +1,30 @@
+{
+ "hash": "1a0ffca487cd00cc",
+ "phrases": [
+  {
+   "kana": "セナカオ",
+   "start": 0.05,
+   "end": 0.591
+  },
+  {
+   "kana": "ミテ",
+   "start": 0.591,
+   "end": 0.992
+  },
+  {
+   "kana": "オボエテ",
+   "start": 1.232,
+   "end": 1.815
+  }
+ ],
+ "onset": 0.175,
+ "said": "セナカオ/ミテ/オボエテ",
+ "voice": "離途",
+ "speaker": 99,
+ "dir": {
+  "speed": 0.96,
+  "intonation": 1.15,
+  "pause": 0.24,
+  "pitch": -0.02
+ }
+}

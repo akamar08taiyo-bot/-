@@ -1,0 +1,24 @@
+{
+ "hash": "3c6fb3dc4b64f04b",
+ "phrases": [
+  {
+   "kana": "ココカラワ",
+   "start": 0.05,
+   "end": 0.73
+  },
+  {
+   "kana": "サッシテホシイグミ",
+   "start": 0.81,
+   "end": 1.931
+  }
+ ],
+ "onset": 0.095,
+ "said": "ココカラワ/サッシテホシイグミ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "1b7a3aafbe7f21dd",
+ "phrases": [
+  {
+   "kana": "サッスルノ",
+   "start": 0.053,
+   "end": 0.69
+  },
+  {
+   "kana": "ソレヨリ",
+   "start": 0.817,
+   "end": 1.312
+  },
+  {
+   "kana": "ハナシアオオヨ",
+   "start": 1.439,
+   "end": 2.26
+  }
+ ],
+ "onset": 0.14,
+ "said": "サッスルノ/ソレヨリ/ハナシアオオヨ",
+ "voice": "†聖騎士 紅桜†",
+ "speaker": 51,
+ "dir": {
+  "speed": 1.14,
+  "intonation": 1.7,
+  "pause": 0.12
+ }
+}

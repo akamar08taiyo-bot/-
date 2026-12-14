@@ -1,0 +1,2954 @@
+{
+ "id": "ep02",
+ "title": "全16タイプを「察してほしい度」でランキングしたら、1位と相性がいいのが意外すぎたww【16タイプ】",
+ "note": "声・演技の指示(dir)・画面に出す文(disp)・並び(programs)の台本。tools/build_rank.py が読む。時刻は秒で書かない。順位は16タイプのイメージで作った創作で、根拠のある順位ではない。",
+ "fps": 30,
+ "bpm": 124,
+ "leadIn": 0.3,
+ "endHold": 1.2,
+ "rank": [
+  "ISFJ",
+  "INFJ",
+  "INFP",
+  "ISFP",
+  "ESFJ",
+  "ENFJ",
+  "ENFP",
+  "ISTJ",
+  "INTJ",
+  "INTP",
+  "ESFP",
+  "ISTP",
+  "ENTJ",
+  "ESTP",
+  "ENTP",
+  "ESTJ"
+ ],
+ "voices": {
+  "N": {
+   "engine": "voicevox",
+   "name": "琴詠ニア",
+   "speaker": 74,
+   "fx": "narr"
+  },
+  "c_ISFJ": {
+   "engine": "voicevox",
+   "name": "冥鳴ひまり",
+   "speaker": 14,
+   "fx": "char"
+  },
+  "c_INFJ": {
+   "engine": "voicevox",
+   "name": "WhiteCUL",
+   "speaker": 25,
+   "fx": "char"
+  },
+  "c_INFP": {
+   "engine": "voicevox",
+   "name": "白上虎太郎",
+   "speaker": 33,
+   "fx": "char"
+  },
+  "c_ISFP": {
+   "engine": "voicevox",
+   "name": "暁記ミタマ",
+   "speaker": 125,
+   "fx": "char"
+  },
+  "c_ESFJ": {
+   "engine": "voicevox",
+   "name": "雨晴はう",
+   "speaker": 10,
+   "fx": "char"
+  },
+  "c_ENFJ": {
+   "engine": "voicevox",
+   "name": "東北イタコ",
+   "speaker": 109,
+   "fx": "char"
+  },
+  "c_ENFP": {
+   "engine": "voicevox",
+   "name": "猫使アル",
+   "speaker": 57,
+   "fx": "char"
+  },
+  "c_ISTJ": {
+   "engine": "voicevox",
+   "name": "剣崎雌雄",
+   "speaker": 21,
+   "fx": "char"
+  },
+  "c_INTJ": {
+   "engine": "voicevox",
+   "name": "雀松朱司",
+   "speaker": 52,
+   "fx": "char"
+  },
+  "c_INTP": {
+   "engine": "voicevox",
+   "name": "黒沢冴白",
+   "speaker": 100,
+   "fx": "char"
+  },
+  "c_ESFP": {
+   "engine": "voicevox",
+   "name": "春歌ナナ",
+   "speaker": 54,
+   "fx": "char"
+  },
+  "c_ISTP": {
+   "engine": "voicevox",
+   "name": "離途",
+   "speaker": 99,
+   "fx": "char"
+  },
+  "c_ENTJ": {
+   "engine": "voicevox",
+   "name": "波音リツ",
+   "speaker": 65,
+   "fx": "char"
+  },
+  "c_ESTP": {
+   "engine": "voicevox",
+   "name": "満別花丸",
+   "speaker": 73,
+   "fx": "char"
+  },
+  "c_ENTP": {
+   "engine": "voicevox",
+   "name": "†聖騎士 紅桜†",
+   "speaker": 51,
+   "fx": "char"
+  },
+  "c_ESTJ": {
+   "engine": "voicevox",
+   "name": "中部つるぎ",
+   "speaker": 95,
+   "fx": "char"
+  }
+ },
+ "types": {
+  "ISFJ": {
+   "poses": [
+    "02",
+    "05",
+    "04"
+   ]
+  },
+  "INFJ": {
+   "poses": [
+    "02",
+    "04",
+    "03"
+   ]
+  },
+  "INFP": {
+   "poses": [
+    "02",
+    "04",
+    "01"
+   ]
+  },
+  "ISFP": {
+   "poses": [
+    "02",
+    "04",
+    "04"
+   ]
+  },
+  "ESFJ": {
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ]
+  },
+  "ENFJ": {
+   "poses": [
+    "02",
+    "05",
+    "04"
+   ]
+  },
+  "ENFP": {
+   "poses": [
+    "02",
+    "03",
+    "05"
+   ]
+  },
+  "ISTJ": {
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ]
+  },
+  "INTJ": {
+   "poses": [
+    "02",
+    "03",
+    "05"
+   ]
+  },
+  "INTP": {
+   "poses": [
+    "02",
+    "03",
+    "05"
+   ]
+  },
+  "ESFP": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ISTP": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ENTJ": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ESTP": {
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ]
+  },
+  "ENTP": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ESTJ": {
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ]
+  }
+ },
+ "programs": {
+  "wide": {
+   "layout": "wide",
+   "width": 1920,
+   "height": 1080,
+   "theme": "察してほしい度ランキング",
+   "board": [
+    "ISFJ",
+    "INFJ",
+    "INFP",
+    "ISFP",
+    "ESFJ",
+    "ENFJ",
+    "ENFP",
+    "ISTJ",
+    "INTJ",
+    "INTP",
+    "ESFP",
+    "ISTP",
+    "ENTJ",
+    "ESTP",
+    "ENTP",
+    "ESTJ"
+   ],
+   "seq": [
+    {
+     "kind": "hook",
+     "lines": [
+      [
+       "HK1",
+       {
+        "free": true
+       }
+      ],
+      [
+       "HK2",
+       {
+        "free": true,
+        "gap": 0.35
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "title",
+     "lines": [
+      [
+       "TT1",
+       {}
+      ],
+      [
+       "TT2",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 10
+    },
+    {
+     "kind": "tier",
+     "lines": [
+      [
+       "TR1",
+       {}
+      ]
+     ],
+     "ranks": [
+      16,
+      11
+     ],
+     "minBeats": 4
+    },
+    {
+     "kind": "rank",
+     "type": "ESTJ",
+     "rank": 16,
+     "mode": "quick",
+     "poses": [
+      "02",
+      "05",
+      "02"
+     ],
+     "lines": [
+      [
+       "R16",
+       {}
+      ],
+      [
+       "K_ESTJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ESTJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ENTP",
+     "rank": 15,
+     "mode": "quick",
+     "poses": [
+      "02",
+      "05",
+      "05"
+     ],
+     "lines": [
+      [
+       "R15",
+       {}
+      ],
+      [
+       "K_ENTP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ESTP",
+     "rank": 14,
+     "mode": "quick",
+     "poses": [
+      "02",
+      "05",
+      "03"
+     ],
+     "lines": [
+      [
+       "R14",
+       {}
+      ],
+      [
+       "K_ESTP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ESTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ENTJ",
+     "rank": 13,
+     "mode": "quick",
+     "poses": [
+      "02",
+      "05",
+      "05"
+     ],
+     "lines": [
+      [
+       "R13",
+       {}
+      ],
+      [
+       "K_ENTJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENTJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISTP",
+     "rank": 12,
+     "mode": "quick",
+     "poses": [
+      "02",
+      "05",
+      "05"
+     ],
+     "lines": [
+      [
+       "R12",
+       {}
+      ],
+      [
+       "K_ISTP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ISTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ESFP",
+     "rank": 11,
+     "mode": "quick",
+     "poses": [
+      "02",
+      "05",
+      "05"
+     ],
+     "lines": [
+      [
+       "R11",
+       {}
+      ],
+      [
+       "K_ESFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ESFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "tier",
+     "lines": [
+      [
+       "TR2",
+       {}
+      ]
+     ],
+     "ranks": [
+      10,
+      4
+     ],
+     "minBeats": 4
+    },
+    {
+     "kind": "rank",
+     "type": "INTP",
+     "rank": 10,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "03",
+      "05"
+     ],
+     "lines": [
+      [
+       "R10",
+       {}
+      ],
+      [
+       "K_INTP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_INTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_INTP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INTJ",
+     "rank": 9,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "03",
+      "05"
+     ],
+     "lines": [
+      [
+       "R9",
+       {}
+      ],
+      [
+       "K_INTJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_INTJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_INTJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISTJ",
+     "rank": 8,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "05",
+      "03"
+     ],
+     "lines": [
+      [
+       "R8",
+       {}
+      ],
+      [
+       "K_ISTJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ISTJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ISTJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ENFP",
+     "rank": 7,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "03",
+      "05"
+     ],
+     "lines": [
+      [
+       "R7",
+       {}
+      ],
+      [
+       "K_ENFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ENFP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ENFJ",
+     "rank": 6,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "05",
+      "04"
+     ],
+     "lines": [
+      [
+       "R6",
+       {}
+      ],
+      [
+       "K_ENFJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ENFJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ESFJ",
+     "rank": 5,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "05",
+      "03"
+     ],
+     "lines": [
+      [
+       "R5",
+       {}
+      ],
+      [
+       "K_ESFJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ESFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ESFJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISFP",
+     "rank": 4,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "04",
+      "04"
+     ],
+     "lines": [
+      [
+       "R4",
+       {}
+      ],
+      [
+       "K_ISFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ISFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ISFP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "tier",
+     "lines": [
+      [
+       "TR3a",
+       {}
+      ],
+      [
+       "TR3b",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ]
+     ],
+     "ranks": [
+      3,
+      1
+     ],
+     "minBeats": 6
+    },
+    {
+     "kind": "rank",
+     "type": "INFP",
+     "rank": 3,
+     "mode": "top",
+     "poses": [
+      "02",
+      "04",
+      "01"
+     ],
+     "lines": [
+      [
+       "R3",
+       {}
+      ],
+      [
+       "HINT_INFP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_INFP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_INFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_INFP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INFJ",
+     "rank": 2,
+     "mode": "top",
+     "poses": [
+      "02",
+      "04",
+      "03"
+     ],
+     "lines": [
+      [
+       "R2",
+       {}
+      ],
+      [
+       "HINT_INFJ",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_INFJ",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_INFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_INFJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISFJ",
+     "rank": 1,
+     "mode": "top",
+     "poses": [
+      "02",
+      "05",
+      "04"
+     ],
+     "lines": [
+      [
+       "R1",
+       {}
+      ],
+      [
+       "HINT_ISFJ",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ISFJ",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ISFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ISFJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "match",
+     "lines": [
+      [
+       "M1",
+       {}
+      ],
+      [
+       "MH1",
+       {
+        "gap": 0.3,
+        "snap": 1
+       }
+      ],
+      [
+       "MH2",
+       {
+        "gap": 0.24,
+        "snap": 1
+       }
+      ],
+      [
+       "M2",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "K2_ESTJ",
+       {
+        "gap": 0.05,
+        "snap": 0.5
+       }
+      ],
+      [
+       "ML1",
+       {
+        "gap": 0.14,
+        "snap": 0.5
+       }
+      ],
+      [
+       "ML2",
+       {
+        "gap": 0.12,
+        "snap": 0.5
+       }
+      ],
+      [
+       "M3",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "tip",
+     "lines": [
+      [
+       "TP1",
+       {}
+      ],
+      [
+       "TP2",
+       {
+        "gap": 0.12,
+        "snap": 0.5
+       }
+      ],
+      [
+       "TP3",
+       {
+        "gap": 0.2,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "RC1",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 14,
+     "last": true
+    }
+   ]
+  },
+  "short1": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "theme": "察してほしい度 TOP4",
+   "board": [
+    "ISFJ",
+    "INFJ",
+    "INFP",
+    "ISFP"
+   ],
+   "seq": [
+    {
+     "kind": "hook",
+     "lines": [
+      [
+       "SH1",
+       {
+        "free": true
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "title",
+     "lines": [
+      [
+       "ST1",
+       {}
+      ]
+     ],
+     "minBeats": 4
+    },
+    {
+     "kind": "rank",
+     "type": "ISFP",
+     "rank": 4,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "04",
+      "04"
+     ],
+     "lines": [
+      [
+       "R4",
+       {}
+      ],
+      [
+       "K_ISFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ISFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ISFP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INFP",
+     "rank": 3,
+     "mode": "top",
+     "poses": [
+      "02",
+      "04",
+      "01"
+     ],
+     "lines": [
+      [
+       "R3",
+       {}
+      ],
+      [
+       "HINT_INFP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_INFP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_INFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_INFP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INFJ",
+     "rank": 2,
+     "mode": "top",
+     "poses": [
+      "02",
+      "04",
+      "03"
+     ],
+     "lines": [
+      [
+       "R2",
+       {}
+      ],
+      [
+       "HINT_INFJ",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_INFJ",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_INFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_INFJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISFJ",
+     "rank": 1,
+     "mode": "top",
+     "poses": [
+      "02",
+      "05",
+      "04"
+     ],
+     "lines": [
+      [
+       "R1",
+       {}
+      ],
+      [
+       "HINT_ISFJ",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ISFJ",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ISFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ISFJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "SE1",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 8,
+     "last": true
+    }
+   ]
+  },
+  "short2": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "theme": "ぜんぶ言っちゃう度 TOP4",
+   "board": [
+    "ESTJ",
+    "ENTP",
+    "ESTP",
+    "ENTJ"
+   ],
+   "seq": [
+    {
+     "kind": "hook",
+     "lines": [
+      [
+       "SH2",
+       {
+        "free": true
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "title",
+     "lines": [
+      [
+       "ST2",
+       {}
+      ]
+     ],
+     "minBeats": 4
+    },
+    {
+     "kind": "rank",
+     "type": "ENTJ",
+     "rank": 4,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "05",
+      "05"
+     ],
+     "lines": [
+      [
+       "R4",
+       {}
+      ],
+      [
+       "K_ENTJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENTJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ENTJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ESTP",
+     "rank": 3,
+     "mode": "top",
+     "poses": [
+      "02",
+      "05",
+      "03"
+     ],
+     "lines": [
+      [
+       "R3",
+       {}
+      ],
+      [
+       "HINT_ESTP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ESTP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ESTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ESTP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ENTP",
+     "rank": 2,
+     "mode": "top",
+     "poses": [
+      "02",
+      "05",
+      "05"
+     ],
+     "lines": [
+      [
+       "R2",
+       {}
+      ],
+      [
+       "HINT_ENTP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ENTP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ENTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ENTP",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ESTJ",
+     "rank": 1,
+     "mode": "top",
+     "poses": [
+      "02",
+      "05",
+      "02"
+     ],
+     "lines": [
+      [
+       "R1",
+       {}
+      ],
+      [
+       "HINT_ESTJ",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ESTJ",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ESTJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "P_ESTJ",
+       {
+        "gap": 0.12,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "SE2",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 8,
+     "last": true
+    }
+   ]
+  },
+  "short3": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "theme": "察してほしい度1位と相性がいいのは？",
+   "board": null,
+   "seq": [
+    {
+     "kind": "match",
+     "lines": [
+      [
+       "SH3",
+       {}
+      ],
+      [
+       "MH1",
+       {
+        "gap": 0.3,
+        "snap": 1
+       }
+      ],
+      [
+       "MH2",
+       {
+        "gap": 0.24,
+        "snap": 1
+       }
+      ],
+      [
+       "M2",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "K2_ESTJ",
+       {
+        "gap": 0.05,
+        "snap": 0.5
+       }
+      ],
+      [
+       "ML1",
+       {
+        "gap": 0.14,
+        "snap": 0.5
+       }
+      ],
+      [
+       "ML2",
+       {
+        "gap": 0.12,
+        "snap": 0.5
+       }
+      ],
+      [
+       "M3",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "first": true
+    },
+    {
+     "kind": "tip",
+     "lines": [
+      [
+       "TP1",
+       {}
+      ],
+      [
+       "TP2",
+       {
+        "gap": 0.12,
+        "snap": 0.5
+       }
+      ],
+      [
+       "TP3",
+       {
+        "gap": 0.2,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "SE2",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 6,
+     "last": true
+    }
+   ]
+  }
+ },
+ "lines": {
+  "HK1": {
+   "role": "N",
+   "text": "察してほしい度、いちばん高いのは、どのタイプ？",
+   "disp": [
+    "察してほしい度",
+    "No.1は、どのタイプ？"
+   ],
+   "kana": "サッ_シテホシイ'ド、イチ'バン/タカ'イ/ノワ'、ド'ノ/タ'イプ？",
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.6,
+    "pause": 0.12
+   }
+  },
+  "HK2": {
+   "role": "N",
+   "text": "しかも、相性がいいのは、まさかの……",
+   "disp": [
+    "しかも、相性がいいのは",
+    "まさかの…？"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.5,
+    "pause": 0.14,
+    "stretch": 1.5
+   }
+  },
+  "TT1": {
+   "role": "N",
+   "text": "全16タイプを、察してほしい度で、ランキング！",
+   "disp": [
+    "全16タイプを",
+    "察してほしい度でランキング！"
+   ],
+   "kana": "ゼ'ンジュウ/ロ_クタ'イプオ、サッ_シテホシイ'ドデ、ランキング'",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "TT2": {
+   "role": "N",
+   "text": "あなたのタイプは、何位？",
+   "disp": [
+    "あなたのタイプは、何位？"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "TR1": {
+   "role": "N",
+   "text": "まずは、16位から！",
+   "disp": [
+    "まずは16位から！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6,
+    "pause": 0.08
+   }
+  },
+  "TR2": {
+   "role": "N",
+   "text": "ここからは、察してほしい組！",
+   "disp": [
+    "ここからは「察してほしい組」！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.08
+   }
+  },
+  "TR3a": {
+   "role": "N",
+   "text": "いよいよ、トップスリー！",
+   "disp": [
+    "いよいよTOP3！"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.7,
+    "pause": 0.1
+   },
+   "cue": "いよいよTOP3！"
+  },
+  "TR3b": {
+   "role": "N",
+   "text": "1位を、予想してみて！",
+   "disp": [
+    "1位、予想してみて！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.08
+   }
+  },
+  "R16": {
+   "role": "N",
+   "text": "第16位！",
+   "disp": [
+    "第16位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R15": {
+   "role": "N",
+   "text": "第15位！",
+   "disp": [
+    "第15位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R14": {
+   "role": "N",
+   "text": "第14位！",
+   "disp": [
+    "第14位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R13": {
+   "role": "N",
+   "text": "第13位！",
+   "disp": [
+    "第13位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R12": {
+   "role": "N",
+   "text": "第12位！",
+   "disp": [
+    "第12位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R11": {
+   "role": "N",
+   "text": "第11位！",
+   "disp": [
+    "第11位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R10": {
+   "role": "N",
+   "text": "第10位！",
+   "disp": [
+    "第10位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R9": {
+   "role": "N",
+   "text": "第9位！",
+   "disp": [
+    "第9位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R8": {
+   "role": "N",
+   "text": "第8位！",
+   "disp": [
+    "第8位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R7": {
+   "role": "N",
+   "text": "第7位！",
+   "disp": [
+    "第7位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R6": {
+   "role": "N",
+   "text": "第6位！",
+   "disp": [
+    "第6位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R5": {
+   "role": "N",
+   "text": "第5位！",
+   "disp": [
+    "第5位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R4": {
+   "role": "N",
+   "text": "第4位！",
+   "disp": [
+    "第4位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R3": {
+   "role": "N",
+   "text": "第3位は……",
+   "disp": [
+    "第3位は…"
+   ],
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.4,
+    "stretch": 1.8
+   },
+   "gain": 0.4
+  },
+  "R2": {
+   "role": "N",
+   "text": "第2位は……",
+   "disp": [
+    "第2位は…"
+   ],
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.4,
+    "stretch": 1.8
+   },
+   "gain": 0.4
+  },
+  "R1": {
+   "role": "N",
+   "text": "そして、第1位は……",
+   "disp": [
+    "そして第1位は…"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.45,
+    "pause": 0.16,
+    "stretch": 1.8
+   },
+   "gain": 0.5
+  },
+  "K_ISFJ": {
+   "role": "N",
+   "text": "ISFJ",
+   "disp": [
+    "ISFJ"
+   ],
+   "kana": "ア'イ/エ'ス/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ISFJ！"
+  },
+  "K_INFJ": {
+   "role": "N",
+   "text": "INFJ",
+   "disp": [
+    "INFJ"
+   ],
+   "kana": "ア'イ/エ'ヌ/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "INFJ！"
+  },
+  "K_INFP": {
+   "role": "N",
+   "text": "INFP",
+   "disp": [
+    "INFP"
+   ],
+   "kana": "ア'イ/エ'ヌ/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "INFP！"
+  },
+  "K_ISFP": {
+   "role": "N",
+   "text": "ISFP",
+   "disp": [
+    "ISFP"
+   ],
+   "kana": "ア'イ/エ'ス/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ISFP！"
+  },
+  "K_ESFJ": {
+   "role": "N",
+   "text": "ESFJ",
+   "disp": [
+    "ESFJ"
+   ],
+   "kana": "イイエ'ス/エフジェ'エ",
+   "dir": {
+    "speed": 1.18,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ESFJ！"
+  },
+  "K_ENFJ": {
+   "role": "N",
+   "text": "ENFJ",
+   "disp": [
+    "ENFJ"
+   ],
+   "kana": "イ'イ/エ'ヌ/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ENFJ！"
+  },
+  "K_ENFP": {
+   "role": "N",
+   "text": "ENFP",
+   "disp": [
+    "ENFP"
+   ],
+   "kana": "イ'イ/エ'ヌ/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.25,
+    "lens": [
+     [
+      0,
+      0,
+      1.25
+     ]
+    ]
+   },
+   "gain": 0.6,
+   "cue": "ENFP！"
+  },
+  "K_ISTJ": {
+   "role": "N",
+   "text": "ISTJ",
+   "disp": [
+    "ISTJ"
+   ],
+   "kana": "ア'イ/エ'ス/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.25,
+    "lens": [
+     [
+      0,
+      0,
+      1.25
+     ]
+    ]
+   },
+   "gain": 0.6,
+   "cue": "ISTJ！"
+  },
+  "K_INTJ": {
+   "role": "N",
+   "text": "INTJ",
+   "disp": [
+    "INTJ"
+   ],
+   "kana": "ア'イ/エ'ヌ/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "INTJ！"
+  },
+  "K_INTP": {
+   "role": "N",
+   "text": "INTP",
+   "disp": [
+    "INTP"
+   ],
+   "kana": "ア'イ/エ'ヌ/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04
+   },
+   "gain": 0.6,
+   "cue": "INTP！"
+  },
+  "K_ESFP": {
+   "role": "N",
+   "text": "ESFP",
+   "disp": [
+    "ESFP"
+   ],
+   "kana": "イイエ'ス/エフピ'イ",
+   "dir": {
+    "speed": 1.18,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ESFP！"
+  },
+  "K_ISTP": {
+   "role": "N",
+   "text": "ISTP",
+   "disp": [
+    "ISTP"
+   ],
+   "kana": "ア'イ/エ'ス/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ISTP！"
+  },
+  "K_ENTJ": {
+   "role": "N",
+   "text": "ENTJ",
+   "disp": [
+    "ENTJ"
+   ],
+   "kana": "イ'イ/エ'ヌ/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ENTJ！"
+  },
+  "K_ESTP": {
+   "role": "N",
+   "text": "ESTP",
+   "disp": [
+    "ESTP"
+   ],
+   "kana": "イ'イ、エ'ス/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04,
+    "pause": 0.06
+   },
+   "gain": 0.6,
+   "cue": "ESTP！"
+  },
+  "K_ENTP": {
+   "role": "N",
+   "text": "ENTP",
+   "disp": [
+    "ENTP"
+   ],
+   "kana": "イ'イ、エ'ヌ/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04,
+    "pause": 0.06
+   },
+   "gain": 0.6,
+   "cue": "ENTP！"
+  },
+  "K_ESTJ": {
+   "role": "N",
+   "text": "ESTJ",
+   "disp": [
+    "ESTJ"
+   ],
+   "kana": "イ'イ、エ'ス/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.15,
+    "intonation": 1.3,
+    "pause": 0.06
+   },
+   "gain": 0.6,
+   "cue": "ESTJ！"
+  },
+  "K2_ESTJ": {
+   "role": "N",
+   "text": "ESTJ",
+   "disp": [
+    "ESTJ"
+   ],
+   "kana": "イ'イ、エ'ス/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.15,
+    "intonation": 1.3,
+    "pause": 0.06
+   },
+   "gain": 0.6,
+   "cue": "ESTJ！"
+  },
+  "L_ESTJ": {
+   "role": "c_ESTJ",
+   "text": "言いたいことは、ぜんぶ言う！",
+   "disp": [
+    "言いたいことは、",
+    "ぜんぶ言う！"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.55,
+    "pause": 0.1
+   },
+   "hl": "ぜんぶ言う"
+  },
+  "L_ENTP": {
+   "role": "c_ENTP",
+   "text": "察するの？それより、話し合おうよ！",
+   "disp": [
+    "察するの？",
+    "それより話し合おうよ！"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.7,
+    "pause": 0.12
+   },
+   "hl": "話し合おうよ"
+  },
+  "L_ESTP": {
+   "role": "c_ESTP",
+   "text": "言った！なんの話だっけ？",
+   "disp": [
+    "言った！",
+    "…なんの話だっけ？"
+   ],
+   "dir": {
+    "speed": 1.16,
+    "intonation": 1.8,
+    "pause": 0.3
+   }
+  },
+  "L_ENTJ": {
+   "role": "c_ENTJ",
+   "text": "察するより、言うほうが早い。",
+   "disp": [
+    "察するより、",
+    "言うほうが早い。"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.45,
+    "pause": 0.1,
+    "end": -0.1
+   },
+   "hl": "言うほうが早い"
+  },
+  "L_ISTP": {
+   "role": "c_ISTP",
+   "text": "察してほしいこと？とくにない。",
+   "disp": [
+    "察してほしいこと？",
+    "…とくにない。"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.2,
+    "pause": 0.34
+   },
+   "hl": "とくにない"
+  },
+  "L_ESFP": {
+   "role": "c_ESFP",
+   "text": "察してもらう前に、もう言っちゃってる！",
+   "disp": [
+    "察してもらう前に、",
+    "もう言っちゃってる！"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.7,
+    "pause": 0.08
+   },
+   "hl": "もう言っちゃってる"
+  },
+  "L_INTP": {
+   "role": "c_INTP",
+   "text": "察してほしいのか、どうか、いま考え中。",
+   "disp": [
+    "察してほしいのかどうか、",
+    "いま考え中。"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.45,
+    "pause": 0.1
+   },
+   "hl": "考え中"
+  },
+  "L_INTJ": {
+   "role": "c_INTJ",
+   "text": "言わなくても分かるよね？ひとりの時間。",
+   "disp": [
+    "言わなくても分かるよね？",
+    "ひとりの時間。"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.45,
+    "pause": 0.2
+   },
+   "hl": "ひとりの時間"
+  },
+  "L_ISTJ": {
+   "role": "c_ISTJ",
+   "text": "いつもの場所に、戻しておいてね。",
+   "disp": [
+    "いつもの場所に、",
+    "戻しておいてね。"
+   ],
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.35,
+    "pause": 0.1
+   },
+   "hl": "いつもの場所"
+  },
+  "L_ENFP": {
+   "role": "c_ENFP",
+   "text": "チラッ、チラッ。",
+   "disp": [
+    "チラッ…",
+    "チラッ…"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.7,
+    "pause": 0.4
+   }
+  },
+  "L_ENFJ": {
+   "role": "c_ENFJ",
+   "text": "わたしは大丈夫！みんなは？",
+   "disp": [
+    "わたしは大丈夫！",
+    "みんなは？"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.7,
+    "pause": 0.14
+   },
+   "hl": "大丈夫"
+  },
+  "L_ESFJ": {
+   "role": "c_ESFJ",
+   "text": "わたしは、どっちでもいいよ。",
+   "disp": [
+    "わたしは、",
+    "どっちでもいいよ。"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.6,
+    "pause": 0.1,
+    "stretch": 1.3
+   },
+   "hl": "どっちでもいい"
+  },
+  "L_ISFP": {
+   "role": "c_ISFP",
+   "text": "べつに、いいけど。",
+   "disp": [
+    "べつに、",
+    "いいけど。"
+   ],
+   "dir": {
+    "speed": 0.98,
+    "intonation": 1.25,
+    "pause": 0.16,
+    "end": -0.2
+   }
+  },
+  "L_INFP": {
+   "role": "c_INFP",
+   "text": "今日の心は、雨模様なの。",
+   "disp": [
+    "今日の心は、",
+    "雨模様なの。"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.55,
+    "pause": 0.14,
+    "stretch": 1.3
+   },
+   "hl": "雨模様"
+  },
+  "L_INFJ": {
+   "role": "c_INFJ",
+   "text": "なんでもない。",
+   "disp": [
+    "……なんでもない。"
+   ],
+   "dir": {
+    "speed": 0.94,
+    "intonation": 1.2,
+    "pause": 0.1
+   }
+  },
+  "L_ISFJ": {
+   "role": "c_ISFJ",
+   "text": "大丈夫、大丈夫。わたしがやるから。",
+   "disp": [
+    "大丈夫、大丈夫。",
+    "わたしがやるから。"
+   ],
+   "dir": {
+    "speed": 1.05,
+    "intonation": 1.5,
+    "pause": 0.14
+   },
+   "hl": "大丈夫"
+  },
+  "P_INTP": {
+   "role": "N",
+   "text": "自分の気持ちも、分析中！",
+   "disp": [
+    "自分の気持ちも、分析中！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_INTJ": {
+   "role": "N",
+   "text": "察してほしいのは、静けさ！",
+   "disp": [
+    "察してほしいのは、静けさ！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ISTJ": {
+   "role": "N",
+   "text": "いつもどおり、を察してほしい！",
+   "disp": [
+    "「いつもどおり」を察してほしい！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ENFP": {
+   "role": "N",
+   "text": "かまってほしいオーラが、全開！",
+   "disp": [
+    "かまってほしいオーラ、全開！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ENFJ": {
+   "role": "N",
+   "text": "たまには、自分も気にかけてほしい！",
+   "disp": [
+    "たまには自分も、",
+    "気にかけてほしい！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ESFJ": {
+   "role": "N",
+   "text": "でも、聞いてくれたら、うれしい！",
+   "disp": [
+    "でも、聞いてくれたら",
+    "うれしい！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ISFP": {
+   "role": "N",
+   "text": "顔に、ぜんぶ書いてある！",
+   "disp": [
+    "顔に、ぜんぶ書いてある！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_INFP": {
+   "role": "N",
+   "text": "伝わるまで、ちょっと遠回り！",
+   "disp": [
+    "伝わるまで、ちょっと遠回り！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_INFJ": {
+   "role": "N",
+   "text": "その、なんでもないは、なんでもある！",
+   "disp": [
+    "その「なんでもない」は、",
+    "なんでもある！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ISFJ": {
+   "role": "N",
+   "text": "その大丈夫、たぶん大丈夫じゃない！",
+   "disp": [
+    "その「大丈夫」、",
+    "たぶん大丈夫じゃない！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ENTJ": {
+   "role": "N",
+   "text": "結論から、言うタイプ！",
+   "disp": [
+    "結論から言うタイプ！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ESTP": {
+   "role": "N",
+   "text": "言うのも、忘れるのも、早い！",
+   "disp": [
+    "言うのも忘れるのも、早い！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ENTP": {
+   "role": "N",
+   "text": "察するより、語りたい！",
+   "disp": [
+    "察するより、語りたい！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "P_ESTJ": {
+   "role": "N",
+   "text": "伝わるまで、はっきり言う！",
+   "disp": [
+    "伝わるまで、はっきり言う！"
+   ],
+   "dir": {
+    "speed": 1.13,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "gain": 0.8
+  },
+  "HINT_INFP": {
+   "role": "N",
+   "text": "ヒント。気持ちを、たとえ話で伝えがち。",
+   "disp": [
+    "気持ちを",
+    "たとえ話で伝えがち"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_INFJ": {
+   "role": "N",
+   "text": "ヒント。限界まで、静かにがまん。",
+   "disp": [
+    "限界まで",
+    "静かにがまん"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_ISFJ": {
+   "role": "N",
+   "text": "ヒント。口ぐせは、大丈夫。",
+   "disp": [
+    "口ぐせは",
+    "「大丈夫」"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_ESTP": {
+   "role": "N",
+   "text": "ヒント。思い立ったら、すぐ行動。",
+   "disp": [
+    "思い立ったら",
+    "すぐ行動"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_ENTP": {
+   "role": "N",
+   "text": "ヒント。話し合いが、大好き。",
+   "disp": [
+    "話し合いが",
+    "大好き"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_ESTJ": {
+   "role": "N",
+   "text": "ヒント。予定とルールは、きっちり。",
+   "disp": [
+    "予定とルールは",
+    "きっちり"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "M1": {
+   "role": "N",
+   "text": "そんな1位と、相性がいいのは……",
+   "disp": [
+    "そんな1位と",
+    "相性がいいのは…？"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.55,
+    "pause": 0.12,
+    "stretch": 1.5
+   }
+  },
+  "SH3": {
+   "role": "N",
+   "text": "察してほしい度、1位のタイプと、相性がいいのは……",
+   "disp": [
+    "察してほしい度1位と",
+    "相性がいいのは…？"
+   ],
+   "kana": "サッ_シテホシイ'ド、イチイ'ノ/タ'イ_プト、アイショ'オガ/イ'イ/ノワ'",
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.55,
+    "pause": 0.1,
+    "stretch": 1.5
+   }
+  },
+  "MH1": {
+   "role": "N",
+   "text": "ヒント1。気になることは、すぐ聞く。",
+   "disp": [
+    "気になることは",
+    "すぐ聞く"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "MH2": {
+   "role": "N",
+   "text": "ヒント2。予定は、きっちり決めたい。",
+   "disp": [
+    "予定は",
+    "きっちり決めたい"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "M2": {
+   "role": "N",
+   "text": "まさかの、最下位！",
+   "disp": [
+    "まさかの最下位！"
+   ],
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.75,
+    "pause": 0.12
+   }
+  },
+  "ML1": {
+   "role": "c_ESTJ",
+   "text": "それ、ほんとに大丈夫？手伝うよ。",
+   "disp": [
+    "それ、ほんとに大丈夫？",
+    "手伝うよ。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.6,
+    "pause": 0.16
+   },
+   "hl": "手伝うよ"
+  },
+  "ML2": {
+   "role": "c_ISFJ",
+   "text": "じゃあ、ひとつだけ、お願いしていい？",
+   "disp": [
+    "じゃあ…ひとつだけ、",
+    "お願いしていい？"
+   ],
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.5,
+    "pause": 0.16
+   }
+  },
+  "M3": {
+   "role": "N",
+   "text": "察してくれなくても、聞いてくれたら、言える！",
+   "disp": [
+    "察してくれなくても",
+    "聞いてくれたら、言える！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.55,
+    "pause": 0.1
+   }
+  },
+  "TP1": {
+   "role": "c_ISFJ",
+   "text": "今週、夕食のあと、お皿をしまうところまで、お願いできる？",
+   "disp": [
+    "今週、夕食のあと、",
+    "お皿をしまうところまで",
+    "お願いできる？"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.45,
+    "pause": 0.12
+   },
+   "hl": "しまうところまで"
+  },
+  "TP2": {
+   "role": "c_ESTJ",
+   "text": "わかった！期限は、いつ？",
+   "disp": [
+    "わかった！",
+    "期限は、いつ？"
+   ],
+   "dir": {
+    "speed": 1.14,
+    "intonation": 1.7,
+    "pause": 0.14
+   }
+  },
+  "TP3": {
+   "role": "N",
+   "text": "察してほしいときは、ひとことだけ、言葉にしてみて。",
+   "disp": [
+    "察してほしいときは、",
+    "ひとことだけ言葉にしてみて。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.45,
+    "pause": 0.12
+   }
+  },
+  "RC1": {
+   "role": "N",
+   "text": "あなたと、身近な人の順位は、どうだった？",
+   "disp": [
+    "あなたと身近な人の順位は、",
+    "どうだった？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "RC2": {
+   "role": "N",
+   "text": "コメントで、教えてね！",
+   "disp": [
+    "コメントで教えてね！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.7,
+    "pause": 0.08
+   }
+  },
+  "SH1": {
+   "role": "N",
+   "text": "察してほしい度、1位は、どのタイプ？",
+   "disp": [
+    "察してほしい度",
+    "1位はどのタイプ？"
+   ],
+   "kana": "サッ_シテホシイ'ド、イチイ'ワ、ド'ノ/タ'イプ？",
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "ST1": {
+   "role": "N",
+   "text": "察してほしい度、トップフォー！",
+   "disp": [
+    "察してほしい度 TOP4！"
+   ],
+   "kana": "サッ_シテホシイ'ド、トップ'フォオ",
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "cue": "察してほしい度 TOP4！"
+  },
+  "SE1": {
+   "role": "N",
+   "text": "あなたのタイプは、入ってた？",
+   "disp": [
+    "あなたのタイプは、入ってた？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.6,
+    "pause": 0.08
+   }
+  },
+  "SH2": {
+   "role": "N",
+   "text": "察して、より、ぜんぶ言っちゃうのは、どのタイプ？",
+   "disp": [
+    "「察して」より",
+    "ぜんぶ言っちゃうのは？"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "ST2": {
+   "role": "N",
+   "text": "ぜんぶ言っちゃう度、トップフォー！",
+   "disp": [
+    "ぜんぶ言っちゃう度 TOP4！"
+   ],
+   "kana": "ゼ'ンブ/イッチャウ'ド、トップ'フォオ",
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.08
+   },
+   "cue": "ぜんぶ言っちゃう度 TOP4！"
+  },
+  "SE2": {
+   "role": "N",
+   "text": "言う派と、察してほしい派。あなたは、どっち？",
+   "disp": [
+    "「言う派」と「察してほしい派」",
+    "あなたはどっち？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.6,
+    "pause": 0.14
+   }
+  }
+ }
+}

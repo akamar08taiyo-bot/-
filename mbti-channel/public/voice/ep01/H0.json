@@ -1,0 +1,30 @@
+{
+ "hash": "810a1994c18c19a1",
+ "phrases": [
+  {
+   "kana": "イッテ",
+   "start": 0.05,
+   "end": 0.347
+  },
+  {
+   "kana": "クレタラ",
+   "start": 0.347,
+   "end": 0.839
+  },
+  {
+   "kana": "ヤルヨ",
+   "start": 1.0,
+   "end": 1.536
+  }
+ ],
+ "onset": 0.053,
+ "said": "イッテ/クレタラ/ヤルヨ",
+ "voice": "玄野武宏",
+ "speaker": 11,
+ "dir": {
+  "speed": 0.94,
+  "intonation": 1.35,
+  "pause": 0.16,
+  "stretch": 1.9
+ }
+}

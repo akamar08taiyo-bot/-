@@ -1,0 +1,24 @@
+{
+ "hash": "bc67df7a3ff3207d",
+ "phrases": [
+  {
+   "kana": "サッシテホシイド",
+   "start": 0.05,
+   "end": 1.092
+  },
+  {
+   "kana": "トップフォオ",
+   "start": 1.172,
+   "end": 1.781
+  }
+ ],
+ "onset": 0.129,
+ "said": "サッシテホシイド/トップフォオ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "hash": "99a72a7c785b6a8d",
+ "phrases": [
+  {
+   "kana": "ホンネガ",
+   "start": 0.05,
+   "end": 0.605
+  },
+  {
+   "kana": "モレタ",
+   "start": 0.665,
+   "end": 1.068
+  }
+ ],
+ "onset": 0.107,
+ "said": "ホンネガ/モレタ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.6,
+  "pause": 0.06
+ }
+}

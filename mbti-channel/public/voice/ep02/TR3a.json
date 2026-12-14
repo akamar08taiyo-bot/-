@@ -1,0 +1,24 @@
+{
+ "hash": "8bcb64e783547576",
+ "phrases": [
+  {
+   "kana": "イヨイヨ",
+   "start": 0.05,
+   "end": 0.611
+  },
+  {
+   "kana": "トップスリイ",
+   "start": 0.711,
+   "end": 1.365
+  }
+ ],
+ "onset": 0.046,
+ "said": "イヨイヨ/トップスリイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.08,
+  "intonation": 1.7,
+  "pause": 0.1
+ }
+}

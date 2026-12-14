@@ -1,0 +1,25 @@
+{
+ "hash": "134c8c3da1694aff",
+ "phrases": [
+  {
+   "kana": "オツカレサマッテ",
+   "start": 0.049,
+   "end": 1.099
+  },
+  {
+   "kana": "イッテ",
+   "start": 1.198,
+   "end": 1.725
+  }
+ ],
+ "onset": 0.048,
+ "said": "オツカレサマッテ/イッテ",
+ "voice": "雨晴はう",
+ "speaker": 10,
+ "dir": {
+  "speed": 1.04,
+  "intonation": 1.4,
+  "pause": 0.1,
+  "stretch": 1.4
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "hash": "44a551ddc7b2b874",
+ "phrases": [
+  {
+   "kana": "ヨオビマデ",
+   "start": 0.05,
+   "end": 0.6
+  },
+  {
+   "kana": "オボエテル",
+   "start": 0.6,
+   "end": 1.197
+  }
+ ],
+ "onset": 0.112,
+ "said": "ヨオビマデ/オボエテル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.14,
+  "intonation": 1.5
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "f2b7bd32e2228b35",
+ "phrases": [
+  {
+   "kana": "マズワ",
+   "start": 0.05,
+   "end": 0.5
+  },
+  {
+   "kana": "ジュウ",
+   "start": 0.58,
+   "end": 0.793
+  },
+  {
+   "kana": "ロクイカラ",
+   "start": 0.793,
+   "end": 1.431
+  }
+ ],
+ "onset": 0.088,
+ "said": "マズワ/ジュウ/ロクイカラ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

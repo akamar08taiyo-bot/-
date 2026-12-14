@@ -1,0 +1,24 @@
+{
+ "hash": "d8f1762240567bba",
+ "phrases": [
+  {
+   "kana": "カンガエスギテ",
+   "start": 0.05,
+   "end": 0.961
+  },
+  {
+   "kana": "アサ",
+   "start": 1.06,
+   "end": 1.367
+  }
+ ],
+ "onset": 0.099,
+ "said": "カンガエスギテ/アサ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.5,
+  "pause": 0.1
+ }
+}

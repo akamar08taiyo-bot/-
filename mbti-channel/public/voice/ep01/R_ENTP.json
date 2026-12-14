@@ -1,0 +1,25 @@
+{
+ "hash": "11638aa5728be380",
+ "phrases": [
+  {
+   "kana": "エッ",
+   "start": 0.058,
+   "end": 0.291
+  },
+  {
+   "kana": "ゴハンワ",
+   "start": 0.453,
+   "end": 1.06
+  }
+ ],
+ "onset": 0.058,
+ "said": "エッ/ゴハンワ",
+ "voice": "玄野武宏",
+ "speaker": 11,
+ "dir": {
+  "speed": 1.0,
+  "intonation": 1.5,
+  "pause": 0.14,
+  "pitch": 0.03
+ }
+}

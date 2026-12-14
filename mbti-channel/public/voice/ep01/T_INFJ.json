@@ -1,0 +1,34 @@
+{
+ "hash": "9fae846e93a90bd1",
+ "phrases": [
+  {
+   "kana": "タノミカタオ",
+   "start": 0.05,
+   "end": 0.817
+  },
+  {
+   "kana": "カンガエテタラ",
+   "start": 0.817,
+   "end": 1.704
+  },
+  {
+   "kana": "アサニ",
+   "start": 1.883,
+   "end": 2.273
+  },
+  {
+   "kana": "ナッタ",
+   "start": 2.273,
+   "end": 2.696
+  }
+ ],
+ "onset": 0.112,
+ "said": "タノミカタオ/カンガエテタラ/アサニ/ナッタ",
+ "voice": "WhiteCUL",
+ "speaker": 25,
+ "dir": {
+  "speed": 1.04,
+  "intonation": 1.5,
+  "pause": 0.18
+ }
+}
