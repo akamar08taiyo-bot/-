@@ -45,6 +45,7 @@ lines["TT1"] = N("注文が、なかなか決まらないタイプ、トップ�
 lines["TT2"] = N("口で言うことと、心の声も、見てみよう！", ["口で言うことと", "「心の声」も見てみよう！"], speed=1.1, intonation=1.6, pause=0.1)
 lines["TR3a"] = dict(L3["TR3a"])
 lines["TR3b"] = dict(L3["TR3b"])
+lines["TR3b"]["disp"] = ["1位は、もうわかったかな？"]  # 声（「…わかったかな？」）と画面・字幕の字をそろえる
 for r in range(1, 6):
     lines[f"R{r}"] = dict(L2[f"R{r}"])
 for k in ("M1", "RC2", "K_INFP", "K_ISFP", "K_ISFJ", "K_INTP", "K_ENFP"):
