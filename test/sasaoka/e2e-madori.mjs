@@ -184,6 +184,7 @@ await page.keyboard.press('Escape');
 // 横棒はななめにも引ける（ただの線と同じ。ユーザーの指示 2026-12-14）。確かめたら Ctrl+Z で戻す（あとで Ctrl+Z を決まった回数押すので）
 {
   const slant = /<path d="M[\d.-]+ [\d.-]+l[\d.-]+ -[1-9][\d.]*" stroke="#e01b24"/;
+  await tool('横棒');
   await drag([4.5 * M, 4.6 * M], [5.5 * M, 4.0 * M]);
   assert.match(await art(), slant, '横棒をななめに');
   await page.keyboard.press('Escape');
