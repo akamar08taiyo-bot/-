@@ -82,6 +82,13 @@ ok(/通常/.test(ed.h2), '新しい施設は通常の見積書の入力にすぐ
 ok(ed.np.length === 3 && ed.np[2] === '1000', `手入力の単価が見積単価に入る（${ed.np[2]}）`);
 ok(ed.np.slice(0, 2).every(v => v !== ''), '選んだ商品は参考単価が見積単価に入っている');
 await page.fill('.q-ov input[data-qq="0"]', '3'); await page.waitForTimeout(100);
+const e0 = await page.evaluate(() => ({vm: document.querySelector('#qValidM').value, vh: document.querySelector('#qValid').hidden, tax: (document.querySelector('.q-ov input[name=qtax]:checked') || {}).value, fx: document.querySelector('.q-ov textarea[data-qf=fixed]').value}));
+ok(e0.vm === 'next' && e0.vh, `有効期限の初めは「次回お見積りまで」（日付の欄は隠れる）`);
+ok(e0.tax === 'ex' && /税抜/.test(e0.fx), `書面の価格の初めは税抜（決まった文も税抜）`);
+await page.click('.q-ov input[name=qtax][value=in]'); await page.waitForTimeout(100);
+const e1 = await page.evaluate(() => ({fx: document.querySelector('.q-ov textarea[data-qf=fixed]').value, tot: document.querySelector('#qTot').textContent}));
+ok(/税込/.test(e1.fx) && /税込/.test(e1.tot), '作る画面で税込にすると、決まった文と下の合計も税込に');
+await page.click('.q-ov input[name=qtax][value=ex]'); await page.waitForTimeout(100);
 await shot('2_edit');
 await page.click('.q-ov [data-q=make]'); await page.waitForSelector('.q-ov .q-sheet');
 const view = await page.evaluate(() => ({h2: document.querySelector('.q-ov h2').textContent, sheet: document.querySelector('.q-ov .q-sheet').textContent}));
@@ -96,16 +103,37 @@ ok(gt && gt.bg === 'rgb(221, 238, 249)', `御見積金額の見出しの所は�
 ok(gt && gt.sb.length === 2 && gt.sb.every(([w, h]) => Math.abs(w - h) < .6 && Math.abs(w / gt.k - 20) < .3) && Math.abs(gt.sb[0][0] - gt.sb[1][0]) < .6 && Math.abs(gt.sb[0][1] - gt.sb[1][1]) < .6,
   `所長印・担当印の押す所は同じ大きさの 20mm 角（${gt ? gt.sb.map(([w, h]) => (w / gt.k).toFixed(1) + '×' + (h / gt.k).toFixed(1)).join('・') : '-'}mm）`);
 ok(gt && gt.bgA === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\)/.test(gt.bgB), `金額の所は白（${gt ? gt.bgA + ' / ' + gt.bgB : '-'}）`);
+const doc = () => page.evaluate(() => { const d = document.querySelector('.q-ov .quote-doc'), th = [...d.querySelectorAll('.items-table thead th')].map(t => t.textContent), n = s => +String(s).replace(/[^\d.]/g, '');
+  const ip = th.findIndex(t => /^単価/.test(t)), ia = th.findIndex(t => /^金額/.test(t)), td = [...d.querySelector('.items-table tbody tr').children].map(x => x.textContent);
+  return {th, price: n(td[ip]), amt: n(td[ia]), tb: [...d.querySelectorAll('.tax-breakdown .tax-row')].map(r => [r.children[0].textContent, n(r.children[1].textContent)]),
+    gl: d.querySelector('.grand-total .label').textContent, ga: n(d.querySelector('.grand-total .amount').textContent), valid: d.querySelector('.terms-table-sm').textContent.replace(/\s+/g, ' ').trim(), rem: (d.querySelector('.bottom-remarks-text') || {}).textContent || ''}; });
+const ex = await doc();
+ok(ex.gl === '御見積金額　合計（税抜）' && ex.ga === ex.tb[0][1] && ex.tb[0][0] === '小計（税抜）', `初めは税抜：御見積金額は小計（税抜）と同じ（${ex.ga}）`);
+ok(ex.th.some(t => /単価[\s\S]*税抜/.test(t)) && /税抜/.test(ex.rem), '税抜のときは列の見出し・備考の文も税抜');
+ok(/次回お見積りまで/.test(ex.valid), `有効期限は「次回お見積りまで」（${ex.valid}）`);
+ok(ex.tb[1][1] === Math.floor(ex.tb[0][1] * .1) && ex.tb[2][1] === ex.tb[0][1] + ex.tb[1][1], '税抜：消費税＝小計×10%（切り捨て）、合計＝小計＋消費税');
 await shot('3_view');
 const dl = page.waitForEvent('download'); await page.click('.q-ov [data-q=xlsx]'); const d = await dl;
 ok(/^御見積書_Q-\d{8}-\d\d_試験の新しい施設\.xlsx$/.test(d.suggestedFilename()), `Excel で保存できる（${d.suggestedFilename()}）`);
 { const {createRequire} = await import('module'), X = createRequire(import.meta.url)(path.resolve(XL)), fp = path.join('shots', `q_${tag}.xlsx`); await d.saveAs(fp);
   const ws = X.read(fs.readFileSync(fp), {type: 'buffer', cellFormula: true, cellStyles: true}).Sheets['御見積書'], at = v => Object.keys(ws).find(k => k[0] !== '!' && ws[k].v === v), rc = k => X.utils.decode_cell(k);
-  const L = at('御見積金額　合計（税込）'), S = at('担当印'), A = L && X.utils.encode_cell({r: rc(L).r + 1, c: 0});
+  const L = at('御見積金額　合計（税抜）'), S = at('担当印'), A = L && X.utils.encode_cell({r: rc(L).r + 1, c: 0});
   ok(L && S && rc(L).c === 0 && rc(L).r === rc(S).r + 2 && ws[A] && /^[A-Z]+\d+$/.test(ws[A].f || ''), 'Excel も御見積金額は左の列の下（印の枠の下の2行・金額は式）');
   const C = at('所長印'), mg = (ws['!merges'] || []).filter(m => m.s.r === rc(S).r + 1 && m.e.r === rc(S).r + 3), cw = i => (ws['!cols'][i] || {}).width * 10 * 25.4 / 96;   // 列幅（字）→ mm（Excel の決まり：ピクセル＝幅×数字の幅 10px）
   const wd = m => { let t = 0; for (let i = m.s.c; i <= m.e.c; i++) t += cw(i); return t; }, ht = [1, 2, 3].reduce((a, k) => a + (((ws['!rows'] || [])[rc(S).r + k] || {}).hpt || 0), 0);
   ok(C && mg.length === 2 && mg.every(m => Math.abs(wd(m) - 20) < .1) && mg[0].e.c - mg[0].s.c === mg[1].e.c - mg[1].s.c && Math.abs(ht - 56.7) < .3, `Excel の所長印・担当印も 20mm 角（幅 ${mg.map(wd).map(v => v.toFixed(1)).join('・')}mm／高さ ${(ht / 72 * 25.4).toFixed(1)}mm）`); }
+// 4b) 見る画面で税込に切り替える（その見積に残る。印刷・Excel も同じ）
+await page.click('.q-ov input[name=qtax][value=in]'); await page.waitForTimeout(200);
+const inn = await doc(), T = inn.tb[2] ? inn.tb[2][1] : NaN, tx = Math.floor(T * 10 / 110);
+ok(inn.price === Math.floor(Math.round(ex.price * 110 * 100) / 10000) && inn.amt === inn.price * 3, `税込：単価＝税抜×1.1（切り捨て）${ex.price}→${inn.price}、金額＝数量×税込単価`);
+ok(T === inn.amt && inn.tb[0][0] === '税抜金額' && inn.tb[1][1] === tx && inn.tb[0][1] === T - tx && inn.gl === '御見積金額　合計（税込）' && inn.ga === T, `税込：合計＝金額の合計 ${T}、消費税＝合計×10/110（切り捨て）${tx}、税抜金額＝合計−消費税、御見積金額は合計（税込）`);
+ok(inn.th.some(t => /単価[\s\S]*税込/.test(t)) && inn.th.some(t => /金額[\s\S]*税込/.test(t)) && /税込/.test(inn.rem) && !/税抜です/.test(inn.rem), '税込のときは列の見出し・備考の文も税込');
+{ const dl2 = page.waitForEvent('download'); await page.click('.q-ov [data-q=xlsx]'); const d2 = await dl2;
+  const {createRequire} = await import('module'), X = createRequire(import.meta.url)(path.resolve(XL)), fp = path.join('shots', `q_${tag}_in.xlsx`); await d2.saveAs(fp);
+  const ws = X.read(fs.readFileSync(fp), {type: 'buffer', cellFormula: true}).Sheets['御見積書'], at = v => Object.keys(ws).find(k => k[0] !== '!' && ws[k].v === v), rc = k => X.utils.decode_cell(k);
+  const L = at('御見積金額　合計（税込）'), A = L && ws[X.utils.encode_cell({r: rc(L).r + 1, c: 0})], S = at('税抜金額'), hd = Object.keys(ws).filter(k => k[0] !== '!' && /^単価/.test(String(ws[k].v)));
+  const tr = S && rc(S).r, tc = S && Object.keys(ws).filter(k => k[0] !== '!' && rc(k).r === tr + 1 && typeof ws[k].v === 'number').map(k => ws[k]);
+  ok(L && A && A.v === T && S && hd.length && hd.every(k => /税込/.test(ws[k].v)) && tc && tc.length === 1 && /INT\(ROUND\(/.test(tc[0].f || '') && tc[0].v === tx, `Excel も税込（御見積金額 ${A ? A.v : '-'}・消費税は式 ${tc && tc[0] ? tc[0].f : '-'}）`); }
 await page.click('.q-ov [data-q=close]'); await page.waitForTimeout(200);
 
 // 5) 作った見積書の一覧（この画面）・保存（読み直しても残る）
@@ -115,7 +143,11 @@ await page.reload(); await page.waitForFunction(() => window.__TAIYO_MAIN_OK, nu
 if (await page.$('.timp')) await page.click('[data-tclose]');
 ok(await page.$('#pdQb') && await page.$$eval('#pdQb .qb-chip', c => c.length) === 3, '読み直しても選んだ商品が残る');
 ok(await page.$$eval('#pdQb [data-qbl=open]', x => x.length) === 1, '読み直しても見積書が残る');
-await page.click('#pdQb [data-qbl=open]'); await page.waitForSelector('.q-ov .q-sheet'); await page.click('.q-ov [data-q=close]');
+await page.click('#pdQb [data-qbl=open]'); await page.waitForSelector('.q-ov .q-sheet');
+ok((await doc()).gl === '御見積金額　合計（税込）', '読み直しても、その見積は税込のまま');
+await page.click('.q-ov input[name=qtax][value=ex]'); await page.waitForTimeout(200);
+{ const b2 = await doc(); ok(b2.gl === '御見積金額　合計（税抜）' && b2.price === ex.price && /税抜です/.test(b2.rem), '税抜に戻すと元の単価・決まった文に戻る'); }
+await page.click('.q-ov [data-q=close]');
 
 // 6) 今の施設あて：種類を選ぶ → 通常 → 選んだ商品が入る
 const fk = await page.$$eval('#pdQbTo option', os => (os.find(o => o.value) || {}).value || '');
