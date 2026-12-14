@@ -89,18 +89,23 @@ ok(/Q-\d{8}-\d\d/.test(view.h2), `見積書が保存される（${view.h2.replac
 ok(view.sheet.includes('試験の新しい施設') && view.sheet.includes('試験用の新しい商品'), '書面に新しい施設と手入力の商品が出る');
 ok(!/仕切り|利益率/.test(view.sheet), '書面に仕切り・利益率は出ない');
 const gt = await page.evaluate(() => { const d = document.querySelector('.q-ov .quote-doc'), g = d && d.querySelector('.grand-total'), st = d && d.querySelector('.stamps');
-  return g ? {inLeft: !!g.closest('.doc-header .left'), dy: Math.abs(g.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom), bg: getComputedStyle(g.querySelector('.label')).backgroundColor, bgA: getComputedStyle(g).backgroundColor, bgB: getComputedStyle(g.querySelector('.amount')).backgroundColor} : null; });
+  return g ? {inLeft: !!g.closest('.doc-header .left'), dy: Math.abs(g.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom), bg: getComputedStyle(g.querySelector('.label')).backgroundColor, bgA: getComputedStyle(g).backgroundColor, bgB: getComputedStyle(g.querySelector('.amount')).backgroundColor, k: d.getBoundingClientRect().width / d.offsetWidth * 96 / 25.4, sb: [...d.querySelectorAll('.stamp .sb')].map(e => { const q = e.getBoundingClientRect(); return [q.width, q.height]; })} : null; });
 ok(gt && gt.inLeft, '御見積金額は宛先の列の下（左）に出る');
 ok(gt && gt.dy < 1, `御見積金額と印の枠の下の端がそろう（差 ${gt ? gt.dy.toFixed(2) : '-'}px）`);
 ok(gt && gt.bg === 'rgb(221, 238, 249)', `御見積金額の見出しの所は水色（${gt ? gt.bg : '-'}）`);
+ok(gt && gt.sb.length === 2 && gt.sb.every(([w, h]) => Math.abs(w - h) < .6 && Math.abs(w / gt.k - 20) < .3) && Math.abs(gt.sb[0][0] - gt.sb[1][0]) < .6 && Math.abs(gt.sb[0][1] - gt.sb[1][1]) < .6,
+  `所長印・担当印の押す所は同じ大きさの 20mm 角（${gt ? gt.sb.map(([w, h]) => (w / gt.k).toFixed(1) + '×' + (h / gt.k).toFixed(1)).join('・') : '-'}mm）`);
 ok(gt && gt.bgA === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\)/.test(gt.bgB), `金額の所は白（${gt ? gt.bgA + ' / ' + gt.bgB : '-'}）`);
 await shot('3_view');
 const dl = page.waitForEvent('download'); await page.click('.q-ov [data-q=xlsx]'); const d = await dl;
 ok(/^御見積書_Q-\d{8}-\d\d_試験の新しい施設\.xlsx$/.test(d.suggestedFilename()), `Excel で保存できる（${d.suggestedFilename()}）`);
 { const {createRequire} = await import('module'), X = createRequire(import.meta.url)(path.resolve(XL)), fp = path.join('shots', `q_${tag}.xlsx`); await d.saveAs(fp);
-  const ws = X.read(fs.readFileSync(fp), {type: 'buffer', cellFormula: true}).Sheets['御見積書'], at = v => Object.keys(ws).find(k => k[0] !== '!' && ws[k].v === v), rc = k => X.utils.decode_cell(k);
+  const ws = X.read(fs.readFileSync(fp), {type: 'buffer', cellFormula: true, cellStyles: true}).Sheets['御見積書'], at = v => Object.keys(ws).find(k => k[0] !== '!' && ws[k].v === v), rc = k => X.utils.decode_cell(k);
   const L = at('御見積金額　合計（税込）'), S = at('担当印'), A = L && X.utils.encode_cell({r: rc(L).r + 1, c: 0});
-  ok(L && S && rc(L).c === 0 && rc(L).r === rc(S).r + 1 && ws[A] && /^[A-Z]+\d+$/.test(ws[A].f || ''), 'Excel も御見積金額は左の列の下（印の枠と同じ行・金額は式）'); }
+  ok(L && S && rc(L).c === 0 && rc(L).r === rc(S).r + 2 && ws[A] && /^[A-Z]+\d+$/.test(ws[A].f || ''), 'Excel も御見積金額は左の列の下（印の枠の下の2行・金額は式）');
+  const C = at('所長印'), mg = (ws['!merges'] || []).filter(m => m.s.r === rc(S).r + 1 && m.e.r === rc(S).r + 3), cw = i => (ws['!cols'][i] || {}).width * 10 * 25.4 / 96;   // 列幅（字）→ mm（Excel の決まり：ピクセル＝幅×数字の幅 10px）
+  const wd = m => { let t = 0; for (let i = m.s.c; i <= m.e.c; i++) t += cw(i); return t; }, ht = [1, 2, 3].reduce((a, k) => a + (((ws['!rows'] || [])[rc(S).r + k] || {}).hpt || 0), 0);
+  ok(C && mg.length === 2 && mg.every(m => Math.abs(wd(m) - 20) < .1) && mg[0].e.c - mg[0].s.c === mg[1].e.c - mg[1].s.c && Math.abs(ht - 56.7) < .3, `Excel の所長印・担当印も 20mm 角（幅 ${mg.map(wd).map(v => v.toFixed(1)).join('・')}mm／高さ ${(ht / 72 * 25.4).toFixed(1)}mm）`); }
 await page.click('.q-ov [data-q=close]'); await page.waitForTimeout(200);
 
 // 5) 作った見積書の一覧（この画面）・保存（読み直しても残る）

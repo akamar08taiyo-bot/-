@@ -5552,7 +5552,7 @@ css.textContent = `
 .quote-doc .stamps{display:flex;justify-content:flex-end;gap:0;margin-top:2mm}
 .quote-doc .stamp{width:19mm;border:1px solid #93c5fd;margin-left:-1px;text-align:center}
 .quote-doc .stamp .sl{font-size:7.5pt;color:#1e40af;border-bottom:1px solid #bfdbfe;background:#f0f7ff;padding:1px 0}
-.quote-doc .stamp .sb{height:15mm}
+.quote-doc .stamp .sb{height:20mm}   /* 所長印・担当印：押す所は 20mm 角（幅 20mm と同じ）。一般的な印鑑が押せる大きさ。形・1枚に詰めるときも変えない */
 .quote-doc .title{font-size:22pt;font-weight:600;letter-spacing:.5em;color:#1e3a8a;padding:0 0 6px;margin:0 0 10px;border-bottom:1.5px solid #3b82f6;line-height:1.3}
 .quote-doc .title.long{font-size:15pt;letter-spacing:.08em}
 .quote-doc .client{font-size:15pt;font-weight:normal;padding:4px 4px 6px;color:#111827;border-bottom:1px solid #93c5fd;letter-spacing:.05em;line-height:1.35}
@@ -5657,7 +5657,7 @@ css.textContent = `
 .quote-doc .issuer-info .staff{font-size:9.5pt;margin-top:2px}
 .quote-doc .issuer-info .staff .staff-label{font-size:8pt;width:34px}
 .quote-doc .stamps{margin-top:3mm}
-.quote-doc .stamp{width:20mm;border:.5pt solid #000}
+.quote-doc .stamp{width:20mm;flex:0 0 auto;box-sizing:content-box;border:.5pt solid #000}
 .quote-doc .stamp .sl{font-size:8pt;border-bottom:.5pt solid #000;padding:1px 0}
 .quote-doc .grand-total{border:1.5pt solid #000;padding:6px 14px;align-items:center}
 .quote-doc .grand-total .label{font-size:11pt;font-weight:700;letter-spacing:.2em}
@@ -5728,7 +5728,7 @@ css.textContent = `
 .quote-doc.f-yoko .page{max-width:267mm}
 .quote-doc.f-yoko .items-table td{padding:2.5px 5px;line-height:1.3}
 .quote-doc.f-yoko .title{font-size:18pt;margin-bottom:6px}.quote-doc.f-yoko .greeting{margin-top:4px;line-height:1.5}.quote-doc.f-yoko .doc-header{margin-bottom:3mm}
-.quote-doc.f-yoko .stamp .sb{height:12mm}.quote-doc.f-yoko .grand-total{padding:5px 16px;margin-bottom:3mm}.quote-doc.f-yoko .tax-breakdown{margin-top:2mm}
+.quote-doc.f-yoko .grand-total{padding:5px 16px;margin-bottom:3mm}.quote-doc.f-yoko .tax-breakdown{margin-top:2mm}
 /* 形ごとの仕上げ（Version 33） */
 .quote-doc.f-simple .title{font-weight:700;border-bottom:1.5pt solid #000;padding-left:2px}
 .quote-doc.f-simple .terms-table-sm{border:none;border-top:.5pt solid #000}.quote-doc.f-simple .terms-table-sm td,.quote-doc.f-simple .terms-table-sm tr:last-child td{border-bottom:.5pt solid #000}
@@ -5756,11 +5756,11 @@ css.textContent = `
 .quote-doc.f-yoko .title{font-size:17pt}
 .quote-doc.f-yoko .items-table td{height:6.5mm;padding:2.5px 5px;line-height:1.3}
 /* 印刷で1枚を少しだけ超えるときの詰め方（qFit が段階で付ける。発注書と同じ考え方。行の高さは今より低くするだけ） */
-.quote-doc.qc1 .doc-header{margin-bottom:3mm !important}.quote-doc.qc1 .grand-total{margin-bottom:3mm !important}.quote-doc.qc1 .tax-breakdown{margin-top:2mm !important;margin-bottom:2mm !important}.quote-doc.qc1 .bottom-remarks{margin-top:2mm !important}.quote-doc.qc1 .stamp .sb{height:12mm !important}.quote-doc.qc1 .terms-small{margin-top:2mm !important}
+.quote-doc.qc1 .doc-header{margin-bottom:3mm !important}.quote-doc.qc1 .grand-total{margin-bottom:3mm !important}.quote-doc.qc1 .tax-breakdown{margin-top:2mm !important;margin-bottom:2mm !important}.quote-doc.qc1 .bottom-remarks{margin-top:2mm !important}.quote-doc.qc1 .terms-small{margin-top:2mm !important}
 .quote-doc.qc1:not(.f-list):not(.f-yoko) .items-table td{height:6.2mm !important;padding-top:2px !important;padding-bottom:2px !important}
 .quote-doc.qc2 .greeting{margin-top:3px !important;line-height:1.45 !important}.quote-doc.qc2 .title{margin-bottom:4px !important}.quote-doc.qc2 .grand-total{padding-top:3px !important;padding-bottom:3px !important}
 .quote-doc.qc2:not(.f-list):not(.f-yoko) .items-table td{height:5.4mm !important;line-height:1.25 !important;padding-top:1px !important;padding-bottom:1px !important}.quote-doc.qc2.f-yoko .items-table td{height:5.6mm !important;padding-top:1px !important;padding-bottom:1px !important}
-.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.pname,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.num,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.cc{font-size:9pt !important;height:5mm !important}.quote-doc.qc3 .stamp .sb{height:10mm !important}
+.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.pname,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.num,.quote-doc.qc3:not(.f-list):not(.f-yoko) .items-table td.cc{font-size:9pt !important;height:5mm !important}
 /* 御見積金額を左の列の下に（gt-in）：左右の列の下の端をそろえる。右は 見積番号・見積日 を上に、発行元と印の枠を下に寄せ、行の間を少し広く */
 .quote-doc .doc-header.gt-in{align-items:stretch}
 .quote-doc .doc-header.gt-in .left{display:flex;flex-direction:column}
@@ -5780,6 +5780,10 @@ css.textContent = `
 .quote-doc .doc-header.gt-in .issuer-info .office{margin-bottom:4px}
 .quote-doc .doc-header.gt-in .issuer-info .addr{line-height:1.7}
 .quote-doc .doc-header.gt-in .issuer-info .staff{margin-top:4px}
+/* 1枚に詰めるとき（qc1〜qc3）も印の枠は 20mm 角のまま。代わりに発行元の行の間と余白を詰める */
+.quote-doc.qc1 .doc-header .issuer-info{padding-top:2px !important}.quote-doc.qc1 .doc-header .issuer-info .addr{line-height:1.4 !important}
+.quote-doc.qc1 .doc-header .issuer-info .company,.quote-doc.qc1 .doc-header .issuer-info .office{margin-bottom:1px !important}.quote-doc.qc1 .doc-header .issuer-info .staff{margin-top:1px !important}.quote-doc.qc1 .stamps{margin-top:2mm !important}
+.quote-doc.qc2 .doc-header .issuer-info .addr{line-height:1.3 !important}.quote-doc.qc2 .doc-header.gt-in .terms-small{margin-bottom:2mm !important}
 .quote-doc.qc3.f-list .items-table td{height:4.6mm !important;padding-top:.5px !important;padding-bottom:.5px !important}.quote-doc.qc3.f-yoko .items-table td{height:5mm !important;line-height:1.2 !important}
 `;
 document.head.appendChild(css);
@@ -5876,7 +5880,7 @@ function printQuote(q) { preparePrint(q); window.print(); }
 
 /* ---------- Excel（.xlsx）：印刷と同じ並び・値。金額は式＋開いた時点の値 ---------- */
 function QBook() {
-  const FONT = 'BIZ UDP明朝 Medium';
+  const FONT = 'BIZ UDP明朝 Medium';   // 列幅は Excel の決まりどおり「ピクセル÷数字の幅」（この書体 11pt の数字は 10px。余白の 5px も幅に含む）。mm どおりの幅で出る
   const fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], borders = [], xfs = [], keys = {}, fmts = [];
   const cells = {}, rowH = {}, merges = [];
   const idx = (arr, x) => { let i = arr.indexOf(x); if (i < 0) { arr.push(x); i = arr.length - 1; } return i; };
@@ -5921,7 +5925,7 @@ function QBook() {
       sd += `<row r="${r}"${rowH[r] ? ` ht="${rowH[r]}" customHeight="1"` : ''}>${Object.keys(cs).map(Number).sort((a, b) => a - b).map(c => cellXml(colL(c) + r, cs[c])).join('')}</row>`;
     }
     const mm = v => (v / 25.4).toFixed(4), M = opt.margins;
-    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colL(n)}${maxR}"/><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${opt.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${(Math.round((w * 96 / 25.4 - 5) / 10 * 256) / 256).toFixed(4)}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<printOptions horizontalCentered="1"/><pageMargins left="${mm(M.l)}" right="${mm(M.r)}" top="${mm(M.t)}" bottom="${mm(M.b)}" header="${mm(5)}" footer="${mm(5)}"/><pageSetup paperSize="9" orientation="${opt.orient || 'portrait'}" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>${xlEsc(opt.footer)}</oddFooter></headerFooter></worksheet>`;
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colL(n)}${maxR}"/><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${opt.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${(Math.round(w * 96 / 25.4 / 10 * 256) / 256).toFixed(4)}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<printOptions horizontalCentered="1"/><pageMargins left="${mm(M.l)}" right="${mm(M.r)}" top="${mm(M.t)}" bottom="${mm(M.b)}" header="${mm(5)}" footer="${mm(5)}"/><pageSetup paperSize="9" orientation="${opt.orient || 'portrait'}" fitToWidth="1" fitToHeight="${opt.onePage ? 1 : 0}"/><headerFooter><oddFooter>${xlEsc(opt.footer)}</oddFooter></headerFooter></worksheet>`;
     const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${fmts.length ? `<numFmts count="${fmts.length}">${fmts.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xlEsc(f)}"/>`).join('')}</numFmts>` : ''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="標準" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     const q = `'${xlEsc(SN)}'`;
     const wbx = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xlEsc(SN)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">${q}!$A$1:$${colL(n)}$${maxR}</definedName>${opt.titleRow ? `<definedName name="_xlnm.Print_Titles" localSheetId="0">${q}!$${opt.titleRow}:$${opt.titleRow}</definedName>` : ''}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
@@ -5937,9 +5941,21 @@ function QBook() {
 function buildQuoteXlsx(q, fmtArg) {
   const fmt = fmtArg || fmtOf(q), SIMPLE = fmt === 'simple', LIST = fmt === 'list', CMP = fmt === 'cmp', YOKO = fmt === 'yoko';
   const c = calcQuote(q), K = q.kind === 'kaitei', cols = colSpec(K, c.hasQty, c.hasNote, fmt), n = cols.length, W = cols.map(x => x.w);
+  // 印の枠（所長印・担当印とも 20mm 角）を表の列にしばられずに置くため、右の端から 20mm・40mm の所に列の区切りを足す。
+  // 表の列はその区切りをまたいで結合する（X.set / X.box / XL が表の列の番号を Excel の列に直す）
+  const SMM = 20, TOT = W.reduce((a, b) => a + b, 0), CUT = [TOT - 2 * SMM, TOT - SMM], GW = [], G0 = [0], G1 = [0];
+  // 区切りが表の列の境から 2mm 未満なら、Excel では境のほうを区切りに寄せる（1mm ほどの細すぎる列は Excel で幅を書けない）
+  const WX = W.slice(); { let x = 0; for (let i = 0; i < WX.length - 1; i++) { x += WX[i]; for (const t of CUT) { const d = t - x; if (Math.abs(d) > .01 && Math.abs(d) < 2) { WX[i] += d; WX[i + 1] -= d; x = t; } } } }
+  { // 2つの印の枠が Excel で同じ数の列になるよう区切りを足す（列幅の書き方の端数が両方に同じだけ乗るので、幅がそろう）
+    const BND = WX.reduce((a, w) => (a.push(a[a.length - 1] + w), a), [0]), inner = (lo, hi) => BND.concat(CUT).filter(t => t > lo + .01 && t < hi - .01).sort((a, b) => a - b);
+    const R = [[TOT - 2 * SMM, TOT - SMM], [TOT - SMM, TOT]];
+    for (let g = 0; g < 4; g++) { const k = R.map(([lo, hi]) => inner(lo, hi).length); if (k[0] === k[1]) break;
+      const [lo, hi] = R[k[0] < k[1] ? 0 : 1], pts = [lo, ...inner(lo, hi), hi]; let bi = 0; for (let i = 1; i < pts.length - 1; i++) if (pts[i + 1] - pts[i] > pts[bi + 1] - pts[bi]) bi = i; CUT.push((pts[bi] + pts[bi + 1]) / 2); } }
+  { let x0 = 0; WX.forEach(w => { const x1 = x0 + w; let a = x0; G0.push(GW.length + 1); CUT.filter(t => t > x0 + .01 && t < x1 - .01).sort((p, q) => p - q).forEach(t => { GW.push(+(t - a).toFixed(3)); a = t; }); GW.push(+(x1 - a).toFixed(3)); G1.push(GW.length); x0 = x1; }); }
+  const gcol = mm => { let x = 0; for (let i = 0; i < GW.length; i++) { if (Math.abs(x - mm) < .02) return i + 1; x += GW[i]; } return GW.length; };
   // 会社の見積書（見本）の色。② シンプルは黒1色・塗りなし
   const NAVY = SIMPLE ? '000000' : '1F3864', BLUE = NAVY, LB = '000000', LLB = '000000', HEADF = SIMPLE ? null : 'DDEEF9', TINT = SIMPLE ? null : 'FFFFFF', PALE = SIMPLE ? null : 'DDEEF9', ZEB = SIMPLE ? null : 'FFFFFF', SUB = '000000', B2 = '000000', B1 = '000000', INK = '000000';
-  const B = QBook(), T = col => ['thin', col], F = (sz, b, color) => ({sz, b: b ? 1 : 0, color: color || INK});
+  const B = QBook(), X = {set: (r, c, v, o) => G0[c] === G1[c] ? B.set(r, G0[c], v, o) : B.box(r, G0[c], r, G1[c], v, o), box: (r1, c1, r2, c2, v, o) => B.box(r1, G0[c1], r2, G1[c2], v, o)}, XL = k => colL(G0[k]), T = col => ['thin', col], F = (sz, b, color) => ({sz, b: b ? 1 : 0, color: color || INK});
   const TD = col => SIMPLE ? null : T(col);   // 飾りの罫線（シンプルでは引かない）
   const YEN = '"¥"#,##0', YEN0 = '"¥"#,##0;-"¥"#,##0;', YEN2 = '"¥"#,##0.00', DIF = '"＋¥"#,##0;"－¥"#,##0;"±¥0"', DIF2 = '"＋¥"#,##0.00;"－¥"#,##0.00;"±¥0"', PCT = '"＋"0.0%;"－"0.0%;"±"0.0%';
   const isInt = v => v == null || Number.isInteger(+v);
@@ -5955,41 +5971,41 @@ function buildQuoteXlsx(q, fmtArg) {
     const r = k + 1, bd = SIMPLE ? (c1, c2) => ({b: r === 2 ? ['hair', '000000'] : null})
       : (c1, c2) => ({l: c1 === sp ? T(LLB) : null, r: c2 === n ? T(LLB) : null, t: r === 1 ? T(LLB) : r === 3 ? T(LB) : null, b: r === RL ? T(LLB) : r <= 2 ? ['hair', HEADF] : null});
     if (b != null) {
-      B.box(r, sp, r, le, a, {font: F(8, 1, B2), fill: TINT, align: {h: 'left', indent: 1}, border: bd(sp, le)});
-      B.box(r, le + 1, r, n, b, {font: F(8.5, 1, SUB), fill: TINT, align: {h: 'right', indent: 1, shrink: 1}, border: bd(le + 1, n)});
-    } else B.box(r, sp, r, n, a, {font: fo, fill: TINT, align: {h: 'left', indent: 1, shrink: 1}, border: bd(sp, n)});
+      X.box(r, sp, r, le, a, {font: F(8, 1, B2), fill: TINT, align: {h: 'left', indent: 1}, border: bd(sp, le)});
+      X.box(r, le + 1, r, n, b, {font: F(8.5, 1, SUB), fill: TINT, align: {h: 'right', indent: 1, shrink: 1}, border: bd(le + 1, n)});
+    } else X.box(r, sp, r, n, a, {font: fo, fill: TINT, align: {h: 'left', indent: 1, shrink: 1}, border: bd(sp, n)});
   });
   // 左：題名・宛名・あいさつ・有効期限
   const lw = W.slice(0, L2).reduce((a, b) => a + b, 0);
-  B.box(1, 1, 2, L2, '御　見　積　書', {font: F(LIST ? 18 : 20, 1, NAVY), align: {h: 'left', v: 'bottom', shrink: 1}, border: {b: SIMPLE ? T('000000') : ['medium', BLUE]}});
-  B.box(3, 1, 3, L2, {rich: [{t: q.to, font: F(textMm(q.to, 15) <= lw * .85 ? 15 : 12, 0, '111827')}, {t: '　御中', font: F(10.5, 0, BLUE)}]}, {align: {h: 'left', v: 'bottom', indent: 1, shrink: 1}, border: {b: T(LB)}});
+  X.box(1, 1, 2, L2, '御　見　積　書', {font: F(LIST ? 18 : 20, 1, NAVY), align: {h: 'left', v: 'bottom', shrink: 1}, border: {b: SIMPLE ? T('000000') : ['medium', BLUE]}});
+  X.box(3, 1, 3, L2, {rich: [{t: q.to, font: F(textMm(q.to, 15) <= lw * .85 ? 15 : 12, 0, '111827')}, {t: '　御中', font: F(10.5, 0, BLUE)}]}, {align: {h: 'left', v: 'bottom', indent: 1, shrink: 1}, border: {b: T(LB)}});
   const left = greetLines(q).map(t => [t, F(8.5, 0, SUB)]);
   const terms = [['見積有効期限', jpDate(q.valid)]].concat(K ? [['適用開始日', jpDate(q.apply)]] : []);
   let r = 4;
-  left.forEach(([t, fo]) => { B.box(r, 1, r, L2, t, {font: fo, align: {h: 'left', shrink: 1}}); r++; });
-  terms.forEach(([a, b]) => { B.box(r, 1, r, L2, `${a}　${b}`, {font: F(8, 0, '374151'), align: {h: 'left', indent: 1}, border: SIMPLE ? {b: ['hair', '000000']} : {t: T(LLB), b: T(LLB), l: T(LLB), r: T(LLB)}, fill: TINT}); r++; });
-  // 所長印・担当印の枠（右寄せ、1つ 18mm 以上）
-  const ST = RL + 2;   // 見出しの行（その下の2行が押す枠）
-  let b2 = n, w2 = W[n - 1]; while (w2 < 18 && b2 > sp + 1) { b2--; w2 += W[b2 - 1]; }
-  let b1 = b2 - 1, w1 = W[b1 - 1]; while (w1 < 18 && b1 > sp) { b1--; w1 += W[b1 - 1]; }
-  [['所長印', b1, b2 - 1], ['担当印', b2, n]].forEach(([l, c1, c2]) => {
+  left.forEach(([t, fo]) => { X.box(r, 1, r, L2, t, {font: fo, align: {h: 'left', shrink: 1}}); r++; });
+  terms.forEach(([a, b]) => { X.box(r, 1, r, L2, `${a}　${b}`, {font: F(8, 0, '374151'), align: {h: 'left', indent: 1}, border: SIMPLE ? {b: ['hair', '000000']} : {t: T(LLB), b: T(LLB), l: T(LLB), r: T(LLB)}, fill: TINT}); r++; });
+  // 所長印・担当印の枠：右寄せ、どちらも幅 20mm・押す所の高さ 20mm（一般的な印鑑が押せる正方形。形・詰め方にかかわらず同じ大きさ）
+  const ST = RL + 2;   // 見出しの行（その下の3行が押す枠。御見積金額は下の2行と同じ行）
+  const s1 = gcol(TOT - 2 * SMM), s2 = gcol(TOT - SMM), gn = GW.length;
+  [['所長印', s1, s2 - 1], ['担当印', s2, gn]].forEach(([l, c1, c2]) => {
     const bx = {l: T(LB), r: T(LB), t: T(LB), b: T(LB)};
     B.box(ST, c1, ST, c2, l, {font: F(7.5, 0, B1), fill: TINT, align: {h: 'center'}, border: bx});
-    B.box(ST + 1, c1, ST + 2, c2, null, {border: bx});
+    B.box(ST + 1, c1, ST + 3, c2, null, {border: bx});
   });
-  const headEnd = Math.max(r - 1, ST + 2);
+  const headEnd = Math.max(r - 1, ST + 3), PRESS = +(SMM / 25.4 * 72).toFixed(1);   // 20mm＝56.7pt
   const GTIN = !K && c.hasQty && !CMP;   // 御見積金額は左の列の下（印の枠と同じ2行：上に見出し、下に金額）。画面・印刷の gt-in と同じ
-  if (YOKO) for (let k = 1; k <= headEnd; k++) B.rowH[k] = k <= 2 ? 17 : k === 3 ? 26 : k === ST + 1 ? (GTIN ? 16 : 19) : k === ST + 2 ? (GTIN ? 26 : 19) : 13;   // ⑤ 横向きは縦が短いので頭を詰める
-  else for (let k = 1; k <= headEnd; k++) B.rowH[k] = k <= 2 ? 19 : k === 3 ? 30 : k === ST + 1 ? (GTIN ? 20 : Math.max(B.rowH[k] || 0, 25)) : k === ST + 2 ? (GTIN ? 30 : Math.max(B.rowH[k] || 0, 25)) : 14.5;
+  const GT1 = YOKO ? 16 : 20, GT2 = YOKO ? 26 : 30;   // 御見積金額の見出しの行・金額の行（押す枠の下の2行）
+  const pressH = k => GTIN ? (k === ST + 1 ? +(PRESS - GT1 - GT2).toFixed(1) : k === ST + 2 ? GT1 : GT2) : +(PRESS / 3).toFixed(1);   // 3行の合計がいつも 20mm
+  for (let k = 1; k <= headEnd; k++) B.rowH[k] = k > ST && k <= ST + 3 ? pressH(k) : YOKO ? (k <= 2 ? 17 : k === 3 ? 26 : 13) : (k <= 2 ? 19 : k === 3 ? 30 : 14.5);   // ⑤ 横向きは縦が短いので頭を詰める
   // 御見積金額（数量を入れた通常の見積書）／④ 比較型は上に要約の枠（2行：見出し・値）
   r = headEnd + 1; B.rowH[r] = 8; r++;
   let totalRow = null, gtRow = null, sumRow = null;
   const sumTop = CMP && (K || c.hasQty);
   if (sumTop) { sumRow = r; B.rowH[r] = 16; B.rowH[r + 1] = 26; r += 2; B.rowH[r] = 8; r++; }
-  else if (GTIN) gtRow = ST + 1;   // 表の上に行は足さない（頭の中に入れる）
+  else if (GTIN) gtRow = ST + 2;   // 表の上に行は足さない（頭の中に入れる）
   // 表
   const head = r; B.rowH[r] = LIST ? 22 : 26;
-  cols.forEach((x, i) => B.set(r, i + 1, x.h, {font: F(LIST ? 8 : 8.5, 1, B1), fill: HEADF, align: {h: 'center', wrap: 1},
+  cols.forEach((x, i) => X.set(r, i + 1, x.h, {font: F(LIST ? 8 : 8.5, 1, B1), fill: HEADF, align: {h: 'center', wrap: 1},
     border: SIMPLE ? {t: ['medium', '000000'], b: T('000000')} : {t: T(LLB), b: T(LB), l: i === 0 ? T(LLB) : null, r: i === n - 1 ? T(LLB) : null}}));
   r++;
   const first = r, ci = k => cols.findIndex(x => x.k === k) + 1;
@@ -5999,7 +6015,7 @@ function buildQuoteXlsx(q, fmtArg) {
     const last = k === drows.length - 1;
     if (x.grp != null) {   // ③ 品目分類の見出し
       B.rowH[r] = 15;
-      B.box(r, 1, r, n, {rich: [{t: '■ ' + x.grp, font: F(8.5, 1, NAVY)}, {t: `　${x.n} 品`, font: F(7.5, 0, INK)}]}, {fill: 'EEF6FC', align: {h: 'left', indent: 1}, border: {l: T(LLB), r: T(LLB), b: T(LLB)}});
+      X.box(r, 1, r, n, {rich: [{t: '■ ' + x.grp, font: F(8.5, 1, NAVY)}, {t: `　${x.n} 品`, font: F(7.5, 0, INK)}]}, {fill: 'EEF6FC', align: {h: 'left', indent: 1}, border: {l: T(LLB), r: T(LLB), b: T(LLB)}});
       r++; return;
     }
     const fill = k % 2 ? ZEB : null;
@@ -6020,24 +6036,24 @@ function buildQuoteXlsx(q, fmtArg) {
         case 'qty': v = x.qty; o = {font: F(FS), fmt: '#,##0', align: {h: 'right', shrink: 1}}; break;
         case 'rnote': v = x.rn || null; o = {font: F(8.5), align: {h: 'left', wrap: 1, shrink: 0}}; break;
         case 'price': v = x.price == null || x.price === '' ? (K ? '新規' : null) : x.price; o = {font: F(FS), fmt: isInt(x.price) ? YEN : YEN2, align: {h: 'right', shrink: 1}}; break;
-        case 'amt': { const q1 = colL(cQty) + r, p1 = colL(cPrice) + r; v = {f: `IF(${q1}="",0,INT(ROUND(${q1}*${p1},6)))`, v: x.amt != null ? x.amt : 0}; o = {font: F(FS), fmt: YEN0, align: {h: 'right', shrink: 1}}; break; }   // 数量が空なら 0（表示は空）
+        case 'amt': { const q1 = XL(cQty) + r, p1 = XL(cPrice) + r; v = {f: `IF(${q1}="",0,INT(ROUND(${q1}*${p1},6)))`, v: x.amt != null ? x.amt : 0}; o = {font: F(FS), fmt: YEN0, align: {h: 'right', shrink: 1}}; break; }   // 数量が空なら 0（表示は空）
         case 'np': v = x.np; o = {font: F(FS, 1, NAVY), fmt: isInt(x.np) ? YEN : YEN2, align: {h: 'right', shrink: 1}}; break;
-        case 'diff': { const p1 = colL(cPrice) + r, n1 = colL(cNp) + r; v = x.diff != null ? {f: `${n1}-${p1}`, v: x.diff} : null; o = {font: F(FS), fmt: isInt(x.diff) ? DIF : DIF2, align: {h: 'right', shrink: 1}}; break; }
-        case 'rate': { const p1 = colL(cPrice) + r, n1 = colL(cNp) + r, rt = rateOf(x); v = rt != null ? {f: `(${n1}-${p1})/${p1}`, v: rt / 100} : null; o = {font: F(FS2), fmt: PCT, align: {h: 'right', shrink: 1}}; break; }
+        case 'diff': { const p1 = XL(cPrice) + r, n1 = XL(cNp) + r; v = x.diff != null ? {f: `${n1}-${p1}`, v: x.diff} : null; o = {font: F(FS), fmt: isInt(x.diff) ? DIF : DIF2, align: {h: 'right', shrink: 1}}; break; }
+        case 'rate': { const p1 = XL(cPrice) + r, n1 = XL(cNp) + r, rt = rateOf(x); v = rt != null ? {f: `(${n1}-${p1})/${p1}`, v: rt / 100} : null; o = {font: F(FS2), fmt: PCT, align: {h: 'right', shrink: 1}}; break; }
       }
-      B.set(r, i, v, Object.assign(base, o));
+      X.set(r, i, v, Object.assign(base, o));
     });
     r++;
   });
   const lastRow = r - 1;
   if (!K && c.hasQty) {   // 小計・消費税・合計（切り捨て）
-    const TC = YOKO ? cAmt : n, A = colL(cAmt), N = colL(TC), sumF = `SUM(${A}${first}:${A}${lastRow})`;
+    const TC = YOKO ? cAmt : n, A = XL(cAmt), N = XL(TC), sumF = `SUM(${A}${first}:${A}${lastRow})`;
     if (sumTop) {   // ④ 比較型：上の枠に 小計｜消費税｜合計（列を3つに分ける）
-      const g = thirds(W), SR = sumRow + 1, cs = g.map(([c1]) => colL(c1) + SR);
+      const g = thirds(W), SR = sumRow + 1, cs = g.map(([c1]) => XL(c1) + SR);
       [['小計（税抜）', {f: sumF, v: c.sub}, 12], [`消費税（${TAX_RATE}%）`, {f: `INT(${cs[0]}*${TAX_RATE / 100})`, v: c.tax}, 12], ['御見積金額　合計（税込）', {f: `${cs[0]}+${cs[1]}`, v: c.total}, 16]].forEach(([a, v, sz], k) => {
         const [c1, c2] = g[k], bx = {l: k === 0 ? ['medium', '000000'] : T('000000'), r: k === 2 ? ['medium', '000000'] : T('000000')};
-        B.box(sumRow, c1, sumRow, c2, a, {font: F(8.5), fill: PALE, align: {h: 'center'}, border: Object.assign({t: ['medium', '000000'], b: T('000000')}, bx)});
-        B.box(SR, c1, SR, c2, v, {font: F(sz, k === 2 ? 1 : 0, k === 2 ? NAVY : INK), fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: ['medium', '000000']}, bx)});
+        X.box(sumRow, c1, sumRow, c2, a, {font: F(8.5), fill: PALE, align: {h: 'center'}, border: Object.assign({t: ['medium', '000000'], b: T('000000')}, bx)});
+        X.box(SR, c1, SR, c2, v, {font: F(sz, k === 2 ? 1 : 0, k === 2 ? NAVY : INK), fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: ['medium', '000000']}, bx)});
       });
     } else {
       B.rowH[r] = 6; r++;
@@ -6048,23 +6064,23 @@ function buildQuoteXlsx(q, fmtArg) {
         const bd = SIMPLE ? () => ({t: k === 0 ? T('000000') : k === 2 ? ['hair', '000000'] : null, b: k === 2 ? ['medium', '000000'] : null})
           : (l, rr) => ({t: k === 0 ? T('CBD5E1') : null, b: T(k === 2 ? 'CBD5E1' : 'E2E8F0'), l: l ? T('CBD5E1') : null, r: rr ? T('CBD5E1') : null});
         B.rowH[r] = 20;
-        B.box(r, TC - 2, r, TC - 1, a, {font: fo, fill: fl, align: {h: 'left', indent: 1}, border: bd(1, 0)});
-        B.set(r, TC, v, {font: fo, fill: fl, fmt: YEN, align: {h: 'right', shrink: 1}, border: bd(0, 1)});
+        X.box(r, TC - 2, r, TC - 1, a, {font: fo, fill: fl, align: {h: 'left', indent: 1}, border: bd(1, 0)});
+        X.set(r, TC, v, {font: fo, fill: fl, fmt: YEN, align: {h: 'right', shrink: 1}, border: bd(0, 1)});
         if (tot) totalRow = r;
         r++;
       });
       // 御見積金額：左の列の下、幅およそ100mm（⑤は118mm）まで。見出しの行だけ水色・間に細い線・黒の太枠（② シンプルは塗りなし・上下の線だけ）
       let ge = 1, gw = W[0]; while (gw < 98 && ge < L2) { ge++; gw += W[ge - 1]; }
       const gb = ['medium', '000000'], side = SIMPLE ? {} : {l: gb, r: gb};
-      B.box(gtRow, 1, gtRow, ge, '御見積金額　合計（税込）', {font: F(11, 1, INK), fill: PALE, align: {h: 'left', v: 'center', indent: 1}, border: Object.assign({t: gb}, SIMPLE ? {} : {b: ['thin', '000000']}, side)});
-      B.box(gtRow + 1, 1, gtRow + 1, ge, {f: `${N}${totalRow}`, v: c.total}, {font: F(18, 1, INK), fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: gb}, side)});   // 金額の所は白（水色は見出しの行だけ）
+      X.box(gtRow, 1, gtRow, ge, '御見積金額　合計（税込）', {font: F(11, 1, INK), fill: PALE, align: {h: 'left', v: 'center', indent: 1}, border: Object.assign({t: gb}, SIMPLE ? {} : {b: ['thin', '000000']}, side)});
+      X.box(gtRow + 1, 1, gtRow + 1, ge, {f: `${N}${totalRow}`, v: c.total}, {font: F(18, 1, INK), fmt: YEN, align: {h: 'right', indent: 1, shrink: 1}, border: Object.assign({b: gb}, side)});   // 金額の所は白（水色は見出しの行だけ）
     }
   } else if (sumTop) {   // ④ 比較型・価格改定：改定する商品・据え置き/新規・適用開始日
     const g = thirds(W), SR = sumRow + 1, kc = kaiteiCount(c);
     [['改定する商品', `${kc.up + kc.down} 品`], ['据え置き・新規', `${kc.same} 品・${kc.nw} 品`], ['適用開始日', jpDate(q.apply)]].forEach(([a, v], k) => {
       const [c1, c2] = g[k], bx = {l: k === 0 ? ['medium', '000000'] : T('000000'), r: k === 2 ? ['medium', '000000'] : T('000000')};
-      B.box(sumRow, c1, sumRow, c2, a, {font: F(8.5), fill: PALE, align: {h: 'center'}, border: Object.assign({t: ['medium', '000000'], b: T('000000')}, bx)});
-      B.box(SR, c1, SR, c2, v, {font: F(11), align: {h: 'center', shrink: 1}, border: Object.assign({b: ['medium', '000000']}, bx)});
+      X.box(sumRow, c1, sumRow, c2, a, {font: F(8.5), fill: PALE, align: {h: 'center'}, border: Object.assign({t: ['medium', '000000'], b: T('000000')}, bx)});
+      X.box(SR, c1, SR, c2, v, {font: F(11), align: {h: 'center', shrink: 1}, border: Object.assign({b: ['medium', '000000']}, bx)});
     });
   }
   const ls = remarkLines(q, c);   // 備考欄：決まった文 → 自由記入（※の行は出さない）
@@ -6072,11 +6088,14 @@ function buildQuoteXlsx(q, fmtArg) {
     B.rowH[r] = 8; r++;
     const lr = r + ls.length;
     const bd = SIMPLE ? k => ({t: k === r ? ['hair', '000000'] : null}) : k => ({l: T(LLB), r: T(LLB), t: k === r ? T(LLB) : null, b: k === lr ? T(LLB) : null});
-    B.rowH[r] = 15; B.box(r, 1, r, n, '備考', {font: F(8, 1, B2), fill: ZEB, align: {h: 'left', indent: 1}, border: bd(r)}); r++;
+    B.rowH[r] = 15; X.box(r, 1, r, n, '備考', {font: F(8, 1, B2), fill: ZEB, align: {h: 'left', indent: 1}, border: bd(r)}); r++;
     ls.forEach(t => { const w = W.reduce((a, b) => a + b, 0) - 4, nl = Math.max(1, Math.ceil(textMm(t, 9) / (w * .93)));
-      B.rowH[r] = Math.min(400, 15.2 * nl); B.box(r, 1, r, n, t, {font: F(9), fill: ZEB, align: {h: 'left', indent: 1, wrap: nl > 1 ? 1 : 0}, border: bd(r)}); r++; });
+      B.rowH[r] = Math.min(400, 15.2 * nl); X.box(r, 1, r, n, t, {font: F(9), fill: ZEB, align: {h: 'left', indent: 1, wrap: nl > 1 ? 1 : 0}, border: bd(r)}); r++; });
   }
-  return B.toBytes({sheetName: '御見積書', cols: W, titleRow: head, margins: {l: 15, r: 15, t: 12, b: 12}, orient: YOKO ? 'landscape' : 'portrait',
+  // 少しだけ1ページを超えるとき（12% まで）は、全体を少し縮めて1ページに（画面の印刷の qFit と同じ考え。印の枠も同じ割合で縮むので 18mm 以上は残る）
+  let allPt = 0; for (let k = 1; k < r; k++) allPt += B.rowH[k] || 15;
+  const allMm = allPt / 72 * 25.4, pageMm = (YOKO ? 210 : 297) - 24 - 6, onePage = allMm > pageMm && allMm <= pageMm * 1.12;
+  return B.toBytes({sheetName: '御見積書', cols: GW, titleRow: head, onePage, margins: {l: 15, r: 15, t: 12, b: 12}, orient: YOKO ? 'landscape' : 'portrait',
     footer: `&C&"BIZ UDP明朝 Medium,標準"&8&P / &N ページ`});
 }
 function thirds(W) {   // 列を幅でおよそ3つに分ける（④ 比較型の上の枠）。どれも1列以上
