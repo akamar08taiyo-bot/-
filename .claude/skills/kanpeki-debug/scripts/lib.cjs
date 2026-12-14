@@ -33,9 +33,12 @@ function parseArgs(argv, spec) {
   const flags = new Set(spec.flags || []);
   const values = new Set(spec.values || []);
   const multi = new Set(spec.multi || []);
+  let rest = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) { out._.push(a); continue; }
+    // 「--」の後ろは全部ただの文字として扱う。また、空白や日本語を含む「--…」は指定ではなく説明文（例: "--data で入力を変える"）
+    if (rest || !a.startsWith('--') || /[\s\u0080-\uffff]/.test(a.split('=')[0])) { out._.push(a); continue; }
+    if (a === '--') { rest = true; continue; }
     let key = a.slice(2);
     let val;
     const eq = key.indexOf('=');
@@ -47,7 +50,7 @@ function parseArgs(argv, spec) {
       if (multi.has(key)) { (out[key] = out[key] || []).push(val); } else { out[key] = val; }
       continue;
     }
-    die(`分からない指定です: --${key}`);
+    die(`分からない指定です: --${key}（説明文として書きたいときは、その前に -- を置く: … -- "--${key} …"）`);
   }
   return out;
 }
