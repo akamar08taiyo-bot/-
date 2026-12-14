@@ -1,0 +1,34 @@
+{
+ "hash": "add977b60fffe6ac",
+ "phrases": [
+  {
+   "kana": "アト",
+   "start": 0.05,
+   "end": 0.27
+  },
+  {
+   "kana": "サンジュップン",
+   "start": 0.27,
+   "end": 1.025
+  },
+  {
+   "kana": "モオ",
+   "start": 1.227,
+   "end": 1.529
+  },
+  {
+   "kana": "アシガ",
+   "start": 1.731,
+   "end": 2.198
+  }
+ ],
+ "onset": 0.053,
+ "said": "アト/サンジュップン/モオ/アシガ",
+ "voice": "冥鳴ひまり",
+ "speaker": 14,
+ "dir": {
+  "speed": 0.96,
+  "intonation": 1.15,
+  "pause": 0.2
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "hash": "aa1aee6e91d1fe8a",
+ "phrases": [
+  {
+   "kana": "ダイジュウ",
+   "start": 0.049,
+   "end": 0.512
+  },
+  {
+   "kana": "ゴイ",
+   "start": 0.512,
+   "end": 0.727
+  }
+ ],
+ "onset": 0.084,
+ "said": "ダイジュウ/ゴイ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.6
+ }
+}

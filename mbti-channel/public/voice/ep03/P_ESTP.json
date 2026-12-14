@@ -1,0 +1,24 @@
+{
+ "hash": "ff7627ddbd2d5f53",
+ "phrases": [
+  {
+   "kana": "ツカレテルノニ",
+   "start": 0.05,
+   "end": 0.904
+  },
+  {
+   "kana": "ハシル",
+   "start": 0.984,
+   "end": 1.378
+  }
+ ],
+ "onset": 0.111,
+ "said": "ツカレテルノニ/ハシル",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.13,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

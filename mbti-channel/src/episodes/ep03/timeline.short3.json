@@ -1,0 +1,913 @@
+{
+ "id": "ep03",
+ "program": "short3",
+ "layout": "tall",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "durationInFrames": 1787,
+ "duration": 59.567,
+ "bpm": 124,
+ "grid0": 0.3,
+ "segments": [
+  {
+   "kind": "story",
+   "place": "紅葉を見に、みんなでおでかけ",
+   "time": "day",
+   "cast": [
+    {
+     "type": "ISFJ",
+     "x": 0.3,
+     "pose": "01"
+    },
+    {
+     "type": "ESTJ",
+     "x": 0.72,
+     "pose": "05"
+    }
+   ],
+   "crowd": [
+    "ENFP",
+    "ESTP",
+    "INFP",
+    "ENTP",
+    "ESFJ"
+   ],
+   "act": {
+    "A2": {
+     "ISFJ": "02"
+    },
+    "A3": {
+     "ISFJ": "04"
+    }
+   },
+   "chords": [
+    "D",
+    "Bm",
+    "G",
+    "A"
+   ],
+   "lines": [
+    "A2",
+    "A3",
+    "SH2"
+   ],
+   "tail": 0.25,
+   "key": "story0",
+   "start": 0.3,
+   "cues": [
+    [
+     "inner",
+     1.821
+    ]
+   ],
+   "end": 8.0419
+  },
+  {
+   "kind": "title",
+   "lines": [
+    "ST2"
+   ],
+   "minBeats": 4,
+   "key": "title1",
+   "start": 8.0419,
+   "end": 9.9774
+  },
+  {
+   "kind": "rank",
+   "type": "ENTJ",
+   "rank": 4,
+   "mode": "normal",
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ],
+   "lines": [
+    "R4",
+    "K_ENTJ",
+    "L_ENTJ",
+    "P_ENTJ"
+   ],
+   "key": "rank2",
+   "start": 9.9774,
+   "end": 17.7194,
+   "reveal": 10.703
+  },
+  {
+   "kind": "rank",
+   "type": "ESTP",
+   "rank": 3,
+   "mode": "top",
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ],
+   "lines": [
+    "R3",
+    "HINT_ESTP",
+    "K_ESTP",
+    "L_ESTP",
+    "P_ESTP"
+   ],
+   "key": "rank3",
+   "start": 17.7194,
+   "roll": [
+    21.578,
+    23.526
+   ],
+   "end": 29.3323,
+   "reveal": 23.526
+  },
+  {
+   "kind": "rank",
+   "type": "ENTP",
+   "rank": 2,
+   "mode": "top",
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ],
+   "lines": [
+    "R2",
+    "HINT_ENTP",
+    "K_ENTP",
+    "L_ENTP",
+    "P_ENTP"
+   ],
+   "key": "rank4",
+   "start": 29.3323,
+   "roll": [
+    32.916,
+    34.171
+   ],
+   "end": 39.9774,
+   "reveal": 34.171
+  },
+  {
+   "kind": "rank",
+   "type": "ESTJ",
+   "rank": 1,
+   "mode": "top",
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ],
+   "lines": [
+    "R1",
+    "HINT_ESTJ",
+    "K_ESTJ",
+    "L_ESTJ",
+    "P_ESTJ"
+   ],
+   "key": "rank5",
+   "start": 39.9774,
+   "roll": [
+    44.225,
+    45.784
+   ],
+   "end": 52.5581,
+   "reveal": 45.784
+  },
+  {
+   "kind": "recap",
+   "lines": [
+    "SE2",
+    "RC2"
+   ],
+   "minBeats": 8,
+   "last": true,
+   "key": "recap6",
+   "start": 52.5581,
+   "end": 58.3645,
+   "jan": 58.365
+  }
+ ],
+ "lines": {
+  "A2": {
+   "start": 0.3,
+   "onset": 0.346,
+   "end": 1.345,
+   "role": "c_ISFJ",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "ウン",
+     "start": 0.349,
+     "end": 0.623
+    },
+    {
+     "kana": "ダイジョオブ",
+     "start": 0.741,
+     "end": 1.281
+    }
+   ]
+  },
+  "A3": {
+   "start": 1.745,
+   "onset": 1.881,
+   "end": 3.847,
+   "role": "c_ISFJ",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "ホントワ",
+     "start": 1.796,
+     "end": 2.439
+    },
+    {
+     "kana": "スコシ",
+     "start": 2.643,
+     "end": 3.071
+    },
+    {
+     "kana": "ヤスミタイ",
+     "start": 3.071,
+     "end": 3.772
+    }
+   ],
+   "inner": true
+  },
+  "SH2": {
+   "start": 4.197,
+   "onset": 4.31,
+   "end": 7.13,
+   "role": "N",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "ハンタイニ",
+     "start": 4.249,
+     "end": 4.943
+    },
+    {
+     "kana": "ヤスミタイッテ",
+     "start": 5.068,
+     "end": 5.997
+    },
+    {
+     "kana": "スグ",
+     "start": 6.123,
+     "end": 6.416
+    },
+    {
+     "kana": "イエル",
+     "start": 6.416,
+     "end": 6.735
+    },
+    {
+     "kana": "ノワ",
+     "start": 6.735,
+     "end": 7.064
+    }
+   ]
+  },
+  "ST2": {
+   "start": 7.888,
+   "onset": 8.042,
+   "end": 9.584,
+   "role": "N",
+   "seg": "title1",
+   "phrases": [
+    {
+     "kana": "スグ",
+     "start": 7.938,
+     "end": 8.218
+    },
+    {
+     "kana": "イエル",
+     "start": 8.218,
+     "end": 8.527
+    },
+    {
+     "kana": "タビ",
+     "start": 8.527,
+     "end": 8.842
+    },
+    {
+     "kana": "トップフォオ",
+     "start": 8.921,
+     "end": 9.521
+    }
+   ]
+  },
+  "R4": {
+   "start": 9.892,
+   "onset": 9.977,
+   "end": 10.618,
+   "role": "N",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 9.942,
+     "end": 10.188
+    },
+    {
+     "kana": "ヨンイ",
+     "start": 10.188,
+     "end": 10.554
+    }
+   ]
+  },
+  "K_ENTJ": {
+   "start": 10.661,
+   "onset": 10.703,
+   "end": 11.664,
+   "role": "N",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 10.711,
+     "end": 10.946
+    },
+    {
+     "kana": "エヌ",
+     "start": 10.946,
+     "end": 11.146
+    },
+    {
+     "kana": "ティイ",
+     "start": 11.146,
+     "end": 11.367
+    },
+    {
+     "kana": "ジェエ",
+     "start": 11.367,
+     "end": 11.605
+    }
+   ]
+  },
+  "L_ENTJ": {
+   "start": 11.803,
+   "onset": 11.913,
+   "end": 14.95,
+   "role": "c_ENTJ",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "ゼンイン",
+     "start": 11.853,
+     "end": 12.479
+    },
+    {
+     "kana": "ココデ",
+     "start": 12.618,
+     "end": 13.02
+    },
+    {
+     "kana": "キュウケエ",
+     "start": 13.02,
+     "end": 13.549
+    },
+    {
+     "kana": "ゴフンゴニ",
+     "start": 13.688,
+     "end": 14.264
+    },
+    {
+     "kana": "シュッパツ",
+     "start": 14.264,
+     "end": 14.886
+    }
+   ]
+  },
+  "P_ENTJ": {
+   "start": 15.163,
+   "onset": 15.3,
+   "end": 16.848,
+   "role": "N",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "キュウケエマデ",
+     "start": 15.213,
+     "end": 15.942
+    },
+    {
+     "kana": "キッチリ",
+     "start": 16.022,
+     "end": 16.449
+    },
+    {
+     "kana": "シジ",
+     "start": 16.449,
+     "end": 16.786
+    }
+   ]
+  },
+  "R3": {
+   "start": 17.627,
+   "onset": 17.719,
+   "end": 18.63,
+   "role": "N",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 17.677,
+     "end": 17.895
+    },
+    {
+     "kana": "サンイワ",
+     "start": 17.895,
+     "end": 18.561
+    }
+   ]
+  },
+  "HINT_ESTP": {
+   "start": 19.042,
+   "onset": 19.171,
+   "end": 21.538,
+   "role": "N",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "ヒント",
+     "start": 19.092,
+     "end": 19.562
+    },
+    {
+     "kana": "オモイタッタラ",
+     "start": 19.702,
+     "end": 20.555
+    },
+    {
+     "kana": "スグ",
+     "start": 20.696,
+     "end": 20.996
+    },
+    {
+     "kana": "コオドオ",
+     "start": 20.996,
+     "end": 21.473
+    }
+   ]
+  },
+  "K_ESTP": {
+   "start": 23.476,
+   "onset": 23.526,
+   "end": 24.724,
+   "role": "N",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 23.526,
+     "end": 23.827
+    },
+    {
+     "kana": "エス",
+     "start": 23.888,
+     "end": 24.132
+    },
+    {
+     "kana": "ティイ",
+     "start": 24.132,
+     "end": 24.378
+    },
+    {
+     "kana": "ピイ",
+     "start": 24.378,
+     "end": 24.653
+    }
+   ]
+  },
+  "L_ESTP": {
+   "start": 24.86,
+   "onset": 24.977,
+   "end": 26.748,
+   "role": "c_ESTP",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "ツカレタ",
+     "start": 24.91,
+     "end": 25.395
+    },
+    {
+     "kana": "ベンチマデ",
+     "start": 25.534,
+     "end": 26.03
+    },
+    {
+     "kana": "キョオソオナ",
+     "start": 26.169,
+     "end": 26.688
+    }
+   ]
+  },
+  "P_ESTP": {
+   "start": 27.286,
+   "onset": 27.397,
+   "end": 28.726,
+   "role": "N",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "ツカレテルノニ",
+     "start": 27.336,
+     "end": 28.19
+    },
+    {
+     "kana": "ハシル",
+     "start": 28.27,
+     "end": 28.664
+    }
+   ]
+  },
+  "R2": {
+   "start": 29.237,
+   "onset": 29.332,
+   "end": 30.144,
+   "role": "N",
+   "seg": "rank4",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 29.287,
+     "end": 29.542
+    },
+    {
+     "kana": "ニイワ",
+     "start": 29.542,
+     "end": 30.075
+    }
+   ]
+  },
+  "HINT_ENTP": {
+   "start": 30.657,
+   "onset": 30.784,
+   "end": 32.876,
+   "role": "N",
+   "seg": "rank4",
+   "phrases": [
+    {
+     "kana": "ヒント",
+     "start": 30.707,
+     "end": 31.169
+    },
+    {
+     "kana": "ハナシアイガ",
+     "start": 31.309,
+     "end": 32.132
+    },
+    {
+     "kana": "ダイスキ",
+     "start": 32.272,
+     "end": 32.811
+    }
+   ]
+  },
+  "K_ENTP": {
+   "start": 34.121,
+   "onset": 34.171,
+   "end": 35.369,
+   "role": "N",
+   "seg": "rank4",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 34.171,
+     "end": 34.458
+    },
+    {
+     "kana": "エヌ",
+     "start": 34.518,
+     "end": 34.772
+    },
+    {
+     "kana": "ティイ",
+     "start": 34.772,
+     "end": 35.024
+    },
+    {
+     "kana": "ピイ",
+     "start": 35.024,
+     "end": 35.299
+    }
+   ]
+  },
+  "L_ENTP": {
+   "start": 35.698,
+   "onset": 35.865,
+   "end": 37.756,
+   "role": "c_ENTP",
+   "seg": "rank4",
+   "phrases": [
+    {
+     "kana": "キュウケエ",
+     "start": 35.748,
+     "end": 36.113
+    },
+    {
+     "kana": "シナガラ",
+     "start": 36.113,
+     "end": 36.548
+    },
+    {
+     "kana": "サクセンカイギ",
+     "start": 36.668,
+     "end": 37.346
+    },
+    {
+     "kana": "シヨオ",
+     "start": 37.346,
+     "end": 37.695
+    }
+   ]
+  },
+  "P_ENTP": {
+   "start": 37.939,
+   "onset": 38.042,
+   "end": 39.411,
+   "role": "N",
+   "seg": "rank4",
+   "phrases": [
+    {
+     "kana": "ヤスムヨリ",
+     "start": 37.99,
+     "end": 38.648
+    },
+    {
+     "kana": "シャベリタイ",
+     "start": 38.729,
+     "end": 39.348
+    }
+   ]
+  },
+  "R1": {
+   "start": 39.841,
+   "onset": 39.977,
+   "end": 41.559,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ソシテ",
+     "start": 39.891,
+     "end": 40.393
+    },
+    {
+     "kana": "ダイ",
+     "start": 40.553,
+     "end": 40.823
+    },
+    {
+     "kana": "イチイワ",
+     "start": 40.823,
+     "end": 41.489
+    }
+   ]
+  },
+  "HINT_ESTJ": {
+   "start": 41.785,
+   "onset": 41.913,
+   "end": 44.185,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ヒント",
+     "start": 41.835,
+     "end": 42.297
+    },
+    {
+     "kana": "ヨテエト",
+     "start": 42.437,
+     "end": 42.929
+    },
+    {
+     "kana": "ルウルワ",
+     "start": 42.929,
+     "end": 43.431
+    },
+    {
+     "kana": "キッチリ",
+     "start": 43.571,
+     "end": 44.12
+    }
+   ]
+  },
+  "K_ESTJ": {
+   "start": 45.741,
+   "onset": 45.784,
+   "end": 46.818,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 45.791,
+     "end": 46.023
+    },
+    {
+     "kana": "エス",
+     "start": 46.083,
+     "end": 46.292
+    },
+    {
+     "kana": "ティイ",
+     "start": 46.292,
+     "end": 46.514
+    },
+    {
+     "kana": "ジェエ",
+     "start": 46.514,
+     "end": 46.758
+    }
+   ]
+  },
+  "L_ESTJ": {
+   "start": 47.124,
+   "onset": 47.235,
+   "end": 49.514,
+   "role": "c_ESTJ",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ツカレタ",
+     "start": 47.174,
+     "end": 47.713
+    },
+    {
+     "kana": "ジュップン",
+     "start": 47.833,
+     "end": 48.296
+    },
+    {
+     "kana": "キュウケエニ",
+     "start": 48.416,
+     "end": 49.018
+    },
+    {
+     "kana": "シヨオ",
+     "start": 49.018,
+     "end": 49.45
+    }
+   ]
+  },
+  "P_ESTJ": {
+   "start": 50.003,
+   "onset": 50.139,
+   "end": 51.635,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "キュウケエモ",
+     "start": 50.053,
+     "end": 50.681
+    },
+    {
+     "kana": "ヨテエニ",
+     "start": 50.761,
+     "end": 51.237
+    },
+    {
+     "kana": "イレル",
+     "start": 51.237,
+     "end": 51.573
+    }
+   ]
+  },
+  "SE2": {
+   "start": 52.51,
+   "onset": 52.558,
+   "end": 55.785,
+   "role": "N",
+   "seg": "recap6",
+   "phrases": [
+    {
+     "kana": "イウ",
+     "start": 52.562,
+     "end": 52.76
+    },
+    {
+     "kana": "ハト",
+     "start": 52.76,
+     "end": 53.122
+    },
+    {
+     "kana": "サッシテホシイハ",
+     "start": 53.268,
+     "end": 54.366
+    },
+    {
+     "kana": "アナタワ",
+     "start": 54.512,
+     "end": 55.099
+    },
+    {
+     "kana": "ドッチ",
+     "start": 55.245,
+     "end": 55.717
+    }
+   ]
+  },
+  "RC2": {
+   "start": 56.326,
+   "onset": 56.429,
+   "end": 57.83,
+   "role": "N",
+   "seg": "recap6",
+   "phrases": [
+    {
+     "kana": "コメントデ",
+     "start": 56.376,
+     "end": 57.029
+    },
+    {
+     "kana": "オシエテネ",
+     "start": 57.109,
+     "end": 57.766
+    }
+   ]
+  }
+ },
+ "sfx": [
+  {
+   "name": "inner",
+   "time": 1.821
+  },
+  {
+   "name": "whoosh",
+   "time": 7.742
+  },
+  {
+   "name": "sparkle",
+   "time": 8.102
+  },
+  {
+   "name": "pop",
+   "time": 9.947
+  },
+  {
+   "name": "kira",
+   "time": 10.683
+  },
+  {
+   "name": "pop",
+   "time": 17.689
+  },
+  {
+   "name": "hint",
+   "time": 19.022
+  },
+  {
+   "name": "sparkle",
+   "time": 23.546
+  },
+  {
+   "name": "roll",
+   "time": 21.578,
+   "end": 23.526
+  },
+  {
+   "name": "pop",
+   "time": 29.302
+  },
+  {
+   "name": "hint",
+   "time": 30.637
+  },
+  {
+   "name": "sparkle",
+   "time": 34.191
+  },
+  {
+   "name": "roll",
+   "time": 32.916,
+   "end": 34.171
+  },
+  {
+   "name": "pop",
+   "time": 39.947
+  },
+  {
+   "name": "hint",
+   "time": 41.765
+  },
+  {
+   "name": "sparkle",
+   "time": 45.804
+  },
+  {
+   "name": "roll",
+   "time": 44.225,
+   "end": 45.784
+  },
+  {
+   "name": "sparkle",
+   "time": 52.558
+  }
+ ],
+ "audio": {
+  "lufs": -14.04,
+  "samplePeakDb": -1.5
+ }
+}

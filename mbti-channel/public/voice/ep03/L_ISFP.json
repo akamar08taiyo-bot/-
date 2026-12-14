@@ -1,0 +1,24 @@
+{
+ "hash": "470168f7506eb798",
+ "phrases": [
+  {
+   "kana": "ベツニ",
+   "start": 0.05,
+   "end": 0.544
+  },
+  {
+   "kana": "ヘイキ",
+   "start": 0.705,
+   "end": 1.208
+  }
+ ],
+ "onset": 0.108,
+ "said": "ベツニ/ヘイキ",
+ "voice": "暁記ミタマ",
+ "speaker": 125,
+ "dir": {
+  "speed": 0.98,
+  "intonation": 1.25,
+  "pause": 0.16
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "hash": "0ba9f19d4a6b70bb",
+ "phrases": [
+  {
+   "kana": "マズワ",
+   "start": 0.05,
+   "end": 0.495
+  },
+  {
+   "kana": "スグ",
+   "start": 0.575,
+   "end": 0.849
+  },
+  {
+   "kana": "イエル",
+   "start": 0.849,
+   "end": 1.163
+  },
+  {
+   "kana": "クミカラ",
+   "start": 1.163,
+   "end": 1.666
+  }
+ ],
+ "onset": 0.087,
+ "said": "マズワ/スグ/イエル/クミカラ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.6,
+  "pause": 0.08
+ }
+}

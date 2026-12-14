@@ -11,6 +11,8 @@
 - 行の頭（最初の母音）を拍に乗せる。発表の直前はBGMを止めてドラムロール、発表の瞬間にジャン。
 - BGM・効果音は、並べた結果に合わせてこのスクリプトが数式から合成する（外部素材なし）。
 - 映像は src/episodes/<id>/timeline.<プログラム名>.json だけを見る。
+- 物語の区間（kind: "story"）は、会話を拍に乗せず自然な間で並べ、BGMは静かな分散和音にする。
+  行の "fx": "inner" は心の声（少し遠く・響きを足す）。並びの {"sfx": 名前} で、その行の頭に効果音を置ける。
 """
 from __future__ import annotations
 
@@ -28,6 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_audio import SR, butter, db, env_exp, fade, limit, midi_hz, pan, place, srt_time  # noqa: E402
 from build_ep import (  # noqa: E402
     CHORDS,
+    ROOM_L,
+    ROOM_R,
     MIX,
     PEAK_CEIL_DB,
     TARGET_LUFS,
@@ -97,7 +101,27 @@ def sfx_twist() -> np.ndarray:
     return pan(x * 0.16, 0.0)
 
 
-SFX = {"pop": sfx_pop, "whoosh": sfx_whoosh, "sparkle": sfx_sparkle, "hint": sfx_hint, "kira": sfx_kira, "twist": sfx_twist}
+def sfx_inner() -> np.ndarray:
+    """ぽわん（心の声に切りかわる）: やわらかい下がり音。"""
+    out = np.zeros((int(SR * 1.8), 2))
+    place(out, pan(ping(79, 0.3) * 0.1, -0.15), 0.0)
+    place(out, pan(ping(74, 0.4) * 0.1, 0.15), 0.09)
+    return out
+
+
+def inner_fx(x: np.ndarray, gain_db: float) -> np.ndarray:
+    """心の声: ふつうのキャラの声より少し遠く、部屋の響きを足す（聞き取りやすさは保つ）。"""
+    y = voice_fx(x, "char", gain_db - 1.0)
+    tail = int(SR * 0.45)
+    m = np.concatenate([y.mean(axis=1), np.zeros(tail)])
+    wl = signal.fftconvolve(m, ROOM_L)[: len(m)]
+    wr = signal.fftconvolve(m, ROOM_R)[: len(m)]
+    dry = np.concatenate([y, np.zeros((tail, 2))])
+    out = dry * 0.9 + np.stack([wl, wr], axis=1) * 0.2
+    return butter(out, "lowpass", 7600)
+
+
+SFX = {"inner": sfx_inner, "pop": sfx_pop, "whoosh": sfx_whoosh, "sparkle": sfx_sparkle, "hint": sfx_hint, "kira": sfx_kira, "twist": sfx_twist}
 RANK_CHORDS = ["D", "A", "Bm", "G"]
 
 
@@ -131,7 +155,8 @@ def build(ep: str, prog_name: str) -> dict:
             line = sc["lines"][lid]
             voice = sc["voices"][line["role"]]
             x, phrases, onset, src = tts(lid, line, voice, cache)
-            y = voice_fx(x, voice["fx"], line.get("gain", 0.0))
+            fx = line.get("fx", voice["fx"])
+            y = inner_fx(x, line.get("gain", 0.0)) if fx == "inner" else voice_fx(x, fx, line.get("gain", 0.0))
             if opt.get("free") or g0 is None:
                 start = cur if first else cur + opt.get("gap", 0.25)
             else:
@@ -149,11 +174,15 @@ def build(ep: str, prog_name: str) -> dict:
                 "seg": sg["key"],
                 "phrases": [{"kana": p["kana"], "start": round(start + p["start"], 3), "end": round(start + p["end"], 3)} for p in phrases],
             }
+            if fx == "inner":
+                tl[lid]["inner"] = True
+            if opt.get("sfx"):
+                sg.setdefault("cues", []).append([opt["sfx"], round(start + onset - 0.06, 3)])
             clips.append((start, y))
             print(f"  {lid:8s} {src:5s} {start:7.2f}–{start + dur:7.2f}  {line['text']}")
             cur = start + dur
             first = False
-        end = cur + (0.35 if sg["kind"] == "hook" else 0.16)
+        end = cur + sg.get("tail", 0.35 if sg["kind"] == "hook" else 0.16)
         if sg["kind"] == "hook":
             t = end
         else:
@@ -190,7 +219,9 @@ def build(ep: str, prog_name: str) -> dict:
             place(hits, pan(swell(1.2) * 0.12, 0.0), sg["end"] - 1.2)
             continue
         nsteps = int(round((sg["end"] - sg["start"]) / step))
-        if kind == "rank":
+        if sg.get("chords"):
+            chords = sg["chords"]
+        elif kind == "rank":
             base = RANK_CHORDS[sg["rank"] % 4]
             chords = ["Bm", "G"] if sg["mode"] == "top" else [base]
         elif kind == "title":
@@ -201,7 +232,7 @@ def build(ep: str, prog_name: str) -> dict:
             chords = ["D", "Bm", "G", "A"]
         else:  # match / tip
             chords = ["G", "A", "D", "Bm"]
-        soft = kind in ("match", "tip")
+        soft = kind in ("match", "tip", "story")
         after = sg.get("reveal")
         for s in range(nsteps):
             ts = sg["start"] + s * step
@@ -324,6 +355,10 @@ def build(ep: str, prog_name: str) -> dict:
             cue("twist", sg["reveal"] - 0.5, 1.0)
         elif kind == "recap":
             cue("sparkle", sg["start"])
+        elif kind == "story" and sg["start"] > sc["leadIn"] + 0.01:
+            cue("whoosh", sg["start"] - 0.2, 0.8)
+        for name, at in sg.get("cues", []):
+            cue(name, at, 0.9)
         if sg.get("roll"):
             a, b = sg["roll"]
             place(sfx_bus, sfx_roll(b - a), a)
@@ -433,6 +468,8 @@ def write_srt(sc: dict, segs: list[dict], tl: dict, path: Path) -> None:
                 body = "ヒント：" + "".join(S[lid]["disp"])
             elif lid.startswith("MH"):
                 body = f"ヒント{lid[2]}：" + "".join(S[lid]["disp"])
+            elif role.startswith("c_") and v.get("inner"):
+                body = f"{role[2:]}（心の声）{text_of(lid)}"
             elif role.startswith("c_"):
                 body = f"{role[2:]}「{text_of(lid)}」"
             else:
