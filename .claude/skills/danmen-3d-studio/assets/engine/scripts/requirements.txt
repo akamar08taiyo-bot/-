@@ -1,0 +1,5 @@
+# 声と音を作るための Python の道具（python3 -m pip install -r scripts/requirements.txt）
+# ほかに ffmpeg が必要（音量の仕上げに使う）。
+pyopenjtalk-plus>=0.4.1
+numpy>=2.0
+scipy>=1.13
