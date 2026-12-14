@@ -29,6 +29,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SR = 48000
 TARGET_LUFS = -14.0
 PEAK_CEIL_DB = -1.5
+# BGMの大きさ。台本(script.json)の "mix" で、動画ごとに上書きできる。
+#   bgmDb    … BGMそのものの大きさ（声がない所での大きさ）
+#   duckDb   … 声の間にBGMを下げる量。聞き取りやすさは tools/qa_audio.py で確かめる
+#   duckHold … これより短い間（秒）ではBGMを戻さない
+#   duckFade … 下げる・戻すにかける時間（秒）
+MIX_DEFAULT = {"bgmDb": -25.5, "duckDb": -20.0, "duckHold": 1.2, "duckFade": 0.6}
 
 
 # ---------------------------------------------------------------- 基本の道具
@@ -358,17 +364,24 @@ def build_bgm(total: float, lift_at: float, card_at: float, perc: tuple[float, f
 
 
 # ---------------------------------------------------------------- 仕上げ
-def duck_envelope(voice: np.ndarray, depth_db: float = -7.0) -> np.ndarray:
-    """声が鳴っている間だけBGMを下げるためのゲイン曲線。"""
+def duck_envelope(voice: np.ndarray, depth_db: float, hold: float, fade_s: float) -> np.ndarray:
+    """声が鳴っている間だけBGMを下げるためのゲイン曲線。
+
+    depth_db … 声の間にBGMを下げる量（dB）
+    hold     … これより短い間（ま）ではBGMを戻さない。行と行のあいだで音量が波打たないようにする
+    fade_s   … 下げる・戻すにかける時間（秒）。dBの上でなめらかに動かす
+    """
     mono = np.abs(voice).max(axis=1)
     win = int(SR * 0.03)
     e = np.sqrt(np.maximum(signal.convolve(mono**2, np.ones(win) / win, mode="same"), 0.0))
     on = (e > db(-42)).astype(float)
-    hold = int(SR * 0.25)
-    on = signal.convolve(on, np.ones(hold), mode="same") > 0
-    g = np.where(on, db(depth_db), 1.0)
-    k = int(SR * 0.18)
-    return signal.convolve(g, np.hanning(k) / np.hanning(k).sum(), mode="same")
+    on = signal.convolve(on, np.ones(int(SR * hold)), mode="same") > 0.5
+    g_db = np.where(on, depth_db, 0.0)
+    k = int(SR * fade_s) | 1
+    w = np.hanning(k + 2)[1:-1]
+    # 端は同じ値でのばしてからならす（冒頭の1行目でBGMが下がりきっていない、を防ぐ）
+    g_db = signal.convolve(np.pad(g_db, k // 2, mode="edge"), w / w.sum(), mode="valid")
+    return 10 ** (g_db / 20)
 
 
 def limit(x: np.ndarray, ceil_db: float) -> np.ndarray:
@@ -437,8 +450,9 @@ def main(short_id: str) -> None:
     card_at = tl_lines[sec_["settle"]]["start"] if "settle" in sec_ else last_end
     perc = (tl_lines[sec_["percussion"][0]]["start"] - 0.3, tl_lines[sec_["percussion"][1]]["end"]) if "percussion" in sec_ else None
     bgm = build_bgm(total, lift_at, card_at, perc)
-    bgm *= db(-25.5) / (np.sqrt(np.mean(bgm**2)) + 1e-9)
-    bgm_ducked = bgm * duck_envelope(voice_bus)[:, None]
+    mx = {**MIX_DEFAULT, **sc.get("mix", {})}
+    bgm *= db(mx["bgmDb"]) / (np.sqrt(np.mean(bgm**2)) + 1e-9)
+    bgm_ducked = bgm * duck_envelope(voice_bus, mx["duckDb"], mx["duckHold"], mx["duckFade"])[:, None]
 
     # 4) ミックス → 音量を -14 LUFS に → ピークを抑える
     mix = voice_bus + sfx_bus * db(-2.0) + bgm_ducked

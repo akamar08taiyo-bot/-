@@ -23,6 +23,7 @@ src/
   kit/Banner.tsx     チャンネルのバナー
 tools/
   build_audio.py     台本 → 声・BGM・効果音・字幕・時刻
+  qa_audio.py        声がBGMにうもれていないかを数値で調べる
   prep_chars.py      キャラクター画像の背景を抜いて、顔の位置を調べる
   qa_stills.sh       確認用の静止画を書き出す
   qa_sheet.py        静止画を並べて、YouTubeの安全な範囲の枠を重ねる
@@ -41,6 +42,8 @@ npm install
 
 # 2) 声・BGM・効果音・字幕・時刻を作る（VOICEVOX ENGINE を 127.0.0.1:50021 で起動しておく）
 python3 tools/build_audio.py short01
+#    声がBGMにうもれていないかを確かめる（全行が ○ になること）
+python3 tools/qa_audio.py short01
 
 # 3) 確認用の静止画（秒を指定）
 npx remotion bundle --out-dir=out/_bundle
@@ -57,6 +60,7 @@ npx remotion still out/_bundle Banner out/banner.png --image-format=png
 
 - 画面の動きは、すべて `timeline.json`（声の時刻）を見て決まります。台本を直して 2) をやり直せば、絵も字幕も合います。
 - 台本が変わっていない行の声は作り直しません（`public/voice/` に保存）。
+- BGMの大きさは、台本に `"mix": {"duckDb": -20}` のように書くと動画ごとに変えられます（声がある間にBGMを下げる量。0に近いほどBGMが大きい）。変えたら `tools/qa_audio.py` で確かめます。
 - チャンネル名を変えるときは `src/lib/brand.ts` の `CHANNEL` だけ直します。
 
 ## 2本目を作るとき
