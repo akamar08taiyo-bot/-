@@ -1,0 +1,24 @@
+{
+ "hash": "238dd16c6e7c4c7a",
+ "phrases": [
+  {
+   "kana": "コメントデ",
+   "start": 0.05,
+   "end": 0.703
+  },
+  {
+   "kana": "オシエテネ",
+   "start": 0.783,
+   "end": 1.44
+  }
+ ],
+ "onset": 0.103,
+ "said": "コメントデ/オシエテネ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.7,
+  "pause": 0.08
+ }
+}

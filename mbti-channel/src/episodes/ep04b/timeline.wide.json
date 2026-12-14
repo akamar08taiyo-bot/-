@@ -1,0 +1,1895 @@
+{
+ "id": "ep04b",
+ "program": "wide",
+ "layout": "wide",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "durationInFrames": 3907,
+ "duration": 130.233,
+ "bpm": 124,
+ "grid0": 0.3,
+ "segments": [
+  {
+   "kind": "story",
+   "scene": "cafe",
+   "place": "友達とカフェでランチ",
+   "time": "day",
+   "cast": [
+    {
+     "type": "ESFJ",
+     "x": 0.3,
+     "pose": "01"
+    },
+    {
+     "type": "INFP",
+     "x": 0.7,
+     "pose": "01"
+    }
+   ],
+   "act": {
+    "A1": {
+     "ESFJ": "02"
+    },
+    "A2": {
+     "INFP": "02",
+     "ESFJ": "01"
+    },
+    "A3": {
+     "INFP": "03"
+    }
+   },
+   "chords": [
+    "D",
+    "Bm",
+    "G",
+    "A"
+   ],
+   "lines": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5"
+   ],
+   "tail": 0.25,
+   "key": "story0",
+   "start": 0.3,
+   "cues": [
+    [
+     "inner",
+     3.231
+    ]
+   ],
+   "end": 15.7839
+  },
+  {
+   "kind": "title",
+   "lines": [
+    "TT1",
+    "TT2"
+   ],
+   "minBeats": 8,
+   "key": "title1",
+   "start": 15.7839,
+   "end": 22.5581
+  },
+  {
+   "kind": "rank",
+   "type": "ENFP",
+   "rank": 5,
+   "mode": "normal",
+   "poses": [
+    "02",
+    "02",
+    "03"
+   ],
+   "lines": [
+    "R5",
+    "K_ENFP",
+    "L_ENFP",
+    "I_ENFP"
+   ],
+   "key": "rank2",
+   "start": 22.5581,
+   "cues": [
+    [
+     "inner",
+     26.611
+    ]
+   ],
+   "end": 29.3323,
+   "reveal": 23.284
+  },
+  {
+   "kind": "rank",
+   "type": "INTP",
+   "rank": 4,
+   "mode": "normal",
+   "poses": [
+    "01",
+    "03",
+    "04"
+   ],
+   "lines": [
+    "R4",
+    "K_INTP",
+    "L_INTP",
+    "I_INTP"
+   ],
+   "key": "rank3",
+   "start": 29.3323,
+   "cues": [
+    [
+     "inner",
+     34.595
+    ]
+   ],
+   "end": 39.0097,
+   "reveal": 30.3
+  },
+  {
+   "kind": "tier",
+   "lines": [
+    "TR3a",
+    "TR3b"
+   ],
+   "ranks": [
+    3,
+    1
+   ],
+   "minBeats": 6,
+   "key": "tier4",
+   "start": 39.0097,
+   "end": 43.8484
+  },
+  {
+   "kind": "rank",
+   "type": "ISFJ",
+   "rank": 3,
+   "mode": "top",
+   "poses": [
+    "01",
+    "02",
+    "03"
+   ],
+   "lines": [
+    "R3",
+    "HINT_ISFJ",
+    "K_ISFJ",
+    "L_ISFJ",
+    "I_ISFJ"
+   ],
+   "key": "rank5",
+   "start": 43.8484,
+   "roll": [
+    47.901,
+    49.655
+   ],
+   "cues": [
+    [
+     "inner",
+     52.74
+    ]
+   ],
+   "end": 56.429,
+   "reveal": 49.655
+  },
+  {
+   "kind": "rank",
+   "type": "ISFP",
+   "rank": 2,
+   "mode": "top",
+   "poses": [
+    "01",
+    "03",
+    "03"
+   ],
+   "lines": [
+    "R2",
+    "HINT_ISFP",
+    "K_ISFP",
+    "L_ISFP",
+    "I_ISFP"
+   ],
+   "key": "rank6",
+   "start": 56.429,
+   "roll": [
+    60.48,
+    62.235
+   ],
+   "cues": [
+    [
+     "inner",
+     64.595
+    ]
+   ],
+   "end": 68.0419,
+   "reveal": 62.235
+  },
+  {
+   "kind": "rank",
+   "type": "INFP",
+   "rank": 1,
+   "mode": "top",
+   "poses": [
+    "01",
+    "02",
+    "03"
+   ],
+   "lines": [
+    "R1",
+    "HINT_INFP",
+    "K_INFP",
+    "L_INFP",
+    "I_INFP"
+   ],
+   "key": "rank7",
+   "start": 68.0419,
+   "roll": [
+    72.578,
+    73.848
+   ],
+   "cues": [
+    [
+     "inner",
+     76.692
+    ]
+   ],
+   "end": 81.5903,
+   "reveal": 73.848
+  },
+  {
+   "kind": "match",
+   "lines": [
+    "M1",
+    "MH1",
+    "MH2",
+    "M2",
+    "K2_ENTJ"
+   ],
+   "minBeats": 10,
+   "key": "match8",
+   "start": 81.5903,
+   "roll": [
+    89.937,
+    91.268
+   ],
+   "end": 94.171,
+   "reveal": 91.268
+  },
+  {
+   "kind": "story",
+   "scene": "cafe",
+   "time": "day",
+   "marks": {
+    "C4": {
+     "ESFJ": "！"
+    },
+    "C6": {
+     "ESFJ": "♪"
+    }
+   },
+   "cast": [
+    {
+     "type": "ESFJ",
+     "x": 0.2,
+     "pose": "01"
+    },
+    {
+     "type": "INFP",
+     "x": 0.47,
+     "pose": "03"
+    },
+    {
+     "type": "ENTJ",
+     "x": 0.77,
+     "pose": "01"
+    }
+   ],
+   "act": {
+    "C1": {
+     "ENTJ": "05"
+    },
+    "C2": {
+     "INFP": "02"
+    },
+    "C3": {
+     "INFP": "01"
+    },
+    "C4": {
+     "ESFJ": "02"
+    },
+    "C6": {
+     "ESFJ": "05"
+    }
+   },
+   "chords": [
+    "G",
+    "A",
+    "D",
+    "Bm"
+   ],
+   "lines": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6"
+   ],
+   "tail": 0.4,
+   "key": "story9",
+   "start": 94.171,
+   "cues": [
+    [
+     "hint",
+     94.662
+    ],
+    [
+     "inner",
+     99.339
+    ]
+   ],
+   "end": 109.6548
+  },
+  {
+   "kind": "tip",
+   "lines": [
+    "TP0",
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4"
+   ],
+   "key": "tip10",
+   "start": 109.6548,
+   "end": 123.2032
+  },
+  {
+   "kind": "recap",
+   "lines": [
+    "RC1",
+    "RC2"
+   ],
+   "minBeats": 10,
+   "last": true,
+   "key": "recap11",
+   "start": 123.2032,
+   "end": 129.0097,
+   "jan": 128.526
+  }
+ ],
+ "lines": {
+  "A1": {
+   "start": 0.3,
+   "onset": 0.416,
+   "end": 1.217,
+   "role": "c_ESFJ",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "ナニ",
+     "start": 0.358,
+     "end": 0.672
+    },
+    {
+     "kana": "タベル",
+     "start": 0.672,
+     "end": 1.142
+    }
+   ]
+  },
+  "A2": {
+   "start": 1.517,
+   "onset": 1.616,
+   "end": 2.723,
+   "role": "c_INFP",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "ナンデモ",
+     "start": 1.567,
+     "end": 2.131
+    },
+    {
+     "kana": "イイヨオ",
+     "start": 2.131,
+     "end": 2.655
+    }
+   ]
+  },
+  "A3": {
+   "start": 3.173,
+   "onset": 3.291,
+   "end": 6.981,
+   "role": "c_INFP",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "ホントワ",
+     "start": 3.223,
+     "end": 3.91
+    },
+    {
+     "kana": "オムライス",
+     "start": 4.111,
+     "end": 4.989
+    },
+    {
+     "kana": "デモ",
+     "start": 5.191,
+     "end": 5.694
+    },
+    {
+     "kana": "イイニクイナア",
+     "start": 5.896,
+     "end": 6.908
+    }
+   ],
+   "inner": true
+  },
+  "A4": {
+   "start": 7.381,
+   "onset": 7.478,
+   "end": 11.221,
+   "role": "N",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "クチデワ",
+     "start": 7.431,
+     "end": 7.989
+    },
+    {
+     "kana": "ナンデモ",
+     "start": 8.21,
+     "end": 8.711
+    },
+    {
+     "kana": "イイ",
+     "start": 8.711,
+     "end": 8.968
+    },
+    {
+     "kana": "ココロノ",
+     "start": 9.189,
+     "end": 9.682
+    },
+    {
+     "kana": "ナカデワ",
+     "start": 9.682,
+     "end": 10.304
+    },
+    {
+     "kana": "オムライス",
+     "start": 10.525,
+     "end": 11.153
+    }
+   ]
+  },
+  "A5": {
+   "start": 11.521,
+   "onset": 11.667,
+   "end": 14.742,
+   "role": "N",
+   "seg": "story0",
+   "phrases": [
+    {
+     "kana": "チュウモンガ",
+     "start": 11.573,
+     "end": 12.269
+    },
+    {
+     "kana": "ナカナカ",
+     "start": 12.395,
+     "end": 12.923
+    },
+    {
+     "kana": "キマラナイ",
+     "start": 12.923,
+     "end": 13.522
+    },
+    {
+     "kana": "ノワ",
+     "start": 13.522,
+     "end": 13.85
+    },
+    {
+     "kana": "ドノ",
+     "start": 13.975,
+     "end": 14.243
+    },
+    {
+     "kana": "タイプ",
+     "start": 14.243,
+     "end": 14.675
+    }
+   ]
+  },
+  "TT1": {
+   "start": 15.648,
+   "onset": 15.784,
+   "end": 18.784,
+   "role": "N",
+   "seg": "title1",
+   "phrases": [
+    {
+     "kana": "チュウモンガ",
+     "start": 15.698,
+     "end": 16.345
+    },
+    {
+     "kana": "ナカナカ",
+     "start": 16.444,
+     "end": 16.936
+    },
+    {
+     "kana": "キマラナイ",
+     "start": 16.936,
+     "end": 17.504
+    },
+    {
+     "kana": "タイプ",
+     "start": 17.504,
+     "end": 17.891
+    },
+    {
+     "kana": "トップファイブ",
+     "start": 17.99,
+     "end": 18.721
+    }
+   ]
+  },
+  "TT2": {
+   "start": 19.08,
+   "onset": 19.171,
+   "end": 21.939,
+   "role": "N",
+   "seg": "title1",
+   "phrases": [
+    {
+     "kana": "クチデ",
+     "start": 19.13,
+     "end": 19.47
+    },
+    {
+     "kana": "イウ",
+     "start": 19.47,
+     "end": 19.674
+    },
+    {
+     "kana": "コトト",
+     "start": 19.674,
+     "end": 20.132
+    },
+    {
+     "kana": "ココロノ",
+     "start": 20.231,
+     "end": 20.717
+    },
+    {
+     "kana": "コエモ",
+     "start": 20.717,
+     "end": 21.147
+    },
+    {
+     "kana": "ミテ",
+     "start": 21.246,
+     "end": 21.479
+    },
+    {
+     "kana": "ミヨオ",
+     "start": 21.479,
+     "end": 21.876
+    }
+   ]
+  },
+  "R5": {
+   "start": 22.47,
+   "onset": 22.558,
+   "end": 23.067,
+   "role": "N",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 22.52,
+     "end": 22.764
+    },
+    {
+     "kana": "ゴイ",
+     "start": 22.764,
+     "end": 23.005
+    }
+   ]
+  },
+  "K_ENFP": {
+   "start": 23.24,
+   "onset": 23.284,
+   "end": 24.264,
+   "role": "N",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 23.29,
+     "end": 23.58
+    },
+    {
+     "kana": "エヌ",
+     "start": 23.58,
+     "end": 23.786
+    },
+    {
+     "kana": "エフ",
+     "start": 23.786,
+     "end": 24.004
+    },
+    {
+     "kana": "ピイ",
+     "start": 24.004,
+     "end": 24.202
+    }
+   ]
+  },
+  "L_ENFP": {
+   "start": 24.401,
+   "onset": 24.494,
+   "end": 26.235,
+   "role": "c_ENFP",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "ドレモ",
+     "start": 24.451,
+     "end": 24.867
+    },
+    {
+     "kana": "オイシソオ",
+     "start": 24.987,
+     "end": 25.563
+    },
+    {
+     "kana": "マヨウウ",
+     "start": 25.683,
+     "end": 26.173
+    }
+   ]
+  },
+  "I_ENFP": {
+   "start": 26.566,
+   "onset": 26.671,
+   "end": 28.635,
+   "role": "c_ENFP",
+   "seg": "rank2",
+   "phrases": [
+    {
+     "kana": "ヒトクチズツ",
+     "start": 26.616,
+     "end": 27.504
+    },
+    {
+     "kana": "ゼンブ",
+     "start": 27.704,
+     "end": 28.032
+    },
+    {
+     "kana": "タベタイ",
+     "start": 28.032,
+     "end": 28.562
+    }
+   ],
+   "inner": true
+  },
+  "R4": {
+   "start": 29.247,
+   "onset": 29.332,
+   "end": 29.973,
+   "role": "N",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 29.297,
+     "end": 29.543
+    },
+    {
+     "kana": "ヨンイ",
+     "start": 29.543,
+     "end": 29.909
+    }
+   ]
+  },
+  "K_INTP": {
+   "start": 30.25,
+   "onset": 30.3,
+   "end": 31.423,
+   "role": "N",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "アイ",
+     "start": 30.3,
+     "end": 30.597
+    },
+    {
+     "kana": "エヌ",
+     "start": 30.597,
+     "end": 30.836
+    },
+    {
+     "kana": "ティイ",
+     "start": 30.836,
+     "end": 31.083
+    },
+    {
+     "kana": "ピイ",
+     "start": 31.083,
+     "end": 31.354
+    }
+   ]
+  },
+  "L_INTP": {
+   "start": 31.619,
+   "onset": 31.752,
+   "end": 34.125,
+   "role": "c_INTP",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "チョット",
+     "start": 31.669,
+     "end": 32.066
+    },
+    {
+     "kana": "マッテ",
+     "start": 32.066,
+     "end": 32.588
+    },
+    {
+     "kana": "イマ",
+     "start": 32.747,
+     "end": 33.151
+    },
+    {
+     "kana": "クラベテル",
+     "start": 33.31,
+     "end": 34.059
+    }
+   ]
+  },
+  "I_INTP": {
+   "start": 34.545,
+   "onset": 34.655,
+   "end": 38.428,
+   "role": "c_INTP",
+   "seg": "rank3",
+   "phrases": [
+    {
+     "kana": "リョオト",
+     "start": 34.595,
+     "end": 35.273
+    },
+    {
+     "kana": "ネダント",
+     "start": 35.474,
+     "end": 36.299
+    },
+    {
+     "kana": "ケエサンガ",
+     "start": 36.5,
+     "end": 37.32
+    },
+    {
+     "kana": "オワラナイ",
+     "start": 37.521,
+     "end": 38.354
+    }
+   ],
+   "inner": true
+  },
+  "TR3a": {
+   "start": 38.925,
+   "onset": 39.01,
+   "end": 40.375,
+   "role": "N",
+   "seg": "tier4",
+   "phrases": [
+    {
+     "kana": "ノコルワ",
+     "start": 38.974,
+     "end": 39.531
+    },
+    {
+     "kana": "アト",
+     "start": 39.63,
+     "end": 39.829
+    },
+    {
+     "kana": "サンニン",
+     "start": 39.829,
+     "end": 40.312
+    }
+   ]
+  },
+  "TR3b": {
+   "start": 40.897,
+   "onset": 40.945,
+   "end": 42.966,
+   "role": "N",
+   "seg": "tier4",
+   "phrases": [
+    {
+     "kana": "イチイワ",
+     "start": 40.95,
+     "end": 41.544
+    },
+    {
+     "kana": "モオ",
+     "start": 41.65,
+     "end": 41.969
+    },
+    {
+     "kana": "ワカッタカナ",
+     "start": 42.075,
+     "end": 42.899
+    }
+   ]
+  },
+  "R3": {
+   "start": 43.756,
+   "onset": 43.848,
+   "end": 44.759,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 43.806,
+     "end": 44.024
+    },
+    {
+     "kana": "サンイワ",
+     "start": 44.024,
+     "end": 44.69
+    }
+   ]
+  },
+  "HINT_ISFJ": {
+   "start": 45.173,
+   "onset": 45.3,
+   "end": 47.861,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ヒント",
+     "start": 45.223,
+     "end": 45.694
+    },
+    {
+     "kana": "マワリニ",
+     "start": 45.835,
+     "end": 46.421
+    },
+    {
+     "kana": "ヨク",
+     "start": 46.561,
+     "end": 46.86
+    },
+    {
+     "kana": "キオ",
+     "start": 47.0,
+     "end": 47.282
+    },
+    {
+     "kana": "ツカウ",
+     "start": 47.422,
+     "end": 47.796
+    }
+   ]
+  },
+  "K_ISFJ": {
+   "start": 49.614,
+   "onset": 49.655,
+   "end": 50.585,
+   "role": "N",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "アイ",
+     "start": 49.663,
+     "end": 49.902
+    },
+    {
+     "kana": "エス",
+     "start": 49.902,
+     "end": 50.106
+    },
+    {
+     "kana": "エフ",
+     "start": 50.106,
+     "end": 50.3
+    },
+    {
+     "kana": "ジェエ",
+     "start": 50.3,
+     "end": 50.527
+    }
+   ]
+  },
+  "L_ISFJ": {
+   "start": 50.743,
+   "onset": 50.865,
+   "end": 52.268,
+   "role": "c_ISFJ",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ミンナ",
+     "start": 50.799,
+     "end": 51.252
+    },
+    {
+     "kana": "モオ",
+     "start": 51.385,
+     "end": 51.606
+    },
+    {
+     "kana": "キマッタ",
+     "start": 51.606,
+     "end": 52.193
+    }
+   ]
+  },
+  "I_ISFJ": {
+   "start": 52.682,
+   "onset": 52.8,
+   "end": 55.477,
+   "role": "c_ISFJ",
+   "seg": "rank5",
+   "phrases": [
+    {
+     "kana": "ミンナヨリ",
+     "start": 52.732,
+     "end": 53.421
+    },
+    {
+     "kana": "タカイ",
+     "start": 53.622,
+     "end": 54.014
+    },
+    {
+     "kana": "ノワ",
+     "start": 54.014,
+     "end": 54.378
+    },
+    {
+     "kana": "ヤメテ",
+     "start": 54.58,
+     "end": 54.976
+    },
+    {
+     "kana": "オコオ",
+     "start": 54.976,
+     "end": 55.403
+    }
+   ],
+   "inner": true
+  },
+  "R2": {
+   "start": 56.334,
+   "onset": 56.429,
+   "end": 57.241,
+   "role": "N",
+   "seg": "rank6",
+   "phrases": [
+    {
+     "kana": "ダイ",
+     "start": 56.384,
+     "end": 56.639
+    },
+    {
+     "kana": "ニイワ",
+     "start": 56.639,
+     "end": 57.172
+    }
+   ]
+  },
+  "HINT_ISFP": {
+   "start": 57.752,
+   "onset": 57.881,
+   "end": 60.44,
+   "role": "N",
+   "seg": "rank6",
+   "phrases": [
+    {
+     "kana": "ヒント",
+     "start": 57.802,
+     "end": 58.271
+    },
+    {
+     "kana": "ソノ",
+     "start": 58.412,
+     "end": 58.686
+    },
+    {
+     "kana": "ヒノ",
+     "start": 58.686,
+     "end": 58.933
+    },
+    {
+     "kana": "キブンオ",
+     "start": 58.933,
+     "end": 59.501
+    },
+    {
+     "kana": "ダイジニ",
+     "start": 59.642,
+     "end": 60.087
+    },
+    {
+     "kana": "スル",
+     "start": 60.087,
+     "end": 60.375
+    }
+   ]
+  },
+  "K_ISFP": {
+   "start": 62.194,
+   "onset": 62.235,
+   "end": 63.133,
+   "role": "N",
+   "seg": "rank6",
+   "phrases": [
+    {
+     "kana": "アイ",
+     "start": 62.244,
+     "end": 62.484
+    },
+    {
+     "kana": "エス",
+     "start": 62.484,
+     "end": 62.689
+    },
+    {
+     "kana": "エフ",
+     "start": 62.689,
+     "end": 62.89
+    },
+    {
+     "kana": "ピイ",
+     "start": 62.89,
+     "end": 63.075
+    }
+   ]
+  },
+  "L_ISFP": {
+   "start": 63.392,
+   "onset": 63.445,
+   "end": 63.957,
+   "role": "c_ISFP",
+   "seg": "rank6",
+   "phrases": [
+    {
+     "kana": "ウウン",
+     "start": 63.443,
+     "end": 63.883
+    }
+   ]
+  },
+  "I_ISFP": {
+   "start": 64.497,
+   "onset": 64.655,
+   "end": 67.324,
+   "role": "c_ISFP",
+   "seg": "rank6",
+   "phrases": [
+    {
+     "kana": "キョオワ",
+     "start": 64.554,
+     "end": 65.113
+    },
+    {
+     "kana": "アッタカイノ",
+     "start": 65.343,
+     "end": 66.205
+    },
+    {
+     "kana": "ツメタイノ",
+     "start": 66.435,
+     "end": 67.24
+    }
+   ],
+   "inner": true
+  },
+  "R1": {
+   "start": 67.906,
+   "onset": 68.042,
+   "end": 69.623,
+   "role": "N",
+   "seg": "rank7",
+   "phrases": [
+    {
+     "kana": "ソシテ",
+     "start": 67.956,
+     "end": 68.458
+    },
+    {
+     "kana": "ダイ",
+     "start": 68.618,
+     "end": 68.888
+    },
+    {
+     "kana": "イチイワ",
+     "start": 68.888,
+     "end": 69.554
+    }
+   ]
+  },
+  "HINT_INFP": {
+   "start": 69.85,
+   "onset": 69.977,
+   "end": 72.538,
+   "role": "N",
+   "seg": "rank7",
+   "phrases": [
+    {
+     "kana": "ヒント",
+     "start": 69.9,
+     "end": 70.356
+    },
+    {
+     "kana": "イワナイケド",
+     "start": 70.495,
+     "end": 71.277
+    },
+    {
+     "kana": "タベタイ",
+     "start": 71.416,
+     "end": 71.877
+    },
+    {
+     "kana": "モノワ",
+     "start": 71.877,
+     "end": 72.268
+    },
+    {
+     "kana": "アル",
+     "start": 72.268,
+     "end": 72.474
+    }
+   ]
+  },
+  "K_INFP": {
+   "start": 73.806,
+   "onset": 73.848,
+   "end": 74.745,
+   "role": "N",
+   "seg": "rank7",
+   "phrases": [
+    {
+     "kana": "アイ",
+     "start": 73.856,
+     "end": 74.1
+    },
+    {
+     "kana": "エヌ",
+     "start": 74.1,
+     "end": 74.293
+    },
+    {
+     "kana": "エフ",
+     "start": 74.293,
+     "end": 74.5
+    },
+    {
+     "kana": "ピイ",
+     "start": 74.5,
+     "end": 74.686
+    }
+   ]
+  },
+  "L_INFP": {
+   "start": 74.957,
+   "onset": 75.058,
+   "end": 76.184,
+   "role": "c_INFP",
+   "seg": "rank7",
+   "phrases": [
+    {
+     "kana": "ナンデモ",
+     "start": 75.007,
+     "end": 75.581
+    },
+    {
+     "kana": "イイヨオ",
+     "start": 75.581,
+     "end": 76.115
+    }
+   ]
+  },
+  "I_INFP": {
+   "start": 76.636,
+   "onset": 76.752,
+   "end": 81.052,
+   "role": "c_INFP",
+   "seg": "rank7",
+   "phrases": [
+    {
+     "kana": "ミンナト",
+     "start": 76.686,
+     "end": 77.369
+    },
+    {
+     "kana": "オナジ",
+     "start": 77.57,
+     "end": 77.995
+    },
+    {
+     "kana": "ノニ",
+     "start": 77.995,
+     "end": 78.236
+    },
+    {
+     "kana": "シヨオカナ",
+     "start": 78.236,
+     "end": 79.035
+    },
+    {
+     "kana": "ホントワ",
+     "start": 79.235,
+     "end": 79.907
+    },
+    {
+     "kana": "オムライス",
+     "start": 80.108,
+     "end": 80.979
+    }
+   ],
+   "inner": true
+  },
+  "M1": {
+   "start": 81.448,
+   "onset": 81.59,
+   "end": 83.795,
+   "role": "N",
+   "seg": "match8",
+   "phrases": [
+    {
+     "kana": "ソンナ",
+     "start": 81.498,
+     "end": 81.897
+    },
+    {
+     "kana": "イチイト",
+     "start": 81.897,
+     "end": 82.46
+    },
+    {
+     "kana": "アイショオガ",
+     "start": 82.579,
+     "end": 83.158
+    },
+    {
+     "kana": "イイ",
+     "start": 83.158,
+     "end": 83.357
+    },
+    {
+     "kana": "ノワ",
+     "start": 83.357,
+     "end": 83.729
+    }
+   ]
+  },
+  "MH1": {
+   "start": 84.369,
+   "onset": 84.494,
+   "end": 86.982,
+   "role": "N",
+   "seg": "match8",
+   "phrases": [
+    {
+     "kana": "ヒントイチ",
+     "start": 84.419,
+     "end": 85.142
+    },
+    {
+     "kana": "エラブ",
+     "start": 85.282,
+     "end": 85.6
+    },
+    {
+     "kana": "ノガ",
+     "start": 85.6,
+     "end": 85.912
+    },
+    {
+     "kana": "トニカク",
+     "start": 86.052,
+     "end": 86.518
+    },
+    {
+     "kana": "ハヤイ",
+     "start": 86.518,
+     "end": 86.918
+    }
+   ]
+  },
+  "MH2": {
+   "start": 87.273,
+   "onset": 87.397,
+   "end": 89.897,
+   "role": "N",
+   "seg": "match8",
+   "phrases": [
+    {
+     "kana": "ヒントニ",
+     "start": 87.323,
+     "end": 87.905
+    },
+    {
+     "kana": "センタクシオ",
+     "start": 88.045,
+     "end": 88.853
+    },
+    {
+     "kana": "フタツニ",
+     "start": 88.993,
+     "end": 89.45
+    },
+    {
+     "kana": "シボル",
+     "start": 89.45,
+     "end": 89.832
+    }
+   ]
+  },
+  "M2": {
+   "start": 91.112,
+   "onset": 91.268,
+   "end": 92.466,
+   "role": "N",
+   "seg": "match8",
+   "phrases": [
+    {
+     "kana": "スグ",
+     "start": 91.161,
+     "end": 91.444
+    },
+    {
+     "kana": "キメル",
+     "start": 91.444,
+     "end": 91.868
+    },
+    {
+     "kana": "タイプ",
+     "start": 91.966,
+     "end": 92.402
+    }
+   ]
+  },
+  "K2_ENTJ": {
+   "start": 92.676,
+   "onset": 92.719,
+   "end": 93.7,
+   "role": "N",
+   "seg": "match8",
+   "phrases": [
+    {
+     "kana": "イイ",
+     "start": 92.725,
+     "end": 92.965
+    },
+    {
+     "kana": "エヌ",
+     "start": 92.965,
+     "end": 93.17
+    },
+    {
+     "kana": "ティイ",
+     "start": 93.17,
+     "end": 93.396
+    },
+    {
+     "kana": "ジェエ",
+     "start": 93.396,
+     "end": 93.64
+    }
+   ]
+  },
+  "C1": {
+   "start": 94.671,
+   "onset": 94.722,
+   "end": 97.562,
+   "role": "c_ENTJ",
+   "seg": "story9",
+   "phrases": [
+    {
+     "kana": "オムライスト",
+     "start": 94.724,
+     "end": 95.6
+    },
+    {
+     "kana": "パスタ",
+     "start": 95.811,
+     "end": 96.403
+    },
+    {
+     "kana": "ドッチガ",
+     "start": 96.615,
+     "end": 97.194
+    },
+    {
+     "kana": "イイ",
+     "start": 97.194,
+     "end": 97.49
+    }
+   ]
+  },
+  "C2": {
+   "start": 97.962,
+   "onset": 98.01,
+   "end": 98.9,
+   "role": "c_INFP",
+   "seg": "story9",
+   "phrases": [
+    {
+     "kana": "オムライス",
+     "start": 98.012,
+     "end": 98.833
+    }
+   ]
+  },
+  "C3": {
+   "start": 99.25,
+   "onset": 99.399,
+   "end": 100.989,
+   "role": "c_INFP",
+   "seg": "story9",
+   "phrases": [
+    {
+     "kana": "フタツナラ",
+     "start": 99.301,
+     "end": 100.161
+    },
+    {
+     "kana": "イエタ",
+     "start": 100.364,
+     "end": 100.915
+    }
+   ],
+   "inner": true
+  },
+  "C4": {
+   "start": 101.289,
+   "onset": 101.453,
+   "end": 102.601,
+   "role": "c_ESFJ",
+   "seg": "story9",
+   "phrases": [
+    {
+     "kana": "スグ",
+     "start": 101.339,
+     "end": 101.749
+    },
+    {
+     "kana": "キマッタネ",
+     "start": 101.87,
+     "end": 102.536
+    }
+   ]
+  },
+  "C5": {
+   "start": 103.001,
+   "onset": 103.095,
+   "end": 106.18,
+   "role": "N",
+   "seg": "story9",
+   "phrases": [
+    {
+     "kana": "ナンデモ",
+     "start": 103.051,
+     "end": 103.538
+    },
+    {
+     "kana": "イイ",
+     "start": 103.538,
+     "end": 103.786
+    },
+    {
+     "kana": "ノ",
+     "start": 103.925,
+     "end": 104.041
+    },
+    {
+     "kana": "ヒトモ",
+     "start": 104.041,
+     "end": 104.444
+    },
+    {
+     "kana": "フタツナラ",
+     "start": 104.583,
+     "end": 105.243
+    },
+    {
+     "kana": "エラビヤスイ",
+     "start": 105.381,
+     "end": 106.114
+    }
+   ]
+  },
+  "C6": {
+   "start": 106.58,
+   "onset": 106.736,
+   "end": 109.214,
+   "role": "c_ESFJ",
+   "seg": "story9",
+   "phrases": [
+    {
+     "kana": "ツギモ",
+     "start": 106.63,
+     "end": 107.209
+    },
+    {
+     "kana": "フタツデ",
+     "start": 107.41,
+     "end": 108.086
+    },
+    {
+     "kana": "キイテ",
+     "start": 108.288,
+     "end": 108.655
+    },
+    {
+     "kana": "ミヨオ",
+     "start": 108.655,
+     "end": 109.141
+    }
+   ],
+   "inner": true
+  },
+  "TP0": {
+   "start": 109.609,
+   "onset": 109.655,
+   "end": 110.878,
+   "role": "N",
+   "seg": "tip10",
+   "phrases": [
+    {
+     "kana": "オウチデモ",
+     "start": 109.659,
+     "end": 110.271
+    },
+    {
+     "kana": "オナジ",
+     "start": 110.39,
+     "end": 110.814
+    }
+   ]
+  },
+  "TP1": {
+   "start": 111.461,
+   "onset": 111.59,
+   "end": 114.747,
+   "role": "c_ESFJ",
+   "seg": "tip10",
+   "phrases": [
+    {
+     "kana": "コンヤワ",
+     "start": 111.513,
+     "end": 112.13
+    },
+    {
+     "kana": "カレエト",
+     "start": 112.253,
+     "end": 112.879
+    },
+    {
+     "kana": "オウドンナラ",
+     "start": 113.003,
+     "end": 113.733
+    },
+    {
+     "kana": "ドッチガ",
+     "start": 113.857,
+     "end": 114.369
+    },
+    {
+     "kana": "イイ",
+     "start": 114.369,
+     "end": 114.678
+    }
+   ]
+  },
+  "TP2": {
+   "start": 114.881,
+   "onset": 114.977,
+   "end": 115.564,
+   "role": "c_INFP",
+   "seg": "tip10",
+   "phrases": [
+    {
+     "kana": "カレエ",
+     "start": 114.93,
+     "end": 115.501
+    }
+   ]
+  },
+  "TP3": {
+   "start": 115.847,
+   "onset": 115.945,
+   "end": 119.1,
+   "role": "N",
+   "seg": "tip10",
+   "phrases": [
+    {
+     "kana": "ナニ",
+     "start": 115.902,
+     "end": 116.192
+    },
+    {
+     "kana": "タベタイ",
+     "start": 116.192,
+     "end": 116.764
+    },
+    {
+     "kana": "ヨリ",
+     "start": 116.939,
+     "end": 117.286
+    },
+    {
+     "kana": "フタツノ",
+     "start": 117.461,
+     "end": 118.031
+    },
+    {
+     "kana": "ウチ",
+     "start": 118.031,
+     "end": 118.347
+    },
+    {
+     "kana": "ドッチ",
+     "start": 118.522,
+     "end": 119.028
+    }
+   ]
+  },
+  "TP4": {
+   "start": 119.714,
+   "onset": 119.816,
+   "end": 122.722,
+   "role": "N",
+   "seg": "tip10",
+   "phrases": [
+    {
+     "kana": "キカレタ",
+     "start": 119.763,
+     "end": 120.206
+    },
+    {
+     "kana": "ヒトワ",
+     "start": 120.206,
+     "end": 120.635
+    },
+    {
+     "kana": "ドッチカ",
+     "start": 120.753,
+     "end": 121.272
+    },
+    {
+     "kana": "ヒトツ",
+     "start": 121.391,
+     "end": 121.818
+    },
+    {
+     "kana": "エランデ",
+     "start": 121.937,
+     "end": 122.324
+    },
+    {
+     "kana": "ミテ",
+     "start": 122.324,
+     "end": 122.658
+    }
+   ]
+  },
+  "RC1": {
+   "start": 123.152,
+   "onset": 123.203,
+   "end": 126.15,
+   "role": "N",
+   "seg": "recap11",
+   "phrases": [
+    {
+     "kana": "アナタワ",
+     "start": 123.207,
+     "end": 123.823
+    },
+    {
+     "kana": "スグ",
+     "start": 123.955,
+     "end": 124.266
+    },
+    {
+     "kana": "キメル",
+     "start": 124.266,
+     "end": 124.732
+    },
+    {
+     "kana": "ソレトモ",
+     "start": 124.864,
+     "end": 125.497
+    },
+    {
+     "kana": "マヨウ",
+     "start": 125.629,
+     "end": 126.078
+    }
+   ]
+  },
+  "RC2": {
+   "start": 126.487,
+   "onset": 126.59,
+   "end": 127.991,
+   "role": "N",
+   "seg": "recap11",
+   "phrases": [
+    {
+     "kana": "コメントデ",
+     "start": 126.537,
+     "end": 127.19
+    },
+    {
+     "kana": "オシエテネ",
+     "start": 127.27,
+     "end": 127.927
+    }
+   ]
+  }
+ },
+ "sfx": [
+  {
+   "name": "inner",
+   "time": 3.231
+  },
+  {
+   "name": "whoosh",
+   "time": 15.484
+  },
+  {
+   "name": "sparkle",
+   "time": 15.844
+  },
+  {
+   "name": "pop",
+   "time": 22.528
+  },
+  {
+   "name": "kira",
+   "time": 23.264
+  },
+  {
+   "name": "inner",
+   "time": 26.611
+  },
+  {
+   "name": "pop",
+   "time": 29.302
+  },
+  {
+   "name": "kira",
+   "time": 30.28
+  },
+  {
+   "name": "inner",
+   "time": 34.595
+  },
+  {
+   "name": "whoosh",
+   "time": 38.91
+  },
+  {
+   "name": "pop",
+   "time": 43.818
+  },
+  {
+   "name": "hint",
+   "time": 45.153
+  },
+  {
+   "name": "sparkle",
+   "time": 49.675
+  },
+  {
+   "name": "inner",
+   "time": 52.74
+  },
+  {
+   "name": "roll",
+   "time": 47.901,
+   "end": 49.655
+  },
+  {
+   "name": "pop",
+   "time": 56.399
+  },
+  {
+   "name": "hint",
+   "time": 57.732
+  },
+  {
+   "name": "sparkle",
+   "time": 62.255
+  },
+  {
+   "name": "inner",
+   "time": 64.595
+  },
+  {
+   "name": "roll",
+   "time": 60.48,
+   "end": 62.235
+  },
+  {
+   "name": "pop",
+   "time": 68.012
+  },
+  {
+   "name": "hint",
+   "time": 69.83
+  },
+  {
+   "name": "sparkle",
+   "time": 73.868
+  },
+  {
+   "name": "inner",
+   "time": 76.692
+  },
+  {
+   "name": "roll",
+   "time": 72.578,
+   "end": 73.848
+  },
+  {
+   "name": "hint",
+   "time": 84.349
+  },
+  {
+   "name": "hint",
+   "time": 87.253
+  },
+  {
+   "name": "twist",
+   "time": 90.768
+  },
+  {
+   "name": "roll",
+   "time": 89.937,
+   "end": 91.268
+  },
+  {
+   "name": "whoosh",
+   "time": 93.971
+  },
+  {
+   "name": "hint",
+   "time": 94.662
+  },
+  {
+   "name": "inner",
+   "time": 99.339
+  },
+  {
+   "name": "sparkle",
+   "time": 123.203
+  }
+ ],
+ "audio": {
+  "lufs": -14.03,
+  "samplePeakDb": -1.5
+ }
+}

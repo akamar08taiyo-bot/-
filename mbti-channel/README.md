@@ -9,6 +9,7 @@
 - `deliverables/docs/01_企画書.md` … チャンネルの企画（8項目）
 - `deliverables/ep03/` … 第3話【物語で見る】察してほしい度ランキング（第2話を物語で作り直した版。横長の本編＋縦の切り抜き3本）
 - `deliverables/ep04/` … 第4話【物語で見る】「なんでもいい」言っちゃう度ランキング（企画書の投稿順2番目。第3話と同じ作り）
+- `deliverables/ep04b/` … 第4話の作り直し「友達とごはん、注文がなかなか決まらないタイプTOP5」（口では／心の声を並べる。動きは控えめ。ショート2本）
 - `deliverables/ep02/` … 第2話「察してほしい度ランキング」（横長の本編＋縦の切り抜き3本）
 - `deliverables/short01/` … 1本目の動画・表紙・字幕・投稿用テキスト・検査結果
 
@@ -28,6 +29,7 @@ src/
   episodes/ep02/     第2話（Ep02.tsx＝画面、script.json＝台本、timeline.*.json＝時刻）
   episodes/ep03/     第3話＝第2話の物語版（Ep03.tsx＝画面〔物語の場面・心の声〕、Scenery.tsx＝紅葉の公園とおうちの背景を図形で描く、script.json＝台本）
   episodes/ep04/     第4話＝「なんでもいい」言っちゃう度（Ep04.tsx は Ep03.tsx と同じ作りで、画面の言葉・サムネイル・ワンポイントの2人がちがう。背景は ep03/Scenery.tsx を使う）
+  episodes/ep04b/    第4話の作り直し（Ep04b.tsx は Ep04.tsx をもとに、動きを控えめにし、ランキングに心の声のふきだしを足したもの。背景は Cafe.tsx）
   kit/Banner.tsx     チャンネルのバナー
 tools/
   build_audio.py     台本 → 声・BGM・効果音・字幕・時刻
@@ -41,6 +43,7 @@ tools/
   build_rank.py      第2話・第3話（ランキング）の音。ドラムロール・ヒントの音・発表の「ジャン」。第3話の物語の場面（kind: story）と心の声（fx: inner：少し響く声と「ピン、ピン」）にも対応
   make_script_ep03.py 第3話の台本 script.json を作る（声と順位は第2話から引き継ぐ）
   make_script_ep04.py 第4話の台本 script.json を作る（声と、タイプ名の読み上げは第2話から引き継ぐ）
+  make_script_ep04b.py 第4話の作り直しの台本（TOP5・口で言うこと L_ と心の声 I_）
   qa_voice.py        声の抑揚・速さ・大きさと、機械の聞き取りを行ごとに測る
   qa_stills_ep.sh    エピソードの静止画を秒で書き出す
   render_ep.sh       エピソードの動画をまとめて書き出す
@@ -131,6 +134,21 @@ python3 tools/post_text_ep.py ep04
 
 - 物語の区間の先頭の行に `"pre": 秒` を書くと、声の前に間をとれます（歩いて登場する姿を見せるとき）。
 - 「なんでもいい」は画面の改行で切らないようにしています（Ep04.tsx の `KEEP`）。
+
+## 第4話（作り直し・ep04b）を作り直すとき
+
+```bash
+python3 tools/make_script_ep04b.py        # 台本はこのファイルの中を直す
+python3 tools/build_rank.py ep04b         # VOICEVOX ENGINE を起動しておく
+tools/render_ep.sh ep04b short1 short2
+CRF=20 tools/render_ep.sh ep04b wide
+npx remotion still out/_bundle Ep04bThumb out/ep04b/thumb.png
+python3 tools/qa_ep.py ep04b
+python3 tools/post_text_ep.py ep04b
+```
+
+- キャラクターの動きは Ep04b.tsx の中の `moveParts`（話すあいだ1.5%大きくなるだけ）と `hopIn`（ふわっと出るだけ）。共通の parts.tsx の大きな動きは使っていません。
+- ランキングの区間は「第○位 →（ヒント）→ タイプ名 → 口で言うこと（L_）→ 心の声（I_）」の順です。
 
 ## 2本目を作るとき
 

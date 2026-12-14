@@ -1,0 +1,30 @@
+{
+ "hash": "8fa4424ca41c5ef5",
+ "phrases": [
+  {
+   "kana": "ソシテ",
+   "start": 0.05,
+   "end": 0.552
+  },
+  {
+   "kana": "ダイ",
+   "start": 0.712,
+   "end": 0.982
+  },
+  {
+   "kana": "イチイワ",
+   "start": 0.982,
+   "end": 1.648
+  }
+ ],
+ "onset": 0.136,
+ "said": "ソシテ/ダイ/イチイワ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.0,
+  "intonation": 1.45,
+  "pause": 0.16,
+  "stretch": 1.8
+ }
+}

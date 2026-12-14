@@ -1,0 +1,29 @@
+{
+ "hash": "4274e6ffcf32dd58",
+ "phrases": [
+  {
+   "kana": "ヒトクチズツ",
+   "start": 0.05,
+   "end": 0.938
+  },
+  {
+   "kana": "ゼンブ",
+   "start": 1.138,
+   "end": 1.466
+  },
+  {
+   "kana": "タベタイ",
+   "start": 1.466,
+   "end": 1.996
+  }
+ ],
+ "onset": 0.105,
+ "said": "ヒトクチズツ/ゼンブ/タベタイ",
+ "voice": "猫使アル",
+ "speaker": 57,
+ "dir": {
+  "speed": 0.96,
+  "intonation": 1.15,
+  "pause": 0.2
+ }
+}

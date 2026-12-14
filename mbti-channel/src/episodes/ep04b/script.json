@@ -1,0 +1,2034 @@
+{
+ "id": "ep04b",
+ "title": "【16タイプ】友達とごはん、注文がなかなか決まらないタイプTOP5｜口では言わない「心の声」",
+ "note": "第4話の作り直し。友達とカフェでランチ、メニューを見ているときの「口で言うこと」と「心の声」。TOP5 だけ。順位は16タイプのイメージで作った創作。人をタイプで決めつけない。",
+ "fps": 30,
+ "bpm": 124,
+ "leadIn": 0.3,
+ "endHold": 1.2,
+ "rank": [
+  "INFP",
+  "ISFP",
+  "ISFJ",
+  "INTP",
+  "ENFP"
+ ],
+ "matchCap": "すぐ決めるタイプ！",
+ "voices": {
+  "N": {
+   "engine": "voicevox",
+   "name": "琴詠ニア",
+   "speaker": 74,
+   "fx": "narr"
+  },
+  "c_ISFJ": {
+   "engine": "voicevox",
+   "name": "冥鳴ひまり",
+   "speaker": 14,
+   "fx": "char"
+  },
+  "c_INFJ": {
+   "engine": "voicevox",
+   "name": "WhiteCUL",
+   "speaker": 25,
+   "fx": "char"
+  },
+  "c_INFP": {
+   "engine": "voicevox",
+   "name": "白上虎太郎",
+   "speaker": 33,
+   "fx": "char"
+  },
+  "c_ISFP": {
+   "engine": "voicevox",
+   "name": "暁記ミタマ",
+   "speaker": 125,
+   "fx": "char"
+  },
+  "c_ESFJ": {
+   "engine": "voicevox",
+   "name": "雨晴はう",
+   "speaker": 10,
+   "fx": "char"
+  },
+  "c_ENFJ": {
+   "engine": "voicevox",
+   "name": "東北イタコ",
+   "speaker": 109,
+   "fx": "char"
+  },
+  "c_ENFP": {
+   "engine": "voicevox",
+   "name": "猫使アル",
+   "speaker": 57,
+   "fx": "char"
+  },
+  "c_ISTJ": {
+   "engine": "voicevox",
+   "name": "剣崎雌雄",
+   "speaker": 21,
+   "fx": "char"
+  },
+  "c_INTJ": {
+   "engine": "voicevox",
+   "name": "雀松朱司",
+   "speaker": 52,
+   "fx": "char"
+  },
+  "c_INTP": {
+   "engine": "voicevox",
+   "name": "黒沢冴白",
+   "speaker": 100,
+   "fx": "char"
+  },
+  "c_ESFP": {
+   "engine": "voicevox",
+   "name": "春歌ナナ",
+   "speaker": 54,
+   "fx": "char"
+  },
+  "c_ISTP": {
+   "engine": "voicevox",
+   "name": "離途",
+   "speaker": 99,
+   "fx": "char"
+  },
+  "c_ENTJ": {
+   "engine": "voicevox",
+   "name": "波音リツ",
+   "speaker": 65,
+   "fx": "char"
+  },
+  "c_ESTP": {
+   "engine": "voicevox",
+   "name": "満別花丸",
+   "speaker": 73,
+   "fx": "char"
+  },
+  "c_ENTP": {
+   "engine": "voicevox",
+   "name": "†聖騎士 紅桜†",
+   "speaker": 51,
+   "fx": "char"
+  },
+  "c_ESTJ": {
+   "engine": "voicevox",
+   "name": "中部つるぎ",
+   "speaker": 95,
+   "fx": "char"
+  }
+ },
+ "types": {
+  "ISFJ": {
+   "poses": [
+    "02",
+    "05",
+    "04"
+   ]
+  },
+  "INFJ": {
+   "poses": [
+    "02",
+    "04",
+    "03"
+   ]
+  },
+  "INFP": {
+   "poses": [
+    "02",
+    "04",
+    "01"
+   ]
+  },
+  "ISFP": {
+   "poses": [
+    "02",
+    "04",
+    "04"
+   ]
+  },
+  "ESFJ": {
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ]
+  },
+  "ENFJ": {
+   "poses": [
+    "02",
+    "05",
+    "04"
+   ]
+  },
+  "ENFP": {
+   "poses": [
+    "02",
+    "03",
+    "05"
+   ]
+  },
+  "ISTJ": {
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ]
+  },
+  "INTJ": {
+   "poses": [
+    "02",
+    "03",
+    "05"
+   ]
+  },
+  "INTP": {
+   "poses": [
+    "02",
+    "03",
+    "05"
+   ]
+  },
+  "ESFP": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ISTP": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ENTJ": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ESTP": {
+   "poses": [
+    "02",
+    "05",
+    "03"
+   ]
+  },
+  "ENTP": {
+   "poses": [
+    "02",
+    "05",
+    "05"
+   ]
+  },
+  "ESTJ": {
+   "poses": [
+    "02",
+    "05",
+    "02"
+   ]
+  }
+ },
+ "programs": {
+  "wide": {
+   "layout": "wide",
+   "width": 1920,
+   "height": 1080,
+   "theme": "注文が決まらないタイプ TOP5",
+   "odai": "友達とランチ。メニューを見て…",
+   "board": [
+    "INFP",
+    "ISFP",
+    "ISFJ",
+    "INTP",
+    "ENFP"
+   ],
+   "seq": [
+    {
+     "kind": "story",
+     "scene": "cafe",
+     "place": "友達とカフェでランチ",
+     "time": "day",
+     "cast": [
+      {
+       "type": "ESFJ",
+       "x": 0.3,
+       "pose": "01"
+      },
+      {
+       "type": "INFP",
+       "x": 0.7,
+       "pose": "01"
+      }
+     ],
+     "act": {
+      "A1": {
+       "ESFJ": "02"
+      },
+      "A2": {
+       "INFP": "02",
+       "ESFJ": "01"
+      },
+      "A3": {
+       "INFP": "03"
+      }
+     },
+     "chords": [
+      "D",
+      "Bm",
+      "G",
+      "A"
+     ],
+     "lines": [
+      [
+       "A1",
+       {
+        "free": true
+       }
+      ],
+      [
+       "A2",
+       {
+        "free": true,
+        "gap": 0.3
+       }
+      ],
+      [
+       "A3",
+       {
+        "free": true,
+        "gap": 0.45,
+        "sfx": "inner"
+       }
+      ],
+      [
+       "A4",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ],
+      [
+       "A5",
+       {
+        "free": true,
+        "gap": 0.3
+       }
+      ]
+     ],
+     "tail": 0.25
+    },
+    {
+     "kind": "title",
+     "lines": [
+      [
+       "TT1",
+       {}
+      ],
+      [
+       "TT2",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 8
+    },
+    {
+     "kind": "rank",
+     "type": "ENFP",
+     "rank": 5,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "02",
+      "03"
+     ],
+     "lines": [
+      [
+       "R5",
+       {}
+      ],
+      [
+       "K_ENFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_ENFP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INTP",
+     "rank": 4,
+     "mode": "normal",
+     "poses": [
+      "01",
+      "03",
+      "04"
+     ],
+     "lines": [
+      [
+       "R4",
+       {}
+      ],
+      [
+       "K_INTP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_INTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_INTP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "tier",
+     "lines": [
+      [
+       "TR3a",
+       {}
+      ],
+      [
+       "TR3b",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ]
+     ],
+     "ranks": [
+      3,
+      1
+     ],
+     "minBeats": 6
+    },
+    {
+     "kind": "rank",
+     "type": "ISFJ",
+     "rank": 3,
+     "mode": "top",
+     "poses": [
+      "01",
+      "02",
+      "03"
+     ],
+     "lines": [
+      [
+       "R3",
+       {}
+      ],
+      [
+       "HINT_ISFJ",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ISFJ",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ISFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_ISFJ",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISFP",
+     "rank": 2,
+     "mode": "top",
+     "poses": [
+      "01",
+      "03",
+      "03"
+     ],
+     "lines": [
+      [
+       "R2",
+       {}
+      ],
+      [
+       "HINT_ISFP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_ISFP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_ISFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_ISFP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INFP",
+     "rank": 1,
+     "mode": "top",
+     "poses": [
+      "01",
+      "02",
+      "03"
+     ],
+     "lines": [
+      [
+       "R1",
+       {}
+      ],
+      [
+       "HINT_INFP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_INFP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_INFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_INFP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "match",
+     "lines": [
+      [
+       "M1",
+       {}
+      ],
+      [
+       "MH1",
+       {
+        "gap": 0.3,
+        "snap": 1
+       }
+      ],
+      [
+       "MH2",
+       {
+        "gap": 0.24,
+        "snap": 1
+       }
+      ],
+      [
+       "M2",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "K2_ENTJ",
+       {
+        "gap": 0.05,
+        "snap": 0.5
+       }
+      ]
+     ],
+     "minBeats": 10
+    },
+    {
+     "kind": "story",
+     "scene": "cafe",
+     "time": "day",
+     "marks": {
+      "C4": {
+       "ESFJ": "！"
+      },
+      "C6": {
+       "ESFJ": "♪"
+      }
+     },
+     "cast": [
+      {
+       "type": "ESFJ",
+       "x": 0.2,
+       "pose": "01"
+      },
+      {
+       "type": "INFP",
+       "x": 0.47,
+       "pose": "03"
+      },
+      {
+       "type": "ENTJ",
+       "x": 0.77,
+       "pose": "01"
+      }
+     ],
+     "act": {
+      "C1": {
+       "ENTJ": "05"
+      },
+      "C2": {
+       "INFP": "02"
+      },
+      "C3": {
+       "INFP": "01"
+      },
+      "C4": {
+       "ESFJ": "02"
+      },
+      "C6": {
+       "ESFJ": "05"
+      }
+     },
+     "chords": [
+      "G",
+      "A",
+      "D",
+      "Bm"
+     ],
+     "lines": [
+      [
+       "C1",
+       {
+        "free": true,
+        "pre": 0.5,
+        "sfx": "hint"
+       }
+      ],
+      [
+       "C2",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ],
+      [
+       "C3",
+       {
+        "free": true,
+        "gap": 0.35,
+        "sfx": "inner"
+       }
+      ],
+      [
+       "C4",
+       {
+        "free": true,
+        "gap": 0.3
+       }
+      ],
+      [
+       "C5",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ],
+      [
+       "C6",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ]
+     ],
+     "tail": 0.4
+    },
+    {
+     "kind": "tip",
+     "lines": [
+      [
+       "TP0",
+       {}
+      ],
+      [
+       "TP1",
+       {
+        "gap": 0.2,
+        "snap": 1
+       }
+      ],
+      [
+       "TP2",
+       {
+        "gap": 0.12,
+        "snap": 0.5
+       }
+      ],
+      [
+       "TP3",
+       {
+        "gap": 0.2,
+        "snap": 1
+       }
+      ],
+      [
+       "TP4",
+       {
+        "gap": 0.2,
+        "snap": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "RC1",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 10,
+     "last": true
+    }
+   ]
+  },
+  "short1": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "theme": "注文が決まらない TOP5",
+   "odai": "友達とランチ。メニューを見て…",
+   "board": [
+    "INFP",
+    "ISFP",
+    "ISFJ",
+    "INTP",
+    "ENFP"
+   ],
+   "seq": [
+    {
+     "kind": "story",
+     "scene": "cafe",
+     "place": "友達とカフェでランチ",
+     "time": "day",
+     "cast": [
+      {
+       "type": "ESFJ",
+       "x": 0.3,
+       "pose": "01"
+      },
+      {
+       "type": "INFP",
+       "x": 0.7,
+       "pose": "01"
+      }
+     ],
+     "act": {
+      "A1": {
+       "ESFJ": "02"
+      },
+      "A2": {
+       "INFP": "02",
+       "ESFJ": "01"
+      },
+      "A3": {
+       "INFP": "03"
+      }
+     },
+     "chords": [
+      "D",
+      "Bm",
+      "G",
+      "A"
+     ],
+     "lines": [
+      [
+       "A1",
+       {
+        "free": true
+       }
+      ],
+      [
+       "A2",
+       {
+        "free": true,
+        "gap": 0.25
+       }
+      ],
+      [
+       "A3",
+       {
+        "free": true,
+        "gap": 0.35,
+        "sfx": "inner"
+       }
+      ],
+      [
+       "A4",
+       {
+        "free": true,
+        "gap": 0.35
+       }
+      ]
+     ],
+     "tail": 0.25
+    },
+    {
+     "kind": "title",
+     "lines": [
+      [
+       "ST1",
+       {}
+      ]
+     ],
+     "minBeats": 4
+    },
+    {
+     "kind": "rank",
+     "type": "ENFP",
+     "rank": 5,
+     "mode": "normal",
+     "poses": [
+      "02",
+      "02",
+      "03"
+     ],
+     "lines": [
+      [
+       "R5",
+       {}
+      ],
+      [
+       "K_ENFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ENFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_ENFP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INTP",
+     "rank": 4,
+     "mode": "normal",
+     "poses": [
+      "01",
+      "03",
+      "04"
+     ],
+     "lines": [
+      [
+       "R4",
+       {}
+      ],
+      [
+       "K_INTP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_INTP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_INTP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISFJ",
+     "rank": 3,
+     "mode": "normal",
+     "poses": [
+      "01",
+      "02",
+      "03"
+     ],
+     "lines": [
+      [
+       "R3",
+       {}
+      ],
+      [
+       "K_ISFJ",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ISFJ",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_ISFJ",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "ISFP",
+     "rank": 2,
+     "mode": "normal",
+     "poses": [
+      "01",
+      "03",
+      "03"
+     ],
+     "lines": [
+      [
+       "R2",
+       {}
+      ],
+      [
+       "K_ISFP",
+       {
+        "gap": 0.04,
+        "snap": 0.5
+       }
+      ],
+      [
+       "L_ISFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_ISFP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "rank",
+     "type": "INFP",
+     "rank": 1,
+     "mode": "top",
+     "poses": [
+      "01",
+      "02",
+      "03"
+     ],
+     "lines": [
+      [
+       "R1",
+       {}
+      ],
+      [
+       "HINT_INFP",
+       {
+        "gap": 0.22,
+        "snap": 1
+       }
+      ],
+      [
+       "K_INFP",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "L_INFP",
+       {
+        "gap": 0.1,
+        "snap": 0.5
+       }
+      ],
+      [
+       "I_INFP",
+       {
+        "gap": 0.3,
+        "snap": 0.5,
+        "sfx": "inner"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "RC1",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 6,
+     "last": true
+    }
+   ]
+  },
+  "short2": {
+   "layout": "tall",
+   "width": 1080,
+   "height": 1920,
+   "theme": "1位と相性がいいのは？",
+   "odai": null,
+   "board": null,
+   "seq": [
+    {
+     "kind": "story",
+     "scene": "cafe",
+     "place": "友達とカフェでランチ",
+     "time": "day",
+     "cast": [
+      {
+       "type": "ESFJ",
+       "x": 0.3,
+       "pose": "01"
+      },
+      {
+       "type": "INFP",
+       "x": 0.7,
+       "pose": "01"
+      }
+     ],
+     "act": {
+      "A1": {
+       "ESFJ": "02"
+      },
+      "A2": {
+       "INFP": "02",
+       "ESFJ": "01"
+      },
+      "A3": {
+       "INFP": "03"
+      }
+     },
+     "chords": [
+      "D",
+      "Bm",
+      "G",
+      "A"
+     ],
+     "lines": [
+      [
+       "A1",
+       {
+        "free": true
+       }
+      ],
+      [
+       "A2",
+       {
+        "free": true,
+        "gap": 0.25
+       }
+      ],
+      [
+       "A3",
+       {
+        "free": true,
+        "gap": 0.35,
+        "sfx": "inner"
+       }
+      ]
+     ],
+     "tail": 0.25
+    },
+    {
+     "kind": "match",
+     "lines": [
+      [
+       "SH3",
+       {}
+      ],
+      [
+       "MH1",
+       {
+        "gap": 0.3,
+        "snap": 1
+       }
+      ],
+      [
+       "MH2",
+       {
+        "gap": 0.24,
+        "snap": 1
+       }
+      ],
+      [
+       "M2",
+       {
+        "gap": 1.05,
+        "snap": 2,
+        "roll": true
+       }
+      ],
+      [
+       "K2_ENTJ",
+       {
+        "gap": 0.05,
+        "snap": 0.5
+       }
+      ]
+     ],
+     "minBeats": 6
+    },
+    {
+     "kind": "story",
+     "scene": "cafe",
+     "time": "day",
+     "marks": {
+      "C4": {
+       "ESFJ": "！"
+      },
+      "C6": {
+       "ESFJ": "♪"
+      }
+     },
+     "cast": [
+      {
+       "type": "ESFJ",
+       "x": 0.2,
+       "pose": "01"
+      },
+      {
+       "type": "INFP",
+       "x": 0.47,
+       "pose": "03"
+      },
+      {
+       "type": "ENTJ",
+       "x": 0.77,
+       "pose": "01"
+      }
+     ],
+     "act": {
+      "C1": {
+       "ENTJ": "05"
+      },
+      "C2": {
+       "INFP": "02"
+      },
+      "C3": {
+       "INFP": "01"
+      },
+      "C4": {
+       "ESFJ": "02"
+      },
+      "C6": {
+       "ESFJ": "05"
+      }
+     },
+     "chords": [
+      "G",
+      "A",
+      "D",
+      "Bm"
+     ],
+     "lines": [
+      [
+       "C1",
+       {
+        "free": true,
+        "pre": 0.5,
+        "sfx": "hint"
+       }
+      ],
+      [
+       "C2",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ],
+      [
+       "C3",
+       {
+        "free": true,
+        "gap": 0.35,
+        "sfx": "inner"
+       }
+      ],
+      [
+       "C4",
+       {
+        "free": true,
+        "gap": 0.3
+       }
+      ],
+      [
+       "C5",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ],
+      [
+       "C6",
+       {
+        "free": true,
+        "gap": 0.4
+       }
+      ]
+     ],
+     "tail": 0.4
+    },
+    {
+     "kind": "recap",
+     "lines": [
+      [
+       "RC1",
+       {}
+      ],
+      [
+       "RC2",
+       {
+        "gap": 0.16,
+        "snap": 1
+       }
+      ]
+     ],
+     "minBeats": 6,
+     "last": true
+    }
+   ]
+  }
+ },
+ "lines": {
+  "A1": {
+   "role": "c_ESFJ",
+   "text": "なに食べる？",
+   "disp": [
+    "なに食べる？"
+   ],
+   "hl": "なに食べる？",
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.7,
+    "pause": 0.12
+   }
+  },
+  "A2": {
+   "role": "c_INFP",
+   "text": "なんでもいいよー！",
+   "disp": [
+    "なんでもいいよ〜！"
+   ],
+   "hl": "なんでもいい",
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.75,
+    "pause": 0.12
+   }
+  },
+  "A3": {
+   "role": "c_INFP",
+   "text": "……ほんとは、オムライス。でも、言いにくいなあ。",
+   "disp": [
+    "……ほんとは、オムライス。",
+    "でも、言いにくいなぁ。"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.2
+   }
+  },
+  "A4": {
+   "role": "N",
+   "text": "口では、なんでもいい。心の中では、オムライス。",
+   "disp": [
+    "口では「なんでもいい」",
+    "心の中では「オムライス」"
+   ],
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.5,
+    "pause": 0.22
+   }
+  },
+  "A5": {
+   "role": "N",
+   "text": "注文が、なかなか決まらないのは、どのタイプ？",
+   "disp": [
+    "注文がなかなか決まらないのは、",
+    "どのタイプ？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.65,
+    "pause": 0.12
+   }
+  },
+  "TT1": {
+   "role": "N",
+   "text": "注文が、なかなか決まらないタイプ、トップファイブ！",
+   "disp": [
+    "注文がなかなか決まらない",
+    "タイプ TOP5！"
+   ],
+   "kana": "チュ'ウモンガ、ナ'カナカ/キマラ'ナイ/タ'イ_プ、トップ'ファイブ",
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "TT2": {
+   "role": "N",
+   "text": "口で言うことと、心の声も、見てみよう！",
+   "disp": [
+    "口で言うことと",
+    "「心の声」も見てみよう！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.1
+   }
+  },
+  "TR3a": {
+   "role": "N",
+   "text": "のこるは、あと3人！",
+   "disp": [
+    "のこるは、あと3人！"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.7,
+    "pause": 0.1
+   }
+  },
+  "TR3b": {
+   "role": "N",
+   "text": "1位は、もう、わかったかな？",
+   "disp": [
+    "1位、もうわかった？"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.65,
+    "pause": 0.1
+   }
+  },
+  "R1": {
+   "role": "N",
+   "text": "そして、第1位は……",
+   "disp": [
+    "そして第1位は…"
+   ],
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.45,
+    "pause": 0.16,
+    "stretch": 1.8
+   },
+   "gain": 0.5
+  },
+  "R2": {
+   "role": "N",
+   "text": "第2位は……",
+   "disp": [
+    "第2位は…"
+   ],
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.4,
+    "stretch": 1.8
+   },
+   "gain": 0.4
+  },
+  "R3": {
+   "role": "N",
+   "text": "第3位は……",
+   "disp": [
+    "第3位は…"
+   ],
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.4,
+    "stretch": 1.8
+   },
+   "gain": 0.4
+  },
+  "R4": {
+   "role": "N",
+   "text": "第4位！",
+   "disp": [
+    "第4位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "R5": {
+   "role": "N",
+   "text": "第5位！",
+   "disp": [
+    "第5位"
+   ],
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.6
+   },
+   "gain": 0.4
+  },
+  "M1": {
+   "role": "N",
+   "text": "そんな1位と、相性がいいのは……",
+   "disp": [
+    "そんな1位と",
+    "相性がいいのは…？"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.55,
+    "pause": 0.12,
+    "stretch": 1.5
+   }
+  },
+  "RC2": {
+   "role": "N",
+   "text": "コメントで、教えてね！",
+   "disp": [
+    "コメントで教えてね！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.7,
+    "pause": 0.08
+   }
+  },
+  "K_INFP": {
+   "role": "N",
+   "text": "INFP",
+   "disp": [
+    "INFP"
+   ],
+   "kana": "ア'イ/エ'ヌ/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "INFP！"
+  },
+  "K_ISFP": {
+   "role": "N",
+   "text": "ISFP",
+   "disp": [
+    "ISFP"
+   ],
+   "kana": "ア'イ/エ'ス/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ISFP！"
+  },
+  "K_ISFJ": {
+   "role": "N",
+   "text": "ISFJ",
+   "disp": [
+    "ISFJ"
+   ],
+   "kana": "ア'イ/エ'ス/エ'フ/ジェ'エ",
+   "dir": {
+    "speed": 1.2,
+    "intonation": 1.3
+   },
+   "gain": 0.6,
+   "cue": "ISFJ！"
+  },
+  "K_INTP": {
+   "role": "N",
+   "text": "INTP",
+   "disp": [
+    "INTP"
+   ],
+   "kana": "ア'イ/エ'ヌ/ティ'イ/ピ'イ",
+   "dir": {
+    "speed": 1.0,
+    "intonation": 1.35,
+    "lens": [
+     [
+      0,
+      0,
+      1.2
+     ],
+     [
+      3,
+      0,
+      1.15
+     ]
+    ],
+    "stretch": 1.5,
+    "end": 0.04
+   },
+   "gain": 0.6,
+   "cue": "INTP！"
+  },
+  "K_ENFP": {
+   "role": "N",
+   "text": "ENFP",
+   "disp": [
+    "ENFP"
+   ],
+   "kana": "イ'イ/エ'ヌ/エ'フ/ピ'イ",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.25,
+    "lens": [
+     [
+      0,
+      0,
+      1.25
+     ]
+    ]
+   },
+   "gain": 0.6,
+   "cue": "ENFP！"
+  },
+  "K2_ENTJ": {
+   "role": "N",
+   "text": "ENTJ",
+   "disp": [
+    "ENTJ"
+   ],
+   "kana": "イ'イ/エ'ヌ/ティ'イ/ジェ'エ",
+   "dir": {
+    "speed": 1.15,
+    "intonation": 1.3,
+    "pause": 0.06
+   },
+   "gain": 0.6,
+   "cue": "ENTJ！"
+  },
+  "L_ENFP": {
+   "role": "c_ENFP",
+   "text": "どれも、おいしそう！迷うー！",
+   "disp": [
+    "どれもおいしそう！",
+    "迷う〜！"
+   ],
+   "hl": "迷う",
+   "dir": {
+    "speed": 1.12,
+    "intonation": 1.8,
+    "pause": 0.12
+   }
+  },
+  "L_INTP": {
+   "role": "c_INTP",
+   "text": "ちょっと待って。いま、くらべてる。",
+   "disp": [
+    "ちょっと待って。",
+    "いま、くらべてる。"
+   ],
+   "hl": "くらべてる",
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.35,
+    "pause": 0.16
+   }
+  },
+  "L_ISFJ": {
+   "role": "c_ISFJ",
+   "text": "みんな、もう決まった？",
+   "disp": [
+    "みんな、",
+    "もう決まった？"
+   ],
+   "hl": "決まった？",
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.5,
+    "pause": 0.12
+   }
+  },
+  "L_ISFP": {
+   "role": "c_ISFP",
+   "text": "うーん……",
+   "disp": [
+    "うーん…"
+   ],
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.25,
+    "pause": 0.2
+   }
+  },
+  "L_INFP": {
+   "role": "c_INFP",
+   "text": "なんでもいいよー。",
+   "disp": [
+    "なんでもいいよ〜。"
+   ],
+   "hl": "なんでもいい",
+   "dir": {
+    "speed": 1.02,
+    "intonation": 1.6,
+    "pause": 0.12
+   }
+  },
+  "I_ENFP": {
+   "role": "c_ENFP",
+   "text": "ひとくちずつ、ぜんぶ食べたい……",
+   "disp": [
+    "ひと口ずつ、",
+    "ぜんぶ食べたい…"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.2
+   }
+  },
+  "I_INTP": {
+   "role": "c_INTP",
+   "text": "量と、値段と……。計算が、終わらない。",
+   "disp": [
+    "量と、値段と…",
+    "計算が終わらない。"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.2
+   }
+  },
+  "I_ISFJ": {
+   "role": "c_ISFJ",
+   "text": "みんなより、高いのは、やめておこう。",
+   "disp": [
+    "みんなより高いのは、",
+    "やめておこう。"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.2
+   }
+  },
+  "I_ISFP": {
+   "role": "c_ISFP",
+   "text": "今日は、あったかいの？つめたいの？",
+   "disp": [
+    "今日は、あったかいの？",
+    "つめたいの？"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.2
+   }
+  },
+  "I_INFP": {
+   "role": "c_INFP",
+   "text": "みんなと、同じのにしようかな。……ほんとは、オムライス。",
+   "disp": [
+    "みんなと同じのに",
+    "しようかな…",
+    "ほんとはオムライス。"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.15,
+    "pause": 0.2
+   }
+  },
+  "HINT_ISFJ": {
+   "role": "N",
+   "text": "ヒント。まわりに、よく、きを、つかう。",
+   "disp": [
+    "まわりに",
+    "よく気をつかう"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_ISFP": {
+   "role": "N",
+   "text": "ヒント。その日の気分を、大事にする。",
+   "disp": [
+    "その日の気分を",
+    "大事にする"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "HINT_INFP": {
+   "role": "N",
+   "text": "ヒント。言わないけど、食べたいものはある。",
+   "disp": [
+    "言わないけど",
+    "食べたいものはある"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "MH1": {
+   "role": "N",
+   "text": "ヒント1。選ぶのが、とにかく速い。",
+   "disp": [
+    "選ぶのが",
+    "とにかく速い"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "MH2": {
+   "role": "N",
+   "text": "ヒント2。選択肢を、2つにしぼる。",
+   "disp": [
+    "選択肢を",
+    "2つにしぼる"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.4,
+    "pause": 0.14
+   }
+  },
+  "M2": {
+   "role": "N",
+   "text": "すぐ決める、タイプ！",
+   "disp": [
+    "すぐ決めるタイプ！"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.7,
+    "pause": 0.1
+   }
+  },
+  "SH3": {
+   "role": "N",
+   "text": "注文が決まらない1位と、相性がいいのは……",
+   "disp": [
+    "決まらない1位と",
+    "相性がいいのは…？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.55,
+    "pause": 0.1,
+    "stretch": 1.5
+   }
+  },
+  "C1": {
+   "role": "c_ENTJ",
+   "text": "オムライスと、パスタ。どっちがいい？",
+   "disp": [
+    "オムライスとパスタ。",
+    "どっちがいい？"
+   ],
+   "hl": "どっちがいい？",
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.5,
+    "pause": 0.2
+   }
+  },
+  "C2": {
+   "role": "c_INFP",
+   "text": "……オムライス！",
+   "disp": [
+    "……オムライス！"
+   ],
+   "hl": "オムライス",
+   "dir": {
+    "speed": 1.04,
+    "intonation": 1.75,
+    "pause": 0.2
+   }
+  },
+  "C3": {
+   "role": "c_INFP",
+   "text": "……2つなら、言えた。",
+   "disp": [
+    "……2つなら、言えた。"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.3,
+    "pause": 0.2
+   }
+  },
+  "C4": {
+   "role": "c_ESFJ",
+   "text": "すぐ、決まったね！",
+   "disp": [
+    "すぐ決まったね！"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.75,
+    "pause": 0.12
+   }
+  },
+  "C5": {
+   "role": "N",
+   "text": "なんでもいい、の人も、2つなら、選びやすい。",
+   "disp": [
+    "「なんでもいい」の人も",
+    "2つなら選びやすい。"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.5,
+    "pause": 0.14
+   }
+  },
+  "C6": {
+   "role": "c_ESFJ",
+   "text": "……次も、2つで、聞いてみよう。",
+   "disp": [
+    "……次も、2つで",
+    "聞いてみよう。"
+   ],
+   "fx": "inner",
+   "dir": {
+    "speed": 0.96,
+    "intonation": 1.3,
+    "pause": 0.2
+   }
+  },
+  "TP0": {
+   "role": "N",
+   "text": "おうちでも、同じ。",
+   "disp": [
+    "おうちでも、同じ。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.55,
+    "pause": 0.12
+   }
+  },
+  "TP1": {
+   "role": "c_ESFJ",
+   "text": "今夜は、カレーと、おうどんなら、どっちがいい？",
+   "disp": [
+    "今夜は、",
+    "カレーとおうどんなら、",
+    "どっちがいい？"
+   ],
+   "hl": "どっちがいい？",
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.5,
+    "pause": 0.12
+   }
+  },
+  "TP2": {
+   "role": "c_INFP",
+   "text": "カレー！",
+   "disp": [
+    "カレー！"
+   ],
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.8,
+    "pause": 0.12
+   }
+  },
+  "TP3": {
+   "role": "N",
+   "text": "なに食べたい？より、2つのうち、どっち？",
+   "disp": [
+    "「なに食べたい？」より",
+    "「2つのうち、どっち？」"
+   ],
+   "dir": {
+    "speed": 1.06,
+    "intonation": 1.5,
+    "pause": 0.16
+   }
+  },
+  "TP4": {
+   "role": "N",
+   "text": "聞かれた人は、どっちか、ひとつ、選んでみて。",
+   "disp": [
+    "聞かれた人は、",
+    "どっちか1つ、選んでみて。"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.5,
+    "pause": 0.12
+   }
+  },
+  "RC1": {
+   "role": "N",
+   "text": "あなたは、すぐ決める？それとも、迷う？",
+   "disp": [
+    "あなたは、すぐ決める？",
+    "それとも、迷う？"
+   ],
+   "dir": {
+    "speed": 1.08,
+    "intonation": 1.65,
+    "pause": 0.12
+   }
+  },
+  "ST1": {
+   "role": "N",
+   "text": "注文が決まらないタイプ、トップファイブ！",
+   "disp": [
+    "注文が決まらない",
+    "タイプ TOP5！"
+   ],
+   "kana": "チュ'ウモンガ/キマラ'ナイ/タ'イ_プ、トップ'ファイブ",
+   "dir": {
+    "speed": 1.1,
+    "intonation": 1.6,
+    "pause": 0.08
+   }
+  }
+ }
+}

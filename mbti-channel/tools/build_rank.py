@@ -277,7 +277,7 @@ def build(ep: str, prog_name: str) -> dict:
             for k in range(4):
                 place(hits, pan(tom(250 - 28 * k, 150 - 18 * k) * (0.38 + 0.06 * k), -0.3 + 0.2 * k), sg["end"] - beat + k * beat / 4)
             place(hits, pan(swell(beat * 2) * 0.1, 0.0), sg["end"] - beat * 2)
-        if kind == "rank" and sg["mode"] != "quick":  # ツッコミの頭でドン
+        if kind == "rank" and sg["mode"] != "quick" and f"P_{sg['type']}" in tl:  # ツッコミの頭でドン（ツッコミのない回は鳴らさない）
             at = tl[f"P_{sg['type']}"]["onset"]
             place(hits, pan(tom(150, 78, 0.3) * 0.62, 0.0), at)
             place(hits, pan(clap() * 0.5, 0.1), at)
@@ -460,7 +460,7 @@ def write_srt(sc: dict, segs: list[dict], tl: dict, path: Path) -> None:
                 continue
             if lid == "M2" and nxt and nxt.startswith("K2_"):
                 ty = nxt[3:]
-                items.append((v["start"], tl[nxt]["end"], f"まさかの最下位！ {ty}（{NICK[ty]}）"))
+                items.append((v["start"], tl[nxt]["end"], f"{sc.get('matchCap', 'まさかの最下位！')} {ty}（{NICK[ty]}）"))
                 i += 2
                 continue
             role = v["role"]

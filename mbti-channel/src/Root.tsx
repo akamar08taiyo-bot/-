@@ -5,6 +5,7 @@ import { Ep01, Ep01Thumb, TIMELINES as ep01 } from "./episodes/ep01/Ep01";
 import { Ep02, Ep02Thumb, TIMELINES as ep02 } from "./episodes/ep02/Ep02";
 import { Ep03, Ep03Thumb, TIMELINES as ep03 } from "./episodes/ep03/Ep03";
 import { Ep04, Ep04Thumb, TIMELINES as ep04 } from "./episodes/ep04/Ep04";
+import { Ep04b, Ep04bThumb, TIMELINES as ep04b } from "./episodes/ep04b/Ep04b";
 import { Short01, timeline as short01 } from "./shorts/short01/Short01";
 
 export const RemotionRoot: React.FC = () => {
@@ -74,6 +75,20 @@ export const RemotionRoot: React.FC = () => {
         />
       ))}
       <Composition id="Ep04Thumb" component={Ep04Thumb} durationInFrames={1} fps={FPS} width={1920} height={1080} />
+      {/* 第4話（作り直し）: 友達とごはん、注文が決まらないタイプTOP5＋心の声（Ep04bWide と縦の切り抜き Ep04bShort1・2）。動きは控えめ */}
+      {Object.entries(ep04b).map(([name, tl]) => (
+        <Composition
+          key={name}
+          id={`Ep04b${name[0].toUpperCase()}${name.slice(1)}`}
+          component={Ep04b}
+          durationInFrames={tl.durationInFrames}
+          fps={tl.fps}
+          width={tl.width}
+          height={tl.height}
+          defaultProps={{ program: name }}
+        />
+      ))}
+      <Composition id="Ep04bThumb" component={Ep04bThumb} durationInFrames={1} fps={FPS} width={1920} height={1080} />
       {/* チャンネルのバナー（静止画）。BannerGuides は切り抜き範囲の確認用 */}
       <Composition
         id="Banner"

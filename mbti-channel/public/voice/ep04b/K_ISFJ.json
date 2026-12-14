@@ -1,0 +1,33 @@
+{
+ "hash": "a904ea4727e6fe3a",
+ "phrases": [
+  {
+   "kana": "アイ",
+   "start": 0.049,
+   "end": 0.288
+  },
+  {
+   "kana": "エス",
+   "start": 0.288,
+   "end": 0.492
+  },
+  {
+   "kana": "エフ",
+   "start": 0.492,
+   "end": 0.686
+  },
+  {
+   "kana": "ジェエ",
+   "start": 0.686,
+   "end": 0.913
+  }
+ ],
+ "onset": 0.041,
+ "said": "アイ/エス/エフ/ジェエ",
+ "voice": "琴詠ニア",
+ "speaker": 74,
+ "dir": {
+  "speed": 1.2,
+  "intonation": 1.3
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "hash": "acbb00984cbde03b",
+ "phrases": [
+  {
+   "kana": "ドレモ",
+   "start": 0.05,
+   "end": 0.466
+  },
+  {
+   "kana": "オイシソオ",
+   "start": 0.586,
+   "end": 1.162
+  },
+  {
+   "kana": "マヨウウ",
+   "start": 1.282,
+   "end": 1.772
+  }
+ ],
+ "onset": 0.093,
+ "said": "ドレモ/オイシソオ/マヨウウ",
+ "voice": "猫使アル",
+ "speaker": 57,
+ "dir": {
+  "speed": 1.12,
+  "intonation": 1.8,
+  "pause": 0.12
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "hash": "71063aaeb2503d4b",
+ "phrases": [
+  {
+   "kana": "カレエ",
+   "start": 0.049,
+   "end": 0.62
+  }
+ ],
+ "onset": 0.096,
+ "said": "カレエ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 1.1,
+  "intonation": 1.8,
+  "pause": 0.12
+ }
+}

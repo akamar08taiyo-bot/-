@@ -1,0 +1,24 @@
+{
+ "hash": "714f2bb05620cdcb",
+ "phrases": [
+  {
+   "kana": "ナンデモ",
+   "start": 0.05,
+   "end": 0.624
+  },
+  {
+   "kana": "イイヨオ",
+   "start": 0.624,
+   "end": 1.158
+  }
+ ],
+ "onset": 0.101,
+ "said": "ナンデモ/イイヨオ",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 1.02,
+  "intonation": 1.6,
+  "pause": 0.12
+ }
+}

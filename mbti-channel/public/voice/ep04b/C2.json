@@ -1,0 +1,19 @@
+{
+ "hash": "070945ec01918ab1",
+ "phrases": [
+  {
+   "kana": "オムライス",
+   "start": 0.05,
+   "end": 0.871
+  }
+ ],
+ "onset": 0.048,
+ "said": "オムライス",
+ "voice": "白上虎太郎",
+ "speaker": 33,
+ "dir": {
+  "speed": 1.04,
+  "intonation": 1.75,
+  "pause": 0.2
+ }
+}

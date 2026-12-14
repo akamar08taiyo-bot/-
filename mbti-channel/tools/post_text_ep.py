@@ -5,6 +5,7 @@
     python3 tools/post_text_ep.py ep02
     python3 tools/post_text_ep.py ep03
     python3 tools/post_text_ep.py ep04
+    python3 tools/post_text_ep.py ep04b
 
 台本を直したら作り直せば、説明欄のセリフ一覧・チャプターの時刻・声のクレジットがずれない。
 """
@@ -28,6 +29,8 @@ def main(ep: str) -> None:
         return ep03(ep)
     if ep == "ep04":
         return ep04(ep)
+    if ep == "ep04b":
+        return ep04b(ep)
     d = ROOT / "src" / "episodes" / ep
     sc = json.loads((d / "script.json").read_text())
     wide = json.loads((d / "timeline.wide.json").read_text())
@@ -692,6 +695,175 @@ def ep04(ep: str) -> None:
 - **BGM・効果音**：この動画のためにプログラムで合成したもの。外部の音源は使っていません。
 - **フォント**：Zen Maru Gothic／Zen Old Mincho／Klee One（いずれも SIL Open Font License）。
 - **順位・相性の根拠**：ありません（イメージで作った創作）。動画の中と説明欄に、そう書いてあります。家事の分担や、考えすぎ・迷いやすさ・体調をタイプで順位づけする内容は入れていません（お題は「お昼、なに食べたい？と聞かれたときの答え方」）。
+"""
+    dst = ROOT / "deliverables" / ep
+    dst.mkdir(parents=True, exist_ok=True)
+    (dst / "投稿用テキスト.md").write_text(out, encoding="utf-8")
+    print(f"→ {dst / '投稿用テキスト.md'}  （声 {len(voices)}人、チャプター {len(chapters)}個）")
+
+
+def ep04b(ep: str) -> None:
+    """第4話の作り直し（友達とごはん、注文が決まらないタイプTOP5＋心の声）。説明欄に全順位は書かない。"""
+    d = ROOT / "src" / "episodes" / ep
+    sc = json.loads((d / "script.json").read_text())
+    wide = json.loads((d / "timeline.wide.json").read_text())
+    L = sc["lines"]
+
+    # チャプター（YouTube は 0:00 始まり・3つ以上・それぞれ10秒以上）
+    chapters = [(0.0, "物語：友達とカフェでランチ")]
+    stories = 0
+    for s in wide["segments"]:
+        if s["kind"] == "title":
+            chapters.append((s["start"], "注文が決まらないタイプ TOP5（5位・4位）"))
+        elif s["kind"] == "tier":
+            chapters.append((s["start"], "TOP3"))
+        elif s["kind"] == "match":
+            chapters.append((s["start"], "1位と相性がいいのは？"))
+        elif s["kind"] == "story":
+            stories += 1
+            if stories == 2:
+                chapters.append((s["start"], "物語の結末"))
+        elif s["kind"] == "tip":
+            chapters.append((s["start"], "おうちで使えるひとこと・まとめ"))
+    ends = [t for t, _ in chapters[1:]] + [wide["duration"]]
+    short = [name for (t, name), e in zip(chapters, ends) if e - t < 10]
+    assert not short, f"10秒未満のチャプター: {short}"
+    chap = "\n".join(f"{mmss(t)} {name}" for t, name in chapters)
+
+    # クレジットは、3本のどれかで実際に話している声だけ（台本の声の表には、出てこないタイプの声も入っている）
+    used = set()
+    for p in ("wide", "short1", "short2"):
+        tl = json.loads((d / f"timeline.{p}.json").read_text())
+        used |= {ln["role"] for ln in tl["lines"].values()}
+    voices = []
+    for role, v in sc["voices"].items():
+        if role in used and v["name"] not in voices:
+            voices.append(v["name"])
+    credit = "、".join(f"VOICEVOX:{n}" for n in voices)
+
+    foot = f"""――――――――――
+・物語・ランキング・相性は、16タイプの「イメージ」から作った創作です。調査やデータにもとづく順位ではありません。同じタイプでも感じ方・伝え方は人それぞれ。タイプで人や相性を決めつけるものではありません。
+・注文に迷う理由や、決めるのが得意かどうか、心の中で思っていることを、タイプで決めつけるものでもありません。
+・この動画は、公式のMBTI®や16Personalitiesの診断・解説ではなく、関係もありません。
+・イラストはAI生成、音声は合成音声です。
+・音声：{credit}
+・BGM・効果音：自作"""
+
+    tip = f"""▼ おうちで使えるひとこと
+「{L['TP1']['text']}」
+{''.join(L['TP3']['disp'])}
+{''.join(L['TP4']['disp'])}
+（決めやすさは人それぞれ。ひとつの例です）"""
+
+    sh = {p: json.loads((d / f"timeline.{p}.json").read_text()) for p in ("short1", "short2")}
+    shorts = f"""### ショート1：注文が決まらないタイプ TOP5（{sh['short1']['duration']:.0f}秒）
+
+題名：`「なんでもいいよ〜」…ほんとは？注文が決まらないタイプTOP5【16タイプ】`
+
+```
+友達とランチ。「なに食べる？」「なんでもいいよー！」
+……心の中では「ほんとは、オムライス」。
+口で言うことと、心の声。注文がなかなか決まらない1位はどのタイプ？
+5位から発表！
+（16タイプのイメージで作った創作ランキング・創作の物語です）
+
+1位と相性がいいタイプと、物語の結末は本編で。
+あなたのタイプは入ってた？コメントで教えてね。
+
+{foot}
+
+#MBTI #16タイプ #ランキング #あるある #shorts
+```
+
+### ショート2：1位と相性がいいのは？（ミニドラマ・{sh['short2']['duration']:.0f}秒）
+
+題名：`「なんでもいい」の友達が、すぐ決めた！2つで聞いてみたら【16タイプ】`
+
+```
+「なんでもいいよー！」……ほんとは、オムライス。
+注文が決まらない1位のタイプと、相性がいいのは「すぐ決めるタイプ」。
+「オムライスと、パスタ。どっちがいい？」2つなら、言えた。
+（16タイプのイメージで作った創作の物語です）
+
+{tip}
+
+ランキングの全部は本編で。
+
+{foot}
+
+#MBTI #16タイプ #相性 #あるある #shorts
+```
+"""
+
+    out = f"""# 投稿用テキスト｜第4話（作り直し）友達とごはん、注文がなかなか決まらないタイプTOP5（本編＋ショート2本）
+
+※公開・予約はしていません。下の文をそのまま貼れる形にしてあります。
+※このファイルは `tools/post_text_ep.py {ep}` が台本から作ります（台本を直したら作り直してください）。
+※順位と物語の結末は動画の中で見てもらう作りなので、説明欄には全順位を書いていません（ネタバレ防止）。
+※前の第4話（`deliverables/ep04/`「なんでもいい」言っちゃう度ランキング）は残してあります。こちらはその作り直しです。
+
+## 本編（横長・{mmss(wide['duration'])}）
+
+### 題名（おすすめ順）
+
+1. `{sc['title']}`
+2. `「なんでもいいよ〜」ほんとは？注文が決まらないタイプTOP5【16タイプ・心の声】`
+3. `友達とランチ、メニューを見て心の中では…16タイプ 注文が決まらないTOP5`
+
+### 説明欄
+
+```
+友達とカフェでランチ。
+「なに食べる？」「なんでもいいよー！」
+……でも、心の中では「ほんとは、オムライス」。
+
+メニューを見て、注文がなかなか決まらないタイプを5位から発表。
+口で言うことと、心の声を並べて見せます。
+（16タイプのイメージで作った創作ランキング・創作の物語です）
+
+▼ 目次
+{chap}
+
+{tip}
+
+あなたと身近な人は、すぐ決める？それとも、迷う？
+コメントで教えてください。
+
+{foot}
+
+#MBTI #16タイプ #16タイプ診断 #ランキング #相性 #あるある
+```
+
+### 固定コメント（案）
+
+```
+あなたは、すぐ決める派？迷う派？
+メニューを見ているときの「心の声」も、ぜひ教えてください。
+次に物語にしてほしい場面も募集しています。
+```
+
+## ショート（縦・2本）
+
+{shorts}
+## 投稿するときの設定
+
+- **公開設定**：まず「限定公開」にして、スマホで音と文字を確認してから公開。
+- **サムネイル（本編）**：`thumbs/ep04b_thumb_1280x720.jpg`（大きい版は `ep04b_thumb_1920x1080.png`）。
+- **表紙（ショート）**：`thumbs/ep04b_short1_cover.jpg`・`ep04b_short2_cover.jpg`。ショートはアップロード後に動画の中のコマから選ぶ形なので、同じ絵になる場面（「なんでもいいよ〜！」と心の声「ほんとは、オムライス」が並ぶところ）を選んでください。
+- **字幕**：`captions/` の SRT をアップロード（日本語）。心の声は「INFP（心の声）…」のように書いてあります。
+- **視聴者**：「いいえ、子ども向けではありません」。
+- **AIの使用**：YouTubeの公式ヘルプでは、イラストやアニメなど非現実的な内容は開示不要とされています。説明欄には念のため「AI生成・合成音声」と書いてあります。
+- **関連動画**：ショート2本それぞれに、本編を「関連動画」として設定すると、ショートから本編へ進めます。
+- **出す順番（案）**：本編 → その日のうちにショート1 → 翌日ショート2（ショート2は本編の結末を含むので後に）。
+- **チャットの案内**：無料で使えることを確認できていないため、入れていません。
+
+## 素材と権利
+
+- **イラスト**：Codexで作成した16タイプのキャラクター（ご自身の素材）だけを使いました。背景（カフェの店内、ワンポイントのおうちの食卓）は写真ではなく、図形だけでプログラムで描きました。カフェの黒板のメニューは料理の絵だけで、実在の店名・ロゴは入れていません。
+- **音声**：VOICEVOX（無料の音声合成ソフト）。上のクレジット表記が必要です。今回使った{len(voices)}人の声は、ソフトに同梱の規約文で「『VOICEVOX:名前』とクレジットを書けば、商用・非商用で利用可能」と確認しました。各キャラクターの公式サイトにある規約の詳細ページは開いていません。収益化の前に一度ご確認ください。
+- **BGM・効果音**：この動画のためにプログラムで合成したもの。外部の音源は使っていません。
+- **フォント**：Zen Maru Gothic／Zen Old Mincho／Klee One（いずれも SIL Open Font License）。
+- **順位・相性の根拠**：ありません（イメージで作った創作）。動画の中と説明欄に、そう書いてあります。家事の分担や、考えすぎ・迷いやすさ・体調をタイプで順位づけする内容は入れていません（お題は「友達とランチで、メニューを見て注文が決まるまで」）。
 """
     dst = ROOT / "deliverables" / ep
     dst.mkdir(parents=True, exist_ok=True)
