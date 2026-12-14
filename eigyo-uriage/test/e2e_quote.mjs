@@ -123,6 +123,14 @@ ok(gt && gt.bg === 'rgb(221, 238, 249)', `御見積金額の見出しの所は�
 ok(gt && gt.sb.length === 2 && gt.sb.every(([w, h]) => Math.abs(w - h) < .6 && Math.abs(w / gt.k - 20) < .3) && Math.abs(gt.sb[0][0] - gt.sb[1][0]) < .6 && Math.abs(gt.sb[0][1] - gt.sb[1][1]) < .6,
   `所長印・担当印の押す所は同じ大きさの 20mm 角（${gt ? gt.sb.map(([w, h]) => (w / gt.k).toFixed(1) + '×' + (h / gt.k).toFixed(1)).join('・') : '-'}mm）`);
 ok(gt && gt.bgA === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\)/.test(gt.bgB), `金額の所は白（${gt ? gt.bgA + ' / ' + gt.bgB : '-'}）`);
+{ const tc = await page.evaluate(() => { const r = [];
+    for (const f of ['std', 'simple', 'list', 'cmp', 'yoko']) { document.querySelector(`.q-ov label.q-fo:has(input[value="${f}"]) input`).click();
+      const t = document.querySelector('.q-ov .quote-doc .title'), b = t.getBoundingClientRect(), cs = getComputedStyle(t), rg = document.createRange(); rg.selectNodeContents(t);
+      const rs = [...rg.getClientRects()], gl = Math.min(...rs.map(x => x.left)), sc = b.width / t.offsetWidth, gr = Math.max(...rs.map(x => x.right)) - (parseFloat(cs.letterSpacing) || 0) * sc;   // 最後の字の後ろの字間は除く（スマホは紙を縮めて出すので倍率をかける）
+      const inL = b.left + (parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth)) * sc, inR = b.right - (parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth)) * sc;
+      r.push([f, (((gl - inL) - (inR - gr)) / sc).toFixed(1)]); }
+    document.querySelector('.q-ov label.q-fo:has(input[value="std"]) input').click(); return r; });
+  ok(tc.every(([, d]) => Math.abs(d) < 2), `題「御見積書」は帯の中で中央（左右の空きの差 ${tc.map(([f, d]) => f + ' ' + d + 'px').join('・')}）`); }
 const doc = () => page.evaluate(() => { const d = document.querySelector('.q-ov .quote-doc'), th = [...d.querySelectorAll('.items-table thead th')].map(t => t.textContent), n = s => +String(s).replace(/[^\d.]/g, '');
   const ip = th.findIndex(t => /^単価/.test(t)), ia = th.findIndex(t => /^金額/.test(t)), td = [...d.querySelector('.items-table tbody tr').children].map(x => x.textContent);
   return {th, price: n(td[ip]), amt: n(td[ia]), tb: [...d.querySelectorAll('.tax-breakdown .tax-row')].map(r => [r.children[0].textContent, n(r.children[1].textContent)]),
