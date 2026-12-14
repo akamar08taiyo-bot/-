@@ -7,6 +7,7 @@
 
 - `deliverables/00_最初に読む.md` … 納品物の一覧と、次にやること
 - `deliverables/docs/01_企画書.md` … チャンネルの企画（8項目）
+- `deliverables/ep03/` … 第3話【物語で見る】察してほしい度ランキング（第2話を物語で作り直した版。横長の本編＋縦の切り抜き3本）
 - `deliverables/ep02/` … 第2話「察してほしい度ランキング」（横長の本編＋縦の切り抜き3本）
 - `deliverables/short01/` … 1本目の動画・表紙・字幕・投稿用テキスト・検査結果
 
@@ -24,6 +25,7 @@ src/
   episodes/parts.tsx エピソードで使い回す部品（舞台・白フチのキャラとその動き〔moveOf：話す・跳ねる・回る・震える・拍〕・吹き出し・明朝体の大きな字・王冠など）
   episodes/ep01/     第1話の試作（「言ってくれたらやるよ」への返し。ご意見を受けて第2話に作り直し、納品していない。音は Git に入れていないので、書き出すときは先に python3 tools/build_ep.py ep01）
   episodes/ep02/     第2話（Ep02.tsx＝画面、script.json＝台本、timeline.*.json＝時刻）
+  episodes/ep03/     第3話＝第2話の物語版（Ep03.tsx＝画面〔物語の場面・心の声〕、Scenery.tsx＝紅葉の公園とおうちの背景を図形で描く、script.json＝台本）
   kit/Banner.tsx     チャンネルのバナー
 tools/
   build_audio.py     台本 → 声・BGM・効果音・字幕・時刻
@@ -34,7 +36,8 @@ tools/
   prep_outline.py    キャラクター80枚（16タイプ×5ポーズ）に白フチをつける → public/chars_o/
   voicevox.py        VOICEVOX ENGINE に読ませる（アクセント・間・強調の指定）
   build_ep.py        第1話の音（声・BGM・効果音・字幕・時刻）。声と楽器の部品は第2話も使う
-  build_rank.py      第2話（ランキング）の音。ドラムロール・ヒントの音・発表の「ジャン」
+  build_rank.py      第2話・第3話（ランキング）の音。ドラムロール・ヒントの音・発表の「ジャン」。第3話の物語の場面（kind: story）と心の声（fx: inner：少し響く声と「ピン、ピン」）にも対応
+  make_script_ep03.py 第3話の台本 script.json を作る（声と順位は第2話から引き継ぐ）
   qa_voice.py        声の抑揚・速さ・大きさと、機械の聞き取りを行ごとに測る
   qa_stills_ep.sh    エピソードの静止画を秒で書き出す
   render_ep.sh       エピソードの動画をまとめて書き出す
@@ -95,6 +98,20 @@ python3 tools/post_text_ep.py ep02
 
 - 順位・ヒント・相性の相手は `script.json` の `rank` と `programs` で決まります。画面はそれを読むだけです。
 - 発表の瞬間（シルエットに色がつく時刻）は、タイプ名を呼ぶ声の始まりです。秒は書いていません。
+
+## 第3話（物語版）を作り直すとき
+
+```bash
+python3 tools/make_script_ep03.py         # 台本（物語のセリフ・ランキングのセリフ）は、このファイルの中を直す
+python3 tools/build_rank.py ep03          # VOICEVOX ENGINE を起動しておく
+tools/render_ep.sh ep03                   # out/ep03/wide.mp4, short1〜3.mp4
+npx remotion still out/_bundle Ep03Thumb out/ep03/thumb.png
+python3 tools/qa_ep.py ep03
+python3 tools/post_text_ep.py ep03
+```
+
+- 物語の場面は `script.json` の `kind: "story"` の区切りで、登場するキャラ（`cast`：位置・ポーズ・歩く先）、セリフごとのポーズ（`act`）、頭の上の「！」「♪」（`marks`）、昼・夕方（`time`）、ベンチ（`bench`）を決めます。
+- 心の声の行は `"fx": "inner"`。画面では点線の吹き出しになり、ほかの人が暗くなります。
 
 ## 2本目を作るとき
 
