@@ -6,6 +6,7 @@ import { useFonts } from "../../lib/fonts";
 import { easeInOut, easeOut, lerp, ramp } from "../../lib/tl";
 import {
   Balloon,
+  beatPhase,
   beatPulse,
   Confetti,
   Crown,
@@ -14,8 +15,13 @@ import {
   em,
   fit,
   headOf,
+  Follow,
+  hopIn,
   INK,
   MEDAL,
+  moveCss,
+  moveOf,
+  moveParts,
   NoteChip,
   PINK,
   pop,
@@ -139,6 +145,17 @@ const PRE = 0.1; // 絵は声より少し先に出す
 const lineOf = (tl: TL, seg: Seg, pre: string) => {
   const id = seg.lines.find((x) => x.startsWith(pre));
   return id ? { id, ...tl.lines[id] } : undefined;
+};
+
+/** まとめの一覧の顔：拍に合わせて、上から順に波のように弾む */
+const faceBob = (t: number, tl: TL, i: number) => {
+  const b = beatPhase(t, tl);
+  if (b < 0) {
+    return undefined;
+  }
+  const ph = (b + 1 - (i % 8) * 0.06) % 1;
+  const up = ph < 0.5 ? Math.sin(Math.PI * ph * 2) : 0;
+  return `translateY(${(-9 * up).toFixed(2)}px) rotate(${(4 * Math.sin(t * 2.4 + i)).toFixed(2)}deg)`;
 };
 
 /** 長い1行を、読点などのいちばん釣り合う位置で2行に分ける */
@@ -808,7 +825,8 @@ const HookScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, t
   const enter = pop(t, v0, 0.25);
   const h1 = headOf(`${no1}_01`, c1.cx, c1.feetY, c1.h);
   const h2 = headOf(`${partner}_01`, c2.cx, c2.feetY, c2.h);
-  const bump = beatPulse(t, tl);
+  const m1 = moveParts(t, c1.h, { seed: 1, beat: tl, hops: [v0 + 0.35, t2], amp: 0.9 });
+  const m2 = moveParts(t, c2.h, { seed: 5, beat: tl, hops: [t2 + 0.45], amp: 0.9 });
   return (
     <AbsoluteFill>
       <Stage t={t} color={wide && t >= t2 ? PINK : YELLOW} glowX={0.5} glowY={0.55} glow={0.55} />
@@ -820,16 +838,22 @@ const HookScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, t
         h={c1.h}
         dark={1}
         opacity={enter > 0 ? 1 : 0}
-        transform={`scale(${0.7 + 0.3 * enter}) translateY(${-bump * 6}px)`}
+        transform={`${moveCss(m1)} scale(${0.7 + 0.3 * enter})`}
       />
-      <div style={{ position: "absolute", left: h1.x - (wide ? 95 : 105), top: h1.y - (wide ? 150 : 170), opacity: pop(t, v0 + 0.25, 0.2) }}>
-        <Crown x={0} y={0} w={wide ? 190 : 210} color={MEDAL[1]} rot={-8} />
-      </div>
-      <QMark t={t} x={c1.cx} y={c1.feetY - c1.h * 0.5} size={wide ? 300 : 330} o={pop(t, v0 + 0.12, 0.2) > 0 ? 1 : 0} />
+      <Follow m={m1} feetY={c1.feetY} x={h1.x} y0={h1.y}>
+        <div style={{ position: "absolute", left: h1.x - (wide ? 95 : 105), top: h1.y - (wide ? 150 : 170), opacity: pop(t, v0 + 0.25, 0.2) }}>
+          <Crown x={0} y={0} w={wide ? 190 : 210} color={MEDAL[1]} rot={-8} />
+        </div>
+      </Follow>
+      <Follow m={m1} feetY={c1.feetY} x={c1.cx} y0={c1.feetY - c1.h * 0.5}>
+        <QMark t={t} x={c1.cx} y={c1.feetY - c1.h * 0.5} size={wide ? 300 : 330} o={pop(t, v0 + 0.12, 0.2) > 0 ? 1 : 0} />
+      </Follow>
       {wide && t >= t2 ? (
         <>
-          <Cutout id={`${partner}_01`} cx={c2.cx} feetY={c2.feetY} h={c2.h} dark={1} transform={`scale(${0.7 + 0.3 * pop(t, t2 + 0.15, 0.25)})`} />
-          <QMark t={t + 0.7} x={c2.cx} y={c2.feetY - c2.h * 0.5} size={300} o={pop(t, t2 + 0.3, 0.2) > 0 ? 1 : 0} />
+          <Cutout id={`${partner}_01`} cx={c2.cx} feetY={c2.feetY} h={c2.h} dark={1} transform={`${moveCss(m2)} scale(${0.7 + 0.3 * pop(t, t2 + 0.15, 0.25)})`} />
+          <Follow m={m2} feetY={c2.feetY} x={c2.cx} y0={c2.feetY - c2.h * 0.5}>
+            <QMark t={t + 0.7} x={c2.cx} y={c2.feetY - c2.h * 0.5} size={300} o={pop(t, t2 + 0.3, 0.2) > 0 ? 1 : 0} />
+          </Follow>
           <Heart t={t} cx={(c1.cx + c2.cx) / 2} cy={(h1.y + h2.y) / 2 + 170} size={190} full={0} o={pop(t, t2 + 0.25, 0.2)} />
         </>
       ) : null}
@@ -860,7 +884,6 @@ const CROWD_WIDE = (types: TypeCode[]) =>
 const TitleScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, tl, seg, prog }) => {
   const wide = tl.layout === "wide";
   const v0 = seg.start - PRE;
-  const bump = beatPulse(t, tl);
   if (wide) {
     const t1 = tl.lines[seg.lines[0]];
     const id2 = seg.lines[1];
@@ -885,7 +908,7 @@ const TitleScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, 
                 feetY={s.feetY}
                 h={s.h}
                 opacity={p > 0 ? 1 : 0}
-                transform={`translateY(${(1 - Math.min(1, p)) * 60 - wave - bump * 5}px) scale(${0.6 + 0.4 * p})`}
+                transform={`translateY(${(1 - Math.min(1, p)) * 60 - wave}px) ${moveOf(t, s.h, { seed: s.i, beat: tl, hops: [v0 + s.i * 0.045 + 0.3] })} scale(${0.6 + 0.4 * p})`}
               />
             );
           })}
@@ -907,7 +930,7 @@ const TitleScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, 
         const p = pop(t, v0 + i * 0.08, 0.24);
         return (
           <div key={ty}>
-            <Cutout id={`${ty}_01`} cx={cx} feetY={1250} h={470} dark={1} opacity={p > 0 ? 1 : 0} transform={`scale(${0.6 + 0.4 * p}) translateY(${-bump * 5}px)`} />
+            <Cutout id={`${ty}_01`} cx={cx} feetY={1250} h={470} dark={1} opacity={p > 0 ? 1 : 0} transform={`${moveOf(t, 470, { seed: i * 3, beat: tl, hops: [v0 + i * 0.08 + 0.3] })} scale(${0.6 + 0.4 * p})`} />
             <QMark t={t + i} x={cx} y={1250 - 235} size={130} o={p > 0 ? 1 : 0} />
           </div>
         );
@@ -928,7 +951,6 @@ const TierScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, t
     rs.push(r);
   }
   const podium = lo === 1;
-  const bump = beatPulse(t, tl);
   const narr = (
     <Narr t={t} tl={tl} ids={seg.lines} cx={785} top={podium ? 112 : 120} maxW={1400} cap={116} maxEm={14} slam />
   );
@@ -969,7 +991,7 @@ const TierScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, t
               >
                 {s.r}
               </div>
-              <Cutout id={`${ty}_01`} cx={s.cx} feetY={s.top + 8} h={s.h} dark={1} opacity={p > 0 ? 1 : 0} transform={`scale(${0.6 + 0.4 * p}) translateY(${-bump * 5}px)`} />
+              <Cutout id={`${ty}_01`} cx={s.cx} feetY={s.top + 8} h={s.h} dark={1} opacity={p > 0 ? 1 : 0} transform={`${moveOf(t, s.h, { seed: i * 3, beat: tl, hops: [v0 + 0.15 + i * 0.1 + 0.3] })} scale(${0.6 + 0.4 * p})`} />
               <QMark t={t + i} x={s.cx} y={s.top - s.h * 0.48} size={170} o={p > 0 ? 1 : 0} />
             </div>
           );
@@ -991,7 +1013,7 @@ const TierScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, t
         const ty = board[r - 1];
         return (
           <div key={r}>
-            <Cutout id={`${ty}_01`} cx={cx} feetY={840} h={h} dark={1} opacity={p > 0 ? 1 : 0} transform={`scale(${0.6 + 0.4 * p}) translateY(${-bump * 5}px)`} />
+            <Cutout id={`${ty}_01`} cx={cx} feetY={840} h={h} dark={1} opacity={p > 0 ? 1 : 0} transform={`${moveOf(t, h, { seed: i * 3, beat: tl, hops: [v0 + 0.1 + i * 0.06 + 0.3] })} scale(${0.6 + 0.4 * p})`} />
             <QMark t={t + i} x={cx} y={840 - h * 0.5} size={130} o={p > 0 ? 1 : 0} />
             <div
               style={{
@@ -1050,14 +1072,23 @@ const RankScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =>
   const tLine = Ln.start - 0.1;
   const tPunch = P ? P.onset - 0.06 : Infinity;
   const pose = !revealed ? "01" : t < tLine ? poses[0] : t < tPunch ? poses[1] : poses[2];
-  const swapAt = !revealed ? v0 : t < tLine ? rv : t < tPunch ? tLine : tPunch;
-  const squash = 0.09 * Math.exp(-(t - swapAt) * 12);
   const roll = seg.roll;
   const rolling = !!roll && t >= roll[0] && !revealed;
   const rollP = roll ? ramp(t, roll[0], roll[1]) : 0;
   const jitter = rolling ? Math.sin(t * 95) * (2 + 8 * rollP) : 0;
-  const talking = t >= Ln.start && t <= Ln.end - 0.05;
-  const bob = (talking ? Math.abs(Math.sin((t - Ln.start) * Math.PI * 3.4)) * 9 : 0) + beatPulse(t, tl) * 4;
+  const seed = TYPE_ORDER.indexOf(type);
+  const quick = seg.mode === "quick";
+  const troubled = poses[2] === "04";
+  const mv = moveParts(t, wide ? 860 : 680, {
+    seed,
+    beat: tl,
+    talks: [Ln],
+    spins: revealed && !quick ? [rv] : [],
+    hops: [...(revealed && quick ? [rv] : []), ...(quick ? [] : [tLine]), ...(P && !troubled ? [tPunch] : [])],
+    shakes: P && troubled ? [[P.onset, P.onset + 0.6]] : [],
+    lean: wide ? 1 : 0.6,
+    amp: rolling ? 0.6 : 1,
+  });
   const shake = P && t >= P.onset ? Math.sin((t - P.onset) * 75) * 11 * Math.exp(-(t - P.onset) * 9) : 0;
   const flashIn = (1 - ramp(t, v0, v0 + 0.12)) * 0.45;
   const flashRv = revealed ? (1 - ramp(t, rv, rv + (top ? 0.3 : 0.2))) * (top ? 0.95 : 0.7) : 0;
@@ -1126,10 +1157,12 @@ const RankScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =>
           h={L.char.h}
           dark={revealed ? 0 : 1}
           opacity={ramp(t, v0, v0 + 0.06)}
-          transform={`translateY(${-bob}px) scale(${(1 - squash * 0.6) * popRv * (0.85 + 0.15 * easeOut(ramp(t, v0, v0 + 0.2)))}, ${(1 + squash) * popRv * (0.85 + 0.15 * easeOut(ramp(t, v0, v0 + 0.2)))})`}
+          transform={`${moveCss(mv)} scale(${popRv * (0.85 + 0.15 * easeOut(ramp(t, v0, v0 + 0.2)))})`}
         />
         {!revealed ? (
-          <QMark t={t} x={L.char.cx + jitter} y={chest} size={L.q * (1 + (rolling ? 0.12 * Math.abs(Math.sin((t - (roll?.[0] ?? 0)) * Math.PI * 8)) : 0))} />
+          <Follow m={mv} feetY={L.char.feetY} x={L.char.cx} y0={chest}>
+            <QMark t={t} x={L.char.cx + jitter} y={chest} size={L.q * (1 + (rolling ? 0.12 * Math.abs(Math.sin((t - (roll?.[0] ?? 0)) * Math.PI * 8)) : 0))} />
+          </Follow>
         ) : null}
 
         {/* 第○位 とタイプ名 */}
@@ -1216,7 +1249,6 @@ const MatchScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =
   const tL1 = ml1.start - 0.1;
   const tL2 = ml2.start - 0.1;
   const tM3 = m3.start - PRE;
-  const bump = beatPulse(t, tl);
   const flashRv = revealed ? (1 - ramp(t, rv, rv + 0.3)) * 0.9 : 0;
 
   const L = wide
@@ -1261,10 +1293,23 @@ const MatchScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =
   const tail2 = wide
     ? { side: "bottom" as const, at: hA.x - L.b2.x + 60, tipX: hA.x + 40 * kA, tipY: hA.y + 30 * kA, base: 56 }
     : { side: "bottom" as const, at: Math.max(70, hA.x - L.b2.x), tipX: hA.x, tipY: hA.y - 4, base: 54 };
-  const talkA = t >= ml2.start && t <= ml2.end;
-  const talkB = t >= ml1.start && t <= ml1.end;
-  const bobA = (talkA ? Math.abs(Math.sin((t - ml2.start) * Math.PI * 3.4)) * 8 : 0) + bump * 4;
-  const bobB = (talkB ? Math.abs(Math.sin((t - ml1.start) * Math.PI * 3.4)) * 8 : 0) + bump * 4;
+  const mA = moveParts(t, L.A.h, {
+    seed: 3,
+    beat: tl,
+    talks: [ml2],
+    hops: [v0 + 0.3, tL2, tM3 + 0.05],
+    shakes: [[rv, rv + 0.55]],
+    lean: 1,
+  });
+  const mB = moveParts(t, L.B.h, {
+    seed: 7,
+    beat: tl,
+    talks: [ml1],
+    spins: revealed ? [rv] : [],
+    hops: [tL1, tM3 + 0.12],
+    lean: -1,
+    amp: rolling ? 0.6 : 1,
+  });
   const popB = revealed ? 1 + 0.15 * Math.exp(-(t - rv) * 7) : 1;
   const chip = (x: number, text: string, bg: string, at: number) =>
     t < at ? null : (
@@ -1305,7 +1350,7 @@ const MatchScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =
       <Stage t={t} color={revealed ? PINK : undefined} glowX={0.5} glowY={0.6} glow={0.6} />
       {revealed ? <Sunburst t={t} cx={L.B.cx} cy={L.B.feetY - L.B.h * 0.52} r={wide ? 560 : 420} color={bi.color} o={0.6 * ramp(t, rv, rv + 0.25) * (1 - ramp(t, tL1, tL1 + 0.3))} /> : null}
       <Spot cx={L.B.cx} cy={L.B.feetY - L.B.h * 0.5} rx={wide ? 460 : 360} ry={wide ? 600 : 520} o={revealed ? 1 - ramp(t, rv, rv + 0.15) : rolling ? 0.35 + 0.35 * rollP : 0.2} />
-      <Cutout id={`${a}_${poseA}`} cx={L.A.cx} feetY={L.A.feetY} h={L.A.h} opacity={ramp(t, v0, v0 + 0.06)} transform={`translateY(${-bobA}px)`} />
+      <Cutout id={`${a}_${poseA}`} cx={L.A.cx} feetY={L.A.feetY} h={L.A.h} opacity={ramp(t, v0, v0 + 0.06)} transform={moveCss(mA)} />
       <Cutout
         id={`${b}_${poseB}`}
         cx={L.B.cx + jitter}
@@ -1313,13 +1358,19 @@ const MatchScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) =
         h={L.B.h}
         dark={revealed ? 0 : 1}
         opacity={ramp(t, v0, v0 + 0.06)}
-        transform={`translateY(${-bobB}px) scale(${popB})`}
+        transform={`${moveCss(mB)} scale(${popB})`}
       />
-      {!revealed ? <QMark t={t} x={L.B.cx + jitter} y={L.B.feetY - L.B.h * 0.52} size={wide ? 260 : 200} /> : null}
+      {!revealed ? (
+        <Follow m={mB} feetY={L.B.feetY} x={L.B.cx} y0={L.B.feetY - L.B.h * 0.52}>
+          <QMark t={t} x={L.B.cx + jitter} y={L.B.feetY - L.B.h * 0.52} size={wide ? 260 : 200} />
+        </Follow>
+      ) : null}
       <Heart t={t} cx={L.heart.cx} cy={L.heart.cy} size={L.heart.size} full={ramp(t, rv, rv + 0.3)} />
-      <div style={{ position: "absolute", left: hA.x - (wide ? 70 : 60), top: hA.y - (wide ? 112 : 96), opacity: pop(t, v0 + 0.2, 0.2) * (1 - ramp(t, tL2 - 0.1, tL2)) }}>
-        <Crown x={0} y={0} w={wide ? 140 : 120} color={MEDAL[1]} rot={-8} />
-      </div>
+      <Follow m={mA} feetY={L.A.feetY} x={hA.x} y0={hA.y}>
+        <div style={{ position: "absolute", left: hA.x - (wide ? 70 : 60), top: hA.y - (wide ? 112 : 96), opacity: pop(t, v0 + 0.2, 0.2) * (1 - ramp(t, tL2 - 0.1, tL2)) }}>
+          <Crown x={0} y={0} w={wide ? 140 : 120} color={MEDAL[1]} rot={-8} />
+        </div>
+      </Follow>
       {chip(L.A.cx, TXT.top1, MEDAL[1], rv + 0.5)}
       {chip(L.B.cx, `${bRank}${TXT.i}`, RED, rv + 0.6)}
 
@@ -1393,7 +1444,6 @@ const TipScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) => 
   const t1 = tp1.start - 0.1;
   const t2 = tp2.start - 0.1;
   const t3 = tp3.start - PRE;
-  const bump = beatPulse(t, tl);
   const L = wide
     ? {
         A: { cx: 330, feetY: 1062, h: 760 },
@@ -1424,16 +1474,15 @@ const TipScene: React.FC<{ t: number; tl: TL; seg: Seg }> = ({ t, tl, seg }) => 
   const tail2 = wide
     ? { side: "right" as const, at: L.b2.h / 2, tipX: hB.x - 150 * kA, tipY: hB.y + 170 * kA, base: 56 }
     : { side: "bottom" as const, at: Math.min(L.b2.w - 70, hB.x - L.b2.x), tipX: hB.x, tipY: Math.max(L.b2.y + L.b2.h + 28, hB.y - 4), base: 50 };
-  const talkA = t >= tp1.start && t <= tp1.end;
-  const talkB = t >= tp2.start && t <= tp2.end;
-  const bobA = (talkA ? Math.abs(Math.sin((t - tp1.start) * Math.PI * 3.4)) * 8 : 0) + bump * 4;
-  const bobB = (talkB ? Math.abs(Math.sin((t - tp2.start) * Math.PI * 3.4)) * 8 : 0) + bump * 4;
-  const enter = easeOut(ramp(t, v0, v0 + 0.25));
+  const inA = hopIn(t, v0, 0.6, -320);
+  const inB = hopIn(t, v0 + 0.08, 0.6, 320);
+  const moveA = moveOf(t, L.A.h, { seed: 3, beat: tl, talks: [tp1], hops: [t2, t3 + 0.05], lean: wide ? 1 : 0.6 });
+  const moveB = moveOf(t, L.B.h, { seed: 7, beat: tl, talks: [tp2], hops: [t2, t3 + 0.15], lean: wide ? -1 : -0.6 });
   return (
     <AbsoluteFill>
       <Stage t={t} color={YELLOW} glowX={0.5} glowY={0.55} glow={0.55} />
-      <Cutout id={`${a}_${poseA}`} cx={L.A.cx - (1 - enter) * 200} feetY={L.A.feetY} h={L.A.h} opacity={enter} transform={`translateY(${-bobA}px)`} />
-      <Cutout id={`${b}_${poseB}`} cx={L.B.cx + (1 - enter) * 200} feetY={L.B.feetY} h={L.B.h} opacity={enter} transform={`translateY(${-bobB}px)`} />
+      <Cutout id={`${a}_${poseA}`} cx={L.A.cx + inA.dx} feetY={L.A.feetY} h={L.A.h} opacity={inA.o} transform={`translateY(${inA.dy}px) ${moveA}`} />
+      <Cutout id={`${b}_${poseB}`} cx={L.B.cx + inB.dx} feetY={L.B.feetY} h={L.B.h} opacity={inB.o} transform={`translateY(${inB.dy}px) ${moveB}`} />
       <NoteChip t={t} at={v0 + 0.05} x={L.chip.x} y={L.chip.y} size={L.chip.size} text={TXT.tipChip} bg={YELLOW} rot={-2} />
       {wide ? (
         <SmallNote x={36} y={L.note.y} size={26} text={TXT.tipNote} align="right" />
@@ -1471,12 +1520,16 @@ const RecapScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, 
     // 相性の切り抜き: 2人が並んで終わる
     const a = script.rank[0];
     const b = partnerOf(tl);
-    const enter = easeOut(ramp(t, v0, v0 + 0.25));
+    const inA = hopIn(t, v0, 0.55, -260);
+    const inB = hopIn(t, v0 + 0.08, 0.55, 260);
+    const hops = Number.isFinite(jan) ? [jan - 0.07] : [];
+    const moveA = moveOf(t, 700, { seed: 3, beat: tl, hops: [...hops, v0 + 0.9], lean: 0.6 });
+    const moveB = moveOf(t, 700, { seed: 7, beat: tl, hops: [...hops, v0 + 1.1], lean: -0.6 });
     return (
       <AbsoluteFill>
         <Stage t={t} color={PINK} glowX={0.45} glowY={0.6} glow={0.6} />
-        <Cutout id={`${a}_02`} cx={280 - (1 - enter) * 150} feetY={1190} h={700} opacity={enter} transform={`translateY(${-hop}px)`} />
-        <Cutout id={`${b}_02`} cx={705 + (1 - enter) * 150} feetY={1190} h={700} opacity={enter} transform={`translateY(${-hop}px)`} />
+        <Cutout id={`${a}_02`} cx={280 + inA.dx} feetY={1190} h={700} opacity={inA.o} transform={`translateY(${inA.dy}px) ${moveA}`} />
+        <Cutout id={`${b}_02`} cx={705 + inB.dx} feetY={1190} h={700} opacity={inB.o} transform={`translateY(${inB.dy}px) ${moveB}`} />
         <Heart t={t} cx={492} cy={760} size={160} full={1} />
         <SmallNote x={0} y={310} size={26} text={TXT.note} align="center" />
         <Shade from={62} />
@@ -1522,7 +1575,9 @@ const RecapScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, 
               }}
             >
               <Badge r={r} size={58} />
-              <Face type={ty} size={66} ring={4} ringColor={info.color} />
+              <div style={{ transform: faceBob(t, tl, i) }}>
+                <Face type={ty} size={66} ring={4} ringColor={info.color} />
+              </div>
               <div style={{ fontFamily: FONT.ui, fontWeight: 900, fontSize: 50, lineHeight: 1, color: info.color }}>{ty}</div>
               <div style={{ fontFamily: FONT.ui, fontWeight: 900, fontSize: 32, lineHeight: 1, color: INK, whiteSpace: "nowrap" }}>{info.nick}</div>
               {first ? <div style={{ marginLeft: "auto", position: "relative", width: 80, height: 58 }}><Crown x={0} y={0} w={80} color={MEDAL[1]} rot={8} /></div> : null}
@@ -1565,7 +1620,9 @@ const RecapScene: React.FC<{ t: number; tl: TL; seg: Seg; prog: Prog }> = ({ t, 
             }}
           >
             <Badge r={r} size={92} />
-            <Face type={ty} size={138} ring={5} ringColor={info.color} />
+            <div style={{ transform: faceBob(t, tl, i) }}>
+              <Face type={ty} size={138} ring={5} ringColor={info.color} />
+            </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ fontFamily: FONT.ui, fontWeight: 900, fontSize: 84, lineHeight: 1, color: info.color }}>{ty}</div>
               <div style={{ fontFamily: FONT.ui, fontWeight: 900, fontSize: 40, lineHeight: 1, color: INK, whiteSpace: "nowrap" }}>{info.nick}</div>

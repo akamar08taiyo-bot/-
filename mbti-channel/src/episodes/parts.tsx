@@ -35,6 +35,160 @@ export const beatPulse = (t: number, tl: BeatTL) => {
   return Math.exp(-ph * 5);
 };
 
+// ---------------------------------------------------------------- キャラクターの動き
+/**
+ * 1枚絵のキャラクターを「生きて見せる」ための動き。すべて時刻 t から計算する（乱数なし）。
+ * 返す transform は Cutout にそのまま渡す（回転・伸び縮みの中心は足もと）。
+ *   呼吸・ゆらゆら（いつも）／拍に合わせて弾む／話す：声の区切りごとに跳ねて、しゃべる間は小刻みに揺れ、相手の方へ傾く
+ *   跳ねる（ポーズが変わる時）／くるっと回って跳ぶ（発表）／ぶるぶる震える（驚き・ツッコミ）
+ */
+export type Talk = { start: number; end: number; phrases?: { start: number; end: number }[] };
+export type Move = {
+  seed?: number;
+  beat?: BeatTL;
+  talks?: (Talk | undefined)[];
+  hops?: number[];
+  spins?: number[];
+  shakes?: [number, number][];
+  /** 話すときに傾く向き（+1=右、-1=左） */
+  lean?: number;
+  /** 動きの大きさ（既定 1） */
+  amp?: number;
+};
+const bell = (x: number) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+
+/** ため → 伸びて上がる → 着地でつぶれる。y は 0〜1（上がる量）、sx・sy は伸び縮み */
+export const jumpOf = (dt: number, air: number) => {
+  const prep = 0.07;
+  const land = 0.18;
+  if (dt < 0 || dt > prep + air + land) {
+    return { y: 0, sx: 1, sy: 1 };
+  }
+  if (dt < prep) {
+    const c = Math.sin((Math.PI / 2) * (dt / prep));
+    return { y: 0, sx: 1 + 0.07 * c, sy: 1 - 0.11 * c };
+  }
+  if (dt < prep + air) {
+    const p = (dt - prep) / air;
+    const st = Math.abs(Math.cos(Math.PI * p));
+    return { y: Math.sin(Math.PI * p), sx: 1 - 0.05 * st, sy: 1 + 0.09 * st };
+  }
+  const q = (dt - prep - air) / land;
+  const c = Math.sin(Math.PI * q) * (1 - 0.4 * q);
+  return { y: 0, sx: 1 + 0.08 * c, sy: 1 - 0.12 * c };
+};
+
+export const beatPhase = (t: number, tl: BeatTL) => {
+  const stop = tl.segments.find((s) => s.jan)?.jan ?? Infinity;
+  if (t < tl.grid0 || t > stop) {
+    return -1;
+  }
+  return ((t - tl.grid0) / (60 / tl.bpm)) % 1;
+};
+
+export type MoveParts = { x: number; y: number; rot: number; sx: number; sy: number; turn: number };
+export const moveParts = (t: number, h: number, m: Move): MoveParts => {
+  const k = (h / 860) * (m.amp ?? 1);
+  const s = m.seed ?? 0;
+  let x = 0;
+  let y = 0;
+  let rot = 0;
+  let sx = 1;
+  let sy = 1;
+  let turn = 1;
+  // 呼吸とゆらゆら
+  const br = Math.sin(t * 2.7 + s * 1.3);
+  sy *= 1 + 0.014 * br;
+  sx *= 1 - 0.007 * br;
+  rot += 1.4 * Math.sin(t * 1.8 + s * 2.1) * (m.amp ?? 1);
+  // 話す
+  let talkEnv = 0;
+  for (const tk of m.talks ?? []) {
+    if (!tk || t < tk.start - 0.1 || t > tk.end + 0.35) {
+      continue;
+    }
+    const env = ramp(t, tk.start - 0.08, tk.start + 0.06) * (1 - ramp(t, tk.end - 0.05, tk.end + 0.3));
+    talkEnv = Math.max(talkEnv, env);
+    const ph = tk.phrases?.length ? tk.phrases : [{ start: tk.start, end: tk.end }];
+    ph.forEach((p, i) => {
+      const j = jumpOf(t - (p.start - 0.06), 0.2);
+      y -= 30 * k * j.y;
+      sx *= j.sx;
+      sy *= j.sy;
+      if (t >= p.start && t <= p.end) {
+        const pe = ramp(t, p.start, p.start + 0.05) * (1 - ramp(t, p.end - 0.06, p.end));
+        y -= 7 * k * Math.abs(Math.sin((t - p.start) * Math.PI * 6.2)) * pe;
+        rot += (i % 2 ? -1.6 : 1.6) * pe * (m.amp ?? 1);
+      }
+    });
+    rot += (m.lean ?? 0) * 3.2 * env * (m.amp ?? 1);
+    sx *= 1 + 0.025 * env;
+    sy *= 1 + 0.025 * env;
+  }
+  // 拍に合わせて弾む（話している間は控えめ）
+  if (m.beat) {
+    const b = beatPhase(t, m.beat);
+    if (b >= 0) {
+      const w = 1 - 0.7 * talkEnv;
+      const ph = (b + (s % 1) * 0.15) % 1;
+      y -= 9 * k * bell(ph < 0.5 ? ph * 2 : 0) * w;
+      const dip = Math.exp(-b * 9);
+      sy *= 1 - 0.03 * dip * w;
+      sx *= 1 + 0.015 * dip * w;
+    }
+  }
+  // 跳ねる
+  for (const at of m.hops ?? []) {
+    const j = jumpOf(t - at, 0.24);
+    y -= 42 * k * j.y;
+    sx *= j.sx;
+    sy *= j.sy;
+  }
+  // くるっと回って跳ぶ
+  for (const at of m.spins ?? []) {
+    const j = jumpOf(t - at, 0.44);
+    y -= 130 * k * j.y;
+    sx *= j.sx;
+    sy *= j.sy;
+    const p = ramp(t, at + 0.07, at + 0.07 + 0.44);
+    if (p > 0 && p < 1) {
+      turn = Math.cos(2 * Math.PI * easeOut(p));
+      if (Math.abs(turn) < 0.08) {
+        turn = turn < 0 ? -0.08 : 0.08;
+      }
+    }
+  }
+  // 震える
+  for (const [a, b] of m.shakes ?? []) {
+    if (t >= a && t <= b + 0.2) {
+      const e = ramp(t, a, a + 0.04) * (1 - ramp(t, b - 0.1, b + 0.2));
+      x += Math.sin((t - a) * 80) * 9 * k * e;
+      rot += Math.sin((t - a) * 55) * 1.5 * e;
+    }
+  }
+  return { x, y, rot, sx, sy, turn };
+};
+export const moveCss = (m: MoveParts) =>
+  `translate(${m.x.toFixed(2)}px, ${m.y.toFixed(2)}px) rotate(${m.rot.toFixed(3)}deg) scale(${(m.sx * m.turn).toFixed(4)}, ${m.sy.toFixed(4)})`;
+export const moveOf = (t: number, h: number, m: Move) => moveCss(moveParts(t, h, m));
+/** 体にくっつけた物（王冠・？など）を、体と一緒に動かす。feetY=足もと、y0=くっつけた高さ */
+export const follow = (m: MoveParts, feetY: number, y0: number) => {
+  const d = feetY - y0;
+  const r = (m.rot * Math.PI) / 180;
+  return `translate(${(m.x + d * Math.sin(r)).toFixed(2)}px, ${(m.y + d * (1 - m.sy * Math.cos(r))).toFixed(2)}px) rotate(${m.rot.toFixed(2)}deg)`;
+};
+
+/** 体にくっつけた物を包む。x・y0=くっつけた位置 */
+export const Follow: React.FC<{ m: MoveParts; feetY: number; x: number; y0: number; children: React.ReactNode }> = ({ m, feetY, x, y0, children }) => (
+  <AbsoluteFill style={{ transform: follow(m, feetY, y0), transformOrigin: `${x}px ${y0}px` }}>{children}</AbsoluteFill>
+);
+
+/** 弾みながら横から入ってくる（dx は残りの距離、dy は弾み） */
+export const hopIn = (t: number, at: number, dur: number, dist: number, hops = 3) => {
+  const p = ramp(t, at, at + dur);
+  return { dx: (1 - easeOut(p)) * dist, dy: p < 1 ? -Math.abs(Math.sin(Math.PI * hops * p)) * 46 * (1 - p * 0.5) : 0, o: ramp(t, at, at + 0.08) };
+};
+
 // ---------------------------------------------------------------- キャラクター（白フチつきの切り抜き）
 export const CH = { w: outlineJson.width, h: outlineJson.height, pad: outlineJson.pad, feet: 1021, head: 45 };
 const BOXES = outlineJson.images as Record<string, { box: number[] }>;
