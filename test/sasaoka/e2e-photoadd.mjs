@@ -368,8 +368,9 @@ const natural = (img) =>
 }
 
 // ---------------- 7. 写真の日付（日付入りカメラ）（ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」「日付の色はデフォルトは赤にする。白」2026-12-14、
-// 「申請書の写真入りとった時点から右下に表示されるようにする。ありなしが選べるのと、日付もいじれるようにする。（デフォルトは当日）」2026-12-16）：
-// 日付は写真に焼き込まず、写真の右下に重ねる文字。写真ごとの「📅 日付」で入れる・外す、日付の欄で直す。カメラ（iPad・スマホだけ）で撮ると初めから入る
+// 「申請書の写真入りとった時点から右下に表示されるようにする。ありなしが選べるのと、日付もいじれるようにする。（デフォルトは当日）」2026-12-16、
+// 「日付のデフォルトは入った状態で、色は白、当日」2026-12-16）：日付は写真に焼き込まず、写真の右下に重ねる文字。初めから入る（白・撮影日の欄と同じ日＝なければ当日）。
+// 上の段の「日付 あり／なし」「色」（この端末で覚える）。写真ごとの「📅 日付」で外す・入れる、日付の欄で直す。カメラ（iPad・スマホだけ）で撮っても同じ
 {
   /** Node の側で条件を待つ（15秒まで） */
   const until = async (fn, what) => {
@@ -396,44 +397,47 @@ const natural = (img) =>
     const d = new Date();
     return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
   });
+  const WHITE = 'rgb(255, 255, 255)';
+  const RED = 'rgb(255, 42, 26)';
 
-  // パソコン：カメラのボタンは出さない。ファイルから入れた写真には日付なし →「📅 日付」で右下に今日の日付 → 日付を直す → プレビュー・Excel にも → 外す
+  // パソコン：カメラのボタンは出さない。上の段に「日付 あり／なし」「色 赤／白」（初めは あり・白）。ファイルから入れた写真にも初めから右下に今日の日付（白）→
+  // 日付を直す → プレビュー・Excel にも → 色 → 外す → 上の段で「なし」にすると、次に入れた写真には入れない
   {
     const {ctx, page, board, preview} = await open({viewport: {width: 1366, height: 900}}, true);
     await board.getByRole('button', {name: '📷 写真を選ぶ', exact: true}).waitFor();
     assert.equal(await board.getByRole('button', {name: '📷 カメラで撮る'}).count(), 0, 'パソコンにはカメラのボタンを出さない');
+    const onOff = board.getByRole('group', {name: '写真の日付'});
+    const colors = board.getByRole('group', {name: '日付の色'});
+    assert.equal(await onOff.getByRole('button', {name: 'あり'}).getAttribute('aria-pressed'), 'true', '初めは日付あり');
+    assert.equal(await colors.getByRole('button', {name: '白'}).getAttribute('aria-pressed'), 'true', '初めは白');
     const slot = board.getByRole('button', {name: '①玄関 改修前', exact: true});
     const [ch] = await Promise.all([page.waitForEvent('filechooser'), slot.click()]);
     await ch.setFiles([await file(page, 'pc.png', 1600, 1200, '#64748b')]);
     await slot.locator('img').waitFor();
-    const toggle = board.getByRole('button', {name: '①玄関 改修前の写真に日付を入れる'});
-    assert.equal(await toggle.getAttribute('aria-pressed'), 'false', 'ファイルから入れた写真には日付なし');
-    assert.equal(await stampIn(slot), null);
-    await toggle.click();
-    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
     const today = await todayLabel(page);
-    await until(async () => (await stampIn(slot))?.text === today, '「📅 日付」で今日の日付');
+    await until(async () => (await stampIn(slot))?.text === today, 'ファイルから入れた写真にも初めから今日の日付');
+    const toggle = board.getByRole('button', {name: '①玄関 改修前の写真に日付を入れる'});
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
     const s1 = await stampIn(slot);
     assert.ok(s1.right >= 0 && s1.right < 0.06 && s1.bottom >= 0 && s1.bottom < 0.08 && s1.left > 0.4, `写真の右下 ${JSON.stringify(s1)}`);
-    assert.equal(s1.color, 'rgb(255, 42, 26)', '初めは赤');
+    assert.equal(s1.color, WHITE, '初めは白');
     // 日付を直す
     const dateBox = board.getByLabel('①玄関 改修前の写真の日付', {exact: true});
     assert.equal(await dateBox.inputValue(), await page.evaluate(() => new Date().toLocaleDateString('sv-SE')));
     await dateBox.fill('2026-12-01');
     await until(async () => (await stampIn(slot))?.text === '2026年12月1日', '日付を直すと写真の日付も');
-    // 申請書のプレビューの写真にも同じ日付（赤）
+    // 色を赤に（写真ごと）
+    await board.getByRole('button', {name: /^①玄関 改修前の写真の日付の色/}).click();
+    await until(async () => (await stampIn(slot))?.color === RED, '色を赤に');
+    // 申請書のプレビューの写真にも同じ日付
     await until(async () => (await preview.locator('[data-stamp="2026年12月1日"]').count()) > 0, 'プレビューにも日付');
     await page.waitForTimeout(500);
     await preview.locator('[data-stamp="2026年12月1日"]').first().evaluate((el) => el.closest('[role="group"]')?.scrollIntoView({block: 'center'}));
     await page.waitForTimeout(300);
     await page.screenshot({path: path.join(outDir, 'photoadd-7-stamp-preview.png')});
-    // 色を白に
+    // 白に戻す
     await board.getByRole('button', {name: /^①玄関 改修前の写真の日付の色/}).click();
-    await until(async () => (await stampIn(slot))?.color === 'rgb(255, 255, 255)', '色を白に');
-    // 申請書のプレビューの写真にも同じ日付
-    await until(async () => (await preview.locator('[data-stamp="2026年12月1日"]').count()) > 0, 'プレビューにも日付');
-    await page.waitForTimeout(500);
-    await board.screenshot({path: path.join(outDir, 'photoadd-7-stamp-pc.png')});
+    await until(async () => (await stampIn(slot))?.color === WHITE, '色を白に');
     // Excel：写真の上にテキストボックス（2026年12月1日・右ぞろえ）
     const [dl] = await Promise.all([page.waitForEvent('download'), excelSave(page)]);
     const xlsx = path.join(outDir, 'photoadd-stamp.xlsx');
@@ -443,36 +447,53 @@ const natural = (img) =>
     const box = drawings.flatMap((d) => d.match(/<xdr:twoCellAnchor>(?:(?!<\/xdr:twoCellAnchor>).)*2026年12月1日(?:(?!<\/xdr:twoCellAnchor>).)*<\/xdr:twoCellAnchor>/gs) ?? []);
     assert.equal(box.length, 1, 'Excel に日付のテキストボックスが1つ');
     assert.match(box[0], /<a:pPr algn="r"\/>/);
-    // 外す
+    // 外す・もう一度入れる（白・日付の欄は撮影日＝当日）
     await toggle.click();
-    await until(async () => (await stampIn(slot)) === null, '「📅 日付」をもう一度押すと外れる');
+    await until(async () => (await stampIn(slot)) === null, '「📅 日付」を押すと外れる');
     assert.equal(await dateBox.count(), 0);
-    log('写真の日付：パソコンでも写真ごとに「📅 日付」で右下に今日の日付・日付を直す・色・プレビューと Excel・外す OK');
+    await toggle.click();
+    await until(async () => (await stampIn(slot))?.text === today, 'もう一度押すと今日の日付');
+    assert.equal((await stampIn(slot)).color, WHITE);
+    // 上の段の「なし」：次に入れた写真には日付を入れない（この端末で覚える）。入れてある写真の日付はそのまま
+    await onOff.getByRole('button', {name: 'なし'}).click();
+    assert.equal(await colors.isVisible(), false, '日付なしのときは色を出さない');
+    const toilet = board.getByRole('button', {name: '②トイレ 改修前', exact: true});
+    const [ch2] = await Promise.all([page.waitForEvent('filechooser'), toilet.click()]);
+    await ch2.setFiles([await file(page, 'pc2.png', 1600, 1200, '#475569')]);
+    await toilet.locator('img').waitFor();
+    await page.waitForTimeout(500);
+    assert.equal(await stampIn(toilet), null, '「なし」のときは日付を入れない');
+    assert.equal((await stampIn(slot))?.text, today, '入れてある写真の日付はそのまま');
+    assert.equal(await page.evaluate(() => localStorage.getItem('taiyo-sasaoka-stamp-on')), 'off');
+    await onOff.getByRole('button', {name: 'あり'}).click();
+    await page.waitForTimeout(300);
+    await board.screenshot({path: path.join(outDir, 'photoadd-7-stamp-pc.png')});
+    log('写真の日付：パソコンでも初めから右下に今日の日付（白）・日付を直す・色・プレビューと Excel・外す・上の段の「なし」 OK');
     await ctx.close();
   }
 
-  // iPad：「📷 撮る」で撮ると、初めから右下に今日の日付（赤）。写真そのものには焼き込まない。白・なし も選べ、この端末で覚える
+  // iPad：「📷 撮る」で撮ると、初めから右下に今日の日付（白）。写真そのものには焼き込まない。赤・なし も選べ、この端末で覚える
   const {ctx, page, board} = await open({viewport: {width: 1180, height: 820}, deviceScaleFactor: 1, hasTouch: true}, true);
-  const onOff = board.getByRole('group', {name: '撮った写真の日付'});
+  const onOff = board.getByRole('group', {name: '写真の日付'});
   const colors = board.getByRole('group', {name: '日付の色'});
   assert.equal(await onOff.getByRole('button', {name: 'あり'}).getAttribute('aria-pressed'), 'true', '初めは日付あり');
-  assert.equal(await colors.getByRole('button', {name: '赤'}).getAttribute('aria-pressed'), 'true', '初めは赤');
+  assert.equal(await colors.getByRole('button', {name: '白'}).getAttribute('aria-pressed'), 'true', '初めは白');
   const today = await todayLabel(page);
-  /** 写真そのもの（画像）の右下・右上の赤い点の数（焼き込んでいないこと） */
-  const redDots = (name) =>
+  /** 写真そのもの（画像）の右下・右上の白・赤の点の数（焼き込んでいないこと。写真は灰色の地に白い縦の帯なので、帯にかからない右の端だけを見る） */
+  const marked = (name) =>
     board.getByRole('button', {name, exact: true}).locator('img').evaluate(async (img) => {
       await img.decode();
       const c = document.createElement('canvas');
       [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
       const g = c.getContext('2d');
       g.drawImage(img, 0, 0);
-      let red = 0;
+      let n = 0;
       for (const y0 of [0, Math.round(c.height * 0.85)]) {
-        const x0 = Math.round(c.width * 0.55);
+        const x0 = Math.round(c.width * 0.65);
         const d = g.getImageData(x0, y0, c.width - x0, Math.round(c.height * 0.15)).data;
-        for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) red++;
+        for (let i = 0; i < d.length; i += 4) if ((d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) || (d[i] > 230 && d[i + 1] > 230 && d[i + 2] > 230)) n++;
       }
-      return red;
+      return n;
     });
   const shoot = async (name) => {
     const [ch] = await Promise.all([page.waitForEvent('filechooser'), board.getByRole('button', {name: `${name}をカメラで撮る`}).click()]);
@@ -485,15 +506,15 @@ const natural = (img) =>
   await until(async () => (await stampIn(before))?.text === today, '撮った写真の右下に今日の日付');
   const s1 = await stampIn(before);
   assert.ok(s1.right < 0.06 && s1.bottom < 0.08, `右下 ${JSON.stringify(s1)}`);
-  assert.equal(s1.color, 'rgb(255, 42, 26)');
-  assert.equal(await redDots('①玄関 改修前'), 0, '写真そのものには焼き込まない');
+  assert.equal(s1.color, WHITE);
+  assert.equal(await marked('①玄関 改修前'), 0, '写真そのものには焼き込まない');
   assert.equal(await board.getByRole('button', {name: '①玄関 改修前の写真に日付を入れる'}).getAttribute('aria-pressed'), 'true');
-  // 白にすると白い日付（この端末で覚える）
-  await colors.getByRole('button', {name: '白'}).click();
+  // 赤にすると赤い日付（この端末で覚える）
+  await colors.getByRole('button', {name: '赤'}).click();
   await shoot('①玄関 改修後');
   const after = board.getByRole('button', {name: '①玄関 改修後', exact: true});
-  await until(async () => (await stampIn(after))?.color === 'rgb(255, 255, 255)', '白い日付');
-  assert.equal(await page.evaluate(() => localStorage.getItem('taiyo-sasaoka-stamp-color')), 'white');
+  await until(async () => (await stampIn(after))?.color === RED, '赤い日付');
+  assert.equal(await page.evaluate(() => localStorage.getItem('taiyo-sasaoka-stamp-color')), 'red');
   // 「なし」にすると日付を入れない（この端末で覚える）
   await onOff.getByRole('button', {name: 'なし'}).click();
   assert.equal(await colors.isVisible(), false, '日付なしのときは色を出さない');
@@ -504,7 +525,7 @@ const natural = (img) =>
   // 画面を撮るのは最後（Playwright の要素の画面を撮ると、そのあと「指で使う端末」の判定が外れ、カメラのボタンが隠れるため）
   await page.waitForTimeout(300);
   await board.screenshot({path: path.join(outDir, 'photoadd-7-camera.png')});
-  log('日付入りカメラ：iPad で撮ると右下に今日の日付（赤・白）・焼き込まない・「なし」も選べる。パソコンには出さない OK');
+  log('日付入りカメラ：iPad で撮ると右下に今日の日付（白・赤）・焼き込まない・「なし」も選べる。パソコンには出さない OK');
   await ctx.close();
 }
 

@@ -16,7 +16,6 @@ import {placeFromDims, plateFromText, withBrackets} from '../cutLink.ts';
 import {newPlace} from '../rows.ts';
 import {withSlots} from '../railSlots.ts';
 import {usePhotoUrls} from '../photos.ts';
-import type {StampColor} from '../photoMarks.ts';
 import {turn} from '../photoEdit.ts';
 import {AREA_LABEL, INSURER_AREAS, insurerAreaName, insurerNoOf} from '../insurerNumbers.ts';
 import {photoBounds} from '../photoMarks.ts';
@@ -297,11 +296,11 @@ export function ShinseiEditor({
     return {w: vb.w, h: vb.h};
   };
   const addPhotos = (key: PhotoKey) => pickPhoto(key, true);
-  // 日付入りカメラ（スマホ・タブレット）：カメラを開く入力（capture）で撮った写真を入れ、右下に今日の日付（color。日付なしなら undefined）
+  // 日付入りカメラ（スマホ・タブレット）：カメラを開く入力（capture）で撮った写真を入れ、撮影日を今日に（右下の日付は上の段の「日付 あり／なし」）
   const cameraInput = useRef<HTMLInputElement>(null);
-  const cameraFor = useRef<{key?: PhotoKey; color?: StampColor}>({});
-  const takePhoto = (key: PhotoKey | undefined, color: StampColor | undefined) => {
-    cameraFor.current = {key, color};
+  const cameraFor = useRef<{key?: PhotoKey}>({});
+  const takePhoto = (key: PhotoKey | undefined) => {
+    cameraFor.current = {key};
     cameraInput.current?.click();
   };
   // 写真の枠（写真の欄・プレビューの写真貼付用紙）にファイルをドロップ：写真のある枠なら足して並べる（2枚目・3枚目。「＋ 追加」と同じ add。1つの枠に4枚まで）、
@@ -805,8 +804,8 @@ export function ShinseiEditor({
               onChange={(e) => {
                 const files = [...(e.target.files ?? [])];
                 e.target.value = '';
-                const {key, color} = cameraFor.current;
-                if (files.length) void photoActions.put(files, key, color);
+                const {key} = cameraFor.current;
+                if (files.length) void photoActions.put(files, key, true);
               }}
             />
             <input

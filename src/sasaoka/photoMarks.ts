@@ -563,7 +563,7 @@ export function withStamp(marks: PhotoMark[] | undefined, iso: string, color?: S
   const rest = (marks ?? []).filter((m) => !m.stamp);
   const cur = stampOf(marks);
   if (!iso || !stampLabel(iso)) return rest;
-  const c = color ?? (cur ? stampColorOf(cur) : 'red');
+  const c = color ?? (cur ? stampColorOf(cur) : 'white');
   return [...rest, cur ? {...cur, text: stampLabel(iso), color: STAMP_HEX[c]} : stampMark(iso, c)];
 }
 

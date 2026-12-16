@@ -1244,6 +1244,8 @@ await dropFile(slot('①', '玄関', '改修後'), await datedJpeg('#8e44ad', '2
 await slot('①', '玄関', '改修後').locator('img').waitFor();
 await page.waitForFunction(() => document.querySelector('[aria-label="①玄関 改修後撮影日"]')?.value === '2026-10-05');
 await pvHas('令和8年10月5日');
+// 写真の右下の日付（初めから入る。ユーザーの指示「日付のデフォルトは入った状態で、色は白、当日」2026-12-16）は、撮影日の欄と同じ日（写真の撮影日時）
+await slot('①', '玄関', '改修後').locator('[data-stamp="2026年10月5日"]').waitFor();
 await photoBoard.screenshot({path: path.join(outDir, '88-photo-dates.png')});
 // 写真を消すとその写真の撮影日も消え、ほかの写真と同じ日（写真番号の順で最初の日付）に戻る（あとの保険者の確かめのため、入れる前に戻す）
 await slot('①', '玄関', '改修後').click();
@@ -1253,6 +1255,7 @@ assert.equal(await dateOf('①', '玄関', '改修後').inputValue(), '2026-12-0
 await dropFile(slot('①', '玄関', '改修後'), await makeImage('#16a085', 800, 600), 'plain.png');
 await slot('①', '玄関', '改修後').locator('img').waitFor();
 assert.equal(await dateOf('①', '玄関', '改修後').inputValue(), '2026-12-01');
+await slot('①', '玄関', '改修後').locator('[data-stamp="2026年12月1日"]').waitFor(); // 右下の日付も撮影日の欄と同じ日
 await slot('①', '玄関', '改修後').click();
 await page.getByRole('status', {name: '選んでいる写真'}).getByRole('button', {name: '削除'}).click();
 assert.equal(await dateOf('①', '玄関', '改修後').inputValue(), '2026-12-01');
@@ -1262,6 +1265,8 @@ await dropFile(slot('①', '玄関', '改修後'), await stampedJpeg('2026年9�
 await slot('①', '玄関', '改修後').locator('img').waitFor();
 await page.waitForFunction(() => document.querySelector('[aria-label="①玄関 改修後撮影日"]')?.value === '2026-09-17', null, {timeout: 60000});
 assert.equal(await listDate('改修後').inputValue(), '2026-09-17');
+// 写真に日付が写っているので、右下に重ねた日付は外す（日付が2つにならないように）
+await slot('①', '玄関', '改修後').locator('[data-stamp]').waitFor({state: 'detached'});
 assert.equal(await dateOf('②', 'トイレ', '改修後').inputValue(), '2026-12-01'); // 写真のある枠の撮影日はそのまま
 await pvHas('令和8年9月17日');
 // PDF（スキャンした日付入り写真など）をそのままドロップ：ページを写真にして入れ、写っている日付も読む

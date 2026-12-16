@@ -26,6 +26,8 @@ const errors = [];
 const ctx = await browser.newContext({viewport: {width: 1366, height: 900}, locale: 'ja-JP'});
 await ctx.route('https://cdn.jsdelivr.net/**', (route) => route.abort()); // 写真の日付の読み取りの部品（ここでは使わない）
 await ctx.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
+// 写真の右下の日付（初めは入る。2026-12-16）は「なし」にして入れる：ここでは書き込みの数・形を確かめる（日付は e2e-photoadd・e2e-shinsei で確かめる）
+await ctx.addInitScript(() => localStorage.setItem('taiyo-sasaoka-stamp-on', 'off'));
 const page = await ctx.newPage();
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED|jsdelivr/.test(m.text()) && errors.push('console: ' + m.text()));
@@ -1216,6 +1218,7 @@ for (const [name, vp, touch] of [
   const c2 = await browser.newContext({viewport: vp, deviceScaleFactor: 2, hasTouch: touch, locale: 'ja-JP'});
   await c2.route('https://cdn.jsdelivr.net/**', (route) => route.abort());
   await c2.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
+  await c2.addInitScript(() => localStorage.setItem('taiyo-sasaoka-stamp-on', 'off'));
   const p2 = await c2.newPage();
   p2.on('pageerror', (e) => errors.push(`${name} pageerror: ` + e.message));
   p2.on('dialog', (x) => x.accept());
