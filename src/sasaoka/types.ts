@@ -148,6 +148,9 @@ export type PhotoMark = {
   bold?: boolean;
   font?: string; // 文字のフォント（MARK_FONTS の名前。ないときは前の版の書き込み＝游ゴシックに近いフォント）
   pts?: [number, number][]; // 手書きの線・補強板の斜めの線の点（回す前の四角の中の割合 0〜1）
+  // 日付（日付入りカメラの日付。text に「2026年12月16日」）。位置・大きさは描くときに写真の右下へ置き直す（photoMarks.ts の placeStamp）。
+  // 写真に焼き込まないので、あとから「あり・なし」・日付を直せる（ユーザーの指示「とった時点から右下に表示…ありなしが選べるのと、日付もいじれる」2026-12-16）
+  stamp?: boolean;
 };
 export type PlacePhotoMarks = {before?: PhotoMark[]; after?: PhotoMark[]};
 

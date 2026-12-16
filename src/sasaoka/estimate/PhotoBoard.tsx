@@ -32,9 +32,9 @@ import {circled, photoNumbers, renumberPlace, swapPhotoNumbers} from '../estimat
 import {withMovedNumbers} from '../placeRemove.ts';
 import {cleanEdit, clampLight, lightFactor, normRot, turn} from '../photoEdit.ts';
 import {afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
-import {marksBetween, photoBounds, turnMarks} from '../photoMarks.ts';
-import {composeTiles, getPhotos, lightPhoto, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, setStampColor, stampColor, stampPhoto, stampText, usePhotoUrls} from '../photos.ts';
-import type {StampColor} from '../photos.ts';
+import {marksBetween, photoBounds, STAMP_HEX, stampColorOf, stampIso, stampOf, todayStamp, turnMarks, withStamp} from '../photoMarks.ts';
+import type {StampColor} from '../photoMarks.ts';
+import {composeTiles, getPhotos, lightPhoto, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, setStampColor, setStampOn, stampColor, stampOn, usePhotoUrls} from '../photos.ts';
 import {bestTiling, MAX_TILES} from '../photoTile.ts';
 import type {TileRect} from '../photoTile.ts';
 import {photoDay, photoNoteAuto, photoPlacement} from '../shinsei.ts';
@@ -105,7 +105,12 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   const setDate = (slot: PhotoSlot, date: string) =>
     setJob((j) => {
       const nos = photoNumbers(j, rates);
-      return {...j, places: j.places.map((p) => (nos.has(p.id) ? withSlot(p, 'photoDates', slot, date || undefined) : p))};
+      // 写真に日付が入っていれば、その日付も同じ日に（撮影日と写真の日付をそろえる。撮影日を空にしたときは写真の日付はそのまま）
+      const restamp = (p: Place) => {
+        const marks = p.photoMarks?.[slot];
+        return date && stampOf(marks) ? withSlot(p, 'photoMarks', slot, withStamp(marks, date)) : p;
+      };
+      return {...j, places: j.places.map((p) => (nos.has(p.id) ? restamp(withSlot(p, 'photoDates', slot, date || undefined)) : p))};
     });
   /** 改修前の写真の横（上）に書く内容の追加を直す（空なら持たない） */
   const setNote = (placeId: string, note: string) =>
@@ -167,6 +172,22 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   /** 写真への書き込みを入れる（なければ持たない） */
   const setMarks = (key: PhotoKey, marks: PhotoMark[]) =>
     setJob((j) => ({...j, places: j.places.map((p) => (p.id === key.placeId ? withSlot(p, 'photoMarks', key.slot, marks.length ? marks : undefined) : p))}));
+  /**
+   * 写真の日付（日付入りカメラの日付。写真の右下）を入れる・直す・外す（iso が空なら外す）。写真のない枠には入れない
+   * （ユーザーの指示「ありなしが選べるのと、日付もいじれるようにする。（デフォルトは当日）」2026-12-16）
+   */
+  const setStamp = (key: PhotoKey, iso: string, color?: StampColor) =>
+    setJob((j) => ({
+      ...j,
+      places: j.places.map((p) => {
+        if (p.id !== key.placeId || !p.photos?.[key.slot]) return p;
+        const marks = withStamp(p.photoMarks?.[key.slot], iso, color);
+        return withSlot(p, 'photoMarks', key.slot, marks.length ? marks : undefined);
+      }),
+    }));
+  /** 入れたばかりの写真（id）に日付を入れる（撮った写真。写真を置いた枠は placePhoto が決めるので、写真の番号で探す） */
+  const stampNew = (id: string, slot: PhotoSlot, iso: string, color: StampColor) =>
+    setJob((j) => ({...j, places: j.places.map((p) => (p.photos?.[slot] === id ? withSlot(p, 'photoMarks', slot, withStamp(p.photoMarks?.[slot], iso, color)) : p))}));
   /** 2つの箇所の写真番号を入れ替える（写真・撮影日・向きは箇所と一緒に動く） */
   const swapPlaces = (a: string, b: string) => setJob((j) => withMovedNumbers(j, swapPhotoNumbers(j.places, a, b, rates), rates));
   /**
@@ -232,7 +253,7 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   };
   /**
    * 写真のファイル（PDF はページごとに写真にする）を入れる：start の枠から（なければ①の改修前から）、改修前の空いた枠に順に。
-   * stamp＝日付入りカメラで撮った写真：今日の日付をその色で写し込み、撮影日も今日にする（2026-12-14）
+   * stamp＝日付入りカメラで撮った写真：写真の右下に今日の日付をその色で入れ（写真には焼き込まない。あとで外す・直すことができる。2026-12-16）、撮影日も今日にする
    */
   const put = async (files: File[], start?: PhotoKey, stamp?: StampColor) => {
     const images = await loadImages(files);
@@ -261,13 +282,13 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
     setBusy((n) => n + used.length);
     for (const [i, {file, name}] of used.entries()) {
       try {
-        const now = new Date();
-        const [exifDay, prepared] = await Promise.all([photoTakenDate(file), preparePhoto(file)]);
-        const {blob, w, h} = stamp ? await stampPhoto(prepared, stampText(now), stamp) : prepared;
-        const taken = stamp ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` : exifDay;
+        const today = todayStamp();
+        const [exifDay, {blob, w, h}] = await Promise.all([photoTakenDate(file), preparePhoto(file)]);
+        const taken = stamp ? today : exifDay;
         const id = await putPhoto({blob, w, h});
         rememberPhotoUrl(id, blob, w, h);
         placePhoto(id, slot, start, i === 0);
+        if (stamp) stampNew(id, slot, today, stamp);
         // 撮影日：写真の撮影日時、なければ写真に写っている日付（読むのに少しかかるので、写真を入れてから）。どちらもなければ入れない
         if (taken) setPhotoDate(id, slot, taken);
         else void readStampDate(blob).then((day) => day && setPhotoDate(id, slot, day));
@@ -388,7 +409,7 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
   };
   /** 北九州市：改修前の写真を改修後に複製する（「改修前を複製」。photoPair.ts の copyBeforeToAfter） */
   const copyBefore = (placeId: string) => setJob((j) => ({...j, places: j.places.map((p) => (p.id === placeId ? copyBeforeToAfter(p) : p))}));
-  return {put, add, swap, remove, drop, setDate, setNote, setEdit, setLight, setMarks, swapPlaces, movePlace, copyBefore, busy, ordering};
+  return {put, add, swap, remove, drop, setDate, setNote, setEdit, setLight, setMarks, setStamp, swapPlaces, movePlace, copyBefore, busy, ordering};
 }
 
 /** 貼る順番を選ぶ画面に出すもの：写真（画面の URL・ファイルの名前）・入る枠の名前（1枚目から）・選び終わったとき */
@@ -668,7 +689,7 @@ export function PhotoBoard({
   onDropFiles?: (files: File[], key: PhotoKey) => void;
   onMark?: (key: PhotoKey) => void; // 写真に書き込む（PhotoMarkEditor.tsx）
   // 日付入りカメラで撮る（スマホ・タブレットだけ。key の枠から入れる。color＝写し込む日付の色）。ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」2026-12-14
-  onCamera?: (key: PhotoKey | undefined, color: StampColor) => void;
+  onCamera?: (key: PhotoKey | undefined, color: StampColor | undefined) => void; // color＝写真の右下に入れる日付の色（入れないときは undefined）
   paperSize?: (key: PhotoKey) => {w: number; h: number} | null; // 写真貼付用紙の上の写真の大きさ（書き込みを同じ割合で描く）
 }) {
   const list = photoPlaces(job, rates);
@@ -694,11 +715,18 @@ export function PhotoBoard({
   // 日付入りカメラ：指で使う画面（スマホ・タブレット）だけ出す（パソコンにはふつうカメラがない）。日付の色はこの端末で覚える（初めは赤）
   const touch = useTouchUi();
   const camera = onCamera && touch ? onCamera : undefined;
-  const [stamp, setStamp] = useState<StampColor>(stampColor);
+  // 撮った写真に日付を入れるか（あり・なし）もこの端末で覚える（初めは「あり」。ユーザーの指示「ありなしが選べる」2026-12-16）
+  const [stamp, setStampState] = useState<StampColor>(stampColor);
+  const [stamping, setStamping] = useState<boolean>(stampOn);
   const pickStamp = (c: StampColor) => {
-    setStamp(c);
+    setStampState(c);
     setStampColor(c);
   };
+  const pickStamping = (on: boolean) => {
+    setStamping(on);
+    setStampOn(on);
+  };
+  const cameraStamp = stamping ? stamp : undefined;
   // 「＋ 2枚目以降を追加」（上の「📷 写真を選ぶ」の横。ユーザーの指示「2枚目以降の写真を追加するボタン」2026-12-04）：写真のある枠に足して並べる。
   // 写真を選んでいればその枠、写真のある枠が1つだけならその枠。ほかは、足す枠を押してもらう（adding）
   const [adding, setAdding] = useState(false);
@@ -946,11 +974,25 @@ export function PhotoBoard({
         )}
         {camera && (
           <>
-            <Btn color="white" className="min-h-11 px-4 text-sm" disabled={list.length === 0} onClick={() => camera(undefined, stamp)} title="日付入りカメラで撮る（右上に今日の日付）">
+            <Btn color="white" className="min-h-11 px-4 text-sm" disabled={list.length === 0} onClick={() => camera(undefined, cameraStamp)} title={stamping ? '日付入りカメラで撮る（右下に今日の日付）' : 'カメラで撮る（日付なし）'}>
               📷 カメラで撮る
             </Btn>
-            <span role="group" aria-label="日付の色" className="flex items-center gap-1 text-xs text-slate-600">
+            <span role="group" aria-label="撮った写真の日付" className="flex items-center gap-1 text-xs text-slate-600">
               日付
+              {([true, false] as const).map((on) => (
+                <button
+                  key={String(on)}
+                  type="button"
+                  aria-pressed={stamping === on}
+                  onClick={() => pickStamping(on)}
+                  className={`flex min-h-11 items-center rounded-md border px-2.5 text-sm ${stamping === on ? 'border-sky-600 bg-sky-50 text-sky-900 ring-2 ring-sky-200' : 'border-slate-300 bg-white text-slate-700'}`}
+                >
+                  {on ? 'あり' : 'なし'}
+                </button>
+              ))}
+            </span>
+            <span role="group" aria-label="日付の色" className={`flex items-center gap-1 text-xs text-slate-600 ${stamping ? '' : 'hidden'}`}>
+              色
               {(['red', 'white'] as const).map((c) => (
                 <button
                   key={c}
@@ -1245,6 +1287,17 @@ export function PhotoBoard({
                                   )}
                                 </div>
                               )}
+                              {/* 写真の右下の日付（日付入りカメラの日付）：「📅 日付」で入れる・外す、日付の欄で直す（初めは今日。その写真の撮影日があればその日）、
+                                  丸で赤・白。ユーザーの指示「とった時点から右下に表示されるようにする。ありなしが選べるのと、日付もいじれるようにする。（デフォルトは当日）」2026-12-16 */}
+                              {id && photo && (
+                                <StampRow
+                                  label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}`}
+                                  stamp={stampOf(place.photoMarks?.[slot])}
+                                  onChange={(iso, color) => actions.setStamp(key, iso, color)}
+                                  start={() => place.photoDates?.[slot] || todayStamp()}
+                                  color={stamp}
+                                />
+                              )}
                               {/* 空いた枠の下：日付入りカメラで、この枠に撮る（スマホ・タブレット） */}
                               {!id && camera && (
                                 <Btn
@@ -1255,7 +1308,7 @@ export function PhotoBoard({
                                   aria-label={`${circled(no)}${place.name} ${SLOT_LABEL[slot]}をカメラで撮る`}
                                   onClick={() => {
                                     setSelected(null);
-                                    camera(key, stamp);
+                                    camera(key, cameraStamp);
                                   }}
                                 >
                                   📷 撮る
@@ -1319,5 +1372,49 @@ export function PhotoBoard({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * 写真の右下の日付（日付入りカメラの日付）を入れる・外す・直す（写真の欄の写真の下）。
+ * 「📅 日付」を押すと入る（日付は start、色は今の上の段の色）・もう一度押すと外す。入っている間は日付の欄と色（赤・白）
+ */
+function StampRow({label, stamp, onChange, start, color}: {label: string; stamp: PhotoMark | undefined; onChange: (iso: string, color?: StampColor) => void; start: () => string; color: StampColor}) {
+  const iso = stampIso(stamp?.text);
+  const c = stamp ? stampColorOf(stamp) : color;
+  return (
+    // 日付の欄は次の行に幅いっぱい（写真の枠の幅では、ボタンと同じ行だと年が切れた）
+    <div data-no-drag className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
+      <button
+        type="button"
+        aria-pressed={!!stamp}
+        aria-label={`${label}の写真に日付を入れる`}
+        title={stamp ? '写真の右下の日付を外す' : '写真の右下に日付を入れる'}
+        onClick={() => onChange(stamp ? '' : start(), color)}
+        className={`flex h-8 shrink-0 items-center whitespace-nowrap rounded-md border px-1.5 text-xs touch:h-10 touch:text-sm ${stamp ? 'border-sky-600 bg-sky-50 text-sky-900 ring-1 ring-sky-200' : 'border-slate-300 bg-white text-slate-600'}`}
+      >
+        📅 日付
+      </button>
+      {stamp && (
+        <>
+          <input
+            type="date"
+            value={iso}
+            onChange={(e) => e.target.value && onChange(e.target.value)}
+            className="order-last h-8 min-w-0 basis-full rounded border border-slate-300 px-1 text-xs text-slate-800 touch:h-10 touch:text-sm"
+            aria-label={`${label}の写真の日付`}
+          />
+          <button
+            type="button"
+            aria-label={`${label}の写真の日付の色（今は${c === 'red' ? '赤' : '白'}）`}
+            title="日付の色を替える（赤・白）"
+            onClick={() => onChange(iso, c === 'red' ? 'white' : 'red')}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-slate-500 touch:h-10 touch:w-10"
+          >
+            <span className="inline-block h-4 w-4 rounded-full ring-1 ring-slate-300" style={{background: `#${STAMP_HEX[c]}`}} />
+          </button>
+        </>
+      )}
+    </div>
   );
 }

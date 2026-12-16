@@ -16,7 +16,7 @@ import {placeFromDims, plateFromText, withBrackets} from '../cutLink.ts';
 import {newPlace} from '../rows.ts';
 import {withSlots} from '../railSlots.ts';
 import {usePhotoUrls} from '../photos.ts';
-import type {StampColor} from '../photos.ts';
+import type {StampColor} from '../photoMarks.ts';
 import {turn} from '../photoEdit.ts';
 import {AREA_LABEL, INSURER_AREAS, insurerAreaName, insurerNoOf} from '../insurerNumbers.ts';
 import {photoBounds} from '../photoMarks.ts';
@@ -297,10 +297,10 @@ export function ShinseiEditor({
     return {w: vb.w, h: vb.h};
   };
   const addPhotos = (key: PhotoKey) => pickPhoto(key, true);
-  // 日付入りカメラ（スマホ・タブレット）：カメラを開く入力（capture）で撮った写真に、今日の日付を写し込んで入れる
+  // 日付入りカメラ（スマホ・タブレット）：カメラを開く入力（capture）で撮った写真を入れ、右下に今日の日付（color。日付なしなら undefined）
   const cameraInput = useRef<HTMLInputElement>(null);
-  const cameraFor = useRef<{key?: PhotoKey; color: StampColor}>({color: 'red'});
-  const takePhoto = (key: PhotoKey | undefined, color: StampColor) => {
+  const cameraFor = useRef<{key?: PhotoKey; color?: StampColor}>({});
+  const takePhoto = (key: PhotoKey | undefined, color: StampColor | undefined) => {
     cameraFor.current = {key, color};
     cameraInput.current?.click();
   };
@@ -828,8 +828,9 @@ export function ShinseiEditor({
                 title={`${circled(markPlace.no)}${markPlace.place.name || '改修場所'}の${SLOT_LABEL[marking.slot]}`}
                 photo={{url: markPhoto.url, w: markPhoto.w, h: markPhoto.h, rot: markPhoto.edit?.rot ?? 0}}
                 size={paperSize(marking) ?? {w: 560, h: 420}}
-                marks={markPhoto.marks ?? []}
-                onChange={(marks) => photoActions.setMarks(marking, marks)}
+                // 写真の右下の日付（日付入りカメラ）は、写真の欄の「📅 日付」で直す。書き込みの画面には出さず、書き込みを直しても残す
+                marks={(markPhoto.marks ?? []).filter((m) => !m.stamp)}
+                onChange={(marks) => photoActions.setMarks(marking, [...marks, ...(markPhoto.marks ?? []).filter((m) => m.stamp)])}
                 onClose={() => setMarking(null)}
                 onRotate={(dir) => photoActions.setEdit(marking, turn(markPhoto.edit, dir), {w: markPhoto.w, h: markPhoto.h})}
                 light={markPhoto.edit?.light ?? 0}

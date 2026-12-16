@@ -13,7 +13,7 @@ import {NO_RIYU, shinseiBookValues} from '../../src/sasaoka/riyu.ts';
 import {printLabels, shinseiPreview} from '../../src/sasaoka/shinseiPreview.ts';
 import type {PvPage} from '../../src/sasaoka/shinseiPreview.ts';
 import {cleanSettings} from '../../src/sasaoka/storage.ts';
-import {cleanMarks} from '../../src/sasaoka/photoMarks.ts';
+import {cleanMarks, stampMark} from '../../src/sasaoka/photoMarks.ts';
 import {TEXTURES, textureColor, texturePng} from '../../src/sasaoka/textures.ts';
 import type {Insurer, Job, PhotoMark, Place, Row, ShinseiInfo, ShinseiMarks} from '../../src/sasaoka/types.ts';
 
@@ -1134,6 +1134,32 @@ test('写真への書き込み（Excel）：写真のすぐ上に Excel の図�
   // 図形の番号は重ならない
   const ids = [...strFromU8(files[drawingPath(files, '1 ')!]).matchAll(/<xdr:cNvPr\b[^>]*\sid="(\d+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('写真の日付（日付入りカメラ）を Excel に：写真の右下のテキストボックス（右ぞろえ・1行・赤い太字。白は灰色のふち）', () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 7, 0xff, 0xd9]);
+  const j = job({insurer: 'kanda'});
+  const out = (color: 'red' | 'white') => {
+    const files = unzipSync(fillShinsei(KANDA, SHINSEI.kanda!, {...shinseiValues(j, RATES), photoImages: {1: {after: {bytes: jpeg, w: 1600, h: 1200, marks: [stampMark('2026-12-16', color)]}}}}));
+    const anchors = anchorsOf(strFromU8(files[drawingPath(files, '1 ')!]));
+    const at = anchors.findIndex((a) => a.includes('<xdr:pic>'));
+    return {files, pic: anchors[at], box: anchors[at + 1]};
+  };
+  const {files, pic, box} = out('red');
+  assert.match(box, /name="テキスト ボックス \d+"/);
+  assert.deepEqual([...box.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]), ['2026年12月16日']);
+  assert.match(box, /<a:pPr algn="r"\/>/);
+  assert.match(box, /wrap="none"/);
+  assert.match(box, / b="1"><a:solidFill><a:srgbClr val="FF2A1A"\/>/);
+  // 写真の見えている四角の右下（右と下の端が写真の右・下の端の近く）
+  const xf = (a: string) => /<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/.exec(a)!.slice(1).map((n) => Number(n) / 9525);
+  const [px, py, pw, ph] = xf(pic);
+  const [bx, by, bw, bh] = xf(box);
+  assert.ok(bx >= px && by >= py && bx + bw <= px + pw + 0.5 && by + bh <= py + ph + 0.5, `${[bx, by, bw, bh]} / ${[px, py, pw, ph]}`);
+  assert.ok(px + pw - (bx + bw) < pw * 0.05 && py + ph - (by + bh) < ph * 0.05, `右下 ${[bx, by, bw, bh]} / ${[px, py, pw, ph]}`);
+  assert.ok(bx > px + pw * 0.3);
+  void files;
+  assert.match(out('white').box, /<a:ln w="6350"><a:solidFill><a:srgbClr val="404040"\/><\/a:solidFill><\/a:ln><a:solidFill><a:srgbClr val="FFFFFF"\/>/);
 });
 
 test('手書きの線・補強板（Excel）：Excel のフリーフォーム（custGeom）で。手書きの線は点をつなぎ端と角を丸く、補強板は四角と斜めの線', () => {

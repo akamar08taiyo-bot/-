@@ -4,7 +4,7 @@
 
 import {useId} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
-import {arrowHead, canFill, dashArray, frontOrder, isBoxKind, lineEnds, MARK_INSET, MARK_LINE_K, markFontCss, markPts, PT_PX, shapeBox} from '../photoMarks.ts';
+import {arrowHead, canFill, dashArray, frontOrder, isBoxKind, lineEnds, MARK_INSET, MARK_LINE_K, markFontCss, markPts, placeStamp, PT_PX, shapeBox, STAMP_HEX} from '../photoMarks.ts';
 import {familyOf} from '../shinseiPreview.ts';
 import {isTexture, TEX_TILE, textureUrl} from '../textures.ts';
 import type {PhotoMark} from '../types.ts';
@@ -21,9 +21,11 @@ export function markTextCss(m: PhotoMark, k: number): CSSProperties {
     lineHeight: MARK_LINE_K,
     fontWeight: m.bold ? 700 : 400,
     color: `#${m.color}`,
-    textAlign: m.kind === 'text' ? 'left' : 'center',
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere',
+    // 日付（日付入りカメラ）は右にそろえて1行。白い字は明るい所でも読めるように、まわりにうすい影（Excel は字のふち。shinsei.ts の markTextXml）
+    textAlign: m.stamp ? 'right' : m.kind === 'text' ? 'left' : 'center',
+    whiteSpace: m.stamp ? 'nowrap' : 'pre-wrap',
+    overflowWrap: m.stamp ? 'normal' : 'anywhere',
+    ...(m.stamp && m.color === STAMP_HEX.white ? {textShadow: `0 0 ${1.5 * k}px rgba(0,0,0,0.85), 0 0 ${0.5 * k}px rgba(0,0,0,0.9)`} : {}),
   };
 }
 
@@ -130,10 +132,12 @@ export function MarkText({m, w, h, k}: {m: PhotoMark; w: number; h: number; k: n
  */
 export function MarkLayer({marks, w, h, k = 1, hide, style}: {marks: PhotoMark[]; w: number; h: number; k?: number; hide?: string | null; style?: CSSProperties}) {
   if (!marks.length || !(w > 0) || !(h > 0)) return null;
+  // 日付（日付入りカメラ）は、この写真の大きさで右下に置く（photoMarks.ts の placeStamp）
+  const placed = frontOrder(marks).map((m) => (m.stamp ? placeStamp(m, w, h) : m));
   return (
     <div className="pointer-events-none absolute" style={{width: w * k, height: h * k, ...style}} data-marks={marks.length}>
-      {frontOrder(marks).map((m) => (
-        <div key={m.id} data-mark={m.id} data-kind={m.kind} className="absolute inset-0">
+      {placed.map((m) => (
+        <div key={m.id} data-mark={m.id} data-kind={m.kind} data-stamp={m.stamp ? m.text : undefined} className="absolute inset-0">
           <svg width={w * k} height={h * k} viewBox={`0 0 ${w} ${h}`} overflow="visible" className="absolute left-0 top-0 block">
             <ShapeSvg m={m} w={w} h={h} />
           </svg>

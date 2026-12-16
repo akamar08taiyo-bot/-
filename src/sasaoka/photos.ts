@@ -7,6 +7,7 @@ import type {FramePic} from './photoImport.ts';
 import type {Tiling} from './photoTile.ts';
 import type {Box} from './shinsei.ts';
 import {uid} from './util.ts';
+import type {StampColor} from './photoMarks.ts';
 
 const DB_NAME = 'taiyo-sasaoka-photos';
 const STORE = 'photos';
@@ -230,10 +231,9 @@ export async function preparePhoto(file: Blob): Promise<{blob: Blob; w: number; 
   }
 }
 
-/** 日付入りカメラの日付の色（ユーザーの指示「日付の色はデフォルトは赤にする。白」2026-12-14） */
-export type StampColor = 'red' | 'white';
+/** 日付入りカメラの日付の色（ユーザーの指示「日付の色はデフォルトは赤にする。白」2026-12-14）。日付は写真に焼き込まず、写真への書き込みの1つ（photoMarks.ts の stampMark） */
 const STAMP_KEY = 'taiyo-sasaoka-stamp-color';
-export const STAMP_FILL: Record<StampColor, string> = {red: '#ff2a1a', white: '#ffffff'};
+const STAMP_ON_KEY = 'taiyo-sasaoka-stamp-on';
 /** 日付の色（この端末で最後に選んだ色。初めは赤） */
 export function stampColor(): StampColor {
   try {
@@ -249,36 +249,19 @@ export function setStampColor(c: StampColor): void {
     /* 覚えられなくても、その場の色は使う */
   }
 }
-/** 写真に写し込む日付の文字（「2026年12月14日」。ユーザーの指示「2026年12月14日　みたいな感じにする」） */
-export const stampText = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
-
-/**
- * 日付入りカメラ（ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」2026-12-14）：撮った写真の右上に日付を写し込む
- * （いつも使っている日付入りカメラのアプリと同じ所）。字の高さは写真の短い辺の 4.5%、まわりにうすい影（明るい所・暗い所でも読めるように）
- */
-export async function stampPhoto(p: {blob: Blob; w: number; h: number}, text: string, color: StampColor): Promise<{blob: Blob; w: number; h: number}> {
-  const src = await decode(p.blob);
+/** カメラで撮った写真に日付を入れるか（この端末で最後に選んだほう。初めは入れる。ユーザーの指示「ありなしが選べる」2026-12-16） */
+export function stampOn(): boolean {
   try {
-    const canvas = document.createElement('canvas');
-    canvas.width = p.w;
-    canvas.height = p.h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('写真を読めませんでした');
-    src.draw(ctx, p.w, p.h);
-    const size = Math.max(14, Math.round(Math.min(p.w, p.h) * 0.045));
-    const margin = Math.round(size * 0.8);
-    ctx.font = `bold ${size}px 'BIZ UDPGothic','Hiragino Sans','Meiryo','Noto Sans JP',sans-serif`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'top';
-    ctx.shadowColor = color === 'white' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.45)';
-    ctx.shadowBlur = Math.max(2, size * 0.15);
-    ctx.shadowOffsetX = ctx.shadowOffsetY = Math.max(1, Math.round(size * 0.05));
-    ctx.fillStyle = STAMP_FILL[color];
-    ctx.fillText(text, p.w - margin, margin);
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('写真を読めませんでした'))), 'image/jpeg', 0.85));
-    return {blob, w: p.w, h: p.h};
-  } finally {
-    src.done();
+    return localStorage.getItem(STAMP_ON_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+export function setStampOn(on: boolean): void {
+  try {
+    localStorage.setItem(STAMP_ON_KEY, on ? 'on' : 'off');
+  } catch {
+    /* 覚えられなくても、その場の選び方は使う */
   }
 }
 

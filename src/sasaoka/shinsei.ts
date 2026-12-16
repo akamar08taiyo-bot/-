@@ -22,7 +22,7 @@ import {DEMO} from './demo/flag.ts';
 import {builderOffice, fixedApplicationOffice, shinseiOfficeName, withBuilder, withPrime} from './shinseiOffice.ts';
 import {readyLengths} from './railSlots.ts';
 import {clampOff, clampScale, normRot} from './photoEdit.ts';
-import {BOARD_PTS, canFill, frontOrder, lineEnds, MARK_INSET, photoBounds, shapeBox} from './photoMarks.ts';
+import {BOARD_PTS, canFill, frontOrder, lineEnds, MARK_INSET, photoBounds, placeStamp, shapeBox, STAMP_HEX} from './photoMarks.ts';
 import {isTexture, TEX_PX, TEX_TILE, texturePng} from './textures.ts';
 import type {TextureId} from './textures.ts';
 import {textEm} from './print/fit.ts';
@@ -3651,7 +3651,9 @@ function drawPhotos(files: Files, sheet: ShinseiSheet, images: PhotoImages, note
     pics.push(media.pic(lay, img.bytes, box, box.rot, id, slot === 'before' ? '改修前' : '改修後'));
     id++;
     // 写真への書き込み：写真のすぐ上（前面）に Excel の図形で（Excel で開いて、そのまま動かす・直すことができる）
-    for (const m of frontOrder(img.marks ?? [])) pics.push(markShapeXml(lay, photoBounds(box), m, id++, media.tex));
+    //（日付＝日付入りカメラは、この写真の見えている四角の右下に。photoMarks.ts の placeStamp）
+    const vb = photoBounds(box);
+    for (const m of frontOrder(img.marks ?? [])) pics.push(markShapeXml(lay, vb, m.stamp ? placeStamp(m, vb.w, vb.h) : m, id++, media.tex));
   }
   media.done(d.replace('</xdr:wsDr>', `${pics.join('')}${texts.join('')}</xdr:wsDr>`));
 }
@@ -3788,18 +3790,20 @@ function markGeomXml(m: PhotoMark, w: number, h: number): string {
 /** 図形の中の文字（段落ごとに。テキストボックスは左上から、四角形・楕円はまん中に） */
 function markTextXml(m: PhotoMark): string {
   const sz = Math.round(m.size * 100);
-  const ppr = m.kind === 'text' ? '' : '<a:pPr algn="ctr"/>';
+  // 日付（日付入りカメラ）は右にそろえて1行（折り返さない）。白い字は明るい所でも読めるように、字に灰色の細いふち（画面は影。MarkLayer.tsx）
+  const ppr = m.stamp ? '<a:pPr algn="r"/>' : m.kind === 'text' ? '' : '<a:pPr algn="ctr"/>';
   const rpr = `lang="ja-JP" altLang="en-US" sz="${sz}"${m.bold ? ' b="1"' : ''}`;
+  const edge = m.stamp && m.color === STAMP_HEX.white ? '<a:ln w="6350"><a:solidFill><a:srgbClr val="404040"/></a:solidFill></a:ln>' : '';
   // フォント（Excel の「フォント」の名前のまま。日本語の字と英数字の両方に）
   const font = m.font ? `<a:latin typeface="${esc(m.font)}"/><a:ea typeface="${esc(m.font)}"/><a:cs typeface="${esc(m.font)}"/>` : '';
   const paras = (m.text ?? '')
     .split(/\r?\n/)
-    .map((l) => (l ? `<a:p>${ppr}<a:r><a:rPr ${rpr}>${solid(m.color)}${font}</a:rPr><a:t>${esc(l)}</a:t></a:r></a:p>` : `<a:p>${ppr}<a:endParaRPr ${rpr}${font ? `>${font}</a:endParaRPr>` : '/>'}</a:p>`))
+    .map((l) => (l ? `<a:p>${ppr}<a:r><a:rPr ${rpr}>${edge}${solid(m.color)}${font}</a:rPr><a:t>${esc(l)}</a:t></a:r></a:p>` : `<a:p>${ppr}<a:endParaRPr ${rpr}${font ? `>${font}</a:endParaRPr>` : '/>'}</a:p>`))
     .join('');
   const [ix, iy] = [Math.round(MARK_INSET.x * EMU), Math.round(MARK_INSET.y * EMU)];
   // テキストボックスは Excel と同じく「テキストに合わせて図形のサイズを調整する」（直すと高さが文字に合う）
   const fit = m.kind === 'text' ? '<a:spAutoFit/>' : '';
-  return `<xdr:txBody><a:bodyPr vertOverflow="overflow" horzOverflow="overflow" wrap="square" lIns="${ix}" tIns="${iy}" rIns="${ix}" bIns="${iy}" rtlCol="0" anchor="${m.kind === 'text' ? 't' : 'ctr'}">${fit}</a:bodyPr><a:lstStyle/>${paras}</xdr:txBody>`;
+  return `<xdr:txBody><a:bodyPr vertOverflow="overflow" horzOverflow="overflow" wrap="${m.stamp ? 'none' : 'square'}" lIns="${ix}" tIns="${iy}" rIns="${ix}" bIns="${iy}" rtlCol="0" anchor="${m.kind === 'text' ? 't' : 'ctr'}">${fit}</a:bodyPr><a:lstStyle/>${paras}</xdr:txBody>`;
 }
 
 /**

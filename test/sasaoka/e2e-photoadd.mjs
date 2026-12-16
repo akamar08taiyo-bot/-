@@ -367,54 +367,144 @@ const natural = (img) =>
   await ctx.close();
 }
 
-// ---------------- 7. 日付入りカメラ（ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」「日付の色はデフォルトは赤にする。白」
-// 「2026年12月14日　みたいな感じにする」2026-12-14）：iPad・スマホだけ。撮った写真の右上に今日の日付。パソコンには出さない
+// ---------------- 7. 写真の日付（日付入りカメラ）（ユーザーの指示「申請書アプリのカメラは、日付入りカメラにする」「日付の色はデフォルトは赤にする。白」2026-12-14、
+// 「申請書の写真入りとった時点から右下に表示されるようにする。ありなしが選べるのと、日付もいじれるようにする。（デフォルトは当日）」2026-12-16）：
+// 日付は写真に焼き込まず、写真の右下に重ねる文字。写真ごとの「📅 日付」で入れる・外す、日付の欄で直す。カメラ（iPad・スマホだけ）で撮ると初めから入る
 {
-  // パソコン：カメラのボタンは出さない
+  /** Node の側で条件を待つ（15秒まで） */
+  const until = async (fn, what) => {
+    const end = Date.now() + 15000;
+    while (!(await fn().catch(() => false))) {
+      if (Date.now() > end) throw new Error(`待っても${what}にならない`);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  };
+  /** 枠（写真の欄の写真）の日付の文字（なければ null）と、写真に対する位置・色 */
+  const stampIn = (scope) =>
+    scope.evaluate((el) => {
+      const t = el.querySelector('[data-stamp] [data-mark-text]');
+      if (!t) return null;
+      const img = el.querySelector('img').getBoundingClientRect();
+      const r = t.getBoundingClientRect();
+      // 字そのものの右・下の端（テキストボックスの中で右にそろえている）
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      const g = range.getBoundingClientRect();
+      return {text: t.textContent, color: getComputedStyle(t).color, right: (img.right - g.right) / img.width, bottom: (img.bottom - r.bottom) / img.height, left: (g.left - img.left) / img.width};
+    });
+  const todayLabel = (page) => page.evaluate(() => {
+    const d = new Date();
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  });
+
+  // パソコン：カメラのボタンは出さない。ファイルから入れた写真には日付なし →「📅 日付」で右下に今日の日付 → 日付を直す → プレビュー・Excel にも → 外す
   {
-    const {ctx, board} = await open({viewport: {width: 1366, height: 900}}, true);
+    const {ctx, page, board, preview} = await open({viewport: {width: 1366, height: 900}}, true);
     await board.getByRole('button', {name: '📷 写真を選ぶ', exact: true}).waitFor();
     assert.equal(await board.getByRole('button', {name: '📷 カメラで撮る'}).count(), 0, 'パソコンにはカメラのボタンを出さない');
+    const slot = board.getByRole('button', {name: '①玄関 改修前', exact: true});
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), slot.click()]);
+    await ch.setFiles([await file(page, 'pc.png', 1600, 1200, '#64748b')]);
+    await slot.locator('img').waitFor();
+    const toggle = board.getByRole('button', {name: '①玄関 改修前の写真に日付を入れる'});
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false', 'ファイルから入れた写真には日付なし');
+    assert.equal(await stampIn(slot), null);
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+    const today = await todayLabel(page);
+    await until(async () => (await stampIn(slot))?.text === today, '「📅 日付」で今日の日付');
+    const s1 = await stampIn(slot);
+    assert.ok(s1.right >= 0 && s1.right < 0.06 && s1.bottom >= 0 && s1.bottom < 0.08 && s1.left > 0.4, `写真の右下 ${JSON.stringify(s1)}`);
+    assert.equal(s1.color, 'rgb(255, 42, 26)', '初めは赤');
+    // 日付を直す
+    const dateBox = board.getByLabel('①玄関 改修前の写真の日付', {exact: true});
+    assert.equal(await dateBox.inputValue(), await page.evaluate(() => new Date().toLocaleDateString('sv-SE')));
+    await dateBox.fill('2026-12-01');
+    await until(async () => (await stampIn(slot))?.text === '2026年12月1日', '日付を直すと写真の日付も');
+    // 申請書のプレビューの写真にも同じ日付（赤）
+    await until(async () => (await preview.locator('[data-stamp="2026年12月1日"]').count()) > 0, 'プレビューにも日付');
+    await page.waitForTimeout(500);
+    await preview.locator('[data-stamp="2026年12月1日"]').first().evaluate((el) => el.closest('[role="group"]')?.scrollIntoView({block: 'center'}));
+    await page.waitForTimeout(300);
+    await page.screenshot({path: path.join(outDir, 'photoadd-7-stamp-preview.png')});
+    // 色を白に
+    await board.getByRole('button', {name: /^①玄関 改修前の写真の日付の色/}).click();
+    await until(async () => (await stampIn(slot))?.color === 'rgb(255, 255, 255)', '色を白に');
+    // 申請書のプレビューの写真にも同じ日付
+    await until(async () => (await preview.locator('[data-stamp="2026年12月1日"]').count()) > 0, 'プレビューにも日付');
+    await page.waitForTimeout(500);
+    await board.screenshot({path: path.join(outDir, 'photoadd-7-stamp-pc.png')});
+    // Excel：写真の上にテキストボックス（2026年12月1日・右ぞろえ）
+    const [dl] = await Promise.all([page.waitForEvent('download'), excelSave(page)]);
+    const xlsx = path.join(outDir, 'photoadd-stamp.xlsx');
+    await dl.saveAs(xlsx);
+    const files = unzipSync(new Uint8Array(await readFile(xlsx)));
+    const drawings = Object.keys(files).filter((n) => /^xl\/drawings\/drawing\d+\.xml$/.test(n)).map((n) => strFromU8(files[n]));
+    const box = drawings.flatMap((d) => d.match(/<xdr:twoCellAnchor>(?:(?!<\/xdr:twoCellAnchor>).)*2026年12月1日(?:(?!<\/xdr:twoCellAnchor>).)*<\/xdr:twoCellAnchor>/gs) ?? []);
+    assert.equal(box.length, 1, 'Excel に日付のテキストボックスが1つ');
+    assert.match(box[0], /<a:pPr algn="r"\/>/);
+    // 外す
+    await toggle.click();
+    await until(async () => (await stampIn(slot)) === null, '「📅 日付」をもう一度押すと外れる');
+    assert.equal(await dateBox.count(), 0);
+    log('写真の日付：パソコンでも写真ごとに「📅 日付」で右下に今日の日付・日付を直す・色・プレビューと Excel・外す OK');
     await ctx.close();
   }
+
+  // iPad：「📷 撮る」で撮ると、初めから右下に今日の日付（赤）。写真そのものには焼き込まない。白・なし も選べ、この端末で覚える
   const {ctx, page, board} = await open({viewport: {width: 1180, height: 820}, deviceScaleFactor: 1, hasTouch: true}, true);
+  const onOff = board.getByRole('group', {name: '撮った写真の日付'});
   const colors = board.getByRole('group', {name: '日付の色'});
+  assert.equal(await onOff.getByRole('button', {name: 'あり'}).getAttribute('aria-pressed'), 'true', '初めは日付あり');
   assert.equal(await colors.getByRole('button', {name: '赤'}).getAttribute('aria-pressed'), 'true', '初めは赤');
-  const shot = board.getByRole('button', {name: '①玄関 改修前をカメラで撮る'});
-  /** 枠の写真の右上（上 12%・右 45%）の、色ごとの点の数 */
-  const corner = (name) =>
+  const today = await todayLabel(page);
+  /** 写真そのもの（画像）の右下・右上の赤い点の数（焼き込んでいないこと） */
+  const redDots = (name) =>
     board.getByRole('button', {name, exact: true}).locator('img').evaluate(async (img) => {
       await img.decode();
       const c = document.createElement('canvas');
       [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
       const g = c.getContext('2d');
       g.drawImage(img, 0, 0);
-      const x0 = Math.round(c.width * 0.55);
-      const d = g.getImageData(x0, 0, c.width - x0, Math.round(c.height * 0.12)).data;
       let red = 0;
-      let white = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) red++;
-        if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) white++;
+      for (const y0 of [0, Math.round(c.height * 0.85)]) {
+        const x0 = Math.round(c.width * 0.55);
+        const d = g.getImageData(x0, y0, c.width - x0, Math.round(c.height * 0.15)).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) red++;
       }
-      return {red, white};
+      return red;
     });
-  const [ch] = await Promise.all([page.waitForEvent('filechooser'), shot.click()]);
-  assert.equal(await ch.element().getAttribute('capture'), 'environment', 'カメラを開く入力');
-  await ch.setFiles([await file(page, 'image.png', 1600, 1200, '#64748b')]);
-  await board.getByRole('button', {name: '①玄関 改修前', exact: true}).locator('img').waitFor();
-  const r = await corner('①玄関 改修前');
-  assert.ok(r.red > 300, `右上に赤い日付 ${JSON.stringify(r)}`);
+  const shoot = async (name) => {
+    const [ch] = await Promise.all([page.waitForEvent('filechooser'), board.getByRole('button', {name: `${name}をカメラで撮る`}).click()]);
+    assert.equal(await ch.element().getAttribute('capture'), 'environment', 'カメラを開く入力');
+    await ch.setFiles([await file(page, 'image.png', 1600, 1200, '#64748b')]);
+    await board.getByRole('button', {name, exact: true}).locator('img').waitFor();
+  };
+  await shoot('①玄関 改修前');
+  const before = board.getByRole('button', {name: '①玄関 改修前', exact: true});
+  await until(async () => (await stampIn(before))?.text === today, '撮った写真の右下に今日の日付');
+  const s1 = await stampIn(before);
+  assert.ok(s1.right < 0.06 && s1.bottom < 0.08, `右下 ${JSON.stringify(s1)}`);
+  assert.equal(s1.color, 'rgb(255, 42, 26)');
+  assert.equal(await redDots('①玄関 改修前'), 0, '写真そのものには焼き込まない');
+  assert.equal(await board.getByRole('button', {name: '①玄関 改修前の写真に日付を入れる'}).getAttribute('aria-pressed'), 'true');
   // 白にすると白い日付（この端末で覚える）
   await colors.getByRole('button', {name: '白'}).click();
-  const [ch2] = await Promise.all([page.waitForEvent('filechooser'), board.getByRole('button', {name: '①玄関 改修後をカメラで撮る'}).click()]);
-  await ch2.setFiles([await file(page, 'image.png', 1600, 1200, '#64748b')]);
-  await board.getByRole('button', {name: '①玄関 改修後', exact: true}).locator('img').waitFor();
-  const w = await corner('①玄関 改修後');
-  assert.ok(w.white > 300 && w.red < 50, `右上に白い日付 ${JSON.stringify(w)}`);
+  await shoot('①玄関 改修後');
+  const after = board.getByRole('button', {name: '①玄関 改修後', exact: true});
+  await until(async () => (await stampIn(after))?.color === 'rgb(255, 255, 255)', '白い日付');
   assert.equal(await page.evaluate(() => localStorage.getItem('taiyo-sasaoka-stamp-color')), 'white');
+  // 「なし」にすると日付を入れない（この端末で覚える）
+  await onOff.getByRole('button', {name: 'なし'}).click();
+  assert.equal(await colors.isVisible(), false, '日付なしのときは色を出さない');
+  await shoot('②トイレ 改修前');
+  await page.waitForTimeout(300);
+  assert.equal(await stampIn(board.getByRole('button', {name: '②トイレ 改修前', exact: true})), null, '日付なし');
+  assert.equal(await page.evaluate(() => localStorage.getItem('taiyo-sasaoka-stamp-on')), 'off');
+  // 画面を撮るのは最後（Playwright の要素の画面を撮ると、そのあと「指で使う端末」の判定が外れ、カメラのボタンが隠れるため）
+  await page.waitForTimeout(300);
   await board.screenshot({path: path.join(outDir, 'photoadd-7-camera.png')});
-  log('日付入りカメラ：iPad で「📷 撮る」→ 右上に今日の日付（赤・白）。パソコンには出さない OK');
+  log('日付入りカメラ：iPad で撮ると右下に今日の日付（赤・白）・焼き込まない・「なし」も選べる。パソコンには出さない OK');
   await ctx.close();
 }
 

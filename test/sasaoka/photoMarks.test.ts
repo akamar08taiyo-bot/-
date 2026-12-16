@@ -2,6 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   arrowHead,
+  placeStamp,
+  stampIso,
+  stampLabel,
+  stampMark,
+  stampOf,
+  withStamp,
+  PT_PX,
   BOARD_PTS,
   BOARD_STYLE,
   cleanMarks,
@@ -243,4 +250,43 @@ test('頂点の編集：頂点の見えている位置（回した図形も）�
   const flat = withVertices(poly, V, [{x: 100, y: 300}, {x: 600, y: 300}], false);
   assert.ok(Math.abs(flat.y2 - flat.y1) * 800 >= 2 - 1e-6);
   assert.ok(markVertices(flat, V).pts.every((p) => Math.abs(p.y - 300) < 0.05));
+});
+
+test('写真の日付（日付入りカメラ）：「2026年12月16日」・入れる／直す／外す・色・保存しても日付のまま・いちばん前', () => {
+  assert.equal(stampLabel('2026-12-16'), '2026年12月16日');
+  assert.equal(stampLabel('2027-01-05'), '2027年1月5日');
+  assert.equal(stampIso('2027年1月5日'), '2027-01-05');
+  assert.equal(stampLabel(''), '');
+  const line = {...stampMark('2026-12-16', 'red'), id: 'L', kind: 'line', stamp: undefined, text: undefined} as never;
+  // 入れる：ほかの書き込みはそのまま、日付は1つ
+  let marks = withStamp([line], '2026-12-16', 'red');
+  assert.equal(marks.length, 2);
+  assert.deepEqual([stampOf(marks)!.text, stampOf(marks)!.color], ['2026年12月16日', 'FF2A1A']);
+  // 日付を直す（色はそのまま）・色を替える
+  marks = withStamp(marks, '2026-12-20');
+  assert.deepEqual([marks.length, stampOf(marks)!.text, stampOf(marks)!.color], [2, '2026年12月20日', 'FF2A1A']);
+  marks = withStamp(marks, '2026-12-20', 'white');
+  assert.equal(stampOf(marks)!.color, 'FFFFFF');
+  // 保存して読み直しても日付の印は残る
+  const saved = cleanMarks(JSON.parse(JSON.stringify(marks)));
+  assert.equal(stampOf(saved)?.text, '2026年12月20日');
+  // 日付はいちばん前（番号よりも前）
+  assert.equal(frontOrder(saved).at(-1)!.stamp, true);
+  // 外す
+  assert.deepEqual(withStamp(marks, ''), [line]);
+});
+
+test('写真の日付は写真の右下に置く：字は短い辺の 5%（6〜16pt）、テキストボックスは写真の中、右下の角の近く', () => {
+  const m = stampMark('2026-12-16', 'red');
+  for (const [w, h] of [[560, 420], [300, 400], [120, 90], [1200, 900]]) {
+    const p = placeStamp(m, w, h);
+    assert.ok(p.x1 >= 0 && p.y1 >= 0 && p.x2 <= 1 && p.y2 <= 1 && p.x1 < p.x2 && p.y1 < p.y2, `${w}x${h} ${JSON.stringify(p)}`);
+    assert.ok(p.x2 > 0.95 && p.y2 > 0.93, `右下 ${w}x${h} ${p.x2} ${p.y2}`);
+    if (w >= 200) assert.ok(p.x1 > 0.3, `左の端 ${w}x${h} ${p.x1}`); // 小さな写真（120×90）では日付が幅の多くを占める
+    assert.ok(p.size >= 6 && p.size <= 16);
+    // 字が入る高さ
+    assert.ok((p.y2 - p.y1) * h >= p.size * PT_PX * 1.2, `高さ ${w}x${h}`);
+  }
+  assert.equal(placeStamp(m, 560, 420).size, 16);
+  assert.equal(placeStamp(m, 400, 300).size, Math.round(((300 * 0.05) / PT_PX) * 2) / 2);
 });

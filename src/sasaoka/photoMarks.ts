@@ -223,6 +223,7 @@ export function cleanMarks(raw: unknown): PhotoMark[] {
       color: recolor(hexOf(m.color)) || '000000',
       ...(m.bold === true ? {bold: true} : {}),
       ...(hasText(kind) && typeof m.font === 'string' && FONT_OF.has(m.font) ? {font: m.font} : {}),
+      ...(kind === 'text' && m.stamp === true ? {stamp: true} : {}),
     });
   }
   return out;
@@ -346,8 +347,9 @@ export function closeNumberGap(marks: PhotoMark[], gone: number): PhotoMark[] {
  * 画面・印刷（MarkLayer.tsx）・Excel の図形（shinsei.ts）・押した図形を選ぶ順（PhotoMarkEditor.tsx の topHit）で同じ順にする。番号がなければ同じ並びを返す
  */
 export function frontOrder(marks: PhotoMark[]): PhotoMark[] {
-  const nums = marks.filter(isNumberMark);
-  return nums.length === 0 || nums.length === marks.length ? marks : [...marks.filter((m) => !isNumberMark(m)), ...nums];
+  // 日付（日付入りカメラ）は番号よりもさらに前（写真の上にいつも見える）
+  const front = (m: PhotoMark) => (m.stamp ? 2 : isNumberMark(m) ? 1 : 0);
+  return marks.some((m) => front(m) > 0) ? [...marks].sort((a, b) => front(a) - front(b)) : marks;
 }
 
 /** 手書きの線・補強板の斜めの線の紙の上の点（回す前。回すときは shapeBox の rot でまん中のまわりに） */
@@ -523,3 +525,64 @@ export function marksBetween(marks: PhotoMark[], from: {x: number; y: number; w:
 }
 /** 並べる前の写真への書き込みを、並べた絵の中の rect に移す（marksBetween の from が絵いっぱい） */
 export const marksIntoTile = (marks: PhotoMark[], rect: {x: number; y: number; w: number; h: number}, shrink = 1): PhotoMark[] => marksBetween(marks, {x: 0, y: 0, w: 1, h: 1}, rect, shrink);
+
+// ---------------- 日付（日付入りカメラ）
+// ユーザーの指示「申請書の写真入りとった時点から右下に表示されるようにする。ありなしが選べるのと、日付もいじれるようにする。（デフォルトは当日）」2026-12-16。
+// 前（2026-12-14）は撮った写真の右上に焼き込んでいたので、あとで消す・直すことができなかった。今は写真への書き込みの1つ（テキストボックス。stamp）として持ち、
+// 描くとき（画面・プレビュー・印刷は MarkLayer.tsx、Excel は shinsei.ts の markShapeXml）に写真の見えている四角の右下へ置く。Excel でもテキストボックスなので直せる
+
+export type StampColor = 'red' | 'white';
+/** 日付の色（赤はいつもの日付入りカメラの橙がかった赤） */
+export const STAMP_HEX: Record<StampColor, string> = {red: 'FF2A1A', white: 'FFFFFF'};
+/** 日付の文字（「2026年12月16日」。ユーザーの指示「2026年12月14日　みたいな感じにする」） */
+export function stampLabel(iso: string): string {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(iso);
+  return m ? `${Number(m[1])}年${Number(m[2])}月${Number(m[3])}日` : '';
+}
+/** 日付の文字 → 「2026-12-16」（読めなければ空） */
+export function stampIso(text: string | undefined): string {
+  const m = /(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(text ?? '');
+  return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+}
+/** 今日（端末の日付）の「2026-12-16」 */
+export function todayStamp(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+/** 日付の色（文字の色から） */
+export const stampColorOf = (m: PhotoMark): StampColor => (m.color === STAMP_HEX.white ? 'white' : 'red');
+/** 日付の書き込みを作る（位置・大きさは描くときに placeStamp で決める） */
+export function stampMark(iso: string, color: StampColor): PhotoMark {
+  return {id: markId(), kind: 'text', x1: 0.6, y1: 0.85, x2: 0.98, y2: 0.98, line: '', width: DEFAULT_LINE_WIDTH, dash: 'solid', fill: '', text: stampLabel(iso), size: 12, color: STAMP_HEX[color], bold: true, stamp: true};
+}
+/** 書き込みの日付（なければ undefined） */
+export const stampOf = (marks: PhotoMark[] | undefined): PhotoMark | undefined => marks?.find((m) => m.stamp);
+/**
+ * 書き込みの日付を入れる・直す・外す（iso が空なら外す。色を指定しなければ今の色）。日付は1つだけ、ほかの書き込みはそのまま
+ */
+export function withStamp(marks: PhotoMark[] | undefined, iso: string, color?: StampColor): PhotoMark[] {
+  const rest = (marks ?? []).filter((m) => !m.stamp);
+  const cur = stampOf(marks);
+  if (!iso || !stampLabel(iso)) return rest;
+  const c = color ?? (cur ? stampColorOf(cur) : 'red');
+  return [...rest, cur ? {...cur, text: stampLabel(iso), color: STAMP_HEX[c]} : stampMark(iso, c)];
+}
+
+/** 字の幅（字の大きさの何倍か。太字のゴシック：数字は 0.62、ほかの字（年・月・日）は 1） */
+const stampTextEm = (t: string) => [...t].reduce((n, ch) => n + (/[0-9]/.test(ch) ? 0.62 : ch.charCodeAt(0) < 0x80 ? 0.6 : 1), 0);
+
+/**
+ * 日付を写真の見えている四角（w・h＝紙の画素）の右下に置く：字の高さは短い辺の 5%（6〜16pt。日付入りカメラの日付くらい）、右と下に短い辺の 2.5% の余白。
+ * テキストボックスは字の幅より少し広く（字の幅が端末で違っても折り返さない）、字は右にそろえる（右下の角からの位置がいつも同じ）
+ */
+export function placeStamp(m: PhotoMark, w: number, h: number): PhotoMark {
+  if (!(w > 0) || !(h > 0)) return m;
+  const short = Math.min(w, h);
+  const size = Math.round(Math.min(16, Math.max(6, (short * 0.05) / PT_PX)) * 2) / 2;
+  const em = size * PT_PX;
+  const boxW = Math.min(w, stampTextEm(m.text ?? '') * em * 1.15 + MARK_INSET.x * 2);
+  const boxH = Math.min(h, em * MARK_LINE_K + MARK_INSET.y * 2);
+  const gap = short * 0.025;
+  const right = Math.max(boxW, w - Math.max(0, gap - MARK_INSET.x));
+  const bottom = Math.max(boxH, h - Math.max(0, gap - MARK_INSET.y));
+  return {...m, kind: 'text', rot: undefined, size, x1: (right - boxW) / w, y1: (bottom - boxH) / h, x2: right / w, y2: bottom / h};
+}
