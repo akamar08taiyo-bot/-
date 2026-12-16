@@ -253,8 +253,15 @@ export function parseCatalogPage(raw: PdfText[], page: Pick<CatalogPage, 'page' 
     // 囲みの説明の文（歩行車の見分けに使う）。ページの端の見出し（右ページの右・左ページの左の「歩行器／シルバーカー」など）は入れない
     const text = b.tokens.filter((t) => t.x < 570 && t.x + t.w > 30).map((t) => t.s).join('');
     const {category, sub, note} = catalogCategory(name, insured, taxFree, page.subs, text, page.category);
-    // 囲みの位置：見出しの左上から、囲みの文字（品番・定価・説明）のいちばん右・下まで。右はとなりの見出しの手前まで
-    const inside = [...b.tokens.filter((t) => t.x < b.head.end && t.x + t.w > 30), ...(b.extra ?? [])];
+    // 囲みの位置：見出しの左上から、囲みの文字（品番・定価・説明）のいちばん右・下まで。右はとなりの見出しの手前まで。
+    // 囲みに入れない文字（ユーザーの指摘「カタログをかこんだときに、商品より大きい部分を囲んでしまう」2026-12-16。p.43 の浴槽台ユクリアAir レギュラーの枠が、
+    // 下の段の「防カビ加工は…」の帯まで伸びていた）：
+    //   ・見出しより下の、ページの段を区切る横の罫線（ページの幅ほど。380pt より長い。品番の表の線は 360pt まで）から下：下の段の帯・見出しの横の文字や、
+    //     ページの下の凡例（「介・購入　介護保険購入対象商品」）。前は下の段の文字も、そのすぐ上の見出しの囲みのものになっていた
+    //   ・ページの端の見出し（右のページの右の「入浴・ベッド・衣類…」の帯。x 570pt より右。説明の文 text と同じ）。右の列の枠が帯まで広がっていた
+    const below = rules.filter((r) => r.w >= 380 && r.y > b.head.y + 4 && r.x <= b.head.x + 4 && r.x + r.w >= b.head.x + 40).map((r) => r.y);
+    const floor = below.length ? Math.min(...below) : Infinity;
+    const inside = [...b.tokens.filter((t) => t.x < b.head.end), ...(b.extra ?? [])].filter((t) => t.x < 570 && t.x + t.w > 30 && t.y - t.h / 2 < floor);
     const left = Math.min(b.head.x, ...inside.map((t) => t.x));
     const top = Math.min(b.head.y - b.head.title.h, ...inside.map((t) => t.y - t.h)) - 2;
     const right = Math.min(b.extra?.length ? Infinity : b.head.end, Math.max(...inside.map((t) => t.x + t.w))) + 2;

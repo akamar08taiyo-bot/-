@@ -74,6 +74,37 @@ print(json.dumps({'W': W, 'H': H, 'n': len(red), 'l': min(xs), 'r': max(xs), 't'
   // 右の辺：枠のいちばん右の縦の線が、上の辺と同じくらいの長さで出ている
   assert.deepEqual(errors, []);
   console.log('ok: 枠はふちの内側・印刷で紙のふちから 5mm 以上内側');
+
+  // 枠は商品の囲みの中だけ（ユーザーの指摘「カタログをかこんだときに、商品より大きい部分を囲んでしまう」2026-12-16）。
+  // p.43 の浴槽台ユクリアAir レギュラー（PN-L11220D）：前は下の段の「防カビ加工は…」の帯まで（枠の下の端が紙の 55%）。段の区切りの線は 416pt（49.4%）。
+  // 右の列（ソフト レギュラー PN-L11420D）は右の帯（入浴・ベッド…。x 579pt＝97.3%）まで広がっていた
+  const p2 = await browser.newPage({viewport: {width: 1366, height: 900}, locale: 'ja-JP'});
+  p2.on('pageerror', (e) => errors.push(String(e)));
+  p2.on('dialog', (d) => void d.accept());
+  await p2.goto(`http://localhost:${port}/tokutei/`);
+  await p2.getByRole('button', {name: '＋ 行橋市'}).click();
+  await p2.getByRole('textbox', {name: 'お客様名', exact: true}).fill('見本 花子');
+  await p2.getByLabel('商品名').last().fill('浴槽台ユクリアAir レギュラー');
+  await p2.getByLabel('品番').last().fill('PN-L11220D');
+  await p2.getByRole('button', {name: /^＋ \d+つ目の(福祉用具|商品)を追加$/}).click();
+  await p2.getByLabel('商品名').last().fill('浴槽台ユクリアAir ソフト レギュラー');
+  await p2.getByLabel('品番').last().fill('PN-L11420D');
+  await p2.locator('aside').getByRole('button', {name: '🖨 カタログを印刷'}).click();
+  await p2.getByRole('group', {name: '印刷するページ'}).waitFor();
+  await p2.waitForFunction(() => [...document.querySelectorAll('[aria-label="印刷するページ"] input')].some((x) => x.checked && x.parentElement.textContent.startsWith('p.43')), null, {timeout: 60000});
+  await p2.waitForFunction(() => [...document.querySelectorAll('.cat-sheet img')].some((i) => i.complete && i.naturalWidth > 1000), null, {timeout: 60000});
+  await p2.locator('.cat-print-side').getByRole('button', {name: '🔲 枠で囲む'}).click();
+  await p2.waitForFunction(() => document.querySelectorAll('.cat-sheet [data-mark]').length >= 2, null, {timeout: 30000});
+  const r43 = (await p2.locator('.cat-sheet [data-mark]').evaluateAll((xs) => xs.map((r) => ['x', 'y', 'width', 'height'].map((k) => Number(r.getAttribute(k)))))).sort((a, b) => a[0] - b[0]);
+  console.log('p.43 の枠（紙に対する %）', JSON.stringify(r43.map((r) => r.map((v) => Math.round(v * 10) / 10))));
+  assert.equal(r43.length, 2);
+  for (const [x, y, w, h] of r43) {
+    assert.ok(y + h <= 50 && y + h >= 48.5, `枠の下の端が段の区切り（49.4%）のあたりでない ${y + h}`);
+    assert.ok(x + w <= 96.5, `枠の右の端が右の帯にかかる ${x + w}`);
+  }
+  await p2.locator('.cat-sheet').first().screenshot({path: join(out, 'frame-p43.png')});
+  assert.deepEqual(errors, []);
+  console.log('ok: p.43 の枠は商品の囲みの中だけ（下の段の帯・右の帯を囲まない）');
 } finally {
   await browser.close();
   server.close();

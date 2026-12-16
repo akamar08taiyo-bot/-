@@ -444,6 +444,25 @@ test('全ページの押せる枠：となりの枠と重ならない（中の�
   }
 });
 
+test('押せる枠（枠で囲むの枠）は商品の囲みの中だけ：ページの段を区切る線より下（下の段の帯・ページの下の凡例）と、ページの端の帯を囲まない（ユーザーの指摘「カタログをかこんだときに、商品より大きい部分を囲んでしまう」2026-12-16）', async () => {
+  // p.43 浴槽台ユクリアAir レギュラー：前は下の段の「防カビ加工は…」の帯まで（下の端 460pt）。段を区切る線は 416pt。説明の文（411pt）までは囲む
+  const p43 = CATALOG.find((c) => c.page === 43)!;
+  const page43 = await pageOf(p43.file);
+  const reg = parseCatalogPage(page43.items, p43, page43.rules).find((p) => p.name === '浴槽台ユクリアAir レギュラー')!;
+  assert.ok(reg.box!.y + reg.box!.h <= 416 && reg.box!.y + reg.box!.h >= 411, JSON.stringify(reg.box));
+  for (const c of CATALOG) {
+    const {items, rules} = await pageOf(c.file);
+    for (const p of parseCatalogPage(items, c, rules)) {
+      const b = p.box!;
+      // 右のページの右の帯（「入浴・ベッド・衣類…」。x 579pt）まで広げない。商品の文字は 565pt まで
+      assert.ok(b.x + b.w <= 572, `p.${c.page} ${p.name} の右の端 ${b.x + b.w}`);
+      // ページの幅ほどの横の線（段の区切り・ページの下の線）をまたがない（品番の表の線は 360pt まで）
+      const cross = rules.filter((r) => r.w >= 380 && r.y > b.y + 15 && r.y < b.y + b.h && r.x < b.x + b.w - 10 && r.x + r.w > b.x + 10);
+      assert.equal(cross.length, 0, `p.${c.page} ${p.name} が ${cross.map((r) => r.y).join('・')}pt の線をまたぐ`);
+    }
+  }
+});
+
 // ユーザーの指示「カタログと商品が違ったものがあった。そこは絶対に間違わないでほしいので、徹底的に検査、確認する」2026-11-09：
 // 全26ページ・246商品を、ページの絵と1つずつ見くらべて確かめた読み取り結果（fixtures/catalog-snapshot.json）と同じであること。
 // 金額はリポジトリに書かない（ユーザーの指示「リポジトリに仕入れや定価は残さない」）ので、ページごとの金額の並びのしるし（sha256 の頭）だけを比べる。
