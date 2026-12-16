@@ -1101,6 +1101,9 @@ log('申請書の平面図の枠から描いて入れる OK');
   await deg.fill('30');
   await deg.press('Enter');
   assert.equal((await toilet()).rot, 30);
+  // 欄が 30 に描き直されてから、つまみを押す（押すと欄から外れて欄の値をもう一度入れる。描き直す前だと前の 45 が入り、45＋90＝135 になることがあった）
+  for (let i = 0; i < 20 && (await deg.inputValue()) !== '30'; i++) await page.waitForTimeout(100);
+  assert.equal(await deg.inputValue(), '30');
   {
     const hb2 = await page.locator('[data-turn-handle] circle').boundingBox();
     await page.mouse.click(hb2.x + hb2.width / 2, hb2.y + hb2.height / 2);
