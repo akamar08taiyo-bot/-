@@ -6,7 +6,7 @@
 import {useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState} from 'react';
 import type {PointerEvent as RPointerEvent, ReactNode} from 'react';
 import {jobName} from '../calc.ts';
-import {Btn, TextInput, useToast} from '../components/ui.tsx';
+import {Btn, TextInput, useToast, useTouchUi} from '../components/ui.tsx';
 import type {JobDocs} from '../components/DocsDialog.tsx';
 import {INSURER_INFO, jobInsurer, KINDS} from '../estimateForms.ts';
 import {JobHeader, JobTitle, RemoveJobButton} from '../estimate/JobHeader.tsx';
@@ -237,6 +237,8 @@ function MmInput({value, onChange, label, min = 10, unit = 'mm'}: {value: number
 export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job; data: AppData; update: Update; onBack: () => void; docs?: JobDocs; embed?: {onDone: () => void}}) {
   const s = data.settings;
   const toast = useToast();
+  // 部屋の名前をドラッグで動かせるのは、マウスのパソコンだけ（タブレット・スマホは右の欄の矢印で。2026-12-16）
+  const nameDrag = !useTouchUi();
   const setJob = (fn: (j: Job) => Job) => update('jobs', (list) => list.map((j) => (j.id === job.id ? {...fn(j), updatedAt: Date.now()} : j)));
   const blank = useMemo(() => emptyMadori(), [job.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const base = job.madori ?? blank;
@@ -607,8 +609,10 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     // 選んでいる部屋の名前（点線の枠）の中を押した：名前だけ動かす（部屋はそのまま。ユーザーの指示「部屋の名前（例 廊下など）の文字の位置を
     // 変更できるようにする。中心がずれることがあるため」2026-11-30）。枠の外の部屋の中は今までどおり部屋を動かす
     // 名前の枠の上に重なっている部屋でない部品（建具・番号・手すりなど）は、今までどおりその部品を選ぶ
+    // タブレット・スマホ（指・ペン）では名前をつかまない（ユーザーの指示「タブレットの中や携帯で扱うときは、部屋の名前の位置を変更したりはできないようにする。
+    // 部屋の大きさや位置を変えようとすると、誤って名前が移動してしまいそうになるため」2026-12-16）。名前の枠の中を押しても、部屋を動かす（名前も一緒に動く）
     const hit = hitTest(items, p, tol);
-    if (selItem?.kind === 'room' && !vtx && (!hit || hit.kind === 'room')) {
+    if (nameDrag && e.pointerType === 'mouse' && selItem?.kind === 'room' && !vtx && (!hit || hit.kind === 'room')) {
       const lb = roomLabelBox(items, selItem.id, m.module, m.showArea);
       if (lb && p.x >= lb.x && p.x <= lb.x + lb.w && p.y >= lb.y && p.y <= lb.y + lb.h) {
         drag.current = {mode: 'label', orig: selItem, a: p, sx: e.clientX, sy: e.clientY, before: base, moved: false};
@@ -1300,7 +1304,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
               図の名前の緑の点線の中をドラッグ、または矢印で 100mm ずつ。「まん中に戻す」で自動の位置（部屋のまん中・空いた所） */}
           <div role="group" aria-label="名前の位置" className="text-sm">
             <span className="text-slate-600">名前の位置</span>
-            <span className="ml-1 text-xs text-slate-500">（図の緑の点線をドラッグでも）</span>
+            {nameDrag && <span className="ml-1 text-xs text-slate-500">（図の緑の点線をドラッグでも）</span>}
             <div className="mt-0.5 flex flex-wrap items-center gap-1">
               {(
                 [
@@ -2182,6 +2186,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
                 <rect x={selBox.x} y={selBox.y} width={Math.max(selBox.w, 1)} height={Math.max(selBox.h, 1)} fill="none" stroke="#2563eb" strokeWidth={2 / v.k} strokeDasharray={`${6 / v.k} ${4 / v.k}`} />
                 {/* 選んだ部屋の名前のまわりの緑の点線：この中をドラッグすると名前だけ動く（2026-11-30） */}
                 {it?.kind === 'room' &&
+                  nameDrag &&
                   !vtx &&
                   !editing &&
                   (() => {

@@ -1173,6 +1173,79 @@ assert.ok(box.y >= 0 && box.y < 844 && box.y + box.height <= 844 + 40, `方眼�
 await page.screenshot({path: path.join(outDir, 'madori-phone.png'), fullPage: true});
 log('スマホの幅で横にはみ出さない・方眼の上の 🗑 で消す OK');
 
+// ---------------- iPad・スマホ（指）では部屋の名前をつかまない（ユーザーの指示「タブレットの中や携帯で扱うときは、部屋の名前の位置を変更したりはできないようにする。
+// 部屋の大きさや位置を変えようとすると、誤って名前が移動してしまいそうになるため」2026-12-16）：部屋を選んでも緑の点線を出さず、名前の上を指でドラッグすると
+// 部屋ごと動く（名前は部屋の中の同じ所のまま）。右の欄の矢印は押したときだけ動くので残す
+{
+  const tctx = await browser.newContext({viewport: {width: 1180, height: 820}, hasTouch: true, locale: 'ja-JP'});
+  await tctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
+  await tctx.addInitScript(() => localStorage.setItem('taiyo_portal_session', JSON.stringify({office: '行橋営業所'})));
+  const tp = await tctx.newPage();
+  tp.on('pageerror', (e) => errors.push('pageerror(iPad): ' + e.message));
+  tp.on('console', (m) => m.type() === 'error' && errors.push('console(iPad): ' + m.text()));
+  tp.on('dialog', (d) => d.accept());
+  await tp.goto(`${site}/jutaku-mitsumori/index.html`);
+  await tp.getByRole('button', {name: /サンプルで試す/}).click();
+  await tp.getByRole('cell', {name: /（サンプル）山田様邸/}).click();
+  await tp.getByRole('tab', {name: '📐 平面図'}).click();
+  const tcanvas = tp.locator('[data-madori-canvas] svg');
+  await tcanvas.waitFor();
+  assert.equal(await tp.evaluate(() => matchMedia('(pointer: coarse), (hover: none)').matches), true, 'iPad の画面');
+  const tart = () => tcanvas.evaluate((s) => s.querySelector('g:not([opacity])')?.innerHTML ?? '');
+  const tpx = (x, y) =>
+    tp.evaluate(
+      ([x, y]) => {
+        const s = document.querySelector('[data-madori-canvas] svg');
+        const vb = s.viewBox.baseVal;
+        const r = s.getBoundingClientRect();
+        return {x: r.left + ((x - vb.x) * r.width) / vb.width, y: r.top + ((y - vb.y) * r.height) / vb.height};
+      },
+      [x, y],
+    );
+  const cdp = await tctx.newCDPSession(tp);
+  const until = async (fn, what) => {
+    for (const end = Date.now() + 10000; !(await fn()); await tp.waitForTimeout(100)) if (Date.now() > end) throw new Error(`待っても ${what} にならない`);
+  };
+  const finger = (type, p) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: p.x, y: p.y, id: 1, radiusX: 4, radiusY: 4, force: 1}]});
+  const fingerDrag = async (a, b) => {
+    await tp.evaluate(() => document.querySelector('[role="toolbar"][aria-label="描く道具"]')?.scrollIntoView({block: 'start'}));
+    const p = await tpx(...a);
+    const q = await tpx(...b);
+    await finger('touchStart', p);
+    for (let i = 1; i <= 8; i++) await finger('touchMove', {x: p.x + ((q.x - p.x) * i) / 8, y: p.y + ((q.y - p.y) * i) / 8});
+    await finger('touchEnd', q);
+  };
+  const fingerTap = async (a) => {
+    const p = await tpx(...a);
+    await finger('touchStart', p);
+    await finger('touchEnd', p);
+  };
+  // 洋室（はじめから選んである道具）を指で描く → Esc で道具をやめる → 部屋の隅を指で押して選ぶ
+  await fingerDrag([0, 0], [3 * M, 3 * M]);
+  await until(async () => /洋室/.test(await tart()), '指で洋室を描く');
+  await tp.keyboard.press('Escape');
+  await fingerTap([0.3 * M, 0.3 * M]);
+  await tp.getByRole('combobox', {name: '部屋の種類'}).waitFor();
+  assert.equal(await tp.locator('[data-label-box]').count(), 0, '名前のまわりの緑の点線を出さない');
+  const tpanel = tp.getByRole('group', {name: '名前の位置'});
+  assert.equal(await tpanel.getByText('（図の緑の点線をドラッグでも）').count(), 0);
+  assert.equal(await tpanel.getByRole('button', {name: '名前を右へ'}).count(), 1, '矢印は残す');
+  const roomX = async () => Number(/<rect x="([\d.-]+)" y="[^"]*" width="[^"]*" height="[^"]*" fill="none" stroke="#203a55"/.exec(await tart())?.[1]);
+  const nameAt = async () => /<text x="([\d.-]+)" y="([\d.-]+)"[^>]*>洋室<\/text>/.exec(await tart())?.slice(1).map(Number);
+  const [r0, [nx0, ny0]] = [await roomX(), await nameAt()];
+  // 名前の真上を指で右へ 1マス → 部屋ごと動く
+  await fingerDrag([nx0, ny0 - 60], [nx0 + M, ny0 - 60]);
+  await until(async () => (await roomX()) !== r0, '名前の上の指のドラッグで部屋が動く');
+  const [r1, [nx1, ny1]] = [await roomX(), await nameAt()];
+  assert.ok(Math.abs(r1 - r0 - M) <= 20, `部屋が右へ 1マス ${r0} → ${r1}`);
+  assert.deepEqual([nx1 - nx0, ny1 - ny0], [r1 - r0, 0], '名前は部屋の中の同じ所のまま');
+  await tpanel.getByRole('button', {name: '名前を右へ'}).click();
+  assert.equal((await nameAt())[0], nx1 + 100, '矢印では動く');
+  await tp.screenshot({path: path.join(outDir, 'madori-ipad-name.png')});
+  await tctx.close();
+}
+log('iPad（指）では部屋の名前をつかまず、部屋ごと動く・矢印は残す OK');
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('e2e-madori: all OK');
