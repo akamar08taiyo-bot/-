@@ -362,9 +362,15 @@ function proxyCells(v: ShinseiValues): [string, CellValue][] {
 /** 委任状の受任者（所在地・電話番号・名称と所長）：原本の行橋営業所の字を申請書の営業所に（officeCells） */
 const PROXY_OFFICE = ['C10', 'C12', 'C14'];
 
+/**
+ * 写真の用紙の納品名：商品名だけ（2つ以上なら「、」でつなぐ）。型番は書かない（ユーザーの指示「苅田町、行橋市、広域連合のこの部分は、商品名だけでよい　型番は不要」2026-12-16。
+ * 前は「商品名 / 品番」）。商品名がない商品だけ品番
+ */
+const deliveryNames = (v: ShinseiValues) => v.items.map((i) => i.name || i.product).join('、');
+
 /** 完了写真（行橋市・苅田町）：納品名（原本の式は #VALUE! になるので商品名を書く）・撮影日（納品日） */
 function photoCells(v: ShinseiValues): [string, CellValue][] {
-  return [['B3', v.items.map((i) => i.product).join('、')], ...when(v.deliveryDate, [['B4', excelDate(v.deliveryDate)]])];
+  return [['B3', deliveryNames(v)], ...when(v.deliveryDate, [['B4', excelDate(v.deliveryDate)]])];
 }
 
 /** 行橋市・苅田町の事前申請書（同じ並び。被保険者番号の行だけ違う） */
@@ -557,9 +563,9 @@ function kouikiShokan(v: ShinseiValues): SheetWrite {
   };
 }
 
-/** 写真貼付用紙（1枚）：氏名・被保険者番号・商品名（2つ以上なら「、」でつなぐ。行橋市の完了写真と同じ） */
+/** 写真貼付用紙（1枚）：氏名・被保険者番号・商品名（型番は書かない。2つ以上なら「、」でつなぐ。行橋市の完了写真と同じ deliveryNames） */
 function kouikiPhoto(v: ShinseiValues): SheetWrite {
-  return {sheet: KOUIKI_SHEETS.photo, cells: [['B3', v.name], ...insuredCells('G', 3, v), ['B4', v.items.map((i) => i.product).join('、')]], fit: ['B3', 'B4']};
+  return {sheet: KOUIKI_SHEETS.photo, cells: [['B3', v.name], ...insuredCells('G', 3, v), ['B4', deliveryNames(v)]], fit: ['B3', 'B4']};
 }
 
 /**

@@ -214,7 +214,8 @@ test('行橋市：事前申請書・委任状・完了写真に書く', () => {
   assert.equal(readCell(f, '完了写真', 'B2'), '見本 花子');
   assert.equal(cellFormula(f, '完了写真', 'G2'), '用具・受領委任払!AC7');
   assert.equal(['D2', 'E2', 'F2', 'G2', 'H2', 'I2', 'J2', 'K2', 'L2', 'M2'].map((r) => readCell(f, '完了写真', r)).join(''), '0001234567');
-  assert.equal(readCell(f, '完了写真', 'B3'), 'シャワーチェア 見本A / SC-01、浴槽手すり 見本B');
+  // 納品名は商品名だけ（型番は書かない。ユーザーの指示「苅田町、行橋市、広域連合のこの部分は、商品名だけでよい　型番は不要」2026-12-16）
+  assert.equal(readCell(f, '完了写真', 'B3'), 'シャワーチェア 見本A、浴槽手すり 見本B');
   assert.equal(readCell(f, '完了写真', 'B4') ?? '', '');
   // 雛形 → ふつうのブック、開いたときに計算し直す、計算の順番の表は外す
   assert.match(strFromU8(f['[Content_Types].xml']), /spreadsheetml\.sheet\.main\+xml/);
@@ -237,6 +238,7 @@ test('苅田町：支給申請書は事前申請書を参照する式。丸は�
   assert.equal(ellipseCount(f, pre), 3);
   assert.equal(ellipseCount(f, post), 3);
   assert.match(strFromU8(f[sheetPaths(f).get(post) ?? '']), /<sheetView showZeros="0"/);
+  assert.equal(readCell(f, '完了写真', 'B3'), 'シャワーチェア 見本A、浴槽手すり 見本B'); // 納品名は商品名だけ（2026-12-16）
 });
 
 test('みやこ町：承認申請書・支給申請書・写真の用紙（1枚に1つ）', () => {
@@ -345,11 +347,11 @@ test('広域連合：支払方法が受領委任払いなら受領委任払用�
   // 償還払い用は空のまま
   assert.equal(readCell(f, KOUIKI_SHEETS.shokan, 'I6'), '');
   assert.equal(ellipseCount(f, KOUIKI_SHEETS.shokan), 0);
-  // 写真貼付用紙：氏名・番号・商品名（2つ以上なら「、」でつなぐ）
+  // 写真貼付用紙：氏名・番号・商品名（型番は書かない。2026-12-16。2つ以上なら「、」でつなぐ）
   const ph = KOUIKI_SHEETS.photo;
   assert.equal(readCell(f, ph, 'B3'), '見本 花子');
   assert.equal(['G3', 'H3', 'I3', 'J3', 'K3', 'L3', 'M3', 'N3', 'O3', 'P3'].map((r) => readCell(f, ph, r)).join(''), '0001234567');
-  assert.equal(readCell(f, ph, 'B4'), 'シャワーチェア 見本A / SC-01、浴槽手すり 見本B');
+  assert.equal(readCell(f, ph, 'B4'), 'シャワーチェア 見本A、浴槽手すり 見本B');
   assert.match(strFromU8(f['xl/workbook.xml']), /fullCalcOnLoad="1"/);
   assert.equal(sheetPaths(f).size, 5); // 収録様式一覧・説明用シートも消さない
 });
