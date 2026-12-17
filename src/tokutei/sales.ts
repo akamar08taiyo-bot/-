@@ -63,7 +63,7 @@ export function newSale(sales: Sale[], settings: Settings, insurer: string, now 
  */
 export function blankSale(sale: Sale, sales: Sale[], settings: Settings, now = Date.now()): Sale {
   const fresh = newSale(sales, settings, sale.insurer, now);
-  const {hacchuSentAt: _sent, uriageCustomer: _uc, showSelfPay: _sp, ...rest} = sale;
+  const {hacchuSentAt: _sent, uriageCustomer: _uc, showSelfPay: _sp, deliveryPhotos: _photos, ...rest} = sale;
   return {
     ...rest,
     payMethod: fresh.payMethod,
@@ -98,7 +98,7 @@ export function copySale(sale: Sale, sales: Sale[], now = Date.now()): Sale {
   // 販売受注簿へ送った印（hacchuSentAt）は写さない：写したままだと、まだ見積もりの写しも「買った」ことになり、今年度の残りが少なく出た（sameYearSales）。
   // 住宅改修の様邸とのつながり（jutakuJob）も写さない：写すと、その様邸の🛁のタブに出る案件（つながった案件のうちいちばん新しいもの）が写しに替わり、
   // 携帯から様邸のデータを取り込んだときも、写しごと置きかえて消していた
-  const {hacchuSentAt: _sent, jutakuJob: _job, ...rest} = sale;
+  const {hacchuSentAt: _sent, jutakuJob: _job, deliveryPhotos: _photos, ...rest} = sale;
   return {
     ...rest,
     id: uid('s'),
@@ -125,6 +125,7 @@ export function itemFromProduct(p: Product, settings: Pick<Settings, 'discountRa
     id: uid('i'),
     productId: p.id,
     name: p.name,
+    variantLabel: p.variantLabel,
     maker: p.maker,
     code: p.code,
     tais: p.tais,
@@ -172,6 +173,7 @@ export function addFavorites(products: Product[], items: SaleItem[], ids: Set<st
     const p: Product = {
       id: uid('p'),
       name: i.name.trim(),
+      variantLabel: i.variantLabel,
       maker: i.maker.trim(),
       code: i.code.trim(),
       tais: i.tais.trim(),

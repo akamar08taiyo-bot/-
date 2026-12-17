@@ -8,6 +8,8 @@
 import {insurerAreaName, insurerNoOf} from './insurerNumbers.ts';
 import {shinseiOfficeName} from './shinseiOffice.ts';
 import {saleTotals} from './calc.ts';
+import {deliveryRange, pairedNames, photoName} from './deliveryPhotos.ts';
+import type {DeliveryPhoto} from './types.ts';
 import {isBlankItem} from './sales.ts';
 import {CATEGORIES, docLabel, subShort} from './category.ts';
 import {CARE_LEVELS, isOitaSale, OFFICES, oitaIssuerSettings} from './defaults.ts';
@@ -19,6 +21,7 @@ import {
   cellBox,
   dropCalcChain,
   drawMarks,
+  drawDeliveryPhotos,
   emOf,
   finishWorkbook,
   fitCell,
@@ -48,13 +51,15 @@ export type ShinseiKey = 'yukuhashi' | 'kanda' | 'miyako' | 'kouiki' | 'fukuoka'
 
 /** 申請書の明細の1行 */
 export type ShinseiItem = {
+  itemId?: string;
+  photoName?: string;
   label: string; // 福祉用具名（種目及び商品名）：「入浴補助用具（入浴用いす）」と商品名の2行
   itemLabel: string; // 品目の選択欄と同じ呼び方（細目がなければ種目）
   makerSeller: string; // 製造事業者名及び販売事業者名：メーカー名と会社名の2行
   total: number; // 購入金額（税込）
   amount: number; // 購入金額（税抜。北九州市の申請内容・概要書の金額）
   tais: string;
-  product: string; // 納品名（写真の用紙）：商品名 / 品番
+  product: string; // 申請行が足りないときの案内（商品名 / 品番）
   reason: string;
   name: string; // 商品名だけ（福岡市は種目・商品名・製造事業者名が別の欄）
   code: string; // 品番（北九州市の概要書の「品目、形式等」）
@@ -79,6 +84,7 @@ export type ShinseiSeller = {
 
 /** 申請書に書く値（案件・設定・計算から作る。どの様式でも同じ） */
 export type ShinseiValues = {
+  deliveryPhotos?: DeliveryPhoto[];
   name: string;
   insurerNo: string; // 保険者番号（6けた。選んだ番号、なければ住所の市町村・区から。広域連合・福岡市の申請書のマス。insurerNumbers.ts）
   kana: string;
@@ -154,6 +160,8 @@ export function shinseiValues(sale: Sale, settings: Settings): ShinseiValues {
   const items = usedLines(sale, s).map((l): ShinseiItem => {
     const i = l.item;
     return {
+      itemId: i.id,
+      photoName: photoName(i),
       // 数量（「（2台）」）は書かない（ユーザーの指示「2台　などの文言は不要」2026-10-26。金額は数量分）
       label: [docLabel(i.category, i.sub), i.name.trim()].filter(Boolean).join('\n'),
       // 種目を選んでいない（手で入れた）商品は品目が空になるので商品名（2026-12-03 のデバッグ）
@@ -183,6 +191,7 @@ export function shinseiValues(sale: Sale, settings: Settings): ShinseiValues {
     tel: telWithHyphens(sale.tel.trim()), // ハイフンなしで保存してあってもハイフン付きに（tel.ts）
     care: sale.careLevel,
     items,
+    deliveryPhotos: sale.deliveryPhotos?.filter((p) => p.insurer === sale.insurer),
     recorder: [sale.careOffice.trim(), sale.careManager.trim()].filter(Boolean).join('　'),
     office: sale.careOffice.trim(),
     careManager: sale.careManager.trim(),
@@ -228,6 +237,7 @@ export function reasonText(v: Pick<ShinseiValues, 'items'>): string {
 
 /** 1つのシートに書くもの */
 export type SheetWrite = {
+  photo?: {range: string; pictures: DeliveryPhoto[]; nameRef: string};
   sheet: string;
   cells?: [string, CellValue][]; // 番地 → 値（空の文字は欄を空にする）
   newStyles?: [string, string][]; // 欄がないときに足す書式：番地 → 同じ書式にする欄（日付の数字を「年」と同じ字体に）
@@ -362,11 +372,16 @@ function proxyCells(v: ShinseiValues): [string, CellValue][] {
 /** 委任状の受任者（所在地・電話番号・名称と所長）：原本の行橋営業所の字を申請書の営業所に（officeCells） */
 const PROXY_OFFICE = ['C10', 'C12', 'C14'];
 
-/**
- * 写真の用紙の納品名：商品名だけ（2つ以上なら「、」でつなぐ）。型番は書かない（ユーザーの指示「苅田町、行橋市、広域連合のこの部分は、商品名だけでよい　型番は不要」2026-12-16。
- * 前は「商品名 / 品番」）。商品名がない商品だけ品番
- */
-const deliveryNames = (v: ShinseiValues) => v.items.map((i) => i.name || i.product).join('、');
+// 写真の納品名は商品名だけを2つずつ。品番だけの空欄で区切りを増やさない。
+const deliveryNames = (v: ShinseiValues) => pairedNames(v.items.map((i) => i.photoName ?? i.name));
+
+function photoFields(v: ShinseiValues, key: ShinseiKey, ref: string, itemId = ''): Pick<SheetWrite, 'photo' | 'oneLine' | 'formats'> {
+  return {
+    photo: {range: deliveryRange(key)!, pictures: (v.deliveryPhotos ?? []).filter((p) => p.insurer === key && p.itemId === itemId), nameRef: ref},
+    formats: [[ref, {wrap: true}]],
+    oneLine: [ref],
+  };
+}
 
 /** 完了写真（行橋市・苅田町）：納品名（原本の式は #VALUE! になるので商品名を書く）・撮影日（納品日） */
 function photoCells(v: ShinseiValues): [string, CellValue][] {
@@ -565,7 +580,7 @@ function kouikiShokan(v: ShinseiValues): SheetWrite {
 
 /** 写真貼付用紙（1枚）：氏名・被保険者番号・商品名（型番は書かない。2つ以上なら「、」でつなぐ。行橋市の完了写真と同じ deliveryNames） */
 function kouikiPhoto(v: ShinseiValues): SheetWrite {
-  return {sheet: KOUIKI_SHEETS.photo, cells: [['B3', v.name], ...insuredCells('G', 3, v), ['B4', deliveryNames(v)]], fit: ['B3', 'B4']};
+  return {...photoFields(v, 'kouiki', 'B4'), sheet: KOUIKI_SHEETS.photo, cells: [['B3', v.name], ...insuredCells('G', 3, v), ['B4', deliveryNames(v)]], fit: ['B3']};
 }
 
 /**
@@ -1065,7 +1080,7 @@ export const SHINSEI: Record<ShinseiKey, ShinseiForm> = {
       },
       {sheet: '委任状', cells: proxyCells(v), fitIn: PROXY_FIT, ...(v.benefit > 0 ? {sizes: [['B23', PROXY_AMOUNT_PT]], heights: PROXY_AMOUNT_ROWS} : {}), office: PROXY_OFFICE},
       yukuhashiClaim(v),
-      {sheet: '完了写真', cells: photoCells(v), fit: ['B3'], hideZeros: true},
+      {...photoFields(v, 'yukuhashi', 'B3'), sheet: '完了写真', cells: photoCells(v), hideZeros: true},
     ],
   },
   kanda: {
@@ -1090,7 +1105,7 @@ export const SHINSEI: Record<ShinseiKey, ShinseiForm> = {
         office: ['K28', 'K29', 'K30'], // 受任者の所在地・名称と所長・電話
       },
       {sheet: '委任状', cells: proxyCells(v), fitIn: PROXY_FIT, ...(v.benefit > 0 ? {sizes: [['B23', PROXY_AMOUNT_PT]], heights: PROXY_AMOUNT_ROWS} : {}), office: PROXY_OFFICE},
-      {sheet: '完了写真', cells: photoCells(v), fit: ['B3'], hideZeros: true},
+      {...photoFields(v, 'kanda', 'B3'), sheet: '完了写真', cells: photoCells(v), hideZeros: true},
     ],
   },
   miyako: {
@@ -1158,13 +1173,14 @@ export const SHINSEI: Record<ShinseiKey, ShinseiForm> = {
         // 納品確認写真用紙：1枚に1つの商品（使わない用紙は空のまま）
         ...v.items.slice(0, MIYAKO_PHOTOS.length).map(
           (it, k): SheetWrite => ({
+            ...photoFields(v, 'miyako', 'J7', it.itemId),
             sheet: MIYAKO_PHOTOS[k],
             cells: [
               ['J5', v.name],
               ['Y5', v.insuredNo],
-              ['J7', it.product],
+              ['J7', it.photoName ?? it.name],
             ],
-            fit: ['J5', 'J7'],
+            fit: ['J5'],
           }),
         ),
       ];
@@ -1257,6 +1273,9 @@ function writeLines(files: Files, sheet: string, spec: NonNullable<SheetWrite['l
 /** 開いた原本（unzipSync したもの）に書き込んで、申請書（.xlsx）のバイト列にする。files は書きかえる（原本を何度も使うなら {...files} を渡す） */
 export function fillShinsei(files: Files, form: ShinseiForm, v: ShinseiValues): Uint8Array {
   fillShinseiFiles(files, form, v);
+  for (const w of form.sheets(v)) {
+    if (w.photo?.pictures.length) drawDeliveryPhotos(files, w.sheet, w.photo.range, w.photo.pictures);
+  }
   return finishWorkbook(files);
 }
 
@@ -1282,7 +1301,10 @@ export function fillShinseiFiles(files: Files, form: ShinseiForm, v: ShinseiValu
   for (const w of sheets) for (const [ref, range] of w.fitIn ?? []) fitCellIn(files, w.sheet, ref, range);
   // 名前の欄：種目及び商品名（1行目が種目）の長い商品名は、区切りの良い所で2行に（fitNameCell）。製造事業者名の欄は1行のまま（2026-10-26 の指示）
   const isLabel = (lines: string[]) => CATEGORIES.some((c) => lines[0].startsWith(c.name));
-  for (const w of sheets) for (const ref of w.oneLine ?? []) fitNameCell(files, w.sheet, ref, isLabel);
+  for (const w of sheets) for (const ref of w.oneLine ?? []) {
+    if (w.photo?.nameRef === ref) fitCell(files, w.sheet, ref, false, true);
+    else fitNameCell(files, w.sheet, ref, isLabel);
+  }
   for (const w of sheets) if (w.marks?.length) drawMarks(files, w.sheet, w.marks);
   // 4. 書いたシートが A4 から少しはみ出すなら、印刷を「1ページに合わせる」に（Excel で印刷して2〜4枚に分かれないように）
   for (const w of sheets) fitPrintPage(files, w.sheet);

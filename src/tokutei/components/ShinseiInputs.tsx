@@ -128,7 +128,7 @@ export function ShinseiInputs({
       <div role="form" aria-label="申請書に入れる所" onKeyDown={nextOnEnter} className="overflow-hidden rounded-lg border-2 border-slate-700 bg-white shadow-sm">
         {title && (
           <div className="border-b-2 border-slate-700 px-4 py-2.5 text-center text-base font-bold text-slate-800">
-            {insurerName}　{title}
+            {insurerName || title}　福祉用具購入申請書
           </div>
         )}
         {/* 保険者を選んだら、そのすぐ下で区・市町村を選んで保険者番号を決める（InsurerNoSelect。プレビューの保険者番号のマスを押してもこの行へ） */}

@@ -32,8 +32,10 @@ import {
   shinseiValues,
 } from '../../src/tokutei/shinsei.ts';
 import type {ShinseiKey} from '../../src/tokutei/shinsei.ts';
-import {sheetPreview} from '../../src/tokutei/shinseiPreview.ts';
-import {cleanSettings} from '../../src/tokutei/storage.ts';
+import {sheetPreview, shinseiPreview} from '../../src/tokutei/shinseiPreview.ts';
+import {cleanSales, cleanSettings} from '../../src/tokutei/storage.ts';
+import {copySale} from '../../src/tokutei/sales.ts';
+import {deliveryRange, pairedNames, photoName} from '../../src/tokutei/deliveryPhotos.ts';
 import {KK_CELLS} from '../../src/tokutei/shinsei/kitakyushuCells.ts';
 import {KU_CELLS} from '../../src/tokutei/shinsei/kurumeCells.ts';
 import type {Sale, SaleItem, Settings} from '../../src/tokutei/types.ts';
@@ -111,6 +113,53 @@ function sale(over: Partial<Sale> = {}): Sale {
 const TEMPLATE_FILES: Record<ShinseiKey, string> = {yukuhashi: 'yukuhashi.xltx', kanda: 'kanda.xltx', miyako: 'miyako.xlsx', kouiki: 'kouiki.xlsx', fukuoka: 'fukuoka.xlsx', kitakyushu: 'kitakyushu.xlsx', kurume: 'kurume.xlsx', oita: 'oita.xlsx'};
 const template = (key: ShinseiKey): Files => unzipSync(new Uint8Array(readFileSync(new URL(`../../src/tokutei/shinsei/${TEMPLATE_FILES[key]}`, import.meta.url))));
 const fill = (key: ShinseiKey, over: Partial<Sale> = {}): Files => unzipSync(fillShinsei(template(key), SHINSEI[key], shinseiValues(sale({insurer: key, ...over}), S)));
+
+test('納品名は2商品ずつ。規格を付けた以前の明細・同名・空欄・3商品目の改行', () => {
+  const items = [
+    item({id: 'a', name: 'ダンスロープミニ R-7650M 奥行20.6×高さ5.0cm ブラウン'}),
+    item({id: 'b', name: 'ダンスロープミニ R-7655M 奥行20.0×高さ5.5cm ブラウン'}),
+    item({id: 'c', name: '浴槽台 見本A 特注タイプ', variantLabel: '特注タイプ'}),
+  ];
+  assert.equal(photoName(item({name: 'ポータブル トイレ 浅型', code: ''})), 'ポータブル トイレ 浅型');
+  assert.equal(pairedNames(['A', '', 'B', 'C', 'D']), 'A、B\nC、D');
+  for (const k of ['kanda', 'yukuhashi', 'kouiki'] as const) {
+    const [sheet, ref] = k === 'kouiki' ? [KOUIKI_SHEETS.photo, 'B4'] : ['完了写真', 'B3'];
+    const two = 'ダンスロープミニ、ダンスロープミニ';
+    assert.equal(readCell(fill(k, {items: items.slice(0, 2)}), sheet, ref), two);
+    assert.equal(readCell(fill(k, {items}), sheet, ref), two + '\n浴槽台 見本A');
+    const v = shinseiValues(sale({insurer: k, items}), S);
+    assert.ok(v.items[0].label.includes('R-7650M'));
+    const t = shinseiPreview(template(k), SHINSEI[k], v).find((p) => p.photo)?.texts.find((x) => x.ref === ref);
+    assert.ok(t?.oneLine);
+    assert.equal(t.runs.map((r) => r.text).join(''), two + '\n浴槽台 見本A');
+  }
+});
+
+test('納品写真は対象4様式のみ。別保険者・別案件・外部URLを混ぜない。みやこ町は商品順を変えても同じ商品へ', () => {
+  const marker = {id: 'img', src: 'data:image/jpeg;base64,/9j/2Q==', width: 480, height: 320, insurer: 'miyako', itemId: 'b'};
+  const [record] = cleanSales([sale({insurer: 'miyako', deliveryPhotos: [marker, {...marker, src: 'https://example.invalid/'}, {...marker, insurer: 'kanda', itemId: '', id: 'k'}]})]);
+  assert.equal(record.deliveryPhotos?.length, 2);
+  assert.ok(!copySale(record, [record]).deliveryPhotos);
+  const media = (f: Files) => Object.keys(f).filter((k) => k.startsWith('xl/media/delivery'));
+  for (const key of Object.keys(SHINSEI) as ShinseiKey[]) {
+    const v = shinseiValues({...record, insurer: key, items: [...record.items].reverse()}, S);
+    const pages = shinseiPreview(template(key), SHINSEI[key], v).filter((p) => p.photo);
+    assert.equal(!!deliveryRange(key), ['miyako', 'kanda', 'kouiki', 'yukuhashi'].includes(key));
+    assert.equal(pages.length, key === 'miyako' ? 2 : deliveryRange(key) ? 1 : 0);
+    const expected = key === 'miyako' || key === 'kanda' ? 1 : 0;
+    const boxes = pages.flatMap((p) => p.photo!.pictures);
+    assert.equal(boxes.length, expected);
+    if (expected) {
+      const {frame, pictures} = pages[0].photo!;
+      const [b] = pictures;
+      assert.ok(b && b.x > frame.x && b.x + b.w < frame.x + frame.w && b.y > frame.y && b.y + b.h < frame.y + frame.h);
+      assert.ok(Math.abs(b.w / b.h - 1.5) < 0.001);
+      assert.equal(b.photo.insurer, key);
+    }
+    const f = unzipSync(fillShinsei(template(key), SHINSEI[key], v));
+    assert.equal(media(f).length, expected);
+  }
+});
 
 test('被保険者番号は10けた（足りない左は0）', () => {
   assert.equal(padInsuredNo('11530'), '0000011530');
@@ -275,7 +324,7 @@ test('みやこ町：承認申請書・支給申請書・写真の用紙（1枚�
     assert.match(xfs[Number(new RegExp(`<c r="${ref}"[^>]*\\ss="(\\d+)"`).exec(xml)?.[1] ?? 0)], new RegExp(`numFmtId="${yen}"`), `${sheet} ${ref}`);
   }
   // 写真の用紙：商品の数だけ
-  assert.equal(readCell(f, '納品確認写真用紙', 'J7'), 'シャワーチェア 見本A / SC-01');
+  assert.equal(readCell(f, '納品確認写真用紙', 'J7'), 'シャワーチェア 見本A');
   assert.equal(readCell(f, '納品確認写真用紙 (2)', 'Y5'), '0001234567');
   assert.equal(readCell(f, '納品確認写真用紙 (3)', 'J5'), '');
 });

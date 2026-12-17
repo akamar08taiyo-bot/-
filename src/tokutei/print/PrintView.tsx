@@ -139,7 +139,7 @@ export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPag
             {pages.map((p, i) => (
               <label key={i} className="flex items-center gap-1" title={p.sheet}>
                 <input type="checkbox" checked={picked.has(i)} onChange={() => toggle(i)} className="h-4 w-4" />
-                {i + 1}枚目
+                {i + 1}枚目{p.photo && '（写真）'}
               </label>
             ))}
           </span>

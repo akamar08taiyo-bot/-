@@ -28,6 +28,7 @@ import {CustomerPicker} from './CustomerPicker.tsx';
 import {EstimateInputs} from './EstimateInputs.tsx';
 import {ProductPicker} from './ProductPicker.tsx';
 import {ShinseiInputs} from './ShinseiInputs.tsx';
+import {DeliveryPhotos} from './DeliveryPhotos.tsx';
 import {ShinseiPanel, useShinseiExcel} from './ShinseiPanel.tsx';
 import {ShinseiPages} from './ShinseiPreview.tsx';
 import {UriageDialog} from './UriageDialog.tsx';
@@ -169,6 +170,14 @@ export function SaleEditor({
   };
   const change = (input: Partial<Sale>) => {
     const patch = {...input};
+    if (patch.items && sale.deliveryPhotos?.length) {
+      const ids = new Set(patch.items.map((i) => i.id));
+      const kept = sale.deliveryPhotos.filter((photo) => !photo.itemId || ids.has(photo.itemId));
+      if (kept.length !== sale.deliveryPhotos.length) {
+        if (!confirm('この商品の納品写真も削除しますか？')) return;
+        patch.deliveryPhotos = kept;
+      }
+    }
     if (sale.burdenRatio === null && patch.burdenRatio) queueIfReady({...sale, ...patch}, patch);
     update('sales', (list) => list.map((x) => (x.id === sale.id ? {...x, ...patch, updatedAt: Date.now()} : x)));
   };
@@ -239,10 +248,17 @@ export function SaleEditor({
     onPrint(sale.id);
   };
   // 申請書（Excel）を作る（ShinseiPanel.tsx の useShinseiExcel）
-  const shinseiExcel = useShinseiExcel(sale, s);
+  const {make: makeExcel, busy: excelBusy} = useShinseiExcel(sale, s);
+  const photoReady = () => {
+    if (!document.querySelector('[data-photo-slot][aria-busy="true"]')) return true;
+    toast('写真を読み込んでいます。完了してからもう一度押してください。', 'error');
+    return false;
+  };
+  const shinseiExcel = {busy: excelBusy, make: () => photoReady() && makeExcel()};
   // 申請書の印刷（プレビューと同じページを A4 に）
   const [printingShinsei, setPrintingShinsei] = useState(false);
   const printShinsei = () => {
+    if (!photoReady()) return;
     askFavorites();
     setPrintingShinsei(true);
   };
@@ -518,6 +534,7 @@ export function SaleEditor({
             // 前は住宅改修の画面の左の 🪪 の枠の下）。ひとりで開いたときは上の段の「🖨 カタログを印刷」のまま
             catalogButtons={fixedView ? {show: () => setCatalogView((c) => c ?? {query: ''}), print: () => setPrintingCatalog({})} : undefined}
           />
+          {form && <DeliveryPhotos key={sale.id + form.key} sale={sale} update={update} />}
           </div>
           <div className="min-w-0 space-y-3 lg:sticky lg:top-3 lg:self-start">
             <ShinseiPanel sale={sale} settings={s} />

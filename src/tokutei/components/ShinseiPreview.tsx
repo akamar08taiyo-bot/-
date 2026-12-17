@@ -442,6 +442,23 @@ export function ShinseiPages<F extends string = ShinseiField>({
                 {page.fills.map((f, i) => (
                   <div key={i} style={{position: 'absolute', left: f.x, top: f.y, width: f.w, height: f.h, background: f.color}} />
                 ))}
+                {page.photo?.pictures.map(({photo, x, y, w, h}, k) => (
+                  <img key={photo.id} alt={`納品写真 ${k + 1}`} src={photo.src} className="absolute object-contain"
+                    style={{left: x, top: y, width: w, height: h}} />
+                ))}
+                {!print && page.photo && (
+                  <button type="button" aria-label={page.sheet + (page.photo.pictures.length ? 'の写真を編集' : 'に写真を追加')}
+                    onClick={() => {
+                      const n = pages.slice(0, pageNo).filter((p) => p.photo).length;
+                      const slot = document.querySelectorAll<HTMLElement>('[data-photo-slot]')[n];
+                      if (page.photo?.pictures.length) slot?.scrollIntoView({block: 'center'});
+                      else slot?.querySelector<HTMLButtonElement>('[data-add-photo]')?.click();
+                    }}
+                    className="absolute z-10 text-xl font-bold text-sky-800 hover:bg-sky-100/30 focus-visible:outline-sky-600"
+                    style={{left: page.photo.frame.x, top: page.photo.frame.y, width: page.photo.frame.w, height: page.photo.frame.h}}>
+                    {!page.photo.pictures.length && <span className="rounded-full border border-sky-300 bg-sky-50 px-5 py-3">＋ 写真を追加</span>}
+                  </button>
+                )}
                 {page.texts.map((t) => (
                   <TextView key={t.ref} t={t} />
                 ))}

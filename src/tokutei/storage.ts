@@ -9,6 +9,7 @@ import {taxOf} from './calc.ts';
 import {cleanJutakuFields} from './jutaku.ts';
 import type {AppData, BurdenRatio, CarePlan, Gender, PayMethod, Product, Sale, SaleItem, SaleStatus, Settings, TaxType} from './types.ts';
 import {uid} from './util.ts';
+import {validPhoto} from './deliveryPhotos.ts';
 
 const DB_NAME = 'taiyo-tokutei';
 const STORE = 'kv';
@@ -238,6 +239,7 @@ export function cleanProducts(raw: unknown): Product[] {
   return raw.filter(isObj).map((rec) => keepNewer(rec, (p) => ({
     id: str(p.id) || uid('p'),
     name: str(p.name),
+    ...(str(p.variantLabel) ? {variantLabel: str(p.variantLabel)} : {}),
     maker: str(p.maker),
     code: str(p.code),
     tais: str(p.tais),
@@ -264,6 +266,7 @@ const cleanItem = (rec: Record<string, unknown>): SaleItem => keepNewer(rec, (i)
     id: str(i.id) || uid('i'),
     productId: typeof i.productId === 'string' && i.productId ? i.productId : null,
     name: str(i.name),
+    ...(str(i.variantLabel) ? {variantLabel: str(i.variantLabel)} : {}),
     maker: str(i.maker),
     code: str(i.code),
     tais: str(i.tais),
@@ -324,6 +327,7 @@ export function cleanSales(raw: unknown): Sale[] {
       status: STATUSES.includes(s.status as SaleStatus) ? (s.status as SaleStatus) : '見積',
       note: str(s.note),
       items: Array.isArray(s.items) ? s.items.filter(isObj).map(cleanItem) : [],
+      ...(Array.isArray(s.deliveryPhotos) ? {deliveryPhotos: s.deliveryPhotos.filter(validPhoto)} : {}),
       createdAt: numv(s.createdAt),
       updatedAt: numv(s.updatedAt),
       // 住宅改修の様邸から開いた案件（jutaku.ts）

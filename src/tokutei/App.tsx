@@ -120,7 +120,10 @@ export default function App() {
   useEffect(() => {
     if (!embed) return;
     const w = window as Window & {__taiyoTokuteiFlush?: () => Promise<boolean>};
-    w.__taiyoTokuteiFlush = store.flush;
+    w.__taiyoTokuteiFlush = async () => {
+      if (document.querySelector('[data-photo-slot][aria-busy="true"]')) return false;
+      return store.flush();
+    };
     return () => {
       delete w.__taiyoTokuteiFlush;
     };
@@ -158,6 +161,7 @@ export default function App() {
     };
     const settings = data.settings;
     w.__taiyoTokuteiFiles = async (kinds) => {
+      if (document.querySelector('[data-photo-slot][aria-busy="true"]')) throw new Error('写真を読み込んでいます');
       await store.flush();
       if (linkedSale.items.length === 0) return [];
       const out: Book[] = [];
@@ -295,7 +299,7 @@ export default function App() {
           このアプリの新しい版が出ています。
           <button
             type="button"
-            onClick={() => void store.flush().then(() => location.reload())}
+            onClick={() => void store.flush().then((saved) => saved && location.reload())}
             className="rounded-md border border-slate-900/20 bg-white px-3 py-1.5 font-bold text-slate-900 shadow-sm hover:bg-amber-50"
           >
             ⟳ 読み込み直す
@@ -309,7 +313,11 @@ export default function App() {
           {/* 住宅改修のタブの中（embed）では、題名・ポータルへのリンクの段は出さない（住宅改修の画面の上にある） */}
           <div className={`mx-auto max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 ${embed ? 'hidden' : 'flex'}`}>
             {/* 業務アプリポータルへ戻るボタンは左上（全アプリ共通の形 .taiyo-portal-back。ユーザーの指示「太陽ポータルに戻るボタンは左上に設置」2026-10-28。前は右上） */}
-            <a href={PORTAL_URL} className="taiyo-portal-back">
+            <a href={PORTAL_URL} className="taiyo-portal-back" onClick={(e) => {
+              if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              void store.flush().then((saved) => saved && location.assign(PORTAL_URL));
+            }}>
               ← 業務アプリポータルへ戻る
             </a>
             <div className="flex items-center gap-3">
@@ -327,7 +335,10 @@ export default function App() {
               )}
             </div>
           </div>
-          <nav className={`flex overflow-x-auto ${embed ? 'gap-1.5 sm:gap-2' : 'mx-auto max-w-6xl gap-1 px-3'}`}>
+          {embed && store.saveError && (
+            <div role="alert" className="mb-2 rounded bg-rose-100 px-3 py-2 text-sm font-bold text-rose-800">{store.saveError}</div>
+          )}
+          <nav className={`flex overflow-x-auto max-[400px]:justify-center max-[400px]:flex-wrap max-[400px]:gap-1 max-[400px]:[&>button]:px-1 max-[400px]:[&>button]:text-[13px] max-[400px]:[&>button]:min-h-11 ${embed ? 'gap-1.5 sm:gap-2' : 'mx-auto max-w-6xl gap-1 px-3'}`}>
             {TABS.map((t) => (
               <button
                 key={t.id}

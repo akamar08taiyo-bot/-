@@ -6,6 +6,7 @@ export type TaxType = '10%' | '8%' | '非課税';
 
 /** 商品マスタの1件（仕切り一覧表から取り込む） */
 export type Product = {
+  variantLabel?: string; // 商品名の末尾に加えた規格（写真用紙では省く）
   id: string;
   name: string; // 商品名（表に色・規格の列があれば、うしろに付けたもの）
   maker: string; // メーカー名（申請書の「製造事業者名」）
@@ -37,6 +38,7 @@ export type Product = {
  * （あとで価格表を新しくしても、作った見積書・申請書の金額は変わらない）。
  */
 export type SaleItem = {
+  variantLabel?: string;
   id: string;
   productId: string | null; // 商品マスタのID（手で入れた行は null）
   name: string;
@@ -70,7 +72,17 @@ export type Gender = '' | '男' | '女';
 export type CarePlan = '' | '有' | '無';
 
 /** 案件（お客様1件の販売） */
+export type DeliveryPhoto = {
+  id: string;
+  insurer: string;
+  itemId: string; // みやこ町だけ商品ごとの用紙。共通の用紙は空文字
+  src: string; // 縮小し、位置情報などを除いた JPEG
+  width: number;
+  height: number;
+};
+
 export type Sale = {
+  deliveryPhotos?: DeliveryPhoto[];
   id: string;
   customer: string; // お客様名（「様」は付けない）
   kana: string; // フリガナ

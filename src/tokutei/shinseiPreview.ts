@@ -9,7 +9,9 @@ import {strFromU8} from 'fflate';
 import {FUKUOKA_ROWS, FUKUOKA_SHEET, fillShinseiFiles, KITAKYUSHU_GAIYO_ROWS, KITAKYUSHU_SHEETS, KOUIKI_SHEETS, KURUME_ROWS, KURUME_SHEETS, MIYAKO_PROXY, OITA_REASON_CELLS, OITA_ROWS, OITA_SHEETS, pairBoxes, YUKU_CLAIM} from './shinsei.ts';
 import {KK_CELLS} from './shinsei/kitakyushuCells.ts';
 import {KU_CELLS} from './shinsei/kurumeCells.ts';
-import type {ShinseiForm, ShinseiKey, ShinseiValues} from './shinsei.ts';
+import type {SheetWrite, ShinseiForm, ShinseiKey, ShinseiValues} from './shinsei.ts';
+import {photoLayout} from './deliveryPhotos.ts';
+import {rangeBox, type Box} from './xlsxEdit.ts';
 import {attrOf, boxes, colName, colNum, EMU, formulaRef, markLayouts, numOf, sheetLayout, sheetPaths, unesc} from './xlsxEdit.ts';
 import type {Files, SheetLayout} from './xlsxEdit.ts';
 
@@ -433,6 +435,7 @@ export type PvPage<F extends string = ShinseiField> = {
   header: PvHeader | null;
   footer: PvHeader | null;
   fields: PvField<F>[];
+  photo?: {frame: Box; pictures: ReturnType<typeof photoLayout>};
 };
 
 /**
@@ -457,7 +460,7 @@ export function shinseiPreview(template: Files, form: ShinseiForm, v: ShinseiVal
     if (!path || !files[path] || !template[path]) continue;
     const own = sheetLinks.find((s) => s.sheet === w.sheet)?.links ?? [];
     const marked = w.marks?.length ? markLayouts(files, w.sheet, w.marks) : [];
-    const page = buildPage(files, path, template[path], w.sheet, own, links, marked);
+    const page = buildPage(files, path, template[path], w.sheet, own, links, marked, undefined, w.photo);
     // 理由のかたまり（block）・1行ずつの欄（lines）は、アプリで決めた改行のまま描き、画面で折り返し直さない（入らなければ全体を縮める）。
     // 前は折り返す欄のまま描いたので、画面の字が見積もりより少し広いと（Windows の ＭＳ 明朝の小さい字）、改行した行がもう一度折り返して
     // 「ひじ掛／けの／…立ち座りで／き、介／助者の」のように割れた（ユーザーの指摘「申請書の理由が変になっている」2026-11-13。北九州市）
@@ -929,6 +932,7 @@ function buildPage<F extends string>(
   links: Map<string, F>,
   marked: {ref: string; chars: {ch: string; x: number; w: number; cy: number}[]; cy: number; em: number}[],
   only?: Range, // 描く範囲（なければ印刷の範囲）
+  photo?: SheetWrite['photo'],
 ): PvPage<F> {
   const xml = strFromU8(files[path]);
   const xfs = xfsOf(files);
@@ -1082,8 +1086,11 @@ function buildPage<F extends string>(
     }
   }
 
+  const box = photo && rangeBox(lay, photo.range);
+  const frame = box && {...box, x: box.x - ox, y: box.y - oy};
   return {
     sheet,
+    ...(frame && photo ? {photo: {frame, pictures: photoLayout(frame, photo.pictures)}} : {}),
     width: xs[c2 + 1],
     height: ys[r2 + 1],
     fills,

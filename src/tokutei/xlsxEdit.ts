@@ -5,6 +5,9 @@
 // 0 を出さないシート（式が空の欄を参照すると 0 と出るため）。
 // 原本のシート・空欄・罫線・図形は消さない（ユーザーの指示）。書くのは決めた欄だけ。
 
+import {photoLayout, validPhoto} from './deliveryPhotos.ts';
+import type {DeliveryPhoto} from './types.ts';
+
 import {strFromU8, strToU8, zipSync} from 'fflate';
 
 /** 開いた xlsx の中身（ファイルの名前 → 中身）。書きかえるときは中身を置きかえる（もとの Uint8Array は変えない＝原本を何度も使える） */
@@ -736,6 +739,46 @@ function ellipseXml(lay: SheetLayout, box: Box, id: number): string {
     `<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:noFill/>` +
     `<a:ln w="12700"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>`
   );
+}
+
+/** 写真を既存の図形の末尾へ追加。元の図形・署名・リンクは維持する。 */
+export function drawDeliveryPhotos(files: Files, sheet: string, range: string, photos: DeliveryPhoto[]): void {
+  const path = sheetPath(files, sheet);
+  const lay = sheetLayout(strFromU8(files[path]));
+  const boxes = photoLayout(rangeBox(lay, range), photos);
+  const drawing = drawingOf(files, path);
+  let xml = drawing && files[drawing] ? strFromU8(files[drawing]) : '';
+  xml = xml.replace(/(<xdr:wsDr\b[^>]*)\/>\s*$/, '$1></xdr:wsDr>');
+  if (!xml.includes('</xdr:wsDr>') || boxes.length !== photos.length) throw new Error('写真用紙を開けませんでした');
+  const relPath = drawing.replace(/([^/]+)$/, '_rels/$1.rels');
+  let rels = files[relPath] ? strFromU8(files[relPath]) : '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+  rels = rels.replace(/(<Relationships\b[^>]*)\/>\s*$/, '$1></Relationships>');
+  if (!rels.includes('</Relationships>')) throw new Error('写真の参照先を作れませんでした');
+  const ns = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const emu = (n: number) => Math.round(n * EMU);
+  let id = nextShapeId(xml);
+  let index = 1;
+  let rid = 1;
+  for (const box of boxes) {
+    if (!validPhoto(box.photo)) throw new Error('写真を読み込めませんでした');
+    while (files[`xl/media/delivery${index}.jpg`]) index++;
+    while (rels.includes(`Id="rId${rid}"`)) rid++;
+    const file = `delivery${index++}.jpg`;
+    files['xl/media/' + file] = Uint8Array.from(atob(box.photo.src.split(',')[1]), (c) => c.charCodeAt(0));
+    rels = rels.replace('</Relationships>', `<Relationship Id="rId${rid}" Type="${ns}/image" Target="../media/${file}"/></Relationships>`);
+    const anchor = `<xdr:twoCellAnchor editAs="oneCell" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${fromTo(lay, box)}` +
+      `<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="納品写真 ${id}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>` +
+      `<xdr:blipFill><a:blip xmlns:r="${ns}" r:embed="rId${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>` +
+      `<xdr:spPr><a:xfrm><a:off x="${emu(box.x)}" y="${emu(box.y)}"/><a:ext cx="${emu(box.w)}" cy="${emu(box.h)}"/></a:xfrm>` +
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>';
+    xml = xml.replace('</xdr:wsDr>', anchor + '</xdr:wsDr>');
+    rid++;
+    id++;
+  }
+  files[drawing] = strToU8(xml);
+  files[relPath] = strToU8(rels);
+  const ct = strFromU8(files['[Content_Types].xml']);
+  if (!/Extension="jpg"/i.test(ct)) files['[Content_Types].xml'] = strToU8(ct.replace(/<Types\b[^>]*>/, '$&<Default Extension="jpg" ContentType="image/jpeg"/>'));
 }
 
 /** 相対の場所（../drawings/drawing1.xml）→ ファイルの名前（xl/drawings/drawing1.xml） */

@@ -398,6 +398,7 @@ function mostlyAtLeast(grid: Grid, a: number, b: number): boolean {
 }
 
 export type Candidate = {
+  variantLabel?: string;
   key: string;
   row: number; // 元の表の何行目か（1から）
   name: string; // 空なら「仕切だけを入れる行」（同じ品番の商品があるときだけ入れる）
@@ -504,6 +505,7 @@ export function gridCandidates(grid: Grid, m: Mapping, defaultMaker: string): Ca
       key: `g${r}`,
       row: r + 1,
       name,
+      ...(name.startsWith(base + ' ') ? {variantLabel: name.slice(base.length + 1)} : {}),
       price: price !== null && price > 0 ? price : null,
       listPrice: listPrice !== null && listPrice > 0 ? listPrice : null,
       code,
@@ -742,6 +744,7 @@ export function mergeProducts(existing: Product[], incoming: Candidate[], source
       const next: Product = {
         ...p,
         name: c.name || p.name,
+        variantLabel: c.name ? c.variantLabel : p.variantLabel,
         // 同じファイル（source）をもう一度取り込んだときは、表の空欄は空欄に戻す（前の読み取りのまちがいを直せるように。2026-11-01：
         // 介援隊カタログの価格表の「販売価格」を仕切に入れてしまった商品を、取り込み直しで直す）。ほかのファイルの空欄なら今の金額のまま
         cost: c.price ?? (source && p.source === source ? 0 : p.cost),
@@ -776,6 +779,7 @@ export function mergeProducts(existing: Product[], incoming: Candidate[], source
       const p: Product = {
         id: uid('p'),
         name: c.name,
+        variantLabel: c.variantLabel,
         maker: c.maker,
         code: c.code,
         tais: c.tais,

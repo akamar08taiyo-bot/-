@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {CATALOG} from '../../src/tokutei/catalog.ts';
 import {CATALOG_FIXES} from '../../src/tokutei/catalogFixes.ts';
@@ -11,13 +12,14 @@ import type {CatalogProduct, PdfText} from '../../src/tokutei/catalogItems.ts';
 import {pageRules} from '../../src/tokutei/print/catalogRules.ts';
 import type {CatalogRule} from '../../src/tokutei/print/catalogRules.ts';
 
-const root = new URL('../../node_modules/pdfjs-dist/', import.meta.url).pathname;
+const root = new URL('../../node_modules/pdfjs-dist/', import.meta.url);
 
 /** ページの文字と横の罫線（アプリのビルドと同じ pdf.js。罫線は金額のまとまりの区切り：print/catalogRules.ts） */
 async function pageOf(file: string): Promise<{items: PdfText[]; rules: CatalogRule[]}> {
-  const pdfjs = await import(`${root}legacy/build/pdf.mjs`);
+  const pdfjs = await import(new URL('legacy/build/pdf.mjs', root).href);
   const data = new Uint8Array(readFileSync(new URL(`../../public-tokutei/catalog/${file}`, import.meta.url)));
-  const task = pdfjs.getDocument({data, cMapUrl: `${root}cmaps/`, cMapPacked: true, verbosity: 0});
+  // pdf.js は Node で CMap をファイルとして読む。Windows のドライブ名や日本語を含むパスも復元する。
+  const task = pdfjs.getDocument({data, cMapUrl: `${fileURLToPath(root)}cmaps/`, cMapPacked: true, verbosity: 0});
   const doc = await task.promise;
   const page = await doc.getPage(1);
   const vp = page.getViewport({scale: 1});
