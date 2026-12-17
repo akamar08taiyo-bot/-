@@ -98,3 +98,4 @@ git checkout -- package-lock.json   # ビルドで書きかわることがある
 - 写真は端末の中（IndexedDB）。写真の位置は写真の欄・プレビュー・Excel の3つとも同じ計算（`photoPlacement`）。
 - iPad・スマホの判定は `src/sasaoka/components/ui.tsx` の `useTouchUi()`。Playwright のタッチの文脈で要素のスクリーンショットを撮ると判定が変わるので、スクリーンショットは最後に。
 - 特定福祉用具の画面は iframe の中。住宅改修はタブを替える前に `window.__taiyoTokuteiFlush` で保存を待つ。
+- リポジトリを置く場所（パス）に日本語があると、特定福祉用具のカタログのテスト（pdf.js の文字の表 cMap）が読めずに落ちる。英数字だけの場所に置く。
