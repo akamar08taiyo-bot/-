@@ -120,6 +120,27 @@ if (withTokutei) {
   await tk.getByRole('button', {name: ADD_ITEM}).waitFor();
   await page.waitForFunction(() => document.querySelector('iframe')?.contentDocument?.querySelector('[aria-label="申請書のプレビュー"]')?.textContent?.includes('見本の多点杖'));
   await page.screenshot({path: path.join(outDir, 'tokutei-1-tab.png')});
+  // 保存の失敗やタイムアウトで枠が消えると、入力途中の変更を失う。再試行するまで離れない。
+  const child = page.frame({url: /tokutei\/index\.html/});
+  await child.evaluate(() => {
+    window.originalFlush = window.__taiyoTokuteiFlush;
+    window.__taiyoTokuteiFlush = async () => false;
+  });
+  const quoteTab = page.getByRole('tab', {name: '🏷 販売見積書'});
+  await quoteTab.click();
+  await page.getByText(/特定福祉用具の保存を確認できません/).first().waitFor();
+  assert.equal(await quoteTab.getAttribute('aria-selected'), 'false');
+  assert.equal(await tk.getByLabel('商品名').last().inputValue(), '見本の多点杖');
+  await child.evaluate(() => {
+    window.__taiyoTokuteiFlush = () => new Promise(() => {});
+  });
+  await quoteTab.click();
+  await page.getByText(/特定福祉用具の保存を確認できません/).nth(1).waitFor();
+  assert.equal(await quoteTab.getAttribute('aria-selected'), 'false');
+  await child.evaluate(() => {
+    window.__taiyoTokuteiFlush = window.originalFlush;
+    delete window.originalFlush;
+  });
   await page.getByRole('tab', {name: '🏷 販売見積書'}).click();
   await page.waitForFunction(() => location.hash.includes('view=hanbai'));
   assert.equal(await frameEl.getAttribute('src'), `../tokutei/index.html#jutaku=${encodeURIComponent(jobId)}&embed=1&view=quote`);

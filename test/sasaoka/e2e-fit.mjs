@@ -23,10 +23,52 @@ const check = () => {
     if (!rects.length) continue;
     const L = Math.min(...rects.map((x) => x.left)), R = Math.max(...rects.map((x) => x.right));
     const T = Math.min(...rects.map((x) => x.top)), B = Math.max(...rects.map((x) => x.bottom));
-    if (L < r.left - 1 || R > r.right + 1 || T < r.top - 1.5 || B > r.bottom + 1.5) bad.push(`${el.textContent.trim().slice(0, 24)} box=${Math.round(r.width)}x${Math.round(r.height)} text=${Math.round(R - L)}x${Math.round(B - T)}`);
+    const outside = (x) => x.left < r.left - 1 || x.right > r.right + 1 || x.top < r.top - 1.5 || x.bottom > r.bottom + 1.5;
+    if (!rects.some(outside)) continue;
+    // pre-wrap では行末の空白だけが欄からはみ出すことがある（みやこ町、理由書作成者）。
+    // 疑わしい欄だけ、空白以外の文字が実際に枠を越えたかを測る。
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let overflow = false;
+    for (let n = walker.nextNode(); n && !overflow; n = walker.nextNode()) {
+      for (const match of n.textContent.matchAll(/\S+/gu)) {
+        range.setStart(n, match.index);
+        range.setEnd(n, match.index + match[0].length);
+        if ([...range.getClientRects()].some((x) => x.width > 0 && x.height > 0 && outside(x))) {
+          overflow = true;
+          break;
+        }
+      }
+    }
+    // 1行の図形の文字は、Range がフォントの上下の空きまで数える。
+    // 横は枠内で縦だけ疑わしい場合、基準線から実際の字の上下を再測定する。
+    if (overflow && L >= r.left - 1 && R <= r.right + 1 && el.childElementCount === 0 && rects.length === 1) {
+      const cs = getComputedStyle(el);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ink = ctx.measureText(el.textContent);
+      const marker = document.createElement('span');
+      marker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.append(marker);
+      const base = marker.getBoundingClientRect().top;
+      marker.remove();
+      const scale = r.width / parseFloat(getComputedStyle(b).width);
+      const top = base - ink.actualBoundingBoxAscent * scale;
+      const bottom = base + ink.actualBoundingBoxDescent * scale;
+      if (top < bottom && top >= r.top - 1.5 && bottom <= r.bottom + 1.5) overflow = false;
+    }
+    if (overflow) bad.push(`${el.textContent.trim().slice(0, 24)} box=${Math.round(r.width)}x${Math.round(r.height)} text=${Math.round(R - L)}x${Math.round(B - T)}`);
   }
   return bad;
 };
+// 判定の確認。横切れと縦切れを両方見つけ、十分広い欄は除く。
+const probe = await browser.newPage();
+await probe.setContent(`<div style="font:20px sans-serif;white-space:pre">
+  <div data-fit style="width:20px;height:40px;overflow:hidden"><div data-fit-inner>横が切れる</div></div>
+  <div data-fit style="width:200px;height:6px;overflow:hidden"><div data-fit-inner>縦が切れる</div></div>
+  <div data-fit style="width:200px;height:40px;overflow:hidden"><div data-fit-inner>収まる</div></div>
+</div>`);
+assert.deepEqual((await probe.evaluate(check)).map((v) => v.split(' box=')[0]), ['横が切れる', '縦が切れる']);
+await probe.close();
 for (const minFont of [false, true]) {
   const ctx = await browser.newContext({viewport: {width: 1366, height: 900}, locale: 'ja-JP'});
   await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
@@ -49,7 +91,7 @@ for (const minFont of [false, true]) {
   await page.waitForTimeout(1200);
   const tag = minFont ? '最小フォントあり' : 'ふつう';
   let seen = 0;
-  for (const ins of ['kanda', 'yukuhashi', 'miyako', 'kouiki', 'kurume', 'iizuka', 'oita']) {
+  for (const ins of ['kanda', 'yukuhashi', 'miyako', 'kouiki', 'kurume', 'iizuka', 'oita', 'fukuoka', 'kitakyushu']) {
     const sel = page.getByRole('combobox', {name: '保険者', exact: true});
     if (!(await sel.count())) break;
     const opts = await sel.locator('option').evaluateAll((l) => l.map((o) => o.value));
@@ -61,7 +103,7 @@ for (const minFont of [false, true]) {
     total += bad.length;
     seen++;
   }
-  assert.ok(seen >= 7, `申請書を ${seen} 保険者しか見ていない`);
+  assert.equal(seen, 9, `申請書を ${seen} 保険者しか見ていない`);
   await page.getByRole('tab', {name: /理由書/}).first().click();
   await page.waitForTimeout(1500);
   const bad2 = await page.evaluate(check);

@@ -168,18 +168,23 @@ export const tokuteiUrl = (jobId: string, view: TokuteiView = 'shinsei') => `${T
 
 /**
  * 特定福祉用具申請書のタブを離れる（タブを替える・一覧へ戻る）前に、中の特定福祉用具のアプリに、まだ保存していない変更を保存させて待つ。
- * 枠を消すと、中のアプリの保存が途中で止まって、直した値が消えるため（特定福祉用具の App.tsx の __taiyoTokuteiFlush）。待つのは長くても2秒
+ * 保存失敗・応答なしのときは枠を残す。次の操作で再試行できるよう、待つのは長くても2秒。
  */
-export function flushTokutei(): Promise<void> {
-  let saving: Promise<unknown> | undefined;
+export async function flushTokutei(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const win = document.querySelector<HTMLIFrameElement>('iframe[data-tokutei]')?.contentWindow as (Window & {__taiyoTokuteiFlush?: () => Promise<unknown>}) | null | undefined;
-    saving = win?.__taiyoTokuteiFlush?.();
+    const win = document.querySelector<HTMLIFrameElement>('iframe[data-tokutei]')?.contentWindow as (Window & {__taiyoTokuteiFlush?: () => Promise<boolean>}) | null | undefined;
+    if (!win?.__taiyoTokuteiFlush) return true;
+    const saving = win.__taiyoTokuteiFlush();
+    const timeout = new Promise<boolean>((resolve) => {
+      timer = setTimeout(() => resolve(false), 2000);
+    });
+    return (await Promise.race([saving, timeout])) === true;
   } catch {
-    /* 中のアプリを読めなくても、タブは替える */
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
-  if (!saving) return Promise.resolve();
-  return Promise.race([saving.then(() => undefined, () => undefined), new Promise<void>((done) => setTimeout(done, 2000))]);
 }
 
 /**

@@ -5,7 +5,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {jobName} from '../calc.ts';
 import {CardFill} from '../components/CardReader.tsx';
-import {Btn, btnClass} from '../components/ui.tsx';
+import {Btn, btnClass, useToast} from '../components/ui.tsx';
 import {JobHeader, JobTitle} from './JobHeader.tsx';
 import {HACCHU_PATH} from '../order.ts';
 import {INSURER_INFO, jobInsurer} from '../estimateForms.ts';
@@ -59,6 +59,7 @@ export function TokuteiEditor({
   settings?: Pick<Settings, 'tokuteiSalesMonths'>; // 販売見積書のタブの「売上月」（このアプリで変えた特定福祉用具の案件の月）
 }) {
   const insurer = jobInsurer(job);
+  const toast = useToast();
   // タブを開くたびに今のお客様の情報を渡す（住宅改修申請書・理由書で直した氏名・住所なども入る）。iframe が読み込むより前に書く
   useState(() => writeTokutei(job));
   // 介護保険証から入れたとき：中のアプリの保存を待ってから、新しい情報を渡して中のアプリを開き直す（特定福祉用具の案件にも入る）
@@ -67,7 +68,11 @@ export function TokuteiEditor({
   useEffect(() => {
     if (!reload) return;
     setReload(false);
-    void flushTokutei().then(() => {
+    void flushTokutei().then((saved) => {
+      if (!saved) {
+        toast('保存を確認できないため、特定福祉用具の画面を開き直せませんでした。', 'error');
+        return;
+      }
       writeTokutei(job);
       setFrameKey((k) => k + 1);
     });

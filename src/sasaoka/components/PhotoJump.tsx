@@ -40,19 +40,29 @@ const TOP_GAP = 8;
  * なめらかに動かしている途中で上の高さが変わると途中で止まる（iPad の縦で 600px 手前で止まった）ので、少ししてずれていればすぐに合わせる
  * （そのあいだに指で画面を動かしたら、合わせ直さない）
  */
-export function scrollToPhotos() {
+function deliveryBoard() {
+  const frame = document.querySelector<HTMLIFrameElement>('iframe[data-tokutei]');
+  const board = frame?.contentDocument?.querySelector<HTMLElement>('[data-delivery-photos]');
+  if (!frame || !board) return null;
+  const rect = board.getBoundingClientRect();
+  const offset = frame.getBoundingClientRect().top;
+  return {board, top: rect.top + offset, bottom: rect.bottom + offset};
+}
+
+export function scrollToPhotos(delivery = false) {
   const start = performance.now();
   let last = NaN;
   let still = 0;
   let touched = false;
   const stop = () => (touched = true);
   const tick = () => {
-    const el = document.querySelector<HTMLElement>(PHOTO_BOARD);
+    const target = delivery ? deliveryBoard() : null;
+    const el = delivery ? target?.board : document.querySelector<HTMLElement>(PHOTO_BOARD);
     if (!el) {
       if (performance.now() - start < 4000) requestAnimationFrame(tick);
       return;
     }
-    const top = el.getBoundingClientRect().top + window.scrollY;
+    const top = (target?.top ?? el.getBoundingClientRect().top) + window.scrollY;
     still = Math.abs(top - last) < 1 ? still + 1 : 0;
     last = top;
     if (still < 3 && performance.now() - start < 1500) {
@@ -65,7 +75,8 @@ export function scrollToPhotos() {
     window.setTimeout(() => {
       window.removeEventListener('touchstart', stop);
       window.removeEventListener('wheel', stop);
-      if (!touched && el.isConnected && Math.abs(el.getBoundingClientRect().top - TOP_GAP) > 16) el.scrollIntoView({block: 'start'});
+      const pos = delivery ? deliveryBoard()?.top : el.getBoundingClientRect().top;
+      if (!touched && el.isConnected && pos !== undefined && Math.abs(pos - TOP_GAP) > 16) el.scrollIntoView({block: 'start'});
     }, 1200);
   };
   tick();
@@ -80,7 +91,7 @@ export function PhotoJumpFab({onPhotos}: {onPhotos: () => void}) {
       frame = 0;
       const tabs = document.querySelector(JOB_TABS)?.getBoundingClientRect();
       if (!tabs || tabs.bottom > 0) return setState('hide');
-      const board = document.querySelector(PHOTO_BOARD)?.getBoundingClientRect();
+      const board = document.querySelector(PHOTO_BOARD)?.getBoundingClientRect() ?? deliveryBoard();
       setState(board && board.top < window.innerHeight * 0.5 && board.bottom > 0 ? 'top' : 'photos');
     };
     const later = () => {

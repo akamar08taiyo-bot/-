@@ -20,10 +20,11 @@ import {KitsPage} from './components/KitsPage.tsx';
 import {LaborPage} from './components/LaborPage.tsx';
 import {MaterialsPage} from './components/MaterialsPage.tsx';
 import {PhotoJumpButton, PhotoJumpCtx, PhotoJumpFab, scrollToPhotos} from './components/PhotoJump.tsx';
+import {jobInsurer} from './estimateForms.ts';
 import {SalesPlanPage} from './components/SalesPlanPage.tsx';
 import {SettingsPage} from './components/SettingsPage.tsx';
 import {TrashPage} from './components/TrashPage.tsx';
-import {Btn, ToastProvider, useTouchUi} from './components/ui.tsx';
+import {Btn, ToastProvider, useToast, useTouchUi} from './components/ui.tsx';
 import {ProgressDoneSync} from './components/ProgressDoneSync.tsx';
 import {LABOR_REV} from './defaults.ts';
 import {EstimateEditor} from './estimate/EstimateEditor.tsx';
@@ -118,7 +119,7 @@ function JobTabs({view, onView, cls}: {view: JobView; onView: (v: JobView) => vo
   const tabs: [JobView, string, string][] = [
     ['shinsei', '📝 住宅改修申請書', '📝住宅改修\n申請書'],
     ['estimate', '📋 工事見積書', '📋工事\n見積書'],
-    ['tokutei', '🛁 特定福祉用具申請書', '🛁特定福祉用具\n申請書'],
+    ['tokutei', '🛁 特定福祉用具申請書', '特定福祉用具\n申請書'],
     ['hanbai', '🏷 販売見積書', '🏷販売\n見積書'],
     ['riyu', '📄 理由書', '📄\n理由書'],
     // 平面図（見取図）を描く（ユーザーの指示「平面図をつくれるような機能を追加する。まどりっちの機能やマイホームクラウドの機能もつけくわえる」2026-11-09。madori/）
@@ -132,7 +133,7 @@ function JobTabs({view, onView, cls}: {view: JobView; onView: (v: JobView) => vo
       role="tablist"
       aria-label="住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書・理由書・平面図"
       // 携帯は「☰」のとなりに1段（デモは4つ）か2段（6つを3つずつ）。前は2つずつ3段で、方眼までのスクロールが長かった
-      className={`grid min-w-0 flex-1 gap-1 ${tabs.length <= 2 ? 'grid-cols-2' : tabs.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'} md:flex md:flex-wrap md:gap-1.5 lg:flex-nowrap`}
+      className={`grid min-w-0 flex-1 gap-1 ${tabs.length <= 2 ? 'grid-cols-2 md:flex' : tabs.length <= 4 ? 'grid-cols-4 md:flex' : 'grid-cols-3 lg:flex'} md:gap-1.5`}
     >
       {tabs.map(([v, text, short]) => (
         <button
@@ -144,7 +145,9 @@ function JobTabs({view, onView, cls}: {view: JobView; onView: (v: JobView) => vo
           onClick={() => onView(v)}
           className={`${cls(view === v)} max-md:!min-h-10 max-md:!whitespace-pre-line max-md:!px-1 max-md:!py-1 max-md:!text-[12px] max-md:!leading-tight`}
         >
-          <span className="md:hidden">{short}</span>
+          <span className="md:hidden">
+            {v === 'tokutei' && <span className="max-[360px]:hidden">🛁</span>}{short}
+          </span>
           <span className="max-md:hidden">{text}</span>
         </button>
       ))}
@@ -272,11 +275,13 @@ export default function App({start}: {start: MainTab}) {
       </ToastProvider>
     );
   }
-  return <MainApp start={start} cloud={cloud} cloudOn={cloudOn} gateOn={gateOn} />;
+  return <ToastProvider><MainApp start={start} cloud={cloud} cloudOn={cloudOn} gateOn={gateOn} /></ToastProvider>;
 }
 
 function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud; cloudOn: boolean; gateOn: boolean}) {
   const store = useStore();
+  const toast = useToast();
+  const navigation = useRef(0);
   const newVersion = useNewVersion();
   // 携帯・タブレットか（様邸の画面の右下の「📷 写真へ」を出す。PhotoJump.tsx）
   const touch = useTouchUi();
@@ -472,9 +477,20 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   };
   // 特定福祉用具申請書のタブを離れるときは、中の特定福祉用具のアプリの保存が終わってから（枠を消すと保存が途中で止まる。tokuteiLink.ts）
   const leaveTokutei = (go: () => void) => {
-    if (tab === 'estimate' && estimateJob && (jobView === 'tokutei' || jobView === 'hanbai')) void flushTokutei().then(go);
-    else go();
+    const id = ++navigation.current;
+    if (tab !== 'estimate' || !estimateJob || (jobView !== 'tokutei' && jobView !== 'hanbai')) return go();
+    void flushTokutei().then((saved) => {
+      if (id !== navigation.current) return;
+      if (saved) go();
+      else toast('特定福祉用具の保存を確認できません。入力を残しています。もう一度お試しください。', 'error');
+    });
   };
+  const leavePage = (go: () => void) => leaveTokutei(() => {
+    void store.flush().then((saved) => {
+      if (saved) go();
+      else toast('この端末に保存できません。入力を残しています。', 'error');
+    });
+  });
   const goTab = (t: MainTab) => leaveTokutei(() => openTab(t));
   const openTab = (t: MainTab) => {
     // 同じタブをもう一度押したら、そのタブの最初の画面に戻る
@@ -519,8 +535,18 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
     excel: <DocsButton mode="excel" job={estimateJob} s={data.settings} view={jobView === 'order' ? 'estimate' : jobView} onBeforeSave={() => Promise.all([flushTokutei(), store.flush()])} />,
     mail: <DocsButton mode="mail" job={estimateJob} s={data.settings} view={jobView === 'order' ? 'estimate' : jobView} onBeforeSave={() => Promise.all([flushTokutei(), store.flush()])} />,
   };
-  // 「📷 写真へ」（携帯・タブレット）：写真の欄は住宅改修申請書のタブにあるので、ほかのタブならそのタブに替えてから
+  // 販売見積書と特定福祉用具は、写真用紙がある保険者だけ納品写真へ。
+  const isSaleView = jobView === 'tokutei' || jobView === 'hanbai';
+  const canJumpPhotos = !isSaleView || (!!estimateJob && ['kanda', 'yukuhashi', 'miyako', 'kouiki'].includes(jobInsurer(estimateJob)));
   const goPhotos = () => {
+    if (isSaleView) {
+      if (jobView === 'tokutei') scrollToPhotos(true);
+      else leaveTokutei(() => {
+        setJobView('tokutei');
+        scrollToPhotos(true);
+      });
+      return;
+    }
     if (jobView === 'shinsei') scrollToPhotos();
     else
       leaveTokutei(() => {
@@ -555,7 +581,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
     setTab('master');
   };
   return (
-    <ToastProvider>
+    <>
       {/* 受注残・進捗管理の売上済を、施工済・納品済に合わせる（progressDone.ts。2026-12-10）。同期を始めた端末は、クラウドを読み終えてから */}
       {all && !DEMO && <ProgressDoneSync data={all} update={store.update} ready={!cloudOn || (cloud.view.state !== 'starting' && cloud.view.state !== 'syncing')} />}
       {newVersion && (
@@ -565,7 +591,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
           <button
             type="button"
             // 保存できなかったときは読み込み直さない（読み込み直すと、直したところが消える。保存できなかったことは画面の上に出る）
-            onClick={() => void Promise.all([store.flush(), flushTokutei()]).then(([saved]) => saved && location.reload())}
+            onClick={() => leavePage(() => location.reload())}
             className="rounded-md border border-slate-900/20 bg-white px-3 py-1.5 font-bold text-slate-900 shadow-sm hover:bg-amber-50"
           >
             ⟳ 読み込み直す
@@ -574,7 +600,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
       )}
       <div className={`min-h-screen ${theme.page} text-slate-800 ${print ? 'no-print' : ''}`}>
         {/* 様邸の画面の「📷 写真へ」（携帯・タブレット。上の段の JobTabs と JobHeader.tsx の PhotoJumpButton）が飛ぶ先。上の段にもあるので header ごと包む */}
-        <PhotoJumpCtx.Provider value={goPhotos}>
+        <PhotoJumpCtx.Provider value={canJumpPhotos ? goPhotos : null}>
         <header className={`no-print ${theme.head} text-white transition-colors`}>
           {/* 携帯は低く（住のしるし・「この端末に自動保存しました」は出さない。保存できなかったときの赤い知らせは出す。2026-11-11） */}
           <div className={`mx-auto flex ${PAGE_WIDTH} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 max-md:gap-x-3 max-md:gap-y-1 max-md:py-1.5`}>
@@ -585,7 +611,11 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                 {DEMO_NAME}
               </span>
             ) : (
-              <a href={PORTAL_URL} className="taiyo-portal-back">
+              <a href={PORTAL_URL} className="taiyo-portal-back" onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                leavePage(() => location.assign(PORTAL_URL));
+              }}>
                 ← 業務アプリポータルへ戻る
               </a>
             )}
@@ -875,11 +905,11 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
             />
           )}
           {/* 携帯・タブレットの様邸の画面：右下の「📷 写真へ」「↑ 上へ」（PhotoJump.tsx）。発注書の画面には出さない */}
-          {touch && tab === 'estimate' && estimateJob && jobView !== 'order' && <PhotoJumpFab onPhotos={goPhotos} />}
+          {touch && tab === 'estimate' && estimateJob && canJumpPhotos && jobView !== 'order' && <PhotoJumpFab onPhotos={goPhotos} />}
         </main>
         </PhotoJumpCtx.Provider>
       </div>
       {print && <PrintView request={print} data={data} onClose={() => setPrint(null)} />}
-    </ToastProvider>
+    </>
   );
 }
