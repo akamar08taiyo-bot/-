@@ -5,7 +5,7 @@
 // 0 を出さないシート（式が空の欄を参照すると 0 と出るため）。
 // 原本のシート・空欄・罫線・図形は消さない（ユーザーの指示）。書くのは決めた欄だけ。
 
-import {photoLayout, validPhoto} from './deliveryPhotos.ts';
+import {photoLayout, STAMP_HEX, STAMP_INSET, stampBox, stampLabel, validPhoto, validStamp} from './deliveryPhotos.ts';
 import type {DeliveryPhoto} from './types.ts';
 
 import {strFromU8, strToU8, zipSync} from 'fflate';
@@ -741,6 +741,26 @@ function ellipseXml(lay: SheetLayout, box: Box, id: number): string {
   );
 }
 
+/**
+ * 写真の右下の日付のテキストボックス（住宅改修の shinsei.ts の markTextXml と同じ形）：右にそろえて1行（折り返さない）・太字。
+ * 白い字は明るい所でも読めるように、字に灰色の細いふち（画面は影）
+ */
+function stampXml(lay: SheetLayout, photo: Box, text: string, color: 'red' | 'white', id: number): string {
+  const b = stampBox(photo, text);
+  const emu = (n: number) => Math.round(n * EMU);
+  const none = '<a:scrgbClr r="0" g="0" b="0"/>';
+  const edge = color === 'white' ? '<a:ln w="6350"><a:solidFill><a:srgbClr val="404040"/></a:solidFill></a:ln>' : '';
+  return (
+    `<xdr:twoCellAnchor editAs="oneCell" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${fromTo(lay, b)}` +
+    `<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="日付 ${id}"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr>` +
+    `<xdr:spPr><a:xfrm><a:off x="${emu(b.x)}" y="${emu(b.y)}"/><a:ext cx="${emu(b.w)}" cy="${emu(b.h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></xdr:spPr>` +
+    `<xdr:style><a:lnRef idx="0">${none}</a:lnRef><a:fillRef idx="0">${none}</a:fillRef><a:effectRef idx="0">${none}</a:effectRef><a:fontRef idx="minor"><a:schemeClr val="tx1"/></a:fontRef></xdr:style>` +
+    `<xdr:txBody><a:bodyPr vertOverflow="overflow" horzOverflow="overflow" wrap="none" lIns="${emu(STAMP_INSET.x)}" tIns="${emu(STAMP_INSET.y)}" rIns="${emu(STAMP_INSET.x)}" bIns="${emu(STAMP_INSET.y)}" rtlCol="0" anchor="t"/><a:lstStyle/>` +
+    `<a:p><a:pPr algn="r"/><a:r><a:rPr lang="ja-JP" altLang="en-US" sz="${Math.round(b.size * 100)}" b="1">${edge}<a:solidFill><a:srgbClr val="${STAMP_HEX[color]}"/></a:solidFill></a:rPr><a:t>${esc(text)}</a:t></a:r></a:p></xdr:txBody>` +
+    `</xdr:sp><xdr:clientData/></xdr:twoCellAnchor>`
+  );
+}
+
 /** 写真を既存の図形の末尾へ追加。元の図形・署名・リンクは維持する。 */
 export function drawDeliveryPhotos(files: Files, sheet: string, range: string, photos: DeliveryPhoto[]): void {
   const path = sheetPath(files, sheet);
@@ -774,6 +794,11 @@ export function drawDeliveryPhotos(files: Files, sheet: string, range: string, p
     xml = xml.replace('</xdr:wsDr>', anchor + '</xdr:wsDr>');
     rid++;
     id++;
+    // 右下の日付：写真の上に重ねたテキストボックス（住宅改修の写真の日付と同じ。Excel で直せる）
+    if (validStamp(box.photo.stamp)) {
+      xml = xml.replace('</xdr:wsDr>', stampXml(lay, box, stampLabel(box.photo.stamp.date), box.photo.stamp.color, id) + '</xdr:wsDr>');
+      id++;
+    }
   }
   files[drawing] = strToU8(xml);
   files[relPath] = strToU8(rels);

@@ -2,10 +2,11 @@
 // 案件の画面の「📄 申請書」で、左の入れる所で入れながら右で見る（ユーザーの指示「特定福祉用具購入の申請書も、住宅改修の申請書と同じく
 // プレビューを見ながら入力することができる」2026-10-22）。住宅改修アプリの estimate/ShinseiPreview.tsx を写したもの（写真の枠・丸のボタンはない）。
 // 入れている所の欄は囲んで、見える所まで動かす。欄を押すと左のその入れる所へ。まだ入っていない欄は薄い黄色
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {Fragment, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import type {CSSProperties, RefObject} from 'react';
 import {fitTexts, refitOnFonts} from '../print/fitTexts.ts';
 import type {PvFont, PvHeader, PvPage, PvShape, PvText, ShinseiField} from '../shinseiPreview.ts';
+import {StampText} from './PhotoStamp.tsx';
 
 const PAD = 18; // 紙の余白（画素）
 const MAX_SCALE = 1.3; // 広い画面では少し大きく
@@ -443,8 +444,10 @@ export function ShinseiPages<F extends string = ShinseiField>({
                   <div key={i} style={{position: 'absolute', left: f.x, top: f.y, width: f.w, height: f.h, background: f.color}} />
                 ))}
                 {page.photo?.pictures.map(({photo, x, y, w, h}, k) => (
-                  <img key={photo.id} alt={`納品写真 ${k + 1}`} src={photo.src} className="absolute object-contain"
-                    style={{left: x, top: y, width: w, height: h}} />
+                  <Fragment key={photo.id}>
+                    <img alt={`納品写真 ${k + 1}`} src={photo.src} className="absolute object-contain" style={{left: x, top: y, width: w, height: h}} />
+                    <StampText box={{x, y, w, h}} photo={photo} />
+                  </Fragment>
                 ))}
                 {!print && page.photo && (
                   <button type="button" aria-label={page.sheet + (page.photo.pictures.length ? 'の写真を編集' : 'に写真を追加')}

@@ -28,6 +28,7 @@ export type ShinseiField =
   | 'tel'
   | 'careLevel'
   | 'items'
+  | 'photoName'
   | 'reason'
   | 'recorder'
   | 'carePlan'
@@ -52,6 +53,7 @@ export const FIELD_LABEL: Record<ShinseiField, string> = {
   tel: '電話',
   careLevel: '要介護度',
   items: '商品',
+  photoName: '写真用紙の納品名',
   reason: '福祉用具が必要な理由',
   recorder: '居宅介護支援事業所・ケアマネジャー',
   carePlan: '居宅サービス計画の届出',
@@ -95,7 +97,7 @@ const PROXY: SheetLinks = {
 const PHOTO: SheetLinks = {
   sheet: '完了写真',
   links: [
-    ['items', ['B3']],
+    ['photoName', ['B3']],
   ],
 };
 const MIYAKO_ROWS = [12, 14, 16, 18];
@@ -178,7 +180,7 @@ export const SHINSEI_LINKS: Record<ShinseiKey, SheetLinks[]> = {
       links: [
         ['customer', ['J5']],
         ['insuredNo', ['Y5']],
-        ['items', ['J7']],
+        ['photoName', ['J7']],
       ] as [ShinseiField, string[]][],
     })),
   ],
@@ -225,7 +227,7 @@ export const SHINSEI_LINKS: Record<ShinseiKey, SheetLinks[]> = {
       links: [
         ['customer', ['B3']],
         ['insuredNo', boxes('G', 10, 3)],
-        ['items', ['B4']],
+        ['photoName', ['B4']],
       ],
     },
   ],
@@ -435,7 +437,7 @@ export type PvPage<F extends string = ShinseiField> = {
   header: PvHeader | null;
   footer: PvHeader | null;
   fields: PvField<F>[];
-  photo?: {frame: Box; pictures: ReturnType<typeof photoLayout>};
+  photo?: {frame: Box; pictures: ReturnType<typeof photoLayout>; itemId: string}; // itemId：みやこ町の商品ごとの用紙（ほかは空）
 };
 
 /**
@@ -1090,7 +1092,7 @@ function buildPage<F extends string>(
   const frame = box && {...box, x: box.x - ox, y: box.y - oy};
   return {
     sheet,
-    ...(frame && photo ? {photo: {frame, pictures: photoLayout(frame, photo.pictures)}} : {}),
+    ...(frame && photo ? {photo: {frame, pictures: photoLayout(frame, photo.pictures), itemId: photo.itemId}} : {}),
     width: xs[c2 + 1],
     height: ys[r2 + 1],
     fills,

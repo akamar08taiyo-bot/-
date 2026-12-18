@@ -88,11 +88,16 @@ export function SaleEditor({
   const pages = useMemo((): PvPage[] | null => {
     if (!onShinsei || !template || !form) return null;
     try {
-      return shinseiPreview(template, form, values);
+      // みやこ町の納品確認写真用紙は商品ごと：その用紙の納品名（J7）は、その商品の行（左の納品写真の欄の納品名）とつなぐ
+      const ids = shown.items.filter((i) => i.name.trim() || i.category).map((i) => i.id);
+      return shinseiPreview(template, form, values).map((p) => {
+        const at = p.photo?.itemId ? ids.indexOf(p.photo.itemId) : -1;
+        return at < 0 ? p : {...p, fields: p.fields.map((f) => (f.field === 'photoName' ? {...f, item: at} : f))};
+      });
     } catch {
       return []; // 描けないとき（原本がこわれているなど）は入れる所だけ
     }
-  }, [onShinsei, template, form, values]);
+  }, [onShinsei, template, form, values, shown.items]);
   const missing = useMemo(() => (form ? missingFields(shinseiValues(sale, s), form.key) : new Set<ShinseiField>()), [form, sale, s]);
   const [active, setActive] = useState<ShinseiField | null>(null);
   // 福祉用具の欄で入れている商品・マウスを乗せている商品（申請書に書く商品の中の何番目か。プレビューのその行だけを囲む・光らせる。
@@ -115,9 +120,11 @@ export function SaleEditor({
   };
   /** プレビューの欄を押したとき：左のその入れる所へ（見える所まで動かして、打てるように）。福祉用具の行なら、その商品の欄へ */
   const goField = (f: ShinseiField, item?: number) => {
-    const box = inputsRef.current?.querySelector<HTMLElement>(`[data-field="${f}"]`);
+    // 写真用紙の納品名は、下の納品写真の欄（DeliveryPhotos）にある
+    const scope = f === 'photoName' ? document.querySelector<HTMLElement>('[data-delivery-photos]') : inputsRef.current;
+    const box = scope?.querySelector<HTMLElement>(`[data-field="${f}"]`);
     const id = item === undefined ? undefined : shownItems[item]?.id;
-    const el = (id && box?.querySelector<HTMLElement>(`[data-item="${id}"]`)) || box;
+    const el = (id && scope?.querySelector<HTMLElement>(`[data-field="${f}"] [data-item="${id}"]`)) || box;
     if (!el) return;
     setActive(f);
     setActiveItem(id ? item! : null);
@@ -534,7 +541,7 @@ export function SaleEditor({
             // 前は住宅改修の画面の左の 🪪 の枠の下）。ひとりで開いたときは上の段の「🖨 カタログを印刷」のまま
             catalogButtons={fixedView ? {show: () => setCatalogView((c) => c ?? {query: ''}), print: () => setPrintingCatalog({})} : undefined}
           />
-          {form && <DeliveryPhotos key={sale.id + form.key} sale={sale} update={update} />}
+          {form && <DeliveryPhotos key={sale.id + form.key} sale={sale} update={update} changeItem={changeItem} onFocusField={onFocusField} />}
           </div>
           <div className="min-w-0 space-y-3 lg:sticky lg:top-3 lg:self-start">
             <ShinseiPanel sale={sale} settings={s} />

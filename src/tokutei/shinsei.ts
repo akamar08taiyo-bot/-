@@ -8,7 +8,7 @@
 import {insurerAreaName, insurerNoOf} from './insurerNumbers.ts';
 import {shinseiOfficeName} from './shinseiOffice.ts';
 import {saleTotals} from './calc.ts';
-import {deliveryRange, pairedNames, photoName} from './deliveryPhotos.ts';
+import {deliveryLabel, deliveryRange, pairedNames} from './deliveryPhotos.ts';
 import type {DeliveryPhoto} from './types.ts';
 import {isBlankItem} from './sales.ts';
 import {CATEGORIES, docLabel, subShort} from './category.ts';
@@ -161,7 +161,7 @@ export function shinseiValues(sale: Sale, settings: Settings): ShinseiValues {
     const i = l.item;
     return {
       itemId: i.id,
-      photoName: photoName(i),
+      photoName: deliveryLabel(i), // 納品写真の欄で直した納品名（なければ商品名から型番などを外した名前）
       // 数量（「（2台）」）は書かない（ユーザーの指示「2台　などの文言は不要」2026-10-26。金額は数量分）
       label: [docLabel(i.category, i.sub), i.name.trim()].filter(Boolean).join('\n'),
       // 種目を選んでいない（手で入れた）商品は品目が空になるので商品名（2026-12-03 のデバッグ）
@@ -237,7 +237,7 @@ export function reasonText(v: Pick<ShinseiValues, 'items'>): string {
 
 /** 1つのシートに書くもの */
 export type SheetWrite = {
-  photo?: {range: string; pictures: DeliveryPhoto[]; nameRef: string};
+  photo?: {range: string; pictures: DeliveryPhoto[]; nameRef: string; itemId: string}; // itemId：みやこ町の商品ごとの用紙（ほかは空）
   sheet: string;
   cells?: [string, CellValue][]; // 番地 → 値（空の文字は欄を空にする）
   newStyles?: [string, string][]; // 欄がないときに足す書式：番地 → 同じ書式にする欄（日付の数字を「年」と同じ字体に）
@@ -377,7 +377,7 @@ const deliveryNames = (v: ShinseiValues) => pairedNames(v.items.map((i) => i.pho
 
 function photoFields(v: ShinseiValues, key: ShinseiKey, ref: string, itemId = ''): Pick<SheetWrite, 'photo' | 'oneLine' | 'formats'> {
   return {
-    photo: {range: deliveryRange(key)!, pictures: (v.deliveryPhotos ?? []).filter((p) => p.insurer === key && p.itemId === itemId), nameRef: ref},
+    photo: {range: deliveryRange(key)!, pictures: (v.deliveryPhotos ?? []).filter((p) => p.insurer === key && p.itemId === itemId), nameRef: ref, itemId},
     formats: [[ref, {wrap: true}]],
     oneLine: [ref],
   };

@@ -35,7 +35,7 @@ import type {ShinseiKey} from '../../src/tokutei/shinsei.ts';
 import {sheetPreview, shinseiPreview} from '../../src/tokutei/shinseiPreview.ts';
 import {cleanSales, cleanSettings} from '../../src/tokutei/storage.ts';
 import {copySale} from '../../src/tokutei/sales.ts';
-import {deliveryRange, pairedNames, photoName} from '../../src/tokutei/deliveryPhotos.ts';
+import {deliveryRange, pairedNames, photoName, stampBox, stampLabel} from '../../src/tokutei/deliveryPhotos.ts';
 import {KK_CELLS} from '../../src/tokutei/shinsei/kitakyushuCells.ts';
 import {KU_CELLS} from '../../src/tokutei/shinsei/kurumeCells.ts';
 import type {Sale, SaleItem, Settings} from '../../src/tokutei/types.ts';
@@ -159,6 +159,63 @@ test('納品写真は対象4様式のみ。別保険者・別案件・外部URL�
     const f = unzipSync(fillShinsei(template(key), SHINSEI[key], v));
     assert.equal(media(f).length, expected);
   }
+});
+
+test('納品名を写真の欄で直すと、写真用紙だけに出る（見積書・申請書の商品名は変えない）。プレビューの納品名は「写真用紙の納品名」の欄', () => {
+  const items = [item({id: 'a', name: 'シャワーチェア 見本A', code: 'SC-01', deliveryName: 'シャワーいす'}), item({id: 'b', name: '浴槽手すり 見本B'})];
+  for (const k of ['kanda', 'yukuhashi', 'kouiki'] as const) {
+    const [sheet, ref] = k === 'kouiki' ? [KOUIKI_SHEETS.photo, 'B4'] : ['完了写真', 'B3'];
+    assert.equal(readCell(fill(k, {items}), sheet, ref), 'シャワーいす、浴槽手すり 見本B');
+    const v = shinseiValues(sale({insurer: k, items}), S);
+    assert.ok(v.items[0].label.includes('シャワーチェア 見本A'));
+    const page = shinseiPreview(template(k), SHINSEI[k], v).find((p) => p.photo);
+    assert.ok(page?.fields.some((f) => f.field === 'photoName' && f.ref === ref), k);
+    assert.ok(!page?.fields.some((f) => f.field === 'items' && f.ref === ref), k);
+  }
+  const f = fill('miyako', {items});
+  assert.equal(readCell(f, '納品確認写真用紙', 'J7'), 'シャワーいす');
+  assert.equal(readCell(f, '納品確認写真用紙 (2)', 'J7'), '浴槽手すり 見本B');
+  // みやこ町の用紙はその商品（左の欄とつなぐため）
+  const pages = shinseiPreview(template('miyako'), SHINSEI.miyako, shinseiValues(sale({insurer: 'miyako', items}), S)).filter((p) => p.photo);
+  assert.deepEqual(pages.map((p) => p.photo?.itemId), ['a', 'b']);
+  // 保存して読み直しても残る（空白だけは残さない）
+  const [back] = cleanSales([sale({items: [{...items[0]}, {...items[1], deliveryName: ' '}]})]);
+  assert.equal(back.items[0].deliveryName, 'シャワーいす');
+  assert.ok(!('deliveryName' in back.items[1]));
+});
+
+test('納品写真の日付：Excel は写真の右下のテキストボックス（右ぞろえ・1行・太字。白は灰色のふち）。日付なしの写真は写真だけ', () => {
+  const src = 'data:image/jpeg;base64,/9j/2Q==';
+  const photos = [
+    {id: 'w', src, width: 480, height: 320, insurer: 'kanda', itemId: '', stamp: {date: '2026-12-18', color: 'white' as const}},
+    {id: 'r', src, width: 320, height: 480, insurer: 'kanda', itemId: '', stamp: {date: '2026-12-17', color: 'red' as const}},
+    {id: 'n', src, width: 480, height: 320, insurer: 'kanda', itemId: ''},
+  ];
+  const [record] = cleanSales([sale({insurer: 'kanda', deliveryPhotos: photos})]);
+  assert.deepEqual(record.deliveryPhotos?.map((p) => p.stamp?.date ?? ''), ['2026-12-18', '2026-12-17', '']);
+  const f = unzipSync(fillShinsei(template('kanda'), SHINSEI.kanda, shinseiValues(record, S)));
+  const xml = Object.keys(f).filter((k) => /^xl\/drawings\/drawing\d+\.xml$/.test(k)).map((k) => new TextDecoder().decode(f[k])).find((x) => x.includes('納品写真'))!;
+  assert.ok(xml);
+  const boxes = [...xml.matchAll(/<xdr:sp\b[\s\S]*?<\/xdr:sp>/g)].map((m) => m[0]).filter((x) => x.includes('name="日付'));
+  assert.equal(boxes.length, 2);
+  const [white, red] = boxes;
+  assert.match(white, /<a:t>2026年12月18日<\/a:t>/);
+  assert.match(white, /algn="r"/);
+  assert.match(white, /wrap="none"/);
+  assert.match(white, / b="1"/);
+  assert.match(white, /<a:srgbClr val="FFFFFF"\/>/);
+  assert.match(white, /<a:srgbClr val="404040"\/>/);
+  assert.match(red, /<a:t>2026年12月17日<\/a:t>/);
+  assert.match(red, /<a:srgbClr val="FF2A1A"\/>/);
+  assert.doesNotMatch(red, /404040/);
+  // 図形の番号は重ならない
+  const ids = [...xml.matchAll(/<xdr:cNvPr id="(\d+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  // 日付の箱は、その写真の中の右下（プレビューと同じ計算）
+  const page = shinseiPreview(template('kanda'), SHINSEI.kanda, shinseiValues(record, S)).find((p) => p.photo)!;
+  const pic = page.photo!.pictures.find((b) => b.photo.id === 'w')!;
+  const sb = stampBox(pic, stampLabel('2026-12-18'));
+  assert.ok(sb.x > pic.x + pic.w / 2 && sb.y > pic.y + pic.h / 2 && sb.x + sb.w <= pic.x + pic.w + 0.001 && sb.y + sb.h <= pic.y + pic.h + 0.001);
 });
 
 test('被保険者番号は10けた（足りない左は0）', () => {

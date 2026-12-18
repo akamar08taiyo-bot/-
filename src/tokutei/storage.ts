@@ -9,7 +9,7 @@ import {taxOf} from './calc.ts';
 import {cleanJutakuFields} from './jutaku.ts';
 import type {AppData, BurdenRatio, CarePlan, Gender, PayMethod, Product, Sale, SaleItem, SaleStatus, Settings, TaxType} from './types.ts';
 import {uid} from './util.ts';
-import {validPhoto} from './deliveryPhotos.ts';
+import {cleanPhoto, validPhoto} from './deliveryPhotos.ts';
 
 const DB_NAME = 'taiyo-tokutei';
 const STORE = 'kv';
@@ -285,6 +285,7 @@ const cleanItem = (rec: Record<string, unknown>): SaleItem => keepNewer(rec, (i)
     reason: str(i.reason),
     ...(str(i.disease) ? {disease: str(i.disease)} : {}),
     ...(typeof i.basisNote === 'string' ? {basisNote: i.basisNote} : {}),
+    ...(str(i.deliveryName).trim() ? {deliveryName: str(i.deliveryName)} : {}),
   }));
 
 const STATUSES: SaleStatus[] = ['見積', '申請', '承認', '納品', '集金'];
@@ -327,7 +328,7 @@ export function cleanSales(raw: unknown): Sale[] {
       status: STATUSES.includes(s.status as SaleStatus) ? (s.status as SaleStatus) : '見積',
       note: str(s.note),
       items: Array.isArray(s.items) ? s.items.filter(isObj).map(cleanItem) : [],
-      ...(Array.isArray(s.deliveryPhotos) ? {deliveryPhotos: s.deliveryPhotos.filter(validPhoto)} : {}),
+      ...(Array.isArray(s.deliveryPhotos) ? {deliveryPhotos: s.deliveryPhotos.filter(validPhoto).map(cleanPhoto)} : {}),
       createdAt: numv(s.createdAt),
       updatedAt: numv(s.updatedAt),
       // 住宅改修の様邸から開いた案件（jutaku.ts）

@@ -62,6 +62,8 @@ export type SaleItem = {
   taxByHand?: boolean;
   // 見積書の税率の右の「備考」（算出根拠）を手で直したとき。null・なしなら自動（「定価28,000円の20%引き」。calc.ts の basisNote）
   basisNote?: string | null;
+  // 納品写真の用紙の納品名を手で直したとき（なしなら商品名から型番などを外した名前。deliveryPhotos.ts の deliveryLabel。見積書・申請書の商品名は変えない）
+  deliveryName?: string;
 };
 
 export type BurdenRatio = 1 | 2 | 3;
@@ -71,7 +73,10 @@ export type Gender = '' | '男' | '女';
 /** 居宅サービス計画の届出（みやこ町の申請書）。空なら、居宅介護支援事業所が入っていれば「有」とみなす */
 export type CarePlan = '' | '有' | '無';
 
-/** 案件（お客様1件の販売） */
+/** 納品写真の右下の日付（住宅改修の写真と同じ。写真には焼き込まず、描くときに置く） */
+export type StampColor = 'red' | 'white';
+export type DeliveryStamp = {date: string; color: StampColor}; // date は 'YYYY-MM-DD'
+
 export type DeliveryPhoto = {
   id: string;
   insurer: string;
@@ -79,8 +84,10 @@ export type DeliveryPhoto = {
   src: string; // 縮小し、位置情報などを除いた JPEG
   width: number;
   height: number;
+  stamp?: DeliveryStamp; // 右下の日付（なしなら日付を入れない）
 };
 
+/** 案件（お客様1件の販売） */
 export type Sale = {
   deliveryPhotos?: DeliveryPhoto[];
   id: string;
