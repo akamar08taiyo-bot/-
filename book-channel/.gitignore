@@ -1,0 +1,6 @@
+node_modules/
+**/tmp/
+ep002_80dai/short01/out/
+ep002_80dai/short01/sfx/
+ep002_80dai/short01/voice/*.wav
+ep002_sangetsuki/
