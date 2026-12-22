@@ -255,7 +255,7 @@
 - 住宅改修のアプリ（ポータルの `jutaku-mitsumori/`・`sasaoka/`）の様邸の画面の「🛁 特定福祉用具申請書」のタブの中にも出る（ユーザーの指示「特定福祉用具アプリを出す」、2026-10-22）。
   住宅改修はお客様の情報を localStorage `taiyo-tokutei-from-jutaku-v1` に書いてから `tokutei/index.html#jutaku=<様邸の id>&embed=1` を開く。
   このアプリはその様邸の案件を開き（なければ作る）、住宅改修で変わった値だけ入れ直す（ここで手で直した値はそのまま。生活保護も。`src/tokutei/jutaku.ts`）。embed=1 のときは題名の段を出さない。
-  住宅改修がタブを替える前に `window.__taiyoTokuteiFlush`（保存の途中ならそれも待つ）で保存を待つ。受け渡しの形を変えるときは住宅改修の `src/sasaoka/tokuteiLink.ts` も直す
+  住宅改修がタブを替える前に `window.__taiyoTokuteiFlush`（保存の途中ならそれも待つ。納品写真を読み込んでいる間は 1.8 秒まで待つ＝前はすぐ「保存を確認できません」になり、もう一度押さないと移れなかった。2026-12-22）で保存を待つ。受け渡しの形を変えるときは住宅改修の `src/sasaoka/tokuteiLink.ts` も直す
 
 ```
 npm run -s test:tokutei     # 単体テスト（計算・種目・取り込み・申請書・連動）

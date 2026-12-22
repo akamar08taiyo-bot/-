@@ -121,7 +121,12 @@ export default function App() {
     if (!embed) return;
     const w = window as Window & {__taiyoTokuteiFlush?: () => Promise<boolean>};
     w.__taiyoTokuteiFlush = async () => {
-      if (document.querySelector('[data-photo-slot][aria-busy="true"]')) return false;
+      // 納品写真を読み込んでいる間は、終わるのを待ってから保存する（待つのは住宅改修が待つ2秒まで。前は待たずに「保存を確認できません」と
+      // 断り、写真を貼ってすぐほかのタブを押すと、もう一度押さないと移れなかった。2026-12-22 のデバッグ）
+      for (const until = Date.now() + 1800; document.querySelector('[data-photo-slot][aria-busy="true"]'); ) {
+        if (Date.now() > until) return false;
+        await new Promise((r) => setTimeout(r, 50));
+      }
       return store.flush();
     };
     return () => {
