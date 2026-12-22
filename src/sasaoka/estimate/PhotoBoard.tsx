@@ -31,7 +31,7 @@ import {Btn, DropArea, DropOverlay, Modal, pastedFiles, useFileDragging, useToas
 import {circled, photoNumbers, renumberPlace, swapPhotoNumbers} from '../estimateForms.ts';
 import {withMovedNumbers} from '../placeRemove.ts';
 import {cleanEdit, clampLight, lightFactor, normRot, turn} from '../photoEdit.ts';
-import {afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
+import {afterDrawn, afterMirrors, copyBeforeToAfter, pairJob, pairsPhotos} from '../photoPair.ts';
 import {marksBetween, photoBounds, STAMP_HEX, stampColorOf, stampIso, stampOf, todayStamp, turnMarks, withStamp} from '../photoMarks.ts';
 import type {StampColor} from '../photoMarks.ts';
 import {composeTiles, getPhotos, lightPhoto, photoTakenDate, preparePhoto, putPhoto, rememberPhotoUrl, setStampColor, setStampOn, stampColor, stampOn, usePhotoUrls} from '../photos.ts';
@@ -187,16 +187,22 @@ export function usePhotoActions(job: Job, setJobRaw: (fn: (j: Job) => Job) => vo
     }));
   /**
    * 入れたばかりの写真（id）の右下に日付を入れる（color が null なら外す）。日付はその写真の撮影日の欄と同じ日（その写真の撮影日、なければ
-   * ほかの写真とそろえた日、それもなければ当日）。写真を置いた枠は placePhoto が決めるので、写真の番号で探す
+   * ほかの写真とそろえた日、それもなければ当日）。写真を置いた枠は placePhoto が決めるので、写真の番号で探す。
+   * 北九州市で、空の箇所の改修後の枠に入れた写真は改修前にも入る（photoPair.ts）ので、改修前にも日付を入れる
+   * （前は改修前だけ日付がなかった。2026-12-22 のデバッグ）
    */
   const stampNew = (id: string, slot: PhotoSlot, color: StampColor | null) =>
     setJob((j) => ({
       ...j,
       places: j.places.map((p) => {
         if (p.photos?.[slot] !== id) return p;
-        const iso = color ? p.photoDates?.[slot] || photoDay(j, rates, slot) || todayStamp() : '';
-        const marks = withStamp(p.photoMarks?.[slot], iso, color ?? undefined);
-        return withSlot(p, 'photoMarks', slot, marks.length ? marks : undefined);
+        const put = (q: Place, at: PhotoSlot) => {
+          const iso = color ? q.photoDates?.[at] || photoDay(j, rates, at) || q.photoDates?.[slot] || todayStamp() : '';
+          const marks = withStamp(q.photoMarks?.[at], iso, color ?? undefined);
+          return withSlot(q, 'photoMarks', at, marks.length ? marks : undefined);
+        };
+        const out = put(p, slot);
+        return slot === 'after' && pairsPhotos(j) && p.photos.before === id ? put(out, 'before') : out;
       }),
     }));
   /** 2つの箇所の写真番号を入れ替える（写真・撮影日・向きは箇所と一緒に動く） */
@@ -438,18 +444,51 @@ export type PhotoOrdering = {items: {url: string; name: string}[]; dests: string
  * 何枚かまとめて入れた写真を、1枚目・2枚目… の枠に貼る順番を決める画面。
  * 写真をつかんで（ドラッグ＆ドロップ。指でも）並べ替えると、その並びの順に貼る（ユーザーの指示「写真を複数枚撮ったときに、写真の位置を
  * ドラッグアンドドロップで簡単に変更できるようにする」2026-12-14）。押していけば、押した順にも貼れる（前からの作り。押すと番号、もう一度押すと外す）。
- * 「残りを今の順で」で、まだ押していない写真を並びの順に足す。押した写真があるときは押した写真だけ、なければ並びの順に全部を貼る
+ * 「残りを今の順で」で、まだ押していない写真を並びの順に足す。押した写真があるときは押した写真だけ、なければ並びの順に全部を貼る。
+ * 写真が画面に入りきらないとき（携帯で何枚も入れたとき）、指では：すっと上下に動かすと画面を送る・少し長く押すか横に動かすとつかむ
+ * （前はいつもつかんでいたので下の写真まで送れず、送ろうとすると順番が入れかわった。2026-12-22 のデバッグ）。つかんだまま上・下の端に寄せると画面が送られる
  */
+const ORDER_HOLD = 300; // 長く押してつかむまでの時間（ミリ秒）
+const ORDER_EDGE = 56; // つかんだ写真をこれより端に寄せたら送る（画素）
+type OrderGrab = {i: number; x: number; y: number; cx: number; cy: number; top: number; max: number; ready: boolean; moved: boolean};
 export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
   const [picked, setPicked] = useState<number[]>([]);
   const [seq, setSeq] = useState<number[]>([]); // 並び（写真の番号の順）
   const [drag, setDrag] = useState<{i: number; dx: number; dy: number; over: number | null} | null>(null);
-  const start = useRef<{i: number; x: number; y: number; moved: boolean} | null>(null);
+  const start = useRef<OrderGrab | null>(null);
   const swallow = useRef(false); // 並べ替え終わったときの click（離した写真を押したことになる）を捨てる
+  const grid = useRef<HTMLDivElement>(null);
+  const hold = useRef(0); // 長く押すのを待つ時計
+  const frame = useRef(0); // 端に寄せたときに送る動き
+  const touch = useTouchUi();
+  const [scrolls, setScrolls] = useState(false); // 写真が画面に入りきらない（送る所がある）か
+  const scroller = () => grid.current?.parentElement ?? null; // ui.tsx の Modal の中身の箱
   useEffect(() => {
     setPicked([]);
     setSeq(ordering ? ordering.items.map((_, i) => i) : []);
     setDrag(null);
+    start.current = null;
+    const el = grid.current;
+    if (!ordering || !el) return;
+    const measure = () => {
+      const box = scroller();
+      if (box && !start.current) setScrolls(box.scrollHeight > box.clientHeight + 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
+    // 写真をつかんでいる間は、指を動かしても画面を送らない（React の onTouchMove では止められない）
+    const keep = (e: TouchEvent) => {
+      if (start.current?.moved && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchmove', keep, {passive: false});
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('touchmove', keep);
+      window.clearTimeout(hold.current);
+      cancelAnimationFrame(frame.current);
+    };
   }, [ordering]);
   if (!ordering) return null;
   const {items, dests, done} = ordering;
@@ -473,32 +512,75 @@ export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
     }
     return null;
   };
+  /** つかんだ写真を指・マウスの下に描く（つかんでから画面が送られた分も足す） */
+  const place = () => {
+    const st = start.current;
+    if (!st?.moved) return;
+    setDrag({i: st.i, dx: st.cx - st.x, dy: st.cy - st.y + (scroller()?.scrollTop ?? st.top) - st.top, over: cardAt(st.cx, st.cy, st.i)});
+  };
+  const grab = () => {
+    const st = start.current;
+    if (!st || st.moved) return;
+    st.ready = true;
+    st.moved = true;
+    place();
+    // つかんだまま上・下の端に寄せると送る（つかんだ写真の分だけ下に伸びないよう、つかむ前の終わりまで）
+    const tick = () => {
+      const now = start.current;
+      const box = scroller();
+      if (!now?.moved || !box) return;
+      const r = box.getBoundingClientRect();
+      const by = now.cy < r.top + ORDER_EDGE ? -8 : now.cy > r.bottom - ORDER_EDGE ? 8 : 0;
+      const to = Math.min(now.max, Math.max(0, box.scrollTop + by));
+      if (by && to !== box.scrollTop) {
+        box.scrollTop = to;
+        place();
+      }
+      frame.current = requestAnimationFrame(tick);
+    };
+    frame.current = requestAnimationFrame(tick);
+  };
+  const release = () => {
+    window.clearTimeout(hold.current);
+    cancelAnimationFrame(frame.current);
+    start.current = null;
+    setDrag(null);
+  };
   const down = (e: ReactPointerEvent<HTMLButtonElement>, i: number) => {
-    if (e.button !== 0) return;
-    start.current = {i, x: e.clientX, y: e.clientY, moved: false};
+    swallow.current = false; // 指では並べ替えのあとに click が来ないことがある（来ないまま残すと、次の1回目のタップが効かなかった）
+    if (e.button !== 0 || !e.isPrimary) return;
+    const box = scroller();
+    const top = box?.scrollTop ?? 0;
+    const wait = e.pointerType !== 'mouse' && scrolls;
+    start.current = {i, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, top, max: box ? Math.max(top, box.scrollHeight - box.clientHeight) : 0, ready: !wait, moved: false};
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    window.clearTimeout(hold.current);
+    if (wait) hold.current = window.setTimeout(grab, ORDER_HOLD);
   };
   const move = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const st = start.current;
     if (!st) return;
-    const dx = e.clientX - st.x;
-    const dy = e.clientY - st.y;
-    if (!st.moved && Math.hypot(dx, dy) < 8) return;
-    st.moved = true;
-    setDrag({i: st.i, dx, dy, over: cardAt(e.clientX, e.clientY, st.i)});
+    st.cx = e.clientX;
+    st.cy = e.clientY;
+    if (st.moved) return place();
+    const [dx, dy] = [Math.abs(st.cx - st.x), Math.abs(st.cy - st.y)];
+    if (Math.hypot(dx, dy) < 8) return;
+    if (st.ready || dx > dy) {
+      window.clearTimeout(hold.current);
+      grab();
+    } else release(); // すっと上下に動かした：画面を送る（このあとはブラウザが送る）
   };
   const up = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const st = start.current;
-    start.current = null;
+    const over = st?.moved ? cardAt(e.clientX, e.clientY, st.i) : null;
+    release();
     if (!st?.moved) return;
     swallow.current = true;
-    const over = cardAt(e.clientX, e.clientY, st.i);
-    setDrag(null);
     if (over !== null && over !== st.i) moveTo(st.i, over);
   };
   return (
     <Modal
-      title="📷 貼る順番（つかんで並べ替え・押した順でも）"
+      title={touch && scrolls ? '📷 貼る順番（長押しで並べ替え・押した順でも）' : '📷 貼る順番（つかんで並べ替え・押した順でも）'}
       wide
       onClose={() => done(null)}
       footer={
@@ -519,6 +601,7 @@ export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
       }
     >
       <div
+        ref={grid}
         role="group"
         aria-label="貼る写真"
         className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
@@ -541,10 +624,8 @@ export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
               onPointerDown={(e) => down(e, i)}
               onPointerMove={move}
               onPointerUp={up}
-              onPointerCancel={() => {
-                start.current = null;
-                setDrag(null);
-              }}
+              onPointerCancel={release}
+              onContextMenu={(e) => start.current && e.preventDefault()}
               onClick={() => {
                 if (swallow.current) {
                   swallow.current = false;
@@ -553,8 +634,8 @@ export function PhotoOrderDialog({ordering}: {ordering: PhotoOrdering | null}) {
                 toggle(i);
               }}
               style={moving ? {transform: `translate(${drag.dx}px, ${drag.dy}px)`, zIndex: 10} : undefined}
-              // 指でつかめるように（つかんだまま画面が動かないように）touch-none。動かしている写真は浮かせ、重ねている写真は緑の枠
-              className={`relative flex touch-none select-none flex-col overflow-hidden rounded-lg border-2 bg-white text-left ${moving ? 'cursor-grabbing opacity-90 shadow-xl' : 'cursor-grab'} ${
+              // 指でつかめるように touch-none（写真が画面に入りきらないときは、上下に動かして送れるように touch-pan-y）。動かしている写真は浮かせ、重ねている写真は緑の枠
+              className={`relative flex select-none ${scrolls ? 'touch-pan-y' : 'touch-none'} flex-col overflow-hidden rounded-lg border-2 bg-white text-left ${moving ? 'cursor-grabbing opacity-90 shadow-xl' : 'cursor-grab'} ${
                 drag?.over === i ? 'border-emerald-500 ring-4 ring-emerald-200' : set ? 'border-sky-600 ring-2 ring-sky-200' : 'border-slate-200 hover:border-sky-400'
               }`}
             >
@@ -807,7 +888,7 @@ export function PhotoBoard({
   // （ユーザーの指示「北九州のみ、改修前の写真を改修後の写真に複製する機能をつける」2026-10-29）。改修後に別の写真・書き込みがあるときは確かめてから置きかえる
   const pairs = pairsPhotos(job);
   const copyFromBefore = (place: Place) => {
-    const marked = !!place.photoMarks?.after?.length;
+    const marked = afterDrawn(place);
     if (place.photos?.after && !window.confirm(marked ? '改修後の写真を改修前の写真に置きかえますか？（改修後の書き込みは消えます）' : '改修後の写真を改修前の写真に置きかえますか？')) return;
     actions.copyBefore(place.id);
     setSelected((cur) => (cur && cur.placeId === place.id && cur.slot === 'after' ? null : cur));

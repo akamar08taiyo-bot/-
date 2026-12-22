@@ -301,12 +301,18 @@ const KINDS = [1, 2, 3, 4, 5, 6]; // 見積書の改修の種類（①〜⑥）
 const FORMS: EstimateForm[] = ['yukuhashi', 'kouiki'];
 const INSURERS: Insurer[] = ['kanda', 'yukuhashi', 'miyako', 'kouiki', 'fukuoka', 'kitakyushu', 'kurume', 'iizuka', 'oita'];
 
+// 写真番号。とてつもなく大きい数にこわれていると、番号を選ぶ欄を作れずに様邸の画面が出なくなる（2026-12-22 のデバッグ）ので、番号なし（0＝自動）にする
+const photoNo = (v: unknown): number => {
+  const n = Math.max(0, Math.floor(numv(v)));
+  return n > 99 ? 0 : n;
+};
+
 const cleanPlace = (raw: Record<string, unknown>): Place => keepNewer(raw, (p) => ({
   id: str(p.id) || uid('p'),
   name: str(p.name),
   rows: Array.isArray(p.rows) ? p.rows.filter(isObj).map(cleanRow) : [],
   kind: KINDS.includes(numv(p.kind, 1)) ? numv(p.kind, 1) : 1,
-  photo: Math.max(0, Math.floor(numv(p.photo))),
+  photo: photoNo(p.photo),
   ...(p.rail === 'wood' || p.rail === 'ready' || p.rail === 'post' ? {rail: p.rail} : {}), // 手すりの種類（railSlots.ts）
   ...(p.estimateOff === true && !(Array.isArray(p.rows) && p.rows.length > 0) ? {estimateOff: true} : {}), // 見積書から外した箇所（行が入れば見積書に戻る。2026-11-11）
   // 前の版の「工事名称」（work）は読まない。見積書の改修内容・工事名称は改修の種類から

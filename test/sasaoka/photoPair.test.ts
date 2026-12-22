@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {afterMirrors, copyBeforeToAfter, pairJob, pairPlace, pairsPhotos} from '../../src/sasaoka/photoPair.ts';
+import {afterDrawn, afterMirrors, copyBeforeToAfter, pairJob, pairPlace, pairsPhotos} from '../../src/sasaoka/photoPair.ts';
 import type {Job, Place} from '../../src/sasaoka/types.ts';
 
 const place = (x: Partial<Place> = {}): Place => ({id: 'p1', name: '玄関', kind: 1, ...x}) as Place;
@@ -93,4 +93,23 @@ test('改修前の日付を直しても、改修後の日付は消さない（�
   const old = job('kitakyushu', [p]);
   const next = job('kitakyushu', [dated]);
   assert.equal(pairJob(old, next), next);
+});
+
+test('右下の日付は書き込みに数えない：改修後に日付があっても、改修前の差し替え・削除に合わせる（日付は残す）。線があれば今までどおり合わせない', () => {
+  const stamp = {...(line as object), kind: 'text', stamp: true, text: '2026年12月22日'} as never;
+  const p = place({photos: {before: 'a', after: 'a'}, photoMarks: {before: [stamp], after: [stamp]}});
+  assert.equal(afterMirrors(p), true);
+  assert.equal(afterDrawn(p), false);
+  // 改修前を差し替えた（新しい写真の書き込みはまだない）
+  const swapped = pairPlace(p, place({photos: {before: 'b', after: 'a'}, photoMarks: {after: [stamp]}}));
+  assert.deepEqual([swapped.photos, swapped.photoMarks], [{before: 'b', after: 'b'}, {after: [stamp]}]);
+  // 改修前を消した：改修後の写真も日付も消える
+  const removed = pairPlace(p, place({photos: {after: 'a'}, photoMarks: {after: [stamp]}}));
+  assert.deepEqual([removed.photos, removed.photoMarks], [undefined, undefined]);
+  // 日付のほかに線も書いてあれば、書き込んだイメージ図なのでそのまま
+  const drawn = place({photos: {before: 'a', after: 'a'}, photoMarks: {after: [stamp, line]}});
+  assert.equal(afterDrawn(drawn), true);
+  assert.equal(afterMirrors(drawn), false);
+  // 「改修前を複製」：線は外し、日付は残す
+  assert.deepEqual(copyBeforeToAfter(drawn).photoMarks, {after: [stamp]});
 });

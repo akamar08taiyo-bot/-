@@ -82,15 +82,23 @@ export function scrollToPhotos(delivery = false) {
   tick();
 }
 
-/** 右下の浮かぶボタン：タブの段が画面の上に隠れたら出す。写真の欄が見えていれば「↑ 上へ」、ほかは「📷 写真へ」 */
+/** 平面図の方眼の右下の「← 戻す｜進む →」（MadoriEditor.tsx） */
+const MADORI_SWIPE = '[data-swipe-undo]';
+
+/**
+ * 右下の浮かぶボタン：タブの段が画面の上に隠れたら出す。写真の欄が見えていれば「↑ 上へ」、ほかは「📷 写真へ」。
+ * 平面図を描く画面では左下に出す（右下だと方眼の「← 戻す｜進む →」にかぶさって押せなかった。2026-12-22 のデバッグ）
+ */
 export function PhotoJumpFab({onPhotos}: {onPhotos: () => void}) {
   const [state, setState] = useState<'hide' | 'photos' | 'top'>('hide');
+  const [left, setLeft] = useState(false);
   useEffect(() => {
     let frame = 0;
     const check = () => {
       frame = 0;
       const tabs = document.querySelector(JOB_TABS)?.getBoundingClientRect();
       if (!tabs || tabs.bottom > 0) return setState('hide');
+      setLeft(!!document.querySelector(MADORI_SWIPE));
       const board = document.querySelector(PHOTO_BOARD)?.getBoundingClientRect() ?? deliveryBoard();
       setState(board && board.top < window.innerHeight * 0.5 && board.bottom > 0 ? 'top' : 'photos');
     };
@@ -117,7 +125,7 @@ export function PhotoJumpFab({onPhotos}: {onPhotos: () => void}) {
       type="button"
       data-photo-fab
       onClick={() => (state === 'top' ? window.scrollTo({top: 0, behavior: 'smooth'}) : onPhotos())}
-      className="no-print fixed right-3 z-30 flex h-12 touch-manipulation items-center gap-1 rounded-full bg-white px-4 text-base font-bold text-sky-900 shadow-lg ring-2 ring-sky-400 active:bg-sky-50"
+      className={`no-print fixed z-30 flex h-12 touch-manipulation items-center gap-1 rounded-full bg-white px-4 text-base font-bold text-sky-900 shadow-lg ring-2 ring-sky-400 active:bg-sky-50 ${left ? 'left-3' : 'right-3'}`}
       style={{bottom: 'calc(1rem + env(safe-area-inset-bottom))'}}
       aria-label={state === 'top' ? '上へ戻る' : '写真の欄へ'}
     >

@@ -6,6 +6,7 @@
 // （改修後に入れた写真は、改修前が空のときだけ改修前にも入れる）
 
 import {jobInsurer} from './estimateForms.ts';
+import {stampOf} from './photoMarks.ts';
 import type {Insurer, Job, Place} from './types.ts';
 
 type Slot = 'before' | 'after';
@@ -31,21 +32,28 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stri
 // （前は改修前の日付を直すと改修後を写し直し、改修後の日付が空になった。ユーザーの答え「いれる」2026-12-14）
 const slotOf = (p: Place, slot: Slot) => FIELDS.filter((f) => !KEPT.has(f)).map((f) => p[f]?.[slot]);
 
-/** 改修後が改修前をそのまま写したものか（同じ写真・同じ向きと大きさ・同じ並べ方で、書き込みがない） */
+/**
+ * 改修後に線・字などを書き込んだか。右下の日付（写真を入れると初めから入る）は書き込みに数えない
+ * （前は数えていて、改修後に日付があるだけで改修前を差し替えても改修後が古い写真のまま残った。2026-12-22 のデバッグ）
+ */
+export const afterDrawn = (p: Place): boolean => !!p.photoMarks?.after?.some((m) => !m.stamp);
+
+/** 改修後が改修前をそのまま写したものか（同じ写真・同じ向きと大きさ・同じ並べ方で、書き込みがない。右下の日付はあってもよい） */
 export const afterMirrors = (p: Place): boolean =>
   !!p.photos?.before &&
   p.photos.after === p.photos.before &&
-  !p.photoMarks?.after?.length &&
+  !afterDrawn(p) &&
   same(p.photoEdits?.before, p.photoEdits?.after) &&
   same(p.photoTiles?.before, p.photoTiles?.after);
 
-/** from の枠の写真・向きと大きさ・並べたもとの写真を to の枠に写す（to の書き込みは外し、撮影日は残す。from が空なら to も空） */
+/** from の枠の写真・向きと大きさ・並べたもとの写真を to の枠に写す（to の書き込みは外し、撮影日と右下の日付は残す。from が空なら to も空） */
 function copySlot(p: Place, from: Slot, to: Slot): Place {
   const out: Record<string, unknown> = {...p};
   for (const f of FIELDS) {
     if (KEPT.has(f)) continue;
     const {[to]: _old, ...rest} = (p[f] ?? {}) as Record<string, unknown>;
-    const v = COPIED.has(f) ? rest[from] : undefined;
+    const stamp = f === 'photoMarks' && p.photos?.[from] ? stampOf(p.photoMarks?.[to]) : undefined;
+    const v = COPIED.has(f) ? rest[from] : stamp && [stamp];
     const next = v === undefined ? rest : {...rest, [to]: v};
     if (Object.keys(next).length) out[f] = next;
     else delete out[f];

@@ -409,3 +409,8 @@ test('ポータルで別の営業所を選んで開いても、前の営業所�
     g.localStorage = had;
   }
 });
+
+test('写真番号がこわれて大きすぎる数になっていたら番号なしにする（番号を選ぶ欄を作れず、様邸の画面が出なくなっていた）', () => {
+  const [j] = cleanJobs([{places: [{photo: 1e20}, {photo: 999999999}, {photo: 12}, {photo: 99}]}]);
+  assert.deepEqual(j.places.map((p) => p.photo), [0, 0, 12, 99]);
+});
