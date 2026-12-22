@@ -32,7 +32,8 @@ Codex など、このリポジトリで作業する AI 向けの案内。詳し�
    `build-test-publish.md`＝テスト・ビルド・公開、`insurer-numbers.md`）
 2. 特定福祉用具：`.claude/skills/taiyo-tokutei-app/SKILL.md` と `references/`、`docs/tokutei/DESIGN.md`
 3. 共通：`.claude/skills/taiyo-portal/SKILL.md`（ポータル・公開の流れ・ユーザーの好み）、`.claude/skills/taiyo-excel-export/SKILL.md`（Excel 保存の作りと確かめ方）
-4. `README.md`（「住宅改修 見積書・請求書」の節。機能の説明が新しい順に追記されている）
+4. 総点検・デバッグをするとき：`.claude/skills/taiyo-app-debug/SKILL.md`（探し方・印刷と Excel の決まり・全保険者を調べる道具。2026-12-22）
+5. `README.md`（「住宅改修 見積書・請求書」の節。機能の説明が新しい順に追記されている）
 
 ## 動かし方・テスト（Node 22）
 
