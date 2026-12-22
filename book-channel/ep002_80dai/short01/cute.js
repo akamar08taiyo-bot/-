@@ -68,3 +68,5 @@ export class Cute{constructor(o){this.o=o;const T=o.type,g=this.g=new THREE.Grou
   this.arm[0].rotation.set(-.35-.4*al,0,-lerp(.35,2.75,al));this.arm[1].rotation.set(-.35-.4*ar,0,lerp(.35,2.75,ar));this.leg.forEach((l,i)=>{const s=i?1:-1;l.position.set(s*this.ft,.14-min(y,.4)*.16,.12);l.rotation.set(min(y,.6)*.9,s*.25,0)});
   this.ears?.forEach(([e,s])=>{e.rotation.z=-s*.17+wb*.5*s;e.rotation.x=-wb});const k=JSON.stringify(p.f);if(k!==this.k){this.k=k;face(this.cg,this.P,this.F,p.f);this.t.needsUpdate=true}}}
 export const CAST={A:[['old',{c:'#c98b57',shoe:'#8a5a3c'}],['gma',{c:'#dba066',shoe:'#a884e0'}],['hero',{c:'#f3c98c',shoe:'#ff8a7d'}]],B:[['old',{c:'#cf9a68',ear:'cat',shoe:'#a8744a'}],['gma',{c:'#ecc08e',ear:'rabbit',shoe:'#c9a4ee'}],['hero',{c:'#f0c07c',ear:'bear',shoe:'#e39a5c'}]],C:[['old',{c:'#b9794a',shoe:'#8a5a3c',brow:'#f4efe6',bw:.06}],['gma',{c:'#cf9358',shoe:'#a884e0'}],['hero',{c:'#eebf80',shoe:'#ff8a7d'}]]};
+
+export {Puff,soft,cream,tex,choco};
