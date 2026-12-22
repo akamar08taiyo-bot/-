@@ -1,0 +1,15 @@
+{
+  "episodes": [
+    {
+      "ep": "ep001",
+      "book": "嫌われる勇気",
+      "world": "夜の配送センター。すべての荷物に宛名が付いている",
+      "core_verb": "分ける",
+      "narrative": "N08",
+      "material": "M01",
+      "camera": "C06",
+      "motion": "P09",
+      "hook": "H02"
+    }
+  ]
+}
