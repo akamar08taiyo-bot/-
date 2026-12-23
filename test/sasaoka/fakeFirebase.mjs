@@ -165,6 +165,9 @@ export function fakeCloud() {
   };
   const state = {docs, offline: false, writes: 0, rtdb: new Map()};
   state.handle = (body) => {
+    // 本物の Firestore と同じ：1件は 1MiB まで（base64 の長さで数える）
+    for (const w of body.op === 'commit' ? body.writes : body.op === 'set' ? [body] : [])
+      if ((w.data?.v?.__b?.length ?? 0) > 1_048_576 / 3 * 4) return {error: 'document exceeds the maximum allowed size', code: 'invalid-argument'};
     if (state.offline) return {error: 'network offline', code: 'unavailable'};
     switch (body.op) {
       case 'get': {

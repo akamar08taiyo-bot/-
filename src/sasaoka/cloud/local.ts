@@ -5,6 +5,7 @@
 // 同期の覚え（前にそろえた中身・どこまで読んだか・送った写真・鍵）は、この端末だけの別のデータベース（taiyo-jutaku-cloud）に持つ。
 
 import {getPhotos, photoKeys, putPhotoAs} from '../photos.ts';
+import {settle} from './engine.ts';
 import type {Base, Coll, PhotoStore, Source, StateStore} from './engine.ts';
 
 /** アプリの保存場所（名前・変更を知らせる BroadcastChannel の名前）。storage.ts・特定福祉用具の storage.ts と同じ */
@@ -97,10 +98,11 @@ export function listSource(coll: Coll, db: Db, key: string): Source {
       if (Array.isArray(v)) for (const x of v) if (idOf(x)) out.set(idOf(x)!, x);
       return out;
     },
-    async write(changes) {
+    async write(changes, was) {
       await updateKey(db, key, (cur) => {
         const list = Array.isArray(cur) ? cur : [];
-        const left = new Map(changes);
+        const now = new Map(list.map((x) => [idOf(x), x]));
+        const left = new Map([...changes].map(([id, v]) => [id, settle(was.get(id), now.get(id), v)]));
         const out: unknown[] = [];
         for (const x of list) {
           const id = idOf(x);
@@ -138,10 +140,10 @@ export function keysSource(): Source {
       }
       return out;
     },
-    async write(changes) {
+    async write(changes, was) {
       for (const [id, v] of changes) {
         const item = KEY_ITEMS[id];
-        if (item && v !== undefined) await updateKey(item.db, item.key, () => v); // まとまりは消さない
+        if (item && v !== undefined) await updateKey(item.db, item.key, (cur) => settle(was.get(id), cur, v)); // まとまりは消さない
       }
     },
   };

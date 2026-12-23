@@ -37,7 +37,8 @@ export interface Remote {
 export interface Source {
   coll: Coll;
   read(): Promise<Map<string, unknown>>;
-  write(changes: Map<string, unknown>): Promise<void>;
+  /** was は、まとめるときに読んだ中身。書くまでのあいだに画面が保存していたら、それも残す（settle） */
+  write(changes: Map<string, unknown>, was: Map<string, unknown>): Promise<void>;
 }
 
 export interface PhotoStore {
@@ -110,6 +111,15 @@ export function merge3(base: Base | undefined, local: unknown, theirs: Theirs): 
   return mergeValue(b, local, theirs);
 }
 
+/**
+ * まとめた中身（next）を端末に書くとき：まとめるときに読んだ中身（was）から、画面の保存で変わっていたら（cur）、その直しも入れる。
+ * 前はそのまま上書きしていて、そのあいだに打った文字が消えた（ユーザーの「申請書で他の場所を入力したら文字が消えてしまう」2026-12-23）
+ */
+export function settle(was: unknown, cur: unknown, next: unknown): unknown {
+  if (same(cur, was)) return next;
+  return merge3(was === undefined ? undefined : {ver: '', value: was}, cur, next === undefined ? DELETED : next);
+}
+
 const newVer = () => {
   const r = crypto.getRandomValues(new Uint8Array(9));
   return Date.now().toString(36) + [...r].map((x) => x.toString(36).padStart(2, '0')).join('');
@@ -120,6 +130,12 @@ export const PHOTO_ID = /^ph[0-9a-z]{12,24}$/;
 
 /** 写真を探し直す間（クラウドにまだない写真を、毎回問い合わせない） */
 const PHOTO_RETRY_MS = 5 * 60_000;
+/** 1件をそのまま送る大きさの上限（Firestore の1件は 1MiB まで）。こえる分は写真と同じ置き場所へ分けて送る */
+const RECORD_MAX = 900_000;
+/** 分けて送ったものを受け取れなかったとき、取り直すまでの時間 */
+const LATE_RETRY_MS = 30_000;
+/** 分けて送ったものを、いまは受け取れない（電波がないなど）。あとで取り直す */
+class LateError extends Error {}
 /** この端末で保存してからクラウドへ送るまで待つ時間（打っているあいだに何度も送らない） */
 export const PUSH_DELAY_MS = 1500;
 
@@ -146,6 +162,11 @@ export class CloudEngine {
   private bases = new Map<string, Base>();
   private since: Partial<Record<Coll, number>> = {};
   private uploaded = new Set<string>();
+  // もうまとめ終えた前の版。知らせが遅れて届いても、ほかの端末の新しい変更と見ない（前は、あとから打った文字を前の中身に戻していた。2026-12-23）
+  private past = new Map<string, Set<string>>();
+  // 分けて送った大きなもの（番号 → 中身）と、まだ受け取れていない1件
+  private bigs = new Map<string, unknown>();
+  private late = new Map<string, {coll: Coll; doc: RemoteDoc}>();
   private photoTried = new Map<string, number>();
   private stops: (() => void)[] = [];
   private chain: Promise<unknown> = Promise.resolve();
@@ -154,6 +175,7 @@ export class CloudEngine {
   private status: CloudStatus = {state: 'starting', at: null, message: ''};
   private firstSnap = new Set<Coll>();
   private stopped = false;
+  private failed = ''; // 送れなかった1件が残っている（わけ）。ほかが届いても「同期済み」と出さない
 
   constructor(o: EngineOptions) {
     this.o = o;
@@ -173,7 +195,7 @@ export class CloudEngine {
         return await fn();
       } finally {
         this.busy--;
-        if (this.busy === 0 && !this.stopped && this.status.state === 'syncing') this.setStatus({state: 'idle', at: Date.now(), message: ''});
+        if (this.busy === 0 && !this.stopped && this.status.state === 'syncing') this.setStatus(this.failed ? {state: 'error', message: this.failed} : {state: 'idle', at: Date.now(), message: ''});
       }
     });
     this.chain = p.catch((e) => {
@@ -257,8 +279,13 @@ export class CloudEngine {
     return this.run(async () => {
       // 鍵を新しくした直後は写真を先に送り直す（様邸が先に届くと、ほかの端末は前の鍵の写真を取りに行って開けず、5分待つ）
       if (this.o.rekey) await this.syncPhotos();
-      for (const src of this.o.sources) await this.pushChanged(src);
+      for (const {coll, doc} of [...this.late.values()]) await this.onRemote(coll, [doc]);
+      // 1件が送れなくても、ほかは送る（前は1件が断られると、そのあとの様邸・設定・写真がみな止まった。2026-12-23）
+      const errors: unknown[] = [];
+      for (const src of this.o.sources) await this.pushChanged(src, errors);
       await this.syncPhotos();
+      this.failed = errors.length ? errorText(errors[0]) : '';
+      if (errors.length) throw errors[0];
     });
   }
 
@@ -266,15 +293,69 @@ export class CloudEngine {
 
   private async setBase(coll: Coll, id: string, base: Base | undefined) {
     const k = this.keyOf(coll, id);
+    const old = this.bases.get(k);
+    if (old && old.ver !== base?.ver) this.addPast(k, old.ver);
     if (base) this.bases.set(k, base);
     else this.bases.delete(k);
     await this.o.state.setBase(k, base);
   }
 
+  private addPast(k: string, ver: string) {
+    const s = this.past.get(k);
+    if (s) s.add(ver);
+    else this.past.set(k, new Set([ver]));
+  }
+
   private async decode(coll: Coll, doc: RemoteDoc): Promise<Theirs> {
     if (doc.del) return DELETED;
     if (!doc.v) return DELETED;
-    return openJson(this.o.key, this.keyOf(coll, doc.id), doc.v);
+    const k = this.keyOf(coll, doc.id);
+    const plain = await openJson(this.o.key, k, doc.v).catch(() => undefined);
+    if (plain !== undefined) return plain;
+    // 大きいので分けて送ったもの（前の版は開けずに、そのまま残す）
+    return this.unpack(await openJson(this.o.key, `big/${k}`, doc.v));
+  }
+
+  /**
+   * 1件を暗号に。1MiB に入らないとき（納品写真の入った特定福祉用具の案件など）は、写真を1枚ずつ、それでも入らなければ全体を、写真と同じ置き場所に分けて送る。
+   * 同じ写真は1回だけ送る（前は大きい案件をクラウドが断り、同期が止まった。ユーザーの「同期も上手く出来ていません」2026-12-23）
+   */
+  private async encode(coll: Coll, id: string, value: unknown): Promise<Uint8Array> {
+    const k = this.keyOf(coll, id);
+    const v = await sealJson(this.o.key, k, value);
+    if (v.length <= RECORD_MAX) return v;
+    const pack = async (x: unknown): Promise<unknown> => {
+      if (typeof x === 'string') return x.length > 50_000 && x.startsWith('data:image/') ? {$big: await this.putBig(x)} : x;
+      if (Array.isArray(x)) return Promise.all(x.map(pack));
+      if (isObj(x)) return Object.fromEntries(await Promise.all(Object.entries(x).map(async ([p, y]) => [p, await pack(y)] as const)));
+      return x;
+    };
+    const small = await sealJson(this.o.key, `big/${k}`, await pack(value));
+    return small.length <= RECORD_MAX ? small : sealJson(this.o.key, `big/${k}`, {$big: await this.putBig(value)});
+  }
+
+  private async putBig(x: unknown): Promise<string> {
+    const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(x))));
+    const id = 'big' + [...sum].map((n) => n.toString(16).padStart(2, '0')).join('');
+    this.bigs.set(id, x);
+    if (this.uploaded.has(id)) return id;
+    if (this.o.rekey || !(await this.o.remote.hasPhoto(id))) await this.o.remote.putPhoto(id, {w: 0, h: 0, type: 'application/json'}, await sealJson(this.o.key, `photos/${id}`, x));
+    this.uploaded.add(id);
+    await this.o.state.addUploaded(id);
+    return id;
+  }
+
+  private async unpack(x: unknown): Promise<unknown> {
+    if (Array.isArray(x)) return Promise.all(x.map((y) => this.unpack(y)));
+    if (!isObj(x)) return x;
+    if (typeof x.$big !== 'string') return Object.fromEntries(await Promise.all(Object.entries(x).map(async ([p, y]) => [p, await this.unpack(y)] as const)));
+    const id = x.$big;
+    if (!this.bigs.has(id)) {
+      const got = await this.o.remote.getPhoto(id).catch((e) => Promise.reject(new LateError(errorText(e))));
+      if (!got) throw new LateError('まだ届いていません');
+      this.bigs.set(id, await openJson(this.o.key, `photos/${id}`, got.data));
+    }
+    return this.bigs.get(id);
   }
 
   /** クラウドから届いた：この端末の今とまとめて入れる。まとめた中身がクラウドとちがえば（この端末にも変更があった）送る */
@@ -284,15 +365,19 @@ export class CloudEngine {
     const local = await src.read();
     const changes = new Map<string, unknown>();
     const again: string[] = [];
+    const errors: unknown[] = [];
     let maxAt = this.since[coll] ?? 0;
     for (const doc of docs) {
       maxAt = Math.max(maxAt, doc.at || 0);
+      this.late.delete(this.keyOf(coll, doc.id));
       const base = this.bases.get(this.keyOf(coll, doc.id));
       if (base && base.ver === doc.ver) continue; // そろえたまま（自分で書いたものも）
+      if (this.past.get(this.keyOf(coll, doc.id))?.has(doc.ver)) continue; // 遅れて届いた前の版
       let theirs: Theirs;
       try {
         theirs = await this.decode(coll, doc);
-      } catch {
+      } catch (e) {
+        if (e instanceof LateError) this.late.set(this.keyOf(coll, doc.id), {coll, doc});
         continue; // 開けない（こわれている）ものは飛ばす
       }
       const mine = local.get(doc.id);
@@ -302,28 +387,41 @@ export class CloudEngine {
       if (asTheirs) await this.setBase(coll, doc.id, theirs === DELETED ? {ver: doc.ver, del: true} : {ver: doc.ver, value: theirs});
       else again.push(doc.id);
     }
-    if (changes.size) await src.write(changes);
-    for (const id of again) await this.push(src, id);
-    if (maxAt > (this.since[coll] ?? 0)) {
+    if (changes.size) await src.write(changes, local);
+    for (const id of again) await this.tryPush(src, id, errors);
+    const waiting = [...this.late.values()].some((x) => x.coll === coll);
+    if (waiting && !this.timer) this.kick(LATE_RETRY_MS);
+    if (!waiting && maxAt > (this.since[coll] ?? 0)) {
       this.since[coll] = maxAt;
       await this.o.state.setSince(coll, maxAt);
     }
     if (changes.size && coll === 'jobs') await this.syncPhotos();
+    if (errors.length) throw errors[0];
   }
 
   /** この端末で、前にそろえた中身から変わったもの・消したものを送る */
-  private async pushChanged(src: Source): Promise<void> {
+  private async pushChanged(src: Source, errors: unknown[]): Promise<void> {
     const local = await src.read();
     const prefix = `${src.coll}/`;
     for (const [id, value] of local) {
       if (value === undefined) continue;
       const base = this.bases.get(this.keyOf(src.coll, id));
-      if (!base || base.del || !same(base.value, value)) await this.push(src, id);
+      if (!base || base.del || !same(base.value, value)) await this.tryPush(src, id, errors);
     }
     for (const [k, base] of [...this.bases]) {
       if (!k.startsWith(prefix) || base.del) continue;
       const id = k.slice(prefix.length);
-      if (!local.has(id)) await this.push(src, id);
+      if (!local.has(id)) await this.tryPush(src, id, errors);
+    }
+  }
+
+  /** 1件を送る。つながらないときはそこでやめ、その1件だけのわけなら覚えておいて次へ */
+  private async tryPush(src: Source, id: string, errors: unknown[]): Promise<void> {
+    try {
+      await this.push(src, id);
+    } catch (e) {
+      if (isOffline(e)) throw e;
+      errors.push(e);
     }
   }
 
@@ -333,6 +431,10 @@ export class CloudEngine {
     let merged: unknown;
     let mine: unknown;
     let skipped = false;
+    // 大きい写真は先に送っておく（トランザクションの中で時間をかけない）
+    const first = (await src.read()).get(id);
+    if (first !== undefined && JSON.stringify(first).length > RECORD_MAX) await this.encode(coll, id, first);
+    let took = ''; // まとめたクラウドの版
     const doc = await this.o.remote.write(coll, id, async (got) => {
       let cur = got;
       const base = this.bases.get(this.keyOf(coll, id));
@@ -341,7 +443,8 @@ export class CloudEngine {
       if (cur && !cur.del && !(base && cur.ver === base.ver)) {
         try {
           await this.decode(coll, cur);
-        } catch {
+        } catch (e) {
+          if (e instanceof LateError) throw e;
           // 鍵を新しくした直後：前の鍵で書かれていて開けないものは、ないものとして（この端末の中身で）上書きする
           if (this.o.rekey) cur = null;
           else {
@@ -356,15 +459,17 @@ export class CloudEngine {
       let theirs: Theirs = undefined;
       if (cur) theirs = base && cur.ver === base.ver ? (base.del ? DELETED : base.value) : await this.decode(coll, cur);
       const changedRemote = !!cur && !(base && cur.ver === base.ver);
+      took = changedRemote ? cur!.ver : '';
       merged = changedRemote ? merge3(base, mine, theirs) : mine;
       if (merged === undefined) return cur && !cur.del ? {ver: newVer(), del: true} : null;
       if (cur && !cur.del && theirs !== DELETED && same(merged, theirs)) return null; // クラウドと同じ（書かない）
-      return {ver: newVer(), v: await sealJson(this.o.key, this.keyOf(coll, id), merged)};
+      return {ver: newVer(), v: await this.encode(coll, id, merged)};
     });
     if (skipped) return;
+    if (took && took !== doc?.ver) this.addPast(this.keyOf(coll, id), took);
     if (doc) await this.setBase(coll, id, doc.del ? {ver: doc.ver, del: true} : {ver: doc.ver, value: merged});
     else await this.setBase(coll, id, undefined);
-    if (!same(merged, mine)) await src.write(new Map([[id, merged]]));
+    if (!same(merged, mine)) await src.write(new Map([[id, merged]]), new Map([[id, mine]]));
   }
 
   /** 写真：使っている写真のうち、この端末にあってまだ送っていないものを送り、この端末にないものをクラウドから取ってくる */
