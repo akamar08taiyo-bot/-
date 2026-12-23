@@ -2,15 +2,17 @@
 import json,re,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
 from scipy.ndimage import uniform_filter1d as uf,maximum_filter1d as mf
-SR=48000;END=56.2;N=int(END*SR)
+SR=48000;END=66.9;N=int(END*SR)
 # 声の時刻（実測）
 CH=[(.04,1.88),(2.22,4.96),(5.2,5.82),(6.14,7.36),(7.62,8.32),(8.52,9.64),(9.94,11.94),(12.46,13.52),(13.66,13.86),(14.06,14.84),(15.72,16.38),(16.6,17.14),(17.3,17.48),(18.2,19.12),(19.26,20.08),(20.9,21.48),(21.7,22.0),(22.16,22.62),(23.22,23.98),(24.66,25.52),(25.74,26.92)]
 O2=27.35   # 2本目の録音を置く時刻
-CH+=[(a+O2,b+O2) for a,b in [(.22,.66),(1.0,3.5),(4.34,4.92),(5.78,6.42),(6.54,8.04),(8.64,9.28),(9.96,11.54),(12.06,14.24),(14.78,15.48),(15.6,16.5),(16.74,18.16),(18.48,18.68),(18.78,19.48),(19.62,20.72),(21.46,22.42),(22.56,23.54),(24.52,25.52),(25.62,26.28),(26.56,27.7)]]
+CH+=[(a+O2,b+O2) for a,b in [(.22,.66),(1.0,3.5),(4.34,4.92),(5.78,6.42),(6.54,8.04),(8.64,9.28),(9.96,11.54),(12.06,14.24),(14.78,15.48),(15.6,16.5),(16.74,18.16),(18.48,18.68),(18.78,19.48),(19.62,20.72),(21.46,22.42),(22.56,23.54)]]
+O3=51.3    # 本編へつなぐ終わり
+CH+=[(a+O3,b+O3) for a,b in [(.02,.52),(.76,2.1),(2.32,3.92),(4.28,5.34),(5.74,6.42),(6.74,7.46),(7.72,8.38),(9.18,9.66),(10.22,10.94),(11.1,11.84),(12.44,13.1),(13.32,14.08)]]
 def rd(p):
     x,r=sf.read(p,always_2d=True);x=x.mean(1);return x if r==SR else resample_poly(x,SR,r)
 v=np.zeros(N)
-for p,o in(('voice/one1.wav',0),('voice/two1.wav',O2)):x=rd(p);o=int(o*SR);x=x[:N-o];v[o:o+len(x)]+=x
+for p,o,d in(('voice/one1.wav',0,99),('voice/two1.wav',O2,O3-O2),('voice/end1.wav',O3,99)):x=rd(p)[:int(d*SR)];o=int(o*SR);x=x[:N-o];v[o:o+len(x)]+=x
 act=np.abs(v)>.01;v=v/np.sqrt(np.mean(v[act]**2))*.12
 m,_=sf.read('tmp/music.wav',always_2d=True);m=np.pad(m,((0,max(0,N-len(m))),(0,0)))[:N]
 lv=np.sqrt(np.maximum(uf(m.mean(1)**2,3*SR),0))+1e-4;m=m*np.clip(.075/lv,.4,2.2)[:,None]**.6
@@ -48,8 +50,14 @@ fx('pop',42.92,.12,rate=1.2);fx('send',43.46,.26);fx('whip',43.48,.12,rate=1.2);
 fx('whip',45.60,.14);fx('pop',46.2,.10,rate=.8);fx('pop',46.7,.10,rate=.7);fx('whip',47.44,.22,rate=1.2);fx('land',47.53,.38)
 # 時計
 fx('tick',48.6,.12,.85);fx('squeak2',49.46,.18,.45,.9);fx('pluck',49.90,.26,.7,1.5);fx('pop',49.91,.34);fx('upwind',49.95,.16,1.3,1.4);fx('land',50.22,.28);fx('shimmer',50.24,.16,1.6,1.1)
-# 問いかけ
-fx('whip',51.50,.12);[fx('pop',a,.12,rate=r) for a,r in((51.62,.8),(52.35,.9),(52.9,1.0),(53.4,1.1),(53.91,.7))];fx('squeak',54.7,.08,rate=.7);fx('pop',55.355,.36);fx('upwind',55.36,.22,.8,1.4)
+# 放しても、もどってくる
+fx('whip',51.12,.12);[(fx('upwind',g,.16,.6,1.7),fx('pop',g,.12,rate=1.2)) for g in(52.08,52.74)];[(fx('boing',g,.22,rate=r),fx('squeak2',g,.16,rate=1.1)) for g,r in((52.62,1.),(53.32,1.15))]
+fx('upwind',53.42,.16,.7,1.6);fx('squeak',54.4,.08,rate=.7);fx('whip',55.40,.18);fx('land',55.54,.26,rate=1.2);fx('chime',55.56,.08,.9)
+# 家族と、上司
+fx('whip',56.76,.12);[(fx('whip',g-.12,.14),fx('land',g,.32),fx('squeak',g+.05,.12,rate=.8)) for g in(57.98,58.96)]
+# にぎる？ 切る？ もうひとつの手
+fx('page',60.22,.18,rate=1.2);fx('squeak2',60.5,.12,rate=.6);fx('whip',61.48,.16);fx('snip',62.40,.30)
+fx('whip',63.32,.12);fx('shimmer',63.5,.16,2.0);fx('land',65.5,.34);fx('pop',65.52,.24,rate=.8);[fx('pop',65.86+i*.286,.08,rate=1.3) for i in range(3)]
 fxs=fxs[:N]
 e=uf(np.abs(v),2400);on=mf((e>.012).astype(float),int(.22*SR));sm=butter(1,3.2,'lp',fs=SR,output='sos');k=np.clip(sosfiltfilt(sm,on),0,1)
 notch=butter(1,[900,4200],'bp',fs=SR,output='sos');duck=1-(1-10**(-11/20))*k

@@ -1,5 +1,5 @@
-<!doctype html><meta charset=utf-8><style>@font-face{font-family:De;src:url(fonts/dela.woff2)}@font-face{font-family:Ma;src:url(fonts/maru.woff2);font-weight:900}@font-face{font-family:De;src:url(fonts/dela-l.woff2);unicode-range:U+0000-00FF}@font-face{font-family:Ma;src:url(fonts/maru-l.woff2);font-weight:900;unicode-range:U+0000-00FF}@font-face{font-family:Yu;src:url(fonts/yusei.woff2)}body{margin:0;background:#333}</style><canvas id=cv></canvas><script src=toon.js></script><script src=toon2.js></script><script>
-const Q=new URLSearchParams(location.search),S=+(Q.get('s')||1),W=1080,H=1920,END=56.2;const cv=document.getElementById('cv');cv.width=W*S;cv.height=H*S;c=cv.getContext('2d');
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:De;src:url(fonts/dela.woff2)}@font-face{font-family:Ma;src:url(fonts/maru.woff2);font-weight:900}@font-face{font-family:De;src:url(fonts/dela-l.woff2);unicode-range:U+0000-00FF}@font-face{font-family:Ma;src:url(fonts/maru-l.woff2);font-weight:900;unicode-range:U+0000-00FF}@font-face{font-family:Yu;src:url(fonts/yusei.woff2)}body{margin:0;background:#333}</style><canvas id=cv></canvas><script src=toon.js></script><script src=toon2.js></script><script src=toon3.js></script><script>
+const Q=new URLSearchParams(location.search),S=+(Q.get('s')||1),W=1080,H=1920,END=66.9;const cv=document.getElementById('cv');cv.width=W*S;cv.height=H*S;c=cv.getContext('2d');
 const GY=1310;                       // 地面（足の高さ）
 // ---- 背景 ----
 function sky(top,dot,dir=1){c.fillStyle=top;c.fillRect(-60,-60,W+120,H+120);const d=dots('sk'+dot+dir,W+120,1400,26,dot,(x,y)=>dir>0?cl(y*1.02-.12):cl(1-y*1.5));c.drawImage(d,-60,-60)}
@@ -166,25 +166,57 @@ function S10b(t){                    // 時間を取り返す
   else{const r=t>gr-.4?eo(pr(t,gr-.4,gr-.05)):0,P1=[(cx-178-hx)/.98,(cy-50-jy)/.98],P2=[(cx-160-hx)/.98,(cy+74-jy)/.98];h.L={h:[lp(-150,P2[0],r),lp(0,P2[1],r)],t:r>.9?'fist':'open',len:lp(240,400,r),bend:-.25};h.R={h:[lp(170,P1[0],r),lp(-300,P1[1],r)],t:r>.9?'fist':'open',len:lp(270,300,r),bend:.3};clock(cx,cy,.86,t,{h:t*.5,face:on?'smile':'sad',r:sin(t*2.4)*.05-(t>gr?.10:0)});hana(h)}
   if(!on)txt('自分の時間',cx,cy+(t<gr-.1?262:-9999),62,'#fff',{});if(on)for(let i=0;i<12;i++){const A=i/12*2*PI+.2,u=cl((t-sn)*1.2),R=lp(120,430+hash(i)*110,eo(u)),s=(1.5-u*.6)*(1+.2*sin(t*9+i));G(()=>{c.translate(540+cos(A)*R,900+sin(A)*R);c.rotate(t);c.scale(s,s);P('M0 -30Q5 -5 30 0Q5 5 0 30Q-5 5 -30 0Q-5 -5 0 -30Z',i%2?'#fff':'#ff8fb8',6)})}});
  if(on&&t<sn+.75)sfxT('プチッ',800,400,120,.12,'#ff3d7f',t,sn)}
-function S11(t){                     // 誰の風船ですか？ → 手がひらく（冒頭へつながる）
- const op=55.36,on=t>=op,u=t-op,z=1+.07*pr(t,51.6,op)+(on?.06*Math.exp(-6*u):0),[a,b]=shake(t,op,18);G(()=>{c.translate(540+a,1000+b);c.scale(z,z);c.translate(-540,-1000);if(!on){c.fillStyle='#6f58e8';c.fillRect(-60,-60,W+120,H+120);c.drawImage(dots('s11',W+120,H+120,34,'#5540cf',(x,y)=>cl(Math.hypot((x-.5)*1.1,(y-.42)*1.7)*1.1-.26)),-60,-60);focus(540,560,560,46,'#fff',t,.35)}else{rays(540,1100,22,'#ffd21f','#ffbf00',t*.12);focus(540,1100,620,64,'#fff',t,.9)}
-  const seq=[['pk','友だち？','angry'],['or','上司？','sigh'],['bl','家族？','side'],['li','SNS？','angry'],['pu','？','side']],T0=[51.62,52.35,52.9,53.4,53.91];let i=0;T0.forEach((s,k)=>{if(t>=s)i=k});const q=t-T0[i],f=on?eo(cl(u*1.5)):0,B={c:seq[i][0],x:540+sin(t*2)*12,y:500+sin(t*2.6)*10-f*900,w:600,h:420,r:sin(t*2.2)*.03,e:on?'smile':seq[i][2],look:[0,.4],es:1.35,txt:on?null:[seq[i][1]],fs:i===4?190:124,t,sx:1+wob(t,T0[i],.12,20,7),sy:1-wob(t,T0[i],.12,20,7)};
-  if(on)B.txt=null;const K=knot(B);if(!on)str(K,[545,985],0,t,11);else{const d=`M${K[0]} ${K[1]}q${sin(t*14)*60} 160 ${sin(t*11)*40} 380`;P(d,null,19,'#fff');P(d,null,11)}bub(B);
-  if(!on){P(`M520 1240q${sin(t*3)*18-10} 80 ${sin(t*2.4)*16} 150`,null,15,'#fff');P(`M520 1240q${sin(t*3)*18-10} 80 ${sin(t*2.4)*16} 150`,null,8);bigFist(560,1130,.95,t,.25+.12*sin(t*3))}else bigOpen(540,1140,.95,spr(u+.03,15,8))});
- if(on)G(()=>{c.globalAlpha=cl(1-u*7);c.fillStyle='#fff';c.fillRect(0,0,W,H)})}
-const CUT=[[0,A],[2.05,B],[9.85,E],[15.4,F],[20.5,K],[22.5,H_],[27.35,S7],[32.95,S8],[37.25,S8b],[39.3,S9],[42.02,S9b],[45.68,S10],[48.55,S10b],[51.6,S11]];
+// ---- 本編へつなぐ終わり：放しても、もどってくる風船 → にぎる？切る？ → もうひとつの手 ----
+const heart=(x,y,k,f='#ff3d7f')=>G(()=>{c.translate(x,y);c.scale(k,k);P('M0 26C-60 -14 -34 -52 0 -24C34 -52 60 -14 0 26Z',f,8)});
+function Z1(t){                      // 放しても放しても → ただいまー！
+ const r=[52.08,52.74],bk=[52.62,53.32],hi=55.54,on=t>=hi,[a,b]=bk.map(g=>shake(t,g,16)).reduce((p,q)=>[p[0]+q[0],p[1]+q[1]]),z=1+.03*pr(t,51.2,hi)+(on?.10*spr(t-hi,10,6):0);
+ G(()=>{c.translate(540+a,1000+b);c.scale(z,z);c.translate(-540,-1000);STG(t,0);
+  // 風船の高さ：持つ → 飛ぶ → 頭に落ちる ×2 → 空の外へ → ゆっくりもどる
+  const top=470,head_=700;let y=top,x=690,rr=.05;const arc=(p,q,h,x0,x1)=>{const k=pr(t,p,q);y=lp(top,head_,k)-sin(k*PI)*h;x=lp(x0,x1,k);rr=sin(k*PI*2)*.35};
+  if(t>=r[0]&&t<bk[0])arc(r[0],bk[0],430,690,560);else if(t>=bk[0]&&t<r[1]){const k=eo(pr(t,bk[0],r[1]));y=lp(head_,430,k);x=lp(560,400,k)}else if(t>=r[1]&&t<bk[1]){const k=pr(t,r[1],bk[1]);y=lp(430,head_,k)-sin(k*PI)*480;x=lp(400,530,k);rr=-sin(k*PI*2)*.35}
+  else if(t>=bk[1]&&t<54.1){const k=ei(pr(t,bk[1]+.05,54.0));y=lp(head_-40,-420,k);x=lp(530,620,k)}else if(t>=54.1){const k=io(pr(t,54.25,55.45));y=lp(-420,455,k);x=600+sin((t-54.2)*3.4)*170*(1-k*.8)}
+  const up=t<r[0]||(t>bk[0]&&t<r[1])||(t>bk[1]&&t<53.7),hit=Math.max(...bk.map(g=>t>=g?Math.exp(-7*(t-g)):0)),look=[(x-540)/500,-.9];
+  const h={x:540,y:GY-172,s:1.02,sq:1-.20*hit+.012*sin(t*6),hup:.5*hit,sway:sin(t*4)*.4,head:[0,hit*26,sin(t*3)*.05],eyes:hit>.35?'squeeze':t>54.3?'shock':'normal',mouth:hit>.35?'grit':on?'wave':t>54.3?'o':t>53.4?'smile':'open',look,brow:[8,-.1],sweat:t>54.3?(t*1.3)%1:0,L:{h:[-210,-300-40*sin(t*7)*(1-hit)],t:'open',len:270,bend:-.4},R:{h:[210,-300+40*sin(t*7)*(1-hit)],t:'open',len:270,bend:-.4},blush:1.1};
+  EL(540,GY+6,150,18,'#c99a4a88',0);if(on)for(let i=0;i<8;i++){const v=((t-hi)*.8+i/8)%1;heart(90+i*130+sin(i*9+t*3)*20,860-v*640,1.5-v*.6,i%2?'#ff3d7f':'#fff')}hana(h);
+  const g=on?spr(t-hi,9,6):0,B={c:'pk',x:lp(x,540,g),y:lp(y,520,g),w:lp(330,560,g),h:lp(230,370,g),r:on?sin(t*8)*.06:rr,e:on||t>54.25?'smile':'normal',look:[0,.8],txt:on?['ただいま！']:null,fs:112,es:on?1.25:1,t,sx:1+.22*hit,sy:1-.22*hit},K=knot(B);
+  const d=`M${K[0]} ${K[1]}q${sin(t*9)*40} 90 ${sin(t*7)*26} 220`;P(d,null,14,'#fff');P(d,null,7);bub(B);
+  bk.forEach((g,i)=>{if(t>=g&&t<g+.42)sfxT('ポコッ',i?250:830,650,112,i?-.14:.14,'#ffd91f',t,g)})})}
+const MOM={c:'rd'},BOSS={c:'bl'};
+function Z2(t){                      // それが、家族と、上司です
+ const f=57.98,o=58.96,[a,b]=[f,o].map(g=>shake(t,g,20)).reduce((p,q)=>[p[0]+q[0],p[1]+q[1]]);G(()=>{c.translate(540+a,1000+b);const z=1+.04*pr(t,56.9,60.3);c.scale(z,z);c.translate(-540,-1000);c.fillStyle='#ffb84a';c.fillRect(-60,-60,W+120,H+120);c.drawImage(dots('z2',W+120,H+120,36,'#ff9a2a',(x,y)=>cl(Math.hypot((x-.5)*1.1,(y-.42)*1.6)*1.1-.24)),-60,-60);if(t>f)focus(540,760,660,46,'#fff',t,.6);
+  const w=sin(t*5),n=(t>f)+(t>o),h={x:540,y:GY-172,s:1.0,sq:1+wob(t,f,.10,20,6)+wob(t,o,.10,20,6),sway:w*.5,head:[0,0,w*.05],eyes:n>1?'sad':'normal',mouth:n>1?'wave':'frown',brow:[8,-.3],look:n>1?[.8,-.8]:n?[-.8,-.8]:[0,-.8],sweat:(t*1.4)%1,L:{h:[-226,-306+w*8],len:275,bend:.5},R:{h:[226,-306-w*8],len:275,bend:.5}};
+  const L=hw(h,h.L.h),R_=hw(h,h.R.h),k1=spr(t-f+.12,10,6),k2=spr(t-o+.12,10,6);
+  const M={...MOM,x:lp(-400,288,k1)+sin(t*2)*6,y:500+sin(t*2.3)*9,w:420,h:290,r:-.06+sin(t*2)*.02,e:'sigh',look:[.5,.7],t,es:1.1},Q={...BOSS,x:lp(1480,796,k2)+sin(t*1.8)*6,y:500+cos(t*2.1)*9,w:420,h:290,r:.06+sin(t*2.2)*.02,e:'side',look:[-.6,.7],t:t+2,es:1.1};
+  if(t>f-.12)str(knot(M),L,wob(t,f,30),t);if(t>o-.12)str([knot(Q)[0],knot(Q)[1]+90],R_,wob(t,o,30),t);hana(h);if(t>f-.12)acc(M,'mom');if(t>o-.12)acc(Q,'boss');pop('家族',288,232,132,t,f+.06,'#ff3d7f',-.05,1.4);pop('上司',800,232,132,t,o+.06,'#3f8fff',.05,1.4)})}
+function Z3(t){                      // A にぎる？ B 糸を切る？
+ const k1=back(pr(t,60.24,60.52),1.1),k2=back(pr(t,61.5,61.8),1.1),cut=62.42;c.fillStyle='#fffdf4';c.fillRect(0,0,W,H);c.drawImage(dots('pg',W,H,30,'#ffd3e2',(x,y)=>cl(Math.abs(y-.4)*1.5-.2)),0,0);
+ panel(lp(-1100,50,k1),110,980,600,()=>{c.fillStyle='#8d74f5';c.fillRect(0,0,980,600);c.drawImage(dots('z3a',980,600,30,'#6a4fe0',(x,y)=>cl(Math.hypot(x-.62,(y-.55)*.8)*1.5-.25)),0,0);focus(640,330,250,40,'#fff',t,.4);const j=sin(t*30)*4;[[-150,'rd'],[0,'bl'],[150,'pk']].forEach(([d,k],i)=>str([640+d*1.6,-40],[640+d*.2,250],0,t+i,10));G(()=>{c.translate(j,0);bigFist(650,360,.58,t,.45+.3*sin(t*8))});pop('A',150,150,190,t,60.36,'#ffd91f',-.06);pop('にぎる？',270,480,112,t,60.48,'#fff',-.04)});
+ if(k2<1)G(()=>{c.globalAlpha=.5*pr(t,60.6,60.9);c.setLineDash([34,26]);RR(50,760,980,600,8,null,10,'#b8a7c9');c.setLineDash([]);for(let i=0;i<3;i++)EL(470+i*70,1060-Math.max(0,sin(t*7-i*.8))*22,17,17,'#b8a7c9',0)});
+ if(k2>0)panel(lp(1150,50,k2),760,980,600,()=>{c.fillStyle='#2bbfae';c.fillRect(0,0,980,600);c.drawImage(dots('z3b',980,600,30,'#12a090',(x,y)=>cl(Math.hypot(x-.62,(y-.5)*.8)*1.5-.25)),0,0);focus(640,300,250,40,'#fff',t,.4);const op=.42-.20*Math.abs(sin(Math.max(0,t-cut)*7))*(t>cut),B={...MOM,x:760,y:120,w:270,h:190,r:sin(t*3)*.05,e:'sad'==='x'?'':'normal',look:[-.5,.9],t};str(knot(B),[700,640],0,t,9);acc(B,'mom');sciss(500+sin(t*4)*8,404,.86,PI/2-.10,op);pop('B',150,150,190,t,61.62,'#ffd91f',-.06);pop('糸を切る？',330,500,104,t,cut-.02,'#fff',-.04)})}
+function Z4(t){                      // もうひとつの手：答えの形だけ、影で見せる
+ const go=65.5,z=1+.05*pr(t,63.45,66.9),k=eo(pr(t,63.5,64.1)),S_='#120b33';G(()=>{c.translate(540,900);c.scale(z,z);c.translate(-540,-900);c.fillStyle='#241a5e';c.fillRect(-60,-60,W+120,H+120);G(()=>{c.globalAlpha=k;const g=c.createRadialGradient(540,860,60,540,860,760);g.addColorStop(0,'#fff3b0');g.addColorStop(.45,'#ffd23f');g.addColorStop(1,'#241a5e00');c.fillStyle=g;c.fillRect(-60,-60,W+120,H+120)});c.drawImage(dots('z4',W+120,H+120,34,'#1a1147',(x,y)=>cl(Math.hypot((x-.5)*1.2,(y-.46)*1.5)*1.3-.42)),-60,-60);for(let i=0;i<14;i++)G(()=>{c.globalAlpha=.28*k;c.translate(540,860);c.rotate(i/14*2*PI+t*.12);P('M0 -420L46 -1300H-46Z','#fff6c8',0)});
+  P(`M-60 1252C300 1216 780 1216 1140 1252V1980H-60Z`,S_,0);
+  // 影絵：くいに結ばれた風船と、両手が空いたハナ
+  const by=640+sin(t*2)*12;G(()=>{c.filter='brightness(0)';const B={c:'rd',x:752+sin(t*1.6)*12,y:by-60,w:330,h:230,r:.05+sin(t*2)*.03,e:'normal',t};acc(B,'mom');str(knot(B),[752,1040],0,t,9,'#000');post(752,1250,.92);hana({x:352,y:1236-172*.96,s:.96,sway:sin(t*3)*.4,head:[0,0,sin(t*2.4)*.05],eyes:'normal',mouth:'open',L:{h:[-210,-330+sin(t*4)*10],t:'open',len:270,bend:-.4},R:{h:[196,-350-sin(t*4)*10],t:'open',len:270,bend:-.4}});c.filter='none'});
+  txt('？',560,900+sin(t*3)*8,330,'#ff3d7f',{k:.8+.2*spr(t-63.9,12,6),r:.06})});
+ pop('もうひとつの手',540,250,118,t,63.74,'#ffd91f',-.03,1.3);
+ if(t>go){const q=spr(t-go,14,7),j=Math.abs(sin((t-go)*5.5))*26;G(()=>{c.translate(540,1440);c.rotate(-.015);c.scale(q,q);RR(-398,-84,812,176,88,INK,0);RR(-410,-98,812,176,88,'#ff3d7f',12);P('M-318 -52L-246 -10L-318 32Z','#fff',9,'#fff');txt('答えは、本編で',44,-8,88,'#fff',{wh:0})});G(()=>{c.translate(236-j*.35,1610+j);c.rotate(.42);c.scale(q,q);P('M-34 -90H34V6H84L0 104L-84 6H-34Z','#ffd91f',12)})}}
+const CUT=[[0,A],[2.05,B],[9.85,E],[15.4,F],[20.5,K],[22.5,H_],[27.35,S7],[32.95,S8],[37.25,S8b],[39.3,S9],[42.02,S9b],[45.68,S10],[48.55,S10b],[51.22,Z1],[56.86,Z2],[60.2,Z3],[63.42,Z4]];
 function draw(t){c.setTransform(S,0,0,S,0,0);c.globalAlpha=1;let f=A;for(const [s,g] of CUT)if(t>=s)f=g;f(t);
  // 場面が変わる瞬間：斜めの帯
- for(const s of[2.05,9.85,15.4,27.35,39.3,45.68,51.6]){const u=(t-s+.10)/.24;if(u>0&&u<1){const x=lp(-900,W+900,u);P(`M${x-420} -40L${x+260} -40L${x+60} ${H+40}L${x-620} ${H+40}Z`,'#fff',14);const y=x-470;P(`M${y-60} -40L${y+30} -40L${y-170} ${H+40}L${y-260} ${H+40}Z`,'#ffd91f',12)}}
+ for(const s of[2.05,9.85,15.4,27.35,39.3,45.68,51.22,56.86,63.42]){const u=(t-s+.10)/.24;if(u>0&&u<1){const x=lp(-900,W+900,u);P(`M${x-420} -40L${x+260} -40L${x+60} ${H+40}L${x-620} ${H+40}Z`,'#fff',14);const y=x-470;P(`M${y-60} -40L${y+30} -40L${y-170} ${H+40}L${y-260} ${H+40}Z`,'#ffd91f',12)}}
  cap('[誰かのひと言]を気にするたび',t,9.94,12.42,1462,66);cap('あなたは [糸を一本、]',t,12.46,14.04);cap('[にぎっています。]',t,14.06,15.35,1462,82);
  cap('気づけば、[両手がいっぱい。]',t,15.72,18.12,1462,68);cap('自分のことは、',t,18.2,19.24);cap('[何もできない。]',t,19.26,20.48,1462,84);
  cap('だから、',t,20.9,21.68);cap('手を…',t,21.7,22.15,1462,96);cap('手を、[放す。]',t,22.16,23.1,1462,104);cap('どう思うかは、',t,24.66,25.72);cap('[あの人の自由]です。',t,25.74,27.33,1462,82);
  cap('これは、世界で',t,27.57,28.85);cap('[1100万部]売れた本の言葉。',t,28.87,31.4,1462,66);cap('[レット・ゼム。]',t,31.69,32.9,1462,88);
  cap('でも、大事なのは、',t,33.13,34.5);cap('[その次。]',t,34.55,35.8,1462,92);cap('[レット・ミー。]',t,35.99,37.2,1462,88);cap('じゃあ、[自分は何をする？]',t,37.31,39.25,1462,66);
  cap('返事を待つかわりに、',t,39.41,40.5,1462,70);cap('[好きなこと]をする。',t,40.55,41.98,1462,80);cap('会いたいなら、',t,42.13,42.92);cap('[自分から誘う。]',t,42.95,44.35,1462,84);
- cap('放っておくのは、',t,45.83,46.66);cap('[あきらめること]じゃない。',t,46.69,48.5,1462,68);cap('自分の時間を、',t,48.81,49.88);cap('[取り返すこと]です。',t,49.91,51.5,1462,82);
- cap('あなたが今、にぎっているのは',t,51.87,53.88,1462,62);cap('[誰の風船]ですか？',t,53.91,56.3,1462,86);
- c.globalAlpha=.9;c.font=`900 ${t>45.68?30:24}px Ma`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=6;c.strokeStyle='#fff';c.fillStyle=INK;if(t>2.05){const s=t<27.35?'※絵とたとえは、この動画のオリジナルです':t<32.95?'※本の絵はイメージです':t<45.68?'※絵とたとえは、この動画のオリジナルです':'※暴力やいじめは別です。一人でがまんせず、相談を';c.lineJoin='round';c.strokeText(s,540,1592);c.fillText(s,540,1592)}c.globalAlpha=1}
+ cap('放っておくのは、',t,45.83,46.66);cap('[あきらめること]じゃない。',t,46.69,48.5,1462,68);cap('自分の時間を、',t,48.81,49.88);cap('[取り返すこと]です。',t,49.91,51.2,1462,82);
+ cap('でも、',t,51.32,52.04);cap('[放しても、放しても、]',t,52.06,53.6,1462,76);cap('もどってくる風船があります。',t,53.62,55.5,1462,64);
+ cap('それが、',t,57.04,58.0);cap('[家族]と、',t,58.04,58.98,1462,92);cap('[上司]です。',t,59.02,60.2,1462,92);
+ cap('[にぎる？]',t,60.48,61.5,1486,80);cap('それとも、[糸を切る？]',t,61.52,63.4,1486,68);
+ cap('もうひとつ、[手があります。]',t,63.74,65.48,1462,64);
+ c.globalAlpha=.9;c.font=`900 ${t>45.68&&t<51.22?30:24}px Ma`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=6;c.strokeStyle='#fff';c.fillStyle=INK;if(t>2.05&&t<63.42){const s=t<27.35?'※絵とたとえは、この動画のオリジナルです':t<32.95?'※本の絵はイメージです':t<45.68||t>51.22?'※絵とたとえは、この動画のオリジナルです':'※暴力やいじめは別です。一人でがまんせず、相談を';c.lineJoin='round';c.strokeText(s,540,1592);c.fillText(s,540,1592)}c.globalAlpha=1}
 const fontsReady=Promise.all(['10px De','900 10px Ma','10px Yu'].map(f=>document.fonts.load(f,'あ放他人返事LET1100')));
 fontsReady.then(()=>window.ready=true);async function shot(t,q=.95){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}
 </script>
