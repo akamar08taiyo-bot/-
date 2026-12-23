@@ -22,6 +22,7 @@
    - 声は **B やさしくて可愛い**（Kuon、[gently]、約1割速い）に決定（本人「b」。「決まったら、その声ときぐるみで残りの場面も全部作っていいですか」への返事）。おばあちゃんのセリフは Kyoko。全場面できた
    - **第3版への直しの依頼（本人）**：「声が少しだけちょっと AI っぽいので、実物するような声にしてください。で、おばあちゃんとおじいちゃんのキャラにしてください。…80代とかになってくると。可愛いおじいちゃんとおばあちゃんっていう感じです。」
      → 冒頭4文（約14秒）を、新しいキャラ＋声3通り（A 明るい声 Kuon／B 落ち着いた声 Kyoko／C Bの話し方をAの声に変換）で作った見本 `out/sample_ojii_obaa.mp4` を送付。**声の選択とキャラのOK待ち。返事が来るまで全場面は作らない**
+     → 本人「少しにくたらしい、声優さんのような綺麗な声」→ ナレーションを4通りで録り直し（A 生意気・B 小悪魔＝Kuon／C からかう・D クール＝Kyoko）、聞き比べ `out/sample_voice_nama.mp4`（約47秒、おばあちゃんの場面はとばしてある）を送付。**どれにするかの返事待ち**
      → OK後にやること：残り12文を選ばれた声で録る（下の「人らしい声」のやり方）→ S6（10代→80代に焼けて変わる `K.bk`）の70代・80代を年寄りの見た目にする → 全場面の静止画で、つえ・手・ひげの重なりを確かめる → 書き出し
 2. サムネ: 本人がChatGPTで画像を作る → 届いたら題名の文字を入れて仕上げる
 3. 『嫌われる勇気』（ep001）と『山月記』は没。引きずらない
@@ -36,6 +37,6 @@
 - キャラ見本: 表は `node rows.js`、動画は `PAGE=chara.html OUT=tmp/ch S=.667 node render.js video`
 - きぐるみは `kigu.js`（`world.js` の Cookie と同じ呼び方）。`K=0 node render.js ...` で前のクッキーにもどせる。区間だけ描く: `SEG=0,1,2,3 OUT=tmp/kg S=.667 node render.js video`
 - 60代〜80代のキャラは `cast.js`（見た目の設定）と `kigu.js` の `elder`（しわ・たれ目・白い眉とひげ・はげ頭・老眼鏡・腹巻き・ショール・割烹着・つえ・曲がった腰）。`rest:1`＝つえをついて立つ、`cane:1,cd:[x,y,z]`＝つえを持ってその向きに振る。見た目だけ確かめる：`PAGE=look.html OUT=tmp/lk node render.js stills 0,1,2,3,0.5`
-- **人らしい声のやり方**：漢字かな交じりの話し言葉で書き、`[natural, relaxed, quick conversational pace]` のように話し方を頼む。録った声は言葉の切り貼り・速さ変更・圧縮をしない（それがAIっぽさの元）。息つぎと間はそのまま残し、場面のほうを声に合わせる。`voicereal.json`（どの録音のどこを使うか）→ `python3 voicereal.py` → `sh voicereal.sh`。録音は `voice/real/`。おばあちゃんは Kyoko の `[grumpy grandma, deep raspy voice, fast]` を回転0.94で低くしたもの
+- **人らしい声のやり方**：漢字かな交じりの話し言葉で書き、`[natural, relaxed, quick conversational pace]` のように話し方を頼む。録った声は言葉の切り貼り・速さ変更・圧縮をしない（それがAIっぽさの元）。息つぎと間はそのまま残し、場面のほうを声に合わせる。`voicereal.json`（どの録音のどこを使うか）→ `python3 voicereal.py [組み合わせ.json]` → `sh voicereal.sh 場所 出力 A B …`。憎たらしい声の組み合わせは `voicenama.json`（頼み方は `[professional anime voice actress, crystal clear voice, smug and teasing]` など）。言葉の出だし探しは `envshow.py`、声の高さと澄み具合は `voicefeat.py`。録音は `voice/real/`。おばあちゃんは Kyoko の `[grumpy grandma, deep raspy voice, fast]` を回転0.94で低くしたもの
 - 声の見本: `python3 voicetest.py`（同じ文を3つの声で。声の時刻に動き・字幕・効果音を合わせる対応表 `WARP` を作る）→ `WARP=tmp/vt/A.json OUT=tmp/vt/A node render.js video` → `sh voicetest.sh`。声を替える時は場面側の時刻を直さず、この対応表で合わせる
 - 中身: `world.js`＝クッキーなどの部品、`world2.js`＝背景・集中線・贈り物の箱、`scene.html`＝場面・字幕・カメラ、`music.py`＝楽譜、`audio.py`＝声・曲・効果音のまとめ
