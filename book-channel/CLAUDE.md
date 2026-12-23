@@ -15,6 +15,7 @@
 ## いまの場所
 1. 『80代になるとたいていボケるか死ぬ。』3Dアニメショート（59秒・声入り）: 第2版（場面ごとの背景・カメラの割り・本物の楽器音の曲）まで完成。本人の感想待ち（`ep002_80dai/short01/out/ep002_80dai_short01.mp4`）。公開はまだ
    - キャラは **C きぐるみ** に決定（本人「きぐるみのキャラで進めて」。別の会話での返事、記録で確認済み）。冒頭8秒のワンショット `out/kigurumi_oneshot.mp4` を送付済み。**本人の返事待ち → OKなら全場面を入れ替える**
+   - 声: 本人「もう少しだけ可愛い声、ほんの気持ちテンポを上げてサクサク、心地よい声」→ 見本 `out/voice_sample.mp4`（A いまの声を明るく＝Kyoko／B やさしくて可愛い＝Kuon gently／C 元気で可愛い＝Kuon playfully、どれも約1割速い）。**どれにするか本人の返事待ち**。Kuonにする時は、おばあちゃんのセリフを別の声にする
 2. サムネ: 本人がChatGPTで画像を作る → 届いたら題名の文字を入れて仕上げる
 3. 『嫌われる勇気』（ep001）と『山月記』は没。引きずらない
 
@@ -27,4 +28,5 @@
 - 声の聞き取りやすさ: `audio.py` が、どの言葉でも声が曲・効果音より13dB以上大きくなるように自動で下げる
 - キャラ見本: 表は `node rows.js`、動画は `PAGE=chara.html OUT=tmp/ch S=.667 node render.js video`
 - きぐるみは `kigu.js`（`world.js` の Cookie と同じ呼び方）。`K=0 node render.js ...` で前のクッキーにもどせる。区間だけ描く: `SEG=0,1,2,3 OUT=tmp/kg S=.667 node render.js video`
+- 声の見本: `python3 voicetest.py`（同じ文を3つの声で。声の時刻に動き・字幕・効果音を合わせる対応表 `WARP` を作る）→ `WARP=tmp/vt/A.json OUT=tmp/vt/A node render.js video` → `sh voicetest.sh`。声を替える時は場面側の時刻を直さず、この対応表で合わせる
 - 中身: `world.js`＝クッキーなどの部品、`world2.js`＝背景・集中線・贈り物の箱、`scene.html`＝場面・字幕・カメラ、`music.py`＝楽譜、`audio.py`＝声・曲・効果音のまとめ
