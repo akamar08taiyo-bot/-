@@ -44,7 +44,11 @@ def mix(k,w):
     for _,c0,c1 in w['jumps'][::-1]:       # とばした場面の分だけ曲も切り、.08秒重ねてつなぐ（後ろから切る）
         p,q,h=int(inv(c0)*SR),int(inv(c1)*SR),int(.08*SR);f=np.linspace(0,1,h)[:,None];m=np.concatenate([m[:p-h],m[p-h:p]*(1-f)+m[q-h:q]*f,m[q:]]);b-=(q-p)/SR
     sf.write(f'{O}/_m.wav',m[:int(b*SR)],SR,subtype='FLOAT');subprocess.run(['ffmpeg','-v','error','-y','-i',f'{O}/_m.wav','-af',f"atempo={b/w['total']:.4f}",'-ar',str(SR),'-c:a','pcm_f32le',f'{O}/{k}_m.wav'],check=True)
-    s=open('audio.py').read().replace("open('warp.json')",f"open('{O}/{k}.json')").replace('voice/voice_b.wav',f'{O}/{k}_v.wav').replace('tmp/music.wav',f'{O}/{k}_m.wav').replace('tmp/raw.wav',f'{O}/{k}_r.wav').replace('tmp/mix.wav',f'{O}/{k}.wav')
+    s=open('audio.py').read().replace("open('warp.json')",f"open('{O}/{k}.json')").replace('voice/voice_full.wav',f'{O}/{k}_v.wav').replace('tmp/music.wav',f'{O}/{k}_m.wav').replace('tmp/raw.wav',f'{O}/{k}_r.wav').replace('tmp/mix.wav',f'{O}/{k}.wav')
     s=s.replace("    p=max(0,int(inv(t)*SR))",f"    if t>{END-.1:.2f} or any(c0-.02<=t<c1-.02 for _,c0,c1 in WP['jumps']):return\n    p=max(0,int(inv(t)*SR))");exec(compile(s,k,'exec'),{'__name__':'x'});print()
 if __name__=='__main__':
-    for k in V:mix(k,build(k))
+    for k in V:
+        w=build(k)
+        if k=='full':        # 名前が full＝本番。対応表と声を置くだけ（曲と音のまとめは music.py と audio.py）
+            json.dump(w,open('warp.json','w'));subprocess.run(['cp',f'{O}/{k}_v.wav','voice/voice_full.wav'],check=True)
+        else:mix(k,w)

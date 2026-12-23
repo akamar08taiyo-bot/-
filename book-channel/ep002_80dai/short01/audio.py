@@ -5,7 +5,7 @@ SR=48000;J=json.load(open('timing.json'));T=J['turns'];END=J['total'];WP=json.lo
 S=[x['start'] for x in T];cut=[0]+[s-.12 for s in S[1:]]+[END]
 def rd(p):
     x,r=sf.read(p,always_2d=True);x=x.mean(1);return x if r==SR else resample_poly(x,SR,r)
-v=rd('voice/voice_b.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];act=np.abs(v)>.01;v=v/np.sqrt(np.mean(v[act]**2))*.12
+v=rd('voice/voice_full.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];act=np.abs(v)>.01;v=v/np.sqrt(np.mean(v[act]**2))*.12
 mus0,_r=sf.read('tmp/music.wav',always_2d=True);mus0=np.pad(mus0,((0,max(0,N+4*SR-len(mus0))),(0,0)))[:N+4*SR]
 w_=int(.4*SR);from scipy.ndimage import uniform_filter1d
 lv=np.sqrt(np.maximum(uniform_filter1d(mus0.mean(1)**2,3*SR),0))+1e-4;mus0=mus0*np.clip((.075/lv),.4,2.2)[:,None]**.6   # 場面ごとの音量差をならす

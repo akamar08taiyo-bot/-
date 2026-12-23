@@ -119,9 +119,9 @@ const SH=[
  // 6 少しずつ焼けて、落ちる（カメラもいっしょに落ちる）
  (t,u)=>{const t2=TT[6].start+2.02,v=3.0,x=t<t2?-v*(t2-t)+.35:.35,k=clamp((t-cut[6])/(t2-cut[6]-.25)),p=t>t2?t-t2:0,fo=ss(.22,.95,p);S.background.set('#7a4420');belt.update(v*t);const cx=lerp(x,.15,ss(t2-1.5,t2-.1,t)),e=ss(t2-1.2,t2,t);const kx=KG?.95*fo:0;cam([cx+lerp(.2,.75,e)+kx,2.2-1.6*fo,lerp(12.6,14.2,e)],[cx+lerp(.1,.75,e)+kx,1.05-3.0*fo,0],30,.05*fo);under.visible=true;under.position.set(1.6,-6.5,-3);under.material.uniforms.o.value=.85;light(2.7,.7,1.9,'#ffe6c0','#fff0d8','#ffe0c0');
   lamps.forEach((l,i)=>{l.visible=true;l.position.set(-6.6+i*2.35,3.75,0);l.rotation.z=.05*sin(t*3+i)});
-  const H=K.bk??=new CK({bake:0,hair:'sprout',shoe:'#c4583c'});if(!H.r2){H.r2=1;H.build({hair:'short',hc:'#4a2616'});H.build({hair:'tuft'});H.build({glasses:'#c9a04a'});S.add(H.g)}
-  H.setBake(k);H.hair.sp.visible=k<.22;H.hair.h.visible=k>=.22&&k<.66;H.hair.t.visible=k>=.66;H.acc.glasses.visible=k>=.66;const st=(k*7.01)%1,pp=p?0:.10*exp(-st*7)*sin(st*22);
-  H.pose({x,rot:.05*sin(t*7),...(p?drop(p,3.6):{}),sq:p?0:.05*sin(t*9)+pp,hl:p?[-1.05,.9,.4]:[-1.2,-.3+.1*sin(t*7),.35],hr:p?[1.05,.9,.4]:[1.2,-.3-.1*sin(t*7),.35],fl:p?[-.6,.2+.3*sin(t*22),.2]:undefined,fr:p?[.6,.2-.3*sin(t*22),.2]:undefined,f:p?{eye:'wide',mouth:'o',m:.8,browY:18,brow:-.8}:{lx:.6,mouth:k<.7?'grin':'smile',blink:blink(t*1.4)}});if(p)crum(t,t2+.2,.5,0,12);
+  const H=BK();
+  const W=KG?(k>=.856?K.b7:k>=.713?K.b6:H):H;W.setBake(k);H.hair.sp.visible=k<.22;H.hair.h.visible=k>=.22&&(KG||k<.66);H.hair.t.visible=!KG&&k>=.66;H.acc.glasses.visible=k>=(KG?.571:.66);const st=(k*7.01)%1,pp=p?0:.10*exp(-st*7)*sin(st*22);
+  W.pose({x,rot:.05*sin(t*7),...(p?drop(p,3.6):{}),sq:p?0:.05*sin(t*9)+pp,hl:p?[-1.05,.9,.4]:[-1.2,-.3+.1*sin(t*7),.35],hr:p?[1.05,.9,.4]:[1.2,-.3-.1*sin(t*7),.35],fl:p?[-.6,.2+.3*sin(t*22),.2]:undefined,fr:p?[.6,.2-.3*sin(t*22),.2]:undefined,f:p?{eye:'wide',mouth:'o',m:.8,browY:18,brow:-.8}:{lx:.6,mouth:k<.7?'grin':'smile',blink:blink(t*1.4)}});if(p)crum(t,t2+.2,.5,0,12);
   if(!p){for(let i=0;i<12;i++){const q=(t*1.1+i/12)%1,pf=puffs[i];pf.visible=true;pf.position.set(x+(rnd(i)-.5)*1.5+.2*sin(t*3+i),2.35+q*1.5,.1);pf.scale.setScalar(.08+.2*q);pf.material.opacity=.42*(1-q)}const [px,py]=proj(x,3.15,0);pill(`${10+floor(k*7.01)*10}代`,px,py-30,66,{bg:k>.86?'#ffd83a':'#fff8e8',scale:1+.22*exp(-st*9)})}},
  // 7 止まれない：STOPを連打→流される
  (t,u)=>{const v=2.4,tb=28.72;belt.update(v*t);stop.visible=true;
@@ -166,11 +166,14 @@ const SH=[
   if(!on){const k=back((u-.12)/.22);if(u>.12){txt('いつか',540,430,200,{fill:'#e9e2da',scale:k});const s=ss(.62,.86,u);if(s){g.save();g.strokeStyle='#ff3b2d';g.lineWidth=32;g.lineCap='round';g.beginPath();g.moveTo(220,400);g.lineTo(220+650*s,350);g.stroke();g.restore()}}}else txt('今日！',560,510,360,{fill:'#fff',stroke:'#c21a10',scale:back((t-t2)/.18),rot:-.05,sw:.16})},
  // 15 あなたのクッキーは、いま、どのへん？
  (t,u,d)=>{const v=.5;belt.update(v*t);const q=ss(0,1.6,u);cam([lerp(5.2,4.6,q),lerp(3.6,9.6,q),lerp(6.4,10.2,q)],[lerp(-2.4,-4.35,q),lerp(.9,-.25,q),-.2],lerp(38,43,q));light(2.8,.8,1.9);under.visible=true;under.position.set(1.8,-6.5,-3);under.material.uniforms.o.value=.5;
-  const A=[['gma',80],['hero',70],['f2',60],['a50',50],['bk',40],['a30',30],['a20',20]];if(K.bk){K.bk.setBake(.42);K.bk.hair.sp.visible=false;K.bk.hair.h.visible=true;K.bk.hair.t.visible=false;K.bk.acc.glasses.visible=false}
+  const A=[['gma',80],['hero',70],['f2',60],['a50',50],['bk',40],['a30',30],['a20',20]];BK();{K.bk.setBake(.42);K.bk.hair.sp.visible=false;K.bk.hair.h.visible=true;K.bk.hair.t.visible=false;K.bk.acc.glasses.visible=false}
   const hop=u*2.4,idx=[0,1,2,1,0,1,2,0,2,0,1][floor(hop)%11],pos=i=>[-1.3-i*2.75+v*.35*u-.5,0];A.forEach(([k,a],i)=>{if(!K[k])return;const [x,z]=pos(i),hit=i===idx;K[k].pose({x,z,s:.86,ry:lerp(1.0,.75,q),...(hit?{...cheer(hop*.6,0,.5)}:idle(t*1.3,i)),f:{blink:blink(t,i*.6),lx:.1,ly:-.35,mouth:hit?'grin':'smile',eye:hit?'happy':'n'}})});
   for(let i=A.length-1;i>=0;i--){const [k,a]=A[i],[x,z]=pos(i),hit=i===idx,[px,py]=proj(x,2.62,z),sz=58-i*4;pill(a+'代',px,py-6-(hit?18:0),sz,{bg:hit?'#ffd83a':'#fff8e8',scale:(hit?1.25:1)*back((u-.1-i*.05)/.3)});if(hit&&u>.4){g.save();g.translate(px,py-sz*1.9-12*abs(sin(hop*PI)));g.scale(sz/54,sz/54);g.fillStyle='#ff3b2d';g.strokeStyle='#fff6e4';g.lineWidth=9;g.lineJoin='round';g.beginPath();g.moveTo(-20,-64);g.lineTo(20,-64);g.lineTo(20,-24);g.lineTo(44,-24);g.lineTo(0,26);g.lineTo(-44,-24);g.lineTo(-20,-24);g.closePath();g.stroke();g.fill();g.restore()}}
   if(u>2.95)pill('何代か、コメントで教えてね',540,200,58,{bg:'#ff3b2d',fg:'#fff',line:'#fff6e4',scale:back((u-2.95)/.26)});note('参考：林真理子『80代になるとたいていボケるか死ぬ。',1546);note('70代は神様から与えられた特別な時間』（幻冬舎新書）',1584)}
 ];
+// 焼けて年をとる子：10代〜50代は同じ子の髪形ちがい、60代からはおじいちゃんの顔。どの区間から描いても同じになるように、使う前にここで作る
+function BK(){if(!K.bk){const H=K.bk=new CK({bake:0,hair:'sprout',shoe:'#c4583c'});H.build({hair:'short',hc:'#4a2616'});H.build({hair:'tuft'});H.build({glasses:'#c9a04a'});S.add(H.g);H.hide();
+ if(KG){K.b6=new CK({elder:'m',soft:1,bake:.75,hair:'bald',must:1,glasses:'#c9a04a',shoe:'#c4583c'});K.b7=new CK({elder:'m',bake:.9,hair:'bald',beard:1,must:1,glasses:'#c9a04a',hara:'#e3bd86',shoe:'#c4583c'});for(const c of [K.b6,K.b7]){S.add(c.g);c.hide()}}}return K.bk}
 const PROPS=[book.g,...envs,...lamps,...palms,fj,bag,...coins,...hearts,stop,...puffs,...crumbs,...conf,flags,beam,...spk,under];
 const out=document.createElement('canvas');out.width=1080;out.height=1920;const og=out.getContext('2d');
 for(const k in BG)PROPS.push(BG[k]);PROPS.push(gift.g,...stars);

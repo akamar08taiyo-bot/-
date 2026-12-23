@@ -14,28 +14,25 @@
   - 残すのは「聞き取りやすい」「わかりやすい」「先に1場面を見せる」と、下のナレーションの声
 - **ナレーションの声は全作で同じ（本人の決まり）**：「喋りに関しては、2作目、3作目、4作目をみんな同じにしようと考えている」「真面目で、一生懸命で、可愛い、綺麗な声」「後で顔写真付きの、チャンネルのやつも作るんで、応援したくなるような綺麗な声」
   - キャラ・絵・舞台・曲は本ごとに新しくするが、語り手の声と話し方の頼み方は変えない。登場人物のセリフ（おばあちゃん等）は本ごとに別の声でよい
-  - どの声にするかは返事待ち（下の「いまの場所」）。決まったら、声のIDと頼み方の文をここに書く
+  - **決定：C「やわらかい声・一生懸命」**（本人「c」、2026-12-23）。vidIQ の声 Kyoko（ID `4lOQ7A2l7HPuG7UIHiKA`）。頼み方は、最初の文に `[sincere, earnest young woman doing her best, sweet clear voice, natural pace]`、その後の文は `[sincere, 気持ち]`（例 `[sincere, warm]`・`[sincere, heartfelt]`・`[bright, earnest]`）。全部の文に sincere を入れると声の調子がそろう
+  - 録り方：`mcp__vidIQ__vidiq_voiceover_generate` の `dialogue`（100文字1クレジット）。話者2人以上が必要で、1人に偏ると断られるので、もう1人に登場人物のセリフを読ませる。1本ぶんで約8クレジット
 - 置き場所のリポジトリは誰でも見られる。公開前の動画と台本は、本人の返事なしに push しない
 - 本人の好み：50万部級で題名が強烈な最近の本／アニメーション動画／とにかくわかりやすい／ナレーションはとにかく聞き取りやすく／サムネは美人の写真風（画像はChatGPTで作る。自動で作れない時はプロンプトを渡す）
 - 部数・順位・著者の言葉は、出版社や記事の原文で確かめてから使う
 
 ## いまの場所
-1. 『80代になるとたいていボケるか死ぬ。』3Dアニメショート: **第3版（きぐるみのキャラ・声B・約53秒）が完成し、本人に送付済み。本人のOK待ち**（`ep002_80dai/short01/out/ep002_80dai_short01_v3.mp4`、携帯用 `v3_phone.mp4`）。投稿・予約はまだ。前の第2版は `ep002_80dai_short01.mp4`
-   - キャラは **C きぐるみ** に決定（本人「きぐるみのキャラで進めて」。別の会話での返事、記録で確認済み）。冒頭8秒のワンショット `out/kigurumi_oneshot.mp4` を送付済み。全場面の入れ替えに進んでよいと返事あり（下の声の行）
-   - 声は **B やさしくて可愛い**（Kuon、[gently]、約1割速い）に決定（本人「b」。「決まったら、その声ときぐるみで残りの場面も全部作っていいですか」への返事）。おばあちゃんのセリフは Kyoko。全場面できた
-   - **第3版への直しの依頼（本人）**：「声が少しだけちょっと AI っぽいので、実物するような声にしてください。で、おばあちゃんとおじいちゃんのキャラにしてください。…80代とかになってくると。可愛いおじいちゃんとおばあちゃんっていう感じです。」
-     → 冒頭4文（約14秒）を、新しいキャラ＋声3通り（A 明るい声 Kuon／B 落ち着いた声 Kyoko／C Bの話し方をAの声に変換）で作った見本 `out/sample_ojii_obaa.mp4` を送付。**声の選択とキャラのOK待ち。返事が来るまで全場面は作らない**
-     → 本人「少しにくたらしい、声優さんのような綺麗な声」→ ナレーションを4通りで録り直し（A 生意気・B 小悪魔＝Kuon／C からかう・D クール＝Kyoko）、聞き比べ `out/sample_voice_nama.mp4`（約47秒、おばあちゃんの場面はとばしてある）を送付（この案は取りやめ）
-     → 本人「真面目で、一生懸命で、可愛い、綺麗な声」「応援したくなるような綺麗な声」（全作共通の声にする）→ 4通りで録り直し、`out/sample_voice_maji.mp4`（約56秒、冒頭2文＋「神さまがくれた、特別な時間」＋「いつかじゃなくて、今日」）を送付。A 明るい声・一生懸命／B 明るい声・まじめ＝Kuon、C やわらかい声・一生懸命／D やわらかい声・まじめ＝Kyoko。組み合わせは `voicemaji.json`、録音は `voice/real/maji1・maji2`。頼み方：A・C `[sincere, earnest young woman doing her best, sweet clear voice, natural pace]`、B・D `[young newscaster on her first day, serious and hardworking, pure clear voice]`。**どれにするかの返事待ち**（憎たらしい声の案は取りやめ）
-     → OK後にやること：残り12文を選ばれた声で録る（下の「人らしい声」のやり方）→ S6（10代→80代に焼けて変わる `K.bk`）の70代・80代を年寄りの見た目にする → 全場面の静止画で、つえ・手・ひげの重なりを確かめる → 書き出し
+1. 『80代になるとたいていボケるか死ぬ。』3Dアニメショート: **第4版（おじいちゃん・おばあちゃんのキャラ・声C・約57秒）が完成し、本人に送付済み。本人のOK待ち**（`ep002_80dai/short01/out/ep002_80dai_short01_v4.mp4`、携帯用 `v4_phone.mp4`）。投稿・予約はまだ。前の版は `…_v3.mp4`・`ep002_80dai_short01.mp4`
+   - 決まったこと：キャラは **きぐるみ**（本人「きぐるみのキャラで進めて」）で、80代らしい可愛いおじいちゃん・おばあちゃん（本人「可愛いおじいちゃんとおばあちゃんっていう感じです」）。声は上の「決定：C」。本人は「c」「いいです」と返事（作り直しはOK。GitHubへの保存のOKかどうかははっきりしないので、聞き直し中）
+   - 第4版の作り：声の組み合わせ `voice_v4.json`（録音は `voice/real/maji1・c2・gma2`）→ `warp.json`・`voice/voice_full.wav`。第3版の対応表は `warp_v3.json`、声は `voice/voice_b.wav`
+   - 途中で送った見本：`out/sample_ojii_obaa.mp4`（新しいキャラ）、`out/sample_voice_nama.mp4`（憎たらしい声。取りやめ）、`out/sample_voice_maji.mp4`（いまの声を選んだ聞き比べ）
 2. サムネ: 本人がChatGPTで画像を作る → 届いたら題名の文字を入れて仕上げる
 3. 『嫌われる勇気』（ep001）と『山月記』は没。引きずらない
 
 ## ショートの作り直し（`ep002_80dai/short01/` で）
 - 準備: `npm i`。`sfx/` は git に入れていない（vidIQ の効果音検索で取り直す。名前は `audio.py` の `fx(...)`）
-- 声を直す: `python3 voice_b.py` → `voice/voice_b.wav`・`warp.json`（声の時刻⇔場面の時刻の対応。動き・字幕・効果音・曲がこれで声に合う）。`timing.json` は場面側の時刻で、もう変えない。元の声は `voice/try1/raw.mp3`・`voice/b/raw.mp3`・`voice/b/raw2.mp3`（48kHzモノラルのwavに直して使う）
+- 声を直す: `python3 voicereal.py voice_v4.json` → `voice/voice_full.wav`・`warp.json`（声の時刻⇔場面の時刻の対応。動き・字幕・効果音・曲がこれで声に合う）。`timing.json` は場面側の時刻で、もう変えない。元の録音は `voice/real/*.mp3`（48kHzモノラルのwavに直して使う）。第3版の声は `voice_b.py`
 - 試し描き: `node render.js stills 3.0,12.2` → `tmp/st/`
-- 書き出し: `python3 music.py` → `python3 audio.py` → `WARP=warp.json OUT=tmp/full S=1 node render.js video`（約7分、裏で動かす）→ `sh finish.sh` → `out/ep002_80dai_short01_v3.mp4`
+- 書き出し: `python3 music.py` → `python3 audio.py` → `WARP=warp.json OUT=tmp/full4 S=1 node render.js video`（約7分、裏で動かす）→ `D=tmp/full4 O=out/ep002_80dai_short01_v4.mp4 sh finish.sh`
 - 曲には `apt-get install fluidsynth fluid-soundfont-gm`（FluidR3、MITライセンス）が要る。Sunoは無料プランで商用に使えないので使わない
 - 声の聞き取りやすさ: `audio.py` が、どの言葉でも声が曲・効果音より13dB以上大きくなるように自動で下げる
 - キャラ見本: 表は `node rows.js`、動画は `PAGE=chara.html OUT=tmp/ch S=.667 node render.js video`
