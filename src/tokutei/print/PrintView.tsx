@@ -95,7 +95,7 @@ const NO_FIELDS = new Set<ShinseiField>();
  * 申請書の印刷イメージ（ユーザーの指示「申請書をEXCEL保存の横に、印刷ボタンを設置する」2026-10-26）。画面のプレビューと同じページ（Excel に保存するときと同じ書き込みをしたシート）を、
  * 1ページずつ A4 縦の紙の余白の内側に入る大きさで描く。ブラウザの印刷で、そのまま紙・PDF にできる
  */
-export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPage[]; title: string; onClose: () => void; onExcel: () => void}) {
+export function ShinseiPrintView({pages, title, onClose, onExcel, photo = false}: {pages: PvPage[]; title: string; onClose: () => void; onExcel: () => void; photo?: boolean}) {
   const zoom = useFitZoom();
   useEffect(() => {
     // PDF に保存するときのファイル名の元になる
@@ -111,8 +111,9 @@ export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPag
     };
   }, [title, onClose]);
   // 印刷するページ：初めは1枚目（事前申請書）だけ（ユーザーの指示「申請書印刷の場合は、１枚目のみ印刷、デフォルトは」2026-10-26）。
-  // ほかのページもチェックで足せる。外したページは画面では薄く、印刷には出さない
-  const [picked, setPicked] = useState<Set<number>>(() => new Set([0]));
+  // ほかのページもチェックで足せる。外したページは画面では薄く、印刷には出さない。
+  // photo（特定福祉用具写真のタブ）は写真用紙だけなので、初めから全部（みやこ町は商品ごとに1枚）
+  const [picked, setPicked] = useState<Set<number>>(() => new Set(photo ? pages.map((_, i) => i) : [0]));
   const last = Math.max(-1, ...picked);
   const toggle = (i: number) =>
     setPicked((c) => {
@@ -125,7 +126,7 @@ export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPag
   return createPortal(
     <div className="print-overlay">
       <div className="print-toolbar">
-        <span className="font-bold">申請書（A4縦）</span>
+        <span className="font-bold">{photo ? '写真用紙' : '申請書'}（A4縦）</span>
         <button
           type="button"
           onClick={() => window.print()}
@@ -139,7 +140,7 @@ export function ShinseiPrintView({pages, title, onClose, onExcel}: {pages: PvPag
             {pages.map((p, i) => (
               <label key={i} className="flex items-center gap-1" title={p.sheet}>
                 <input type="checkbox" checked={picked.has(i)} onChange={() => toggle(i)} className="h-4 w-4" />
-                {i + 1}枚目{p.photo && '（写真）'}
+                {i + 1}枚目{p.photo && !photo && '（写真）'}
               </label>
             ))}
           </span>

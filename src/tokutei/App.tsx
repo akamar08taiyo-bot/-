@@ -34,7 +34,7 @@ const PORTAL_URL = 'https://akamar08taiyo-bot.github.io/taiyo-portal/';
 /**
  * URL のうしろ（#tab=sales&sale=…&print=1）。読み直しても同じ画面を開く。
  * 住宅改修のアプリの「🛁 特定福祉用具申請書」のタブの中では #jutaku=<様邸の id>&embed=1&view=shinsei（申請書だけ）、
- * 「販売見積書」のタブの中では view=quote（見積書だけ）（jutaku.ts）
+ * 「販売見積書」のタブの中では view=quote（見積書だけ）、「特定福祉用具写真」のタブの中では view=photo（納品写真と写真用紙だけ）（jutaku.ts）
  */
 function readHash(): {tab?: Tab; sale?: string; print?: boolean; jutaku?: string; embed?: boolean; view?: EmbedView; printOnly?: boolean} {
   const p = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -45,14 +45,15 @@ function readHash(): {tab?: Tab; sale?: string; print?: boolean; jutaku?: string
     print: p.get('print') === '1',
     jutaku: p.get('jutaku') || undefined,
     embed: p.get('embed') === '1',
-    view: p.get('view') === 'shinsei' || p.get('view') === 'quote' ? (p.get('view') as EmbedView) : undefined,
+    view: EMBED_VIEWS.find((v) => v === p.get('view')),
     // 住宅改修の売上見込みの特定福祉用具の行の「🖨 印刷」：見積書の印刷の画面だけを出す（jutaku.ts の PRINT_CLOSED）
     printOnly: p.get('view') === 'print',
   };
 }
 
-/** 住宅改修のタブの中で出す画面（申請書だけ／見積書だけ） */
-type EmbedView = 'shinsei' | 'quote';
+/** 住宅改修のタブの中で出す画面（申請書だけ／見積書だけ／納品写真だけ） */
+const EMBED_VIEWS = ['shinsei', 'quote', 'photo'] as const;
+type EmbedView = (typeof EMBED_VIEWS)[number];
 
 function writeHash(tab: Tab, sale: string | null, print: boolean, embed: boolean, view: EmbedView | undefined) {
   const p = new URLSearchParams({tab});
@@ -314,7 +315,7 @@ export default function App() {
       <div className={`min-h-screen text-slate-800 ${printSale ? 'no-print' : ''}`}>
         {/* 住宅改修のタブの中（embed）では、濃い帯を出さない：住宅改修の部材・施工費マスタのタブと同じ、白い地に枠のある大きめのタブ
             （ユーザーの指示「この部分の色合いも調整する。ボタンも大きくする」2026-10-27。前は濃い青緑の帯に小さめのタブ） */}
-        <header className={`no-print ${embed ? 'px-3 pt-3 sm:px-4' : 'bg-[#0f4c5c] text-white'}`}>
+        <header className={`no-print ${embed ? `px-3 sm:px-4 ${embedView === 'photo' ? '' : 'pt-3'}` : 'bg-[#0f4c5c] text-white'}`}>
           {/* 住宅改修のタブの中（embed）では、題名・ポータルへのリンクの段は出さない（住宅改修の画面の上にある） */}
           <div className={`mx-auto max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 ${embed ? 'hidden' : 'flex'}`}>
             {/* 業務アプリポータルへ戻るボタンは左上（全アプリ共通の形 .taiyo-portal-back。ユーザーの指示「太陽ポータルに戻るボタンは左上に設置」2026-10-28。前は右上） */}
@@ -343,7 +344,8 @@ export default function App() {
           {embed && store.saveError && (
             <div role="alert" className="mb-2 rounded bg-rose-100 px-3 py-2 text-sm font-bold text-rose-800">{store.saveError}</div>
           )}
-          <nav className={`flex overflow-x-auto max-[400px]:justify-center max-[400px]:flex-wrap max-[400px]:gap-1 max-[400px]:[&>button]:px-1 max-[400px]:[&>button]:text-[13px] max-[400px]:[&>button]:min-h-11 ${embed ? 'gap-1.5 sm:gap-2' : 'mx-auto max-w-6xl gap-1 px-3'}`}>
+          {/* 住宅改修の「📷 特定福祉用具写真」のタブの中は写真だけなので、見積もり・申請／商品マスタ／設定 のタブは出さない */}
+          <nav className={`${embedView === 'photo' ? 'hidden' : 'flex'} overflow-x-auto max-[400px]:justify-center max-[400px]:flex-wrap max-[400px]:gap-1 max-[400px]:[&>button]:px-1 max-[400px]:[&>button]:text-[13px] max-[400px]:[&>button]:min-h-11 ${embed ? 'gap-1.5 sm:gap-2' : 'mx-auto max-w-6xl gap-1 px-3'}`}>
             {TABS.map((t) => (
               <button
                 key={t.id}

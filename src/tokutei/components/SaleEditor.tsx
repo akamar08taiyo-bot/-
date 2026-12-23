@@ -28,6 +28,7 @@ import {CustomerPicker} from './CustomerPicker.tsx';
 import {EstimateInputs} from './EstimateInputs.tsx';
 import {ProductPicker} from './ProductPicker.tsx';
 import {ShinseiInputs} from './ShinseiInputs.tsx';
+import {deliveryRange} from '../deliveryPhotos.ts';
 import {DeliveryPhotos} from './DeliveryPhotos.tsx';
 import {ShinseiPanel, useShinseiExcel} from './ShinseiPanel.tsx';
 import {ShinseiPages} from './ShinseiPreview.tsx';
@@ -56,7 +57,7 @@ export function SaleEditor({
   onOpen: (id: string) => void;
   onPrint: (id: string) => void;
   // 住宅改修のタブの中：申請書だけ（🛁 特定福祉用具申請書のタブ）・見積書だけ（販売見積書のタブ）。見積もり・申請書のタブは出さない
-  fixedView?: 'quote' | 'shinsei';
+  fixedView?: 'quote' | 'shinsei' | 'photo';
   catalogAsk?: CatalogAsk | null; // 住宅改修の様邸の画面の左の「📖 カタログを表示」「🖨 カタログを印刷」（App.tsx）
 }) {
   const toast = useToast();
@@ -78,9 +79,12 @@ export function SaleEditor({
 
   // 見積もりの画面と、申請書の画面（左に申請書の順の入れる所、右に申請書の原本の形のままの大きいプレビュー。住宅改修の申請書と同じ）
   const form = shinseiForm(sale.insurer);
-  const [view, setView] = useState<'quote' | 'shinsei'>(fixedView ?? 'quote');
+  const [view, setView] = useState<'quote' | 'shinsei'>(fixedView === 'quote' || !fixedView ? 'quote' : 'shinsei');
+  // 納品写真だけの画面（住宅改修の様邸の「📷 特定福祉用具写真」のタブ。ユーザーの指示「特定福祉用具写真のタブを追加で作成する」2026-12-23）。
+  // 申請書の画面と同じ申請書（原本に書き込んだもの）の、写真用紙のページだけを出す
+  const onPhoto = fixedView === 'photo';
   // 申請書だけの画面は、原本のない保険者でも入れる所を出す（保険者を選び直せるように）
-  const onShinsei = view === 'shinsei' && (!!form || fixedView === 'shinsei');
+  const onShinsei = view === 'shinsei' && (!!form || fixedView === 'shinsei' || onPhoto);
   const template = useTemplate(onShinsei && form ? form.key : null);
   // 打つたびに作り直す（打つのを待たせないように少し遅れてよい）
   const shown = useDeferredValue(sale);
@@ -98,6 +102,8 @@ export function SaleEditor({
       return []; // 描けないとき（原本がこわれているなど）は入れる所だけ
     }
   }, [onShinsei, template, form, values, shown.items]);
+  // 写真用紙のページだけ。押せる欄は、左の納品写真の欄にある納品名・撮影日だけ（氏名などの入れる所はこの画面にない）
+  const photoPages = useMemo(() => (onPhoto && pages ? pages.filter((p) => p.photo).map((p) => ({...p, fields: p.fields.filter((f) => f.field === 'photoName' || f.field === 'photoDay')})) : null), [onPhoto, pages]);
   const missing = useMemo(() => (form ? missingFields(shinseiValues(sale, s), form.key) : new Set<ShinseiField>()), [form, sale, s]);
   const [active, setActive] = useState<ShinseiField | null>(null);
   // 福祉用具の欄で入れている商品・マウスを乗せている商品（申請書に書く商品の中の何番目か。プレビューのその行だけを囲む・光らせる。
@@ -381,6 +387,10 @@ export function SaleEditor({
     return true;
   };
   const printShinseiIfReady = () => {
+    if (onPhoto && !photoPages?.length) {
+      toast(!sale.insurer ? '保険者を選んでください' : !deliveryRange(sale.insurer) ? 'この保険者に写真用紙はありません' : pages ? '商品がありません' : '写真用紙を読み込んでいます', 'error');
+      return false;
+    }
     if (!pages || pages.length === 0) {
       toast(form ? '申請書を読み込んでいます' : '保険者を選んでください', 'error');
       return false;
@@ -510,7 +520,27 @@ export function SaleEditor({
         </div>
       )}
 
-      {onShinsei ? (
+      {onPhoto ? (
+        // 納品写真だけの画面：左に納品名・撮影日・写真（申請書の画面の下の欄と同じ）、右に写真用紙のプレビュー
+        !deliveryRange(sale.insurer) ? (
+          <p className="rounded-xl bg-slate-100 p-6 text-center text-sm text-slate-600">{sale.insurer ? 'この保険者に写真用紙はありません' : '保険者を選ぶと、写真用紙が出ます'}</p>
+        ) : (
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+            <div className="min-w-0 [&>[data-delivery-photos]]:mt-0" onMouseOver={(e) => setHoverItem(itemIndexOf(e.target as Element))} onMouseLeave={() => setHoverItem(null)}>
+              <DeliveryPhotos key={sale.id + sale.insurer} sale={sale} update={update} changeItem={changeItem} onFocusField={onFocusField} dropAnywhere />
+            </div>
+            <div ref={previewBox} className="min-w-0 rounded-xl bg-slate-200/70 p-2 lg:sticky lg:top-3 lg:max-h-[calc(100vh-1.5rem)] lg:overflow-y-auto" style={{scrollbarGutter: 'stable'}}>
+              {photoPages === null ? (
+                <p className="p-6 text-center text-sm text-slate-500">写真用紙を開いています…</p>
+              ) : photoPages.length === 0 ? (
+                <p className="p-6 text-center text-sm text-slate-500">{shownItems.length ? '写真用紙を表示できません' : '商品を入力すると、写真用紙が出ます'}</p>
+              ) : (
+                <ShinseiPages pages={photoPages} missing={missing} active={active} activeItem={activeItem} hoverItem={hoverItem} label={(f) => FIELD_LABEL[f]} onOpen={goField} scrollBox={previewBox} title="写真用紙のプレビュー" />
+              )}
+            </div>
+          </div>
+        )
+      ) : onShinsei ? (
         // 申請書の画面：左に申請書の順の入れる所、右に申請書のプレビュー（大きく。画面の高さで止まり中だけ動く）。
         // 入れる所は広めに（ユーザーの指示「福祉用具が必要な理由の入力欄が狭すぎる」2026-10-26。前は 30rem。プレビューの方を大きいままにするため 36rem）
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
@@ -685,8 +715,9 @@ export function SaleEditor({
 
       {printingShinsei && pages && pages.length > 0 && (
         <ShinseiPrintView
-          pages={pages}
-          title={`特定福祉用具申請書_${customerLabel(sale).replace(/\s+様$/, '様')}`}
+          pages={photoPages ?? pages}
+          photo={onPhoto}
+          title={`${onPhoto ? '特定福祉用具写真' : '特定福祉用具申請書'}_${customerLabel(sale).replace(/\s+様$/, '様')}`}
           onClose={() => setPrintingShinsei(false)}
           onExcel={() =>
             void saveShinsei(sale, s).then(

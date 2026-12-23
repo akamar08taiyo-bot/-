@@ -14,6 +14,8 @@ type Props = {
   update: Update;
   changeItem: (id: string, patch: Partial<SaleItem>) => void;
   onFocusField?: (e: FocusEvent<HTMLElement>) => void;
+  /** 画面のどこにドロップしても写真に入れる（写真だけの画面＝住宅改修の「📷 特定福祉用具写真」のタブ。写真用紙のプレビューに落としても入る） */
+  dropAnywhere?: boolean;
 };
 
 /** 画像のファイルか（スマホ・ほかのアプリからは種類が空で来ることがあるので、名前の拡張子でも見る） */
@@ -292,7 +294,7 @@ function Slot({sale, update, itemId, label, slots, used, stamping, color, childr
   );
 }
 
-export function DeliveryPhotos({sale, update, changeItem, onFocusField}: Props) {
+export function DeliveryPhotos({sale, update, changeItem, onFocusField, dropAnywhere = false}: Props) {
   const toast = useToast();
   const [stamping, setStamping] = useState(stampOn);
   const [color, setColor] = useState<StampColor>(stampColor);
@@ -308,6 +310,13 @@ export function DeliveryPhotos({sale, update, changeItem, onFocusField}: Props) 
    * Excel のセルのコピー（文字と表の絵）は読まない（ファイルの名前だけの文字は読む）
    */
   useEffect(() => {
+    /** 写真を入れる欄：いま選んでいる欄、欄が1つならそこ、なければ前に選んだ欄 */
+    const send = (files: File[], how: string) => {
+      const inSlot = (document.activeElement?.closest('[data-photo-slot]') as HTMLElement | null)?.dataset.photoSlot;
+      const key = inSlot !== undefined && slots.has(inSlot) ? inSlot : slots.size === 1 ? [...slots.keys()][0] : slots.has(last.current) ? last.current : undefined;
+      if (key === undefined) toast(`写真を${how}商品の欄を押してから${how === '貼る' ? '貼り付けて' : '入れて'}ください`, 'error');
+      else slots.get(key)?.(files);
+    };
     const onPaste = (e: ClipboardEvent) => {
       if (e.defaultPrevented || !slots.size) return; // 写真用紙のない保険者・商品のないみやこ町は何もしない
       const t = e.target instanceof Element ? e.target : null;
@@ -317,18 +326,32 @@ export function DeliveryPhotos({sale, update, changeItem, onFocusField}: Props) 
       if (!files.length) return;
       const text = e.clipboardData?.getData('text/plain').trim() ?? '';
       if (text && !files.some((f) => f.name && text.includes(f.name))) return;
-      const inSlot = (document.activeElement?.closest('[data-photo-slot]') as HTMLElement | null)?.dataset.photoSlot;
-      const key = inSlot !== undefined && slots.has(inSlot) ? inSlot : slots.size === 1 ? [...slots.keys()][0] : slots.has(last.current) ? last.current : undefined;
       e.preventDefault();
-      if (key === undefined) {
-        toast('写真を貼る商品の欄を押してから貼り付けてください', 'error');
-        return;
-      }
-      slots.get(key)?.(files);
+      send(files, '貼る');
+    };
+    // 欄の外（写真用紙のプレビューなど）に落とした写真（欄の中は Slot の onDrop。止めないと、ブラウザが写真を開いて画面が消える）
+    const onDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+    };
+    const onDrop = (e: DragEvent) => {
+      if (e.defaultPrevented || !e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      if (!slots.size || document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]')) return;
+      const files = transferImages(e.dataTransfer);
+      if (files.length) send(files, '入れる');
+      else toast('写真の画像をドロップしてください', 'error');
     };
     document.addEventListener('paste', onPaste);
-    return () => document.removeEventListener('paste', onPaste);
-  }, [slots, toast]);
+    if (dropAnywhere) {
+      document.addEventListener('dragover', onDragOver);
+      document.addEventListener('drop', onDrop);
+    }
+    return () => {
+      document.removeEventListener('paste', onPaste);
+      document.removeEventListener('dragover', onDragOver);
+      document.removeEventListener('drop', onDrop);
+    };
+  }, [slots, toast, dropAnywhere]);
   if (!deliveryRange(sale.insurer)) return null;
   const pickStamping = (on: boolean) => {
     setStamping(on);
