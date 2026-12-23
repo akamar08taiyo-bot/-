@@ -186,7 +186,7 @@ export function CloudSection({cloud}: {cloud: Cloud}) {
             {cloudLabel(v)}
           </span>
           {v.state === 'error' && v.message && <span className="text-xs text-rose-700">{v.message}</span>}
-          <Btn color="softBlue" small onClick={() => cloud.syncNow()} disabled={v.state === 'waiting'}>
+          <Btn color="softBlue" small onClick={() => void cloud.retry()} disabled={v.state === 'waiting'}>
             ⟳ 今すぐ同期
           </Btn>
           <Btn color="white" small onClick={() => setLeaving(true)}>

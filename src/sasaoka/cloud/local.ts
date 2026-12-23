@@ -5,8 +5,8 @@
 // 同期の覚え（前にそろえた中身・どこまで読んだか・送った写真・鍵）は、この端末だけの別のデータベース（taiyo-jutaku-cloud）に持つ。
 
 import {getPhotos, photoKeys, putPhotoAs} from '../photos.ts';
-import {settle} from './engine.ts';
-import type {Base, Coll, PhotoStore, Source, StateStore} from './engine.ts';
+import {COLLS, settle} from './engine.ts';
+import type {Base, Coll, PhotoStore, Remote, RemoteDoc, Source, StateStore} from './engine.ts';
 
 /** アプリの保存場所（名前・変更を知らせる BroadcastChannel の名前）。storage.ts・特定福祉用具の storage.ts と同じ */
 export const JUTAKU_DB = {name: 'taiyo-sasaoka-shikiri', channel: 'taiyo-sasaoka-shikiri'};
@@ -161,6 +161,31 @@ export const photoStore: PhotoStore = {
   },
   put: (id, blob, w, h) => putPhotoAs({id, blob, w, h}),
 };
+
+/**
+ * 同期の直しの版が初めて同期する前に、端末とクラウドの中身の控えを1回だけ取る（ユーザーの指示「作業を始める前に…バックアップする」2026-12-23）。
+ * この端末の別のデータベース（taiyo-jutaku-backup）に置き、同期では書きかえない。取れなければ同期を始めない
+ */
+export async function backupOnce(space: string, remote: Remote): Promise<void> {
+  const db = await openKv('taiyo-jutaku-backup');
+  const name = `2026-12-23:${space}`;
+  const has = await new Promise<boolean>((ok, no) => {
+    const r = db.transaction(STORE, 'readonly').objectStore(STORE).getKey(name);
+    r.onsuccess = () => ok(r.result !== undefined);
+    r.onerror = () => no(r.error);
+  });
+  if (has) return;
+  const device: Record<string, unknown> = {};
+  for (const src of allSources()) device[src.coll] = [...(await src.read())];
+  const cloud: Record<string, RemoteDoc[]> = {};
+  for (const coll of COLLS) cloud[coll] = await remote.all(coll);
+  await new Promise<void>((ok, no) => {
+    const t = db.transaction(STORE, 'readwrite');
+    t.objectStore(STORE).put({at: Date.now(), device, cloud}, name);
+    t.oncomplete = () => ok();
+    t.onerror = t.onabort = () => no(t.error ?? new Error('控えを取れません'));
+  });
+}
 
 // ---------------------------------------------------------------- 同期の覚え（この端末だけ）
 

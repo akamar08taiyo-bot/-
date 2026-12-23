@@ -6,13 +6,13 @@ import {DEMO} from '../demo/flag.ts';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {photoIdsInUse, photosArrived} from '../photos.ts';
 import {deriveKeys, keyFromRaw, newRawKey, open as openSealed, seal} from './crypto.ts';
-import {CloudEngine, errorText, isOffline} from './engine.ts';
+import {CloudEngine, isOffline, reasonText, RETRY_MS} from './engine.ts';
 import type {CloudState} from './engine.ts';
 import type {CloudConfig} from './local.ts';
 import {cloudUser, connectFirestore, ensureKey, googleLogin, googleLogout, membership, personalSpace, readCheck, readKey, requestAccess, writeCheck} from './firestore.ts';
 import type {CloudUser, Membership} from './firestore.ts';
 import {isAdmin} from './admin.ts';
-import {allSources, clearCloudState, CLOUD_FROM, idbState, JUTAKU_DB, listSource, loadConfig, photoStore, saveConfig, TOKUTEI_DB} from './local.ts';
+import {allSources, backupOnce, clearCloudState, CLOUD_FROM, idbState, JUTAKU_DB, listSource, loadConfig, photoStore, saveConfig, TOKUTEI_DB} from './local.ts';
 
 /** 画面に出す同期のようす。off＝この端末は同期していない、waiting＝ほかのタブで同期している */
 export type CloudView = {state: 'off' | 'waiting' | CloudState; at: number | null; message: string};
@@ -120,7 +120,17 @@ export function useCloud(enabled = true, gate = false) {
   const needPassRef = useRef(needPass);
   needPassRef.current = needPass;
 
+  // つなぐ前に失敗した（ログインの確かめ・鍵・控え）：少し待って自分でやり直す
+  const again = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runRef = useRef<() => Promise<void>>(async () => undefined);
+  const later = useCallback(() => {
+    if (again.current) clearTimeout(again.current);
+    if (alive.current) again.current = setTimeout(() => void runRef.current(), RETRY_MS);
+  }, []);
+
   const stop = useCallback(() => {
+    if (again.current) clearTimeout(again.current);
+    again.current = null;
     abort.current?.abort();
     abort.current = null;
     engine.current?.stop();
@@ -160,7 +170,10 @@ export function useCloud(enabled = true, gate = false) {
     const acc = await checkAccount();
     if (acc.status !== 'member') {
       stop();
-      if (alive.current) setView({state: 'off', at: null, message: ''});
+      // 前に承認を確かめた端末で、いま確かめられない（電波がないなど）：同期できていないと出し、あとでやり直す
+      const bad = acc.status === 'error' && !!memberMark();
+      if (alive.current) setView(bad ? {state: 'offline', at: null, message: 'ネットにつながっていません'} : {state: 'off', at: null, message: ''});
+      if (bad) later();
       return;
     }
     let config = await loadConfig();
@@ -180,7 +193,8 @@ export function useCloud(enabled = true, gate = false) {
         if (raw) config = await rekeyTo(config, raw);
         else switchAfter = true;
       } catch (err) {
-        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
+        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: reasonText(err)});
+        later();
         return;
       }
     }
@@ -194,7 +208,8 @@ export function useCloud(enabled = true, gate = false) {
         config = {space, key: await keyFromRaw(raw), since: {}, startedAt: Date.now(), acct: true};
         await saveConfig(config);
       } catch (err) {
-        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
+        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: reasonText(err)});
+        later();
         return;
       }
     }
@@ -209,6 +224,7 @@ export function useCloud(enabled = true, gate = false) {
       setView((v) => ({...v, state: 'starting', message: ''}));
       try {
         const remote = await connectFirestore(cfg.space);
+        await backupOnce(cfg.space, remote);
         const jobs = listSource('jobs', JUTAKU_DB, 'jobs');
         const e = new CloudEngine({
           remote,
@@ -240,7 +256,8 @@ export function useCloud(enabled = true, gate = false) {
             if (now && now.space === cfg.space && engine.current === e) await saveConfig({...now, rekey: false});
           })().catch(() => undefined);
       } catch (err) {
-        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: errorText(err)});
+        if (alive.current) setView({state: isOffline(err) ? 'offline' : 'error', at: null, message: reasonText(err)});
+        later();
       }
     };
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
@@ -258,7 +275,13 @@ export function useCloud(enabled = true, gate = false) {
         await new Promise<void>((resolve) => (release.current = resolve));
       })
       .catch(() => undefined);
-  }, [stop, checkAccount, gate]);
+  }, [stop, checkAccount, gate, later]);
+  runRef.current = run;
+  /** 「再試行」・ネットが戻ったとき */
+  const retry = useCallback(async () => {
+    if (engine.current) await engine.current.retry();
+    else if (again.current) await run();
+  }, [run]);
 
   useEffect(() => {
     if (!enabled) return; // 保留のあいだは何もしない（クラウドにもつながない）
@@ -276,25 +299,28 @@ export function useCloud(enabled = true, gate = false) {
         return [];
       }
     });
-    const online = () => void engine.current?.syncNow().catch(() => undefined);
+    const online = () => void retry();
+    const offline = () => engine.current?.offline();
+    window.addEventListener('offline', offline);
     // 前の合言葉を待っている端末（スマホ）：パソコンがのりかえたら始められるので、画面に戻ったとき・1分ごとに確かめ直す
     const visible = () => {
       if (document.visibilityState !== 'visible') return;
       if (needPassRef.current) void run();
       else online();
     };
-    const again = setInterval(() => needPassRef.current && document.visibilityState === 'visible' && void run(), 60_000);
+    const passTimer = setInterval(() => needPassRef.current && document.visibilityState === 'visible' && void run(), 60_000);
     window.addEventListener('online', online);
     document.addEventListener('visibilitychange', visible);
     return () => {
       alive.current = false;
       for (const ch of chans) ch.close();
       window.removeEventListener('online', online);
+      window.removeEventListener('offline', offline);
       document.removeEventListener('visibilitychange', visible);
-      clearInterval(again);
+      clearInterval(passTimer);
       stop();
     };
-  }, [enabled, run, stop]);
+  }, [enabled, run, stop, retry]);
 
   /**
    * 合言葉を確かめる：鍵を作ってクラウドにつなぎ、その合言葉の置き場所にある様邸の数と、この端末の様邸の数を返す（画面で確かめてから commit で始める）。
@@ -380,7 +406,7 @@ export function useCloud(enabled = true, gate = false) {
     [account.user, checkAccount],
   );
 
-  return {view, account, needPass, prepare, start, disable, syncNow, login, logout, request, recheck: run};
+  return {view, account, needPass, prepare, start, disable, syncNow, retry, login, logout, request, recheck: run};
 }
 
 export type Cloud = ReturnType<typeof useCloud>;

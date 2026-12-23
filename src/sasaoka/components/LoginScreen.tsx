@@ -69,7 +69,7 @@ export function SyncButton({cloud, onOpen, open = false}: {cloud: Cloud; onOpen:
       : v.state === 'idle' || v.state === 'syncing'
         ? cloudLabel(v).replace(/^☁ /, '☁ 会社のパソコンと')
         : cloudLabel(v);
-  return (
+  const button = (
     <button
       type="button"
       onClick={onOpen}
@@ -81,6 +81,17 @@ export function SyncButton({cloud, onOpen, open = false}: {cloud: Cloud; onOpen:
       }`}
     >
       {label}
+      {bad && v.message && <span className="block text-xs font-medium">{v.message}</span>}
     </button>
+  );
+  if (!bad) return button;
+  // 同期できていないとき：理由（上）と「再試行」（ユーザーの指示 2026-12-23。何もしなくても、少したつと自分でやり直す）
+  return (
+    <span className="inline-flex items-center gap-2">
+      {button}
+      <button type="button" onClick={() => void cloud.retry()} className="no-print whitespace-nowrap rounded-lg border-2 border-white bg-white px-3 py-2 text-sm font-bold text-[#14532d] shadow hover:bg-sky-50">
+        再試行
+      </button>
+    </span>
   );
 }

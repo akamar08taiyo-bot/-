@@ -85,6 +85,7 @@ export const writeBatch = () => {
     commit: async () => { await call({op: 'commit', reads: [], writes, deletes}); },
   };
 };
+export const getDocsFromServer = async (q) => ({docs: (await call({op: 'query', path: q.path, conds: [], after: 0})).docs.map((d) => snapOf(d.path, d.data))});
 export const getCountFromServer = async (q) => { const n = await call({op: 'count', path: q.path, conds: enc(q.conds || [])}); return {data: () => ({count: n})}; };
 export async function runTransaction(_db, fn) {
   for (let i = 0; i < 20; i++) {

@@ -146,6 +146,15 @@ export async function writeCheck(space: string, v: Uint8Array): Promise<void> {
   await F.setDoc(F.doc(F.getFirestore(app), 'artifacts', space, 'public', 'data', 'meta', 'check'), {v: F.Bytes.fromUint8Array(v)});
 }
 
+/**
+ * 返事を待つのは60秒まで。Firestore の書き込みは、つながらないと失敗せずにずっと待つので、「同期中…」のまま止まり、あとの同期もみな動かなくなる（2026-12-23）。
+ * 過ぎたら失敗にして、あとでやり直す（同じ番号・同じ中身なので、遅れて書けても困らない）
+ */
+const soon = (p: Promise<Any>, ms = 60_000): Promise<Any> => {
+  let t: ReturnType<typeof setTimeout>;
+  return Promise.race([p, new Promise<never>((_, no) => (t = setTimeout(() => no(Object.assign(new Error('timeout'), {code: 'deadline-exceeded'})), ms)))]).finally(() => clearTimeout(t));
+};
+
 /** Firestore につなぐ（承認された Google のアカウントで）。space は合言葉から作った置き場所の名前 */
 export async function connectFirestore(space: string): Promise<Remote> {
   const {app, auth, F} = await authOf();
@@ -160,6 +169,10 @@ export async function connectFirestore(space: string): Promise<Remote> {
   };
 
   return {
+    async all(coll: Coll) {
+      const snap = await soon(F.getDocsFromServer(col(coll)));
+      return snap.docs.map((d: Any) => toDoc(d));
+    },
     listen(coll: Coll, since: number, on: (docs: RemoteDoc[]) => void, onError: (e: unknown) => void) {
       const q = F.query(col(coll), F.where('at', '>', F.Timestamp.fromMillis(Math.max(0, since))));
       return F.onSnapshot(
@@ -176,35 +189,35 @@ export async function connectFirestore(space: string): Promise<Remote> {
     },
     async write(coll: Coll, id: string, build: (cur: RemoteDoc | null) => Promise<RemotePut | null>) {
       const r = ref(coll, id);
-      return F.runTransaction(db, async (tx: Any) => {
+      return soon(F.runTransaction(db, async (tx: Any) => {
         const snap = await tx.get(r);
         const cur = snap.exists() ? toDoc(snap) : null;
         const put = await build(cur);
         if (!put) return cur;
         tx.set(r, {ver: put.ver, at: F.serverTimestamp(), del: !!put.del, ...(put.v ? {v: F.Bytes.fromUint8Array(put.v)} : {})});
         return {id, ver: put.ver, at: Date.now(), ...(put.del ? {del: true} : {})} satisfies RemoteDoc;
-      });
+      }), 120_000);
     },
     async count(coll: Coll) {
       const snap = await F.getCountFromServer(F.query(col(coll), F.where('del', '==', false)));
       return Number(snap.data().count) || 0;
     },
     async hasPhoto(id: string) {
-      return (await F.getDoc(ref('photos', id))).exists();
+      return (await soon(F.getDoc(ref('photos', id)))).exists();
     },
     async putPhoto(id: string, meta: PhotoMeta, data: Uint8Array) {
       const parts = Math.max(1, Math.ceil(data.length / PART));
       // 中身を先に、大きさの記録をあとに（記録があれば中身はそろっている）
-      for (let i = 0; i < parts; i++) await F.setDoc(ref('photoParts', `${id}~${i}`), {v: F.Bytes.fromUint8Array(data.slice(i * PART, (i + 1) * PART))});
-      await F.setDoc(ref('photos', id), {w: meta.w, h: meta.h, type: meta.type, parts, size: data.length, at: F.serverTimestamp()});
+      for (let i = 0; i < parts; i++) await soon(F.setDoc(ref('photoParts', `${id}~${i}`), {v: F.Bytes.fromUint8Array(data.slice(i * PART, (i + 1) * PART))}));
+      await soon(F.setDoc(ref('photos', id), {w: meta.w, h: meta.h, type: meta.type, parts, size: data.length, at: F.serverTimestamp()}));
     },
     async getPhoto(id: string) {
-      const m = await F.getDoc(ref('photos', id));
+      const m = await soon(F.getDoc(ref('photos', id)));
       if (!m.exists()) return null;
       const d = m.data();
       const chunks: Uint8Array[] = [];
       for (let i = 0; i < (Number(d.parts) || 1); i++) {
-        const p = await F.getDoc(ref('photoParts', `${id}~${i}`));
+        const p = await soon(F.getDoc(ref('photoParts', `${id}~${i}`)));
         if (!p.exists()) return null;
         chunks.push(p.data().v.toUint8Array());
       }

@@ -22,6 +22,8 @@ export type PhotoMeta = {w: number; h: number; type: string};
 
 /** クラウド（Firestore。テストでは手元のにせもの） */
 export interface Remote {
+  /** 今ある全部（この端末の覚えからでなく、クラウドから） */
+  all(coll: Coll): Promise<RemoteDoc[]>;
   /** at が since より新しいものを、今あるぶん → 変わるたびに届ける */
   listen(coll: Coll, since: number, on: (docs: RemoteDoc[]) => void, onError: (e: unknown) => void): () => void;
   /** トランザクションで1件を書く：build に今の中身を渡し、返したものを書く（null なら書かない）。書いた（書かなかったら今の）中身を返す */
@@ -132,6 +134,9 @@ export const PHOTO_ID = /^ph[0-9a-z]{12,24}$/;
 const PHOTO_RETRY_MS = 5 * 60_000;
 /** 1件をそのまま送る大きさの上限（Firestore の1件は 1MiB まで）。こえる分は写真と同じ置き場所へ分けて送る */
 const RECORD_MAX = 900_000;
+/** 同期できなかったとき、自分でやり直すまでの時間（続けて失敗したら倍に。10分まで） */
+export const RETRY_MS = 30_000;
+const RETRY_MAX_MS = 600_000;
 /** 分けて送ったものを受け取れなかったとき、取り直すまでの時間 */
 const LATE_RETRY_MS = 30_000;
 /** 分けて送ったものを、いまは受け取れない（電波がないなど）。あとで取り直す */
@@ -175,6 +180,10 @@ export class CloudEngine {
   private status: CloudStatus = {state: 'starting', at: null, message: ''};
   private firstSnap = new Set<Coll>();
   private stopped = false;
+  // 変わったものを待つ知らせが切れた置き場所（Firestore は1度エラーになると、もう届けない）→ やり直すときにつなぎ直す
+  private dead = new Map<Coll, string>();
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryWait = RETRY_MS;
   private failed = ''; // 送れなかった1件が残っている（わけ）。ほかが届いても「同期済み」と出さない
 
   constructor(o: EngineOptions) {
@@ -184,6 +193,38 @@ export class CloudEngine {
   private setStatus(s: Partial<CloudStatus>) {
     this.status = {...this.status, ...s};
     this.o.onStatus?.(this.status);
+    if (this.stopped) return;
+    // 同期できなかった：少し待って自分でやり直す（前は、次に何か入力するまで「同期できていません」のままだった。2026-12-23）
+    if ((this.status.state === 'error' || this.status.state === 'offline') && !this.retryTimer) {
+      this.retryTimer = setTimeout(() => void this.retry(), this.retryWait);
+      this.retryWait = Math.min(this.retryWait * 2, RETRY_MAX_MS);
+    } else if (this.status.state === 'idle') {
+      this.clearRetry();
+      this.retryWait = RETRY_MS;
+    }
+  }
+
+  private clearRetry() {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+  }
+
+  private problem(e: unknown): Partial<CloudStatus> {
+    return {state: isOffline(e) ? 'offline' : 'error', message: reasonText(e)};
+  }
+
+  /** もう一度同期する（「再試行」・自動のやり直し・ネットが戻ったとき）：切れた知らせをつなぎ直し、送れていない分をみな送る */
+  async retry(): Promise<void> {
+    if (this.stopped) return;
+    this.clearRetry();
+    for (const coll of [...this.dead.keys()]) this.listen(coll);
+    // 始めの分がまだ届いていなければ、届いたところで送る（start と同じ）
+    if (this.firstSnap.size === COLLS.length) await this.syncNow().catch(() => undefined);
+  }
+
+  /** ネットが切れた */
+  offline() {
+    if (!this.stopped) this.setStatus({state: 'offline', message: reasonText({code: 'unavailable'})});
   }
 
   /** 順番に1つずつ（クラウドから届いたものと、この端末の保存を、同じ様邸で同時にまとめない） */
@@ -195,11 +236,14 @@ export class CloudEngine {
         return await fn();
       } finally {
         this.busy--;
-        if (this.busy === 0 && !this.stopped && this.status.state === 'syncing') this.setStatus(this.failed ? {state: 'error', message: this.failed} : {state: 'idle', at: Date.now(), message: ''});
+        if (this.busy === 0 && !this.stopped && this.status.state === 'syncing') {
+          const bad = this.failed || [...this.dead.values()][0];
+          this.setStatus(bad ? {state: 'error', message: bad} : {state: 'idle', at: Date.now(), message: ''});
+        }
       }
     });
     this.chain = p.catch((e) => {
-      if (!this.stopped) this.setStatus({state: isOffline(e) ? 'offline' : 'error', message: errorText(e)});
+      if (!this.stopped) this.setStatus(this.problem(e));
     });
     return p;
   }
@@ -219,6 +263,13 @@ export class CloudEngine {
         this.firstSnap.add(coll);
         continue;
       }
+      this.listen(coll);
+    }
+  }
+
+  private listen(coll: Coll) {
+    this.dead.delete(coll);
+    {
       // 少し前から読み直す（クラウドの時計で書いた時刻の、書き終わる前後のずれのため）
       const from = Math.max(0, (this.since[coll] ?? 0) - 5 * 60_000);
       const stop = this.o.remote.listen(
@@ -232,7 +283,11 @@ export class CloudEngine {
               this.firstSnap.add(coll);
               if (this.firstSnap.size === COLLS.length) this.kick(0);
             }),
-        (e) => this.setStatus({state: isOffline(e) ? 'offline' : 'error', message: errorText(e)}),
+        (e) => {
+          if (this.stopped) return;
+          this.dead.set(coll, reasonText(e));
+          this.setStatus(this.problem(e));
+        },
       );
       this.stops.push(stop);
     }
@@ -260,6 +315,7 @@ export class CloudEngine {
   stop() {
     this.stopped = true;
     if (this.timer) clearTimeout(this.timer);
+    this.clearRetry();
     for (const s of this.stops) s();
     this.stops = [];
   }
@@ -284,7 +340,7 @@ export class CloudEngine {
       const errors: unknown[] = [];
       for (const src of this.o.sources) await this.pushChanged(src, errors);
       await this.syncPhotos();
-      this.failed = errors.length ? errorText(errors[0]) : '';
+      this.failed = errors.length ? reasonText(errors[0]) : '';
       if (errors.length) throw errors[0];
     });
   }
@@ -526,6 +582,16 @@ export class CloudEngine {
 export function isOffline(e: unknown): boolean {
   const code = (e as {code?: string} | null)?.code ?? '';
   return code === 'unavailable' || code === 'deadline-exceeded' || (typeof navigator !== 'undefined' && navigator.onLine === false) || /network|fetch|offline/i.test(errorText(e));
+}
+
+/** 画面に出す短い理由 */
+export function reasonText(e: unknown): string {
+  if (isOffline(e)) return 'ネットにつながっていません';
+  const code = ((e as {code?: string} | null)?.code ?? '').replace(/^.*\//, '');
+  if (code === 'unauthenticated' || code === 'permission-denied') return 'ログインし直してください';
+  if (code === 'resource-exhausted') return 'クラウドの上限に達しました。時間をおきます';
+  if (code === 'invalid-argument') return 'クラウドが受け取れないデータがあります';
+  return code ? `クラウドのエラー（${code}）` : errorText(e).slice(0, 40) || 'クラウドのエラー';
 }
 
 export function errorText(e: unknown): string {

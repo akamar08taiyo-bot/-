@@ -38,6 +38,9 @@ export class MemRemote implements Remote {
     }
   }
 
+  async all(coll: Coll): Promise<RemoteDoc[]> {
+    return [...this.docs].filter(([k]) => k.startsWith(`${coll}/`)).map(([, d]) => ({...d}));
+  }
   async count(coll: Coll): Promise<number> {
     return [...this.docs.entries()].filter(([k, d]) => k.startsWith(`${coll}/`) && !d.del).length;
   }

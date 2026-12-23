@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import test from 'node:test';
 import {deriveKeys} from '../../src/sasaoka/cloud/crypto.ts';
-import {CloudEngine} from '../../src/sasaoka/cloud/engine.ts';
+import {CloudEngine, reasonText} from '../../src/sasaoka/cloud/engine.ts';
 import {MemRemote, MemSource, MemState} from './cloudMem.ts';
 
 const keys = deriveKeys('みほん合言葉 2026');
@@ -92,4 +92,41 @@ test('1件が断られても、ほかの様邸・設定は送る（できなか�
   assert.ok(remote.docs.has('jobs/j2') && remote.docs.has('keys/j.settings'));
   assert.equal(a.status.at(-1), 'error');
   a.engine.stop();
+});
+
+test('待っていた知らせが切れても、「再試行」でつなぎ直して両方向に入る', async () => {
+  const remote = new MemRemote();
+  const cut: ((e: unknown) => void)[] = [];
+  const listen = remote.listen.bind(remote);
+  remote.listen = (coll, since, on, bad?: (e: unknown) => void) => {
+    const stop = listen(coll, since, on);
+    if (bad) cut.push((e) => (stop(), bad(e)));
+    return stop;
+  };
+  const a = await device(remote, {jobs: {j1: {id: 'j1', a: 1, updatedAt: 1}}});
+  await settle(a);
+  for (const f of cut) f({code: 'permission-denied'});
+  assert.equal(a.status.at(-1), 'error');
+  const b = await device(remote);
+  await settle(b);
+  b.jobs.map.set('j2', {id: 'j2', updatedAt: 2});
+  await b.engine.syncNow();
+  a.jobs.map.set('j1', {id: 'j1', a: 2, updatedAt: 3});
+  await a.engine.syncNow();
+  await settle(a, b);
+  assert.equal(a.status.at(-1), 'error', '切れているのに同期済みと出さない');
+  assert.ok(!a.jobs.map.has('j2'));
+  await a.engine.retry();
+  await settle(a, b);
+  assert.equal(a.status.at(-1), 'idle');
+  assert.ok(a.jobs.map.has('j2'));
+  assert.equal((b.jobs.map.get('j1') as {a: number}).a, 2);
+  a.engine.stop();
+  b.engine.stop();
+});
+
+test('理由は短い日本語', () => {
+  assert.equal(reasonText({code: 'unavailable'}), 'ネットにつながっていません');
+  assert.equal(reasonText({code: 'permission-denied'}), 'ログインし直してください');
+  assert.equal(reasonText({code: 'invalid-argument'}), 'クラウドが受け取れないデータがあります');
 });
