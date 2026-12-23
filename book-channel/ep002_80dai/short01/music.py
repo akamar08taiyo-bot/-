@@ -1,14 +1,17 @@
 """曲：場面に合わせて自作した楽譜を、FluidR3（MITライセンス）の楽器音で鳴らす → tmp/music.wav"""
 import json,struct,subprocess
 J=json.load(open('timing.json'));S=[x['start'] for x in J['turns']];END=J['total'];cut=[0]+[s-.12 for s in S[1:]]+[END]
+WA=json.load(open('warp.json'))['anchors'];lin=lambda t,p:next((a[1]+(t-a[0])/(b[0]-a[0])*(b[1]-a[1]) for a,b in zip(p,p[1:]) if t<=b[0]),p[-1][1]+t-p[-1][0])
+inv=lambda t:lin(t,[(b,a) for a,b in WA]);KEY=sorted(cut+[3.42,S[6]+2.02,cut[9]+.70,42.14,S[12]+3.2,S[14]+1.52]);MAP=[(k,inv(k)) for k in KEY];mt=lambda t:max(0.,lin(t,MAP))   # 曲は場面の切り替わりと決めの音だけ声に合わせ、その間は一定の速さ
 TPQ=480;SEC=960   # 120BPM固定：1秒=960tick（時刻はすべて秒で置く）
 P=dict(piz=(0,45),mar=(1,12),glo=(2,9),bass=(3,32),str=(4,48),cel=(5,8),flu=(6,73),clar=(7,71),tuba=(8,58),harp=(10,46),brass=(11,61),pia=(12,0),bsn=(13,70),choir=(14,52));DR=9
 ev=[];
 def n(i,t,p,d=.3,v=80):
     c=DR if i=='dr' else P[i][0]
     if t<0 or t>=END: return
+    d=mt(t+d)-mt(t);t=mt(t)
     ev.append((int(t*SEC),1,bytes([0x90|c,p,max(1,min(127,int(v)))])));ev.append((int((t+d)*SEC),0,bytes([0x80|c,p,0])))
-def cc(i,t,k,v): ev.append((int(max(0,t)*SEC),-1,bytes([0xB0|(DR if i=='dr' else P[i][0]),k,v])))
+def cc(i,t,k,v): ev.append((int(mt(max(0,t))*SEC),-1,bytes([0xB0|(DR if i=='dr' else P[i][0]),k,v])))
 for i,(c,pg) in P.items(): ev.append((0,-2,bytes([0xC0|c,pg])));cc(i,0,91,70);cc(i,0,93,20)
 for i,pan in dict(piz=40,mar=84,glo=92,bass=64,str=58,cel=46,flu=76,clar=50,harp=36,brass=80,pia=60,bsn=54).items(): cc(i,0,10,pan)
 KICK,SN,CLAP,HAT,SHK,TRI,WB,CYM,TMB,SNAP=36,38,39,42,70,81,77,49,54,37

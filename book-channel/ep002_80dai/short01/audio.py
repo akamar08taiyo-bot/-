@@ -1,11 +1,11 @@
 """声＋自作の曲＋効果音 → tmp/mix.wav（-14 LUFS）。声を最優先：話している間は曲を約13dB下げ、声の帯域(1〜4kHz)も曲から引く"""
-import json,re,subprocess,sys,numpy as np,soundfile as sf
+import json,os,re,subprocess,sys,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,resample_poly
-SR=48000;J=json.load(open('timing.json'));T=J['turns'];END=J['total'];N=int(END*SR);rng=np.random.default_rng(5)
+SR=48000;J=json.load(open('timing.json'));T=J['turns'];END=J['total'];WP=json.load(open('warp.json'));inv=lambda t:float(np.interp(t,[a[1] for a in WP['anchors']],[a[0] for a in WP['anchors']]));N=int(WP['total']*SR)   # 効果音の時刻は場面の時刻で書き、inv で声の時刻に直す;rng=np.random.default_rng(5)
 S=[x['start'] for x in T];cut=[0]+[s-.12 for s in S[1:]]+[END]
 def rd(p):
     x,r=sf.read(p,always_2d=True);x=x.mean(1);return x if r==SR else resample_poly(x,SR,r)
-v=rd('voice/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];act=np.abs(v)>.01;v=v/np.sqrt(np.mean(v[act]**2))*.12
+v=rd('voice/voice_b.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];act=np.abs(v)>.01;v=v/np.sqrt(np.mean(v[act]**2))*.12
 mus0,_r=sf.read('tmp/music.wav',always_2d=True);mus0=np.pad(mus0,((0,max(0,N+4*SR-len(mus0))),(0,0)))[:N+4*SR]
 w_=int(.4*SR);from scipy.ndimage import uniform_filter1d
 lv=np.sqrt(uniform_filter1d(mus0.mean(1)**2,3*SR))+1e-4;mus0=mus0*np.clip((.075/lv),.4,2.2)[:,None]**.6   # 場面ごとの音量差をならす
@@ -15,7 +15,7 @@ def fx(name,t,g,d=None,rate=1.):
     x=rd(f'sfx/{name}.wav');x=x/np.abs(x).max()
     if rate!=1: x=np.interp(np.arange(0,len(x)-1,rate),np.arange(len(x)),x)
     if d: x=x[:int(d*SR)].copy();e=int(min(.15,d/3)*SR);x[-e:]*=np.linspace(1,0,e)
-    p=max(0,int(t*SR));x=x[:len(fxL)-p];fxL[p:p+len(x)]+=x*g
+    p=max(0,int(inv(t)*SR));x=x[:len(fxL)-p];fxL[p:p+len(x)]+=x*g
 fx('fall2',.12,.12,rate=1.1);fx('fall2',1.84,.12);fx('pop',1.8,.08)
 fx('hit',fall-.02,.30);fx('boom',fall,.30,1.2);fx('fall',fall+.1,.13,.75);fx('whoosh',4.06,.22);fx('stomp',4.34,.34)
 fx('stomp',cut[1]+.30,.34);fx('boom',cut[1]+.30,.14,.8);fx('cheer',cut[1]+.38,.15);fx('ding',cut[1]+.82,.16)
@@ -41,6 +41,7 @@ fx('plop',cut[12]+.35,.08,rate=.7);fx('fall',S[12]+3.26,.16,1.1);fx('whoosh',cut
 fx('whoosh',cut[14]+.62,.15);fx('stomp',S[14]+1.52,.34);fx('boom',S[14]+1.52,.16,.8);fx('cheer',S[14]+1.55,.22);fx('sparkle',S[14]+1.6,.12)
 for i in range(1,11): fx('pop',cut[15]+i/2.4,.055,rate=1.0+.06*(i%4))
 fx('ding',cut[15]+2.98,.10)
+T=WP['turns']
 # ダッキング
 from scipy.ndimage import uniform_filter1d,maximum_filter1d
 e=uniform_filter1d(np.abs(v),2400);on=(e>.012).astype(float);h=int(.22*SR);on=maximum_filter1d(on,h);sm=butter(1,3.2,'lp',fs=SR,output='sos')

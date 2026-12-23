@@ -1,6 +1,6 @@
 // node render.js stills 0.1,1,2  |  node render.js video  （4並列）
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');const serve=require('./serve.js');
-const W=process.env.WARP&&JSON.parse(fs.readFileSync(process.env.WARP));   // WARP=x.json：1コマごとの場面の時刻。声の速さに合わせて動きと字幕も一緒に動かす
+const W0=process.env.WARP&&JSON.parse(fs.readFileSync(process.env.WARP)),W=W0&&(W0.frames||W0);   // WARP=x.json：1コマごとの場面の時刻。声の速さに合わせて動きと字幕も一緒に動かす
 const D=process.env.OUT||'tmp';   // PAGE=chara.html OUT=tmp/ch のように、別の画面を別の場所へ書き出せる
 const FPS=24,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
 async function open(port,s){const b=await chromium.launch({args});const p=await b.newPage({viewport:{width:200,height:200}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,400)));p.on('console',m=>{if(m.type()==='error')console.log('LOG',m.text().slice(0,400))});await p.goto(`http://127.0.0.1:${port}/${process.env.PAGE||'scene.html'}?s=${s}&k=${process.env.K||1}`);await p.waitForFunction('window.ready',null,{timeout:120000});return {b,p}}
