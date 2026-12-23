@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:ZK;font-weight:900;src:url(fonts/ZenKakuGothicNew_900Black.ttf)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// キャラの見た目だけを確かめる画面：PAGE=look.html OUT=tmp/lk node render.js stills 0,1,2,3
+import * as W from './world.js';import {Kigu} from './kigu.js';import {CASTK} from './cast.js';import {RoomEnvironment} from './node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+const THREE=W.T3;window.END=1;const Q=new URLSearchParams(location.search),SC=+(Q.get('s')||1);
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setSize(1920*SC,1000*SC,false);
+const S=new THREE.Scene(),pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.45;S.background=new THREE.Color('#f2c98a');const C=new THREE.PerspectiveCamera(24,1.92,.1,100);
+const key=new THREE.DirectionalLight('#fff0d8',2.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=7;key.shadow.bias=-.0005;key.shadow.normalBias=.04;key.position.set(-4,9,8);Object.assign(key.shadow.camera,{left:-8,right:8,top:7,bottom:-4,near:1,far:30});S.add(key,new THREE.HemisphereLight('#ffffff','#ffd9b4',.8));
+const fl=W.mesh(new THREE.PlaneGeometry(60,30),W.M('#e6b06a',.9));fl.rotation.x=-Math.PI/2;S.add(fl);
+const N=['old','gma','hero','f2','f1','e1','e2'],K={};for(const k of N){K[k]=new Kigu(CASTK[k]);S.add(K[k].g)}
+const F=[{mouth:'smile'},{eye:'happy',mouth:'grin'},{eye:'wide',mouth:'o',m:.6,browY:16,brow:-.8},{eye:'n',lid:.85,brow:1,browY:-2,mouth:'shout',m:.6}];
+window.shot=(t,q=.92)=>{const i=Math.floor(t),zoom=t%1>.3;N.forEach((k,j)=>{K[k].g.visible=!zoom||j<2;K[k].pose({x:(j-3)*2.35+(zoom?5.9:0),ry:0,...(i===0?{}:i===1?{hl:[-1.05,.9,.2],hr:[1.05,.9,.2]}:i===2?{hl:[-1.15,.4,.3],hr:[1.15,.4,.3]}:{hl:[-1.2,-.35,.35],hr:[.6,-.4,.8]}),f:F[i]})});if(zoom){C.position.set(0,1.75,9.4);C.lookAt(0,1.35,0)}else{C.position.set(0,2.2,20);C.lookAt(0,1.35,0)}R.render(S,C);return R.domElement.toDataURL('image/jpeg',q).split(',')[1]};window.ready=true;
+</script>

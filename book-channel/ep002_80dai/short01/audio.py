@@ -8,7 +8,7 @@ def rd(p):
 v=rd('voice/voice_b.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];act=np.abs(v)>.01;v=v/np.sqrt(np.mean(v[act]**2))*.12
 mus0,_r=sf.read('tmp/music.wav',always_2d=True);mus0=np.pad(mus0,((0,max(0,N+4*SR-len(mus0))),(0,0)))[:N+4*SR]
 w_=int(.4*SR);from scipy.ndimage import uniform_filter1d
-lv=np.sqrt(uniform_filter1d(mus0.mean(1)**2,3*SR))+1e-4;mus0=mus0*np.clip((.075/lv),.4,2.2)[:,None]**.6   # 場面ごとの音量差をならす
+lv=np.sqrt(np.maximum(uniform_filter1d(mus0.mean(1)**2,3*SR),0))+1e-4;mus0=mus0*np.clip((.075/lv),.4,2.2)[:,None]**.6   # 場面ごとの音量差をならす
 L,R=mus0[:,0],mus0[:,1];fxL=np.zeros(N+4*SR);fall=3.42
 # 効果音：声と重なる所は小さく
 def fx(name,t,g,d=None,rate=1.):
