@@ -26,7 +26,7 @@
    - 第4版の作り：声の組み合わせ `voice_v4.json`（録音は `voice/real/maji1・c2・gma2`）→ `warp.json`・`voice/voice_full.wav`。第3版の対応表は `warp_v3.json`、声は `voice/voice_b.wav`
    - 途中で送った見本：`out/sample_ojii_obaa.mp4`（新しいキャラ）、`out/sample_voice_nama.mp4`（憎たらしい声。取りやめ）、`out/sample_voice_maji.mp4`（いまの声を選んだ聞き比べ）
 2. サムネ: 本人がChatGPTで画像を作る → 届いたら題名の文字を入れて仕上げる
-3. **3本目『THE LET THEM THEORY「放っておこう」』**（本人「e」、2026-12-23）を制作中。場所は `ep003_letthem/short01/`。まず1場面を作って携帯に送り、OKをもらってから全部作る
+3. **3本目『THE LET THEM THEORY「放っておこう」』**（本人「e」、2026-12-23）：見本を見せて本人「お願い」（続きも全部作る・台本などのGitHub保存、どちらも）→ **第1版（56秒）を送付、本人の返事待ち**。`ep003_letthem/short01/out/ep003_letthem_short01.mp4`、携帯用 `…_phone.mp4`。投稿・予約はする前に必ず聞く
    - たとえ：他人のひと言＝糸のついた吹き出しの風船。にぎるほど動けなくなり、手を放すと両手が空いて、自分の花に水をやれる（レット・ゼム＝放っておこう → レット・ミー＝自分がやる）。このたとえは動画のオリジナルで、本に出てくるものではない
    - 使わないこと：「著者が考えた言葉」とは言わない（同じ題の詩を先に書いた人がいて、もめている）。「2025年に一番売れた」も出どころが弱いので使わない。使う数字は「世界1,100万部」（あさ出版・Hay House）
 4. **その次は『科学的に証明された すごい習慣大百科』**（本人「fはその次」、2026-12-23）。82万部超（電子含む、日販の発表）、2026年の年間総合1位、2025年7月・SBクリエイティブ
@@ -47,3 +47,9 @@
 - **人らしい声のやり方**：漢字かな交じりの話し言葉で書き、`[natural, relaxed, quick conversational pace]` のように話し方を頼む。録った声は言葉の切り貼り・速さ変更・圧縮をしない（それがAIっぽさの元）。息つぎと間はそのまま残し、場面のほうを声に合わせる。`voicereal.json`（どの録音のどこを使うか）→ `python3 voicereal.py [組み合わせ.json]` → `sh voicereal.sh 場所 出力 A B …`。憎たらしい声の組み合わせは `voicenama.json`（頼み方は `[professional anime voice actress, crystal clear voice, smug and teasing]` など）。言葉の出だし探しは `envshow.py`、声の高さと澄み具合は `voicefeat.py`。録音は `voice/real/`。おばあちゃんは Kyoko の `[grumpy grandma, deep raspy voice, fast]` を回転0.94で低くしたもの
 - 声の見本: `python3 voicetest.py`（同じ文を3つの声で。声の時刻に動き・字幕・効果音を合わせる対応表 `WARP` を作る）→ `WARP=tmp/vt/A.json OUT=tmp/vt/A node render.js video` → `sh voicetest.sh`。声を替える時は場面側の時刻を直さず、この対応表で合わせる
 - 中身: `world.js`＝クッキーなどの部品、`world2.js`＝背景・集中線・贈り物の箱、`scene.html`＝場面・字幕・カメラ、`music.py`＝楽譜、`audio.py`＝声・曲・効果音のまとめ
+
+## 3本目の作り直し（`ep003_letthem/short01/` で）
+- 2Dの動くまんが。`toon.js`＝主人公ハナ・風船・手・花、`toon2.js`＝本・時計・携帯・うきわ、`scene.html`＝場面と字幕（時刻は声の時刻そのまま。対応表はいらない）、台本は `daihon.md`
+- 声：`voice/one1.mp3`（0秒から）と `voice/two1.mp3`（27.35秒から）を、切り貼りせずそのまま置く。先に `ffmpeg -i voice/one1.mp3 -ac 1 -ar 48000 voice/one1.wav`（two1も同じ）。声の区切りは `python3 voicechk.py voice/two1.wav`
+- `python3 music.py` → `python3 audio.py` → `OUT=tmp/full S=1 node render.js video`（約50秒）→ `sh finish.sh`。一部だけ描き直す時は `SEG=13,14`（2.5秒ずつ）
+- `sfx/` は git に入れていない。名前と元の効果音は `sfx.json`（vidIQ の効果音検索で取り直す）

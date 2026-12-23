@@ -15,7 +15,7 @@ const DC={};function dots(key,w,h,sp,col,fn){if(DC[key])return DC[key];const k=1
 function limb(a,b,len,bend,w,col,sh,lw=9){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,len*len-d*d))*.5*bend;const m=[(a[0]+b[0])/2-dy/d*h,(a[1]+b[1])/2+dx/d*h],q=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2];const kx=lp(m[0],q[0],.75),ky=lp(m[1],q[1],.75),thin=cl(len/d,.72,1),ww=w*thin;
  const p=new Path2D();p.moveTo(...a);p.quadraticCurveTo(kx,ky,...b);c.lineCap=c.lineJoin='round';c.lineWidth=ww+lw*2;c.strokeStyle=INK;c.stroke(p);c.lineWidth=ww;c.strokeStyle=col;c.stroke(p);if(sh){G(()=>{c.translate(ww*.16,ww*.14);c.lineWidth=ww*.42;c.strokeStyle=sh;c.stroke(p)})}return Math.atan2(b[1]-ky,b[0]-kx)}
 const SK='#ffe2c8',SKS='#f9b998',HA='#4a2838',HAS='#331a28',HAL='#8a5168',YE='#ffd91f',YES='#f2a900',BL='#3f6fe0',BLS='#2b4fb4',PK='#ff3d7f',PKS='#c91e5c';
-function hand(x,y,a,type,sc=1,flip=1){G(()=>{c.translate(x,y);c.rotate(a-PI/2);c.scale(sc*flip,sc);
+function hand(x,y,a,type,sc=1,flip=1){if(type==='none')return;G(()=>{c.translate(x,y);c.rotate(a-PI/2);c.scale(sc*flip,sc);
  if(type==='open'){for(const [an,l] of[[-.75,46],[-.28,56],[.14,58],[.55,50]])G(()=>{c.rotate(an+PI);c.lineCap='round';c.lineWidth=33;c.strokeStyle=INK;c.beginPath();c.moveTo(0,-14);c.lineTo(0,-l);c.stroke();c.lineWidth=17;c.strokeStyle=SK;c.stroke()});G(()=>{c.rotate(1.75+PI);c.lineWidth=33;c.strokeStyle=INK;c.lineCap='round';c.beginPath();c.moveTo(0,-14);c.lineTo(0,-42);c.stroke();c.lineWidth=17;c.strokeStyle=SK;c.stroke()});EL(0,12,31,29,SK,8);EL(0,12,26,24,SK,0)}
  else{EL(0,14,35,32,SK,8.5);P('M-22 2q10 -9 16 2M-6 -2q9 -9 16 3M10 1q8 -7 13 4',null,5.5);P('M-26 22C-12 34 8 34 16 22',SK,6)}})}
 // 顔
@@ -39,6 +39,7 @@ function face(o){const e=o.eyes||'normal',[lx,ly]=o.look||[0,0],by=o.brow||[0,0]
   if(m==='flat')P('M-20 6Q0 0 20 6',null,9);
   if(m==='frown')P('M-24 14Q0 -10 24 14',null,9)});
  P('M-4 50q5 7 9 1',null,5,'#d98a68');
+ if(o.shades)G(()=>{for(const s of[-1,1]){P(`M${s*8} -8C${s*8} -34 ${s*122} -38 ${s*124} -10C${s*124} 40 ${s*96} 66 ${s*62} 64C${s*30} 62 ${s*8} 34 ${s*8} -8Z`,'#2b2440',9);P(`M${s*66-30} 6L${s*66-8} -18M${s*66-22} 26L${s*66+14} -14`,null,8,'#ffffffcc')}P('M-10 -6Q0 -16 10 -6',null,11)});
  if(o.sweat)G(()=>{c.translate(122,-70+o.sweat*26);P('M0 -26C16 -4 18 16 0 18S-16 -4 0 -26Z','#8fe3ff',6)});
  if(o.tear)for(const s of[-1,1])G(()=>{c.translate(s*76,62);P('M0 -12C13 6 13 22 0 23S-13 6 0 -12Z','#8fe3ff',5)});
 }
@@ -62,11 +63,11 @@ function hana(o){G(()=>{c.translate(o.x,o.y);c.rotate(o.rot||0);const s=o.s||1,q
  G(()=>{if(o.face<0)c.scale(-1,1)});
  leg(-1,o.fl||[-46,170]);leg(1,o.fr||[46,170]);
  // フード
- P('M-104 -176C-120 -230 120 -230 104 -176C90 -140 -90 -140 -104 -176Z',YES,9);
+ if(!o.tee)P('M-104 -176C-120 -230 120 -230 104 -176C90 -140 -90 -140 -104 -176Z',YES,9);
  // ズボンとパーカー
  P('M-100 -14C-112 40 -116 62 -112 84L-12 90L0 54L12 90L112 84C116 62 112 40 100 -14Z',BL,9);P('M20 40L12 88L112 84C116 62 112 40 104 10Z',BLS,0);P('M-100 -14C-112 40 -116 62 -112 84L-12 90L0 54L12 90L112 84C116 62 112 40 100 -14Z',null,9);
- const T='M-80 -184C-108 -150 -116 -50 -114 12C-70 34 70 34 114 12C116 -50 108 -150 80 -184C40 -170 -40 -170 -80 -184Z';P(T,YE,0);clipTo(T,()=>{P('M46 -200C70 -120 60 -40 30 40H140V-200Z',YES,0)});P('M-112 -10C-70 12 70 12 112 -10',null,7);P('M-58 -8L-46 -72H46L58 -8',null,7);P(T,null,9);P('M-24 -170V-118M24 -170V-122',null,6,'#fff');P('M-24 -112v6M24 -116v6',null,9);
- const arm=(sx,A)=>{const a=limb([sx*86,-150],A.h,A.len||250,sx*(A.bend??.7),44,YE,null);G(()=>{c.translate(...A.h);c.rotate(a);RR(-26,-29,24,58,10,YES,8)});hand(A.h[0]+cos(a)*8,A.h[1]+sin(a)*8,a,A.t||'fist',1,sx)};
+ const T='M-80 -184C-108 -150 -116 -50 -114 12C-70 34 70 34 114 12C116 -50 108 -150 80 -184C40 -170 -40 -170 -80 -184Z';P(T,YE,0);clipTo(T,()=>{P('M46 -200C70 -120 60 -40 30 40H140V-200Z',YES,0)});P('M-112 -10C-70 12 70 12 112 -10',null,7);P('M-58 -8L-46 -72H46L58 -8',null,7);P(T,null,9);if(!o.tee){P('M-24 -170V-118M24 -170V-122',null,6,'#fff');P('M-24 -112v6M24 -116v6',null,9)}
+ const arm=(sx,A)=>{const a=limb([sx*86,-150],A.h,A.len||250,sx*(A.bend??.7),o.tee?38:44,o.tee?SK:YE,null);if(o.tee){const S=[sx*86,-150],d=Math.hypot(A.h[0]-S[0],A.h[1]-S[1])||1;limb(S,[S[0]+(A.h[0]-S[0])/d*52+sx*14,S[1]+(A.h[1]-S[1])/d*52+10],60,0,56,YE,null)}else G(()=>{c.translate(...A.h);c.rotate(a);RR(-26,-29,24,58,10,YES,8)});hand(A.h[0]+cos(a)*8,A.h[1]+sin(a)*8,a,A.t||'fist',1,sx)};
  if(L.back)arm(-1,L);if(R.back)arm(1,R);
  G(()=>{c.translate(hd[0],-318+hd[1]);c.rotate(hd[2]);head(o)});
  if(!L.back)arm(-1,L);if(!R.back)arm(1,R)})}
