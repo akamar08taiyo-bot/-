@@ -12,7 +12,7 @@ export const SIZES = {
 };
 /** 住宅改修の保険者（SHINSEI のキー） */
 export const INSURERS = ['kanda', 'yukuhashi', 'miyako', 'kouiki', 'kurume', 'iizuka', 'oita', 'fukuoka', 'kitakyushu'];
-export const TABS = ['📝 住宅改修申請書', '📋 工事見積書', '🛁 特定福祉用具申請書', '🏷 販売見積書', '📄 理由書', '📐 平面図'];
+export const TABS = ['📝 住宅改修申請書', '📋 工事見積書', '🛁 特定福祉用具申請書', '🏷 販売見積書', '📄 理由書', '📐 平面図', '📷 特定福祉用具写真'];
 /** 画面で起きたエラー（文字の読み取りの部品は外から読むので、ここでは読めない。それは数えない） */
 export const errors = [];
 

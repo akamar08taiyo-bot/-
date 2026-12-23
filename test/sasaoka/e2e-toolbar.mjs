@@ -51,15 +51,18 @@ const TABS = [
   {tab: '🛁 特定福祉用具申請書', book: '申請書', always: TOKU, tokutei: true},
   {tab: '🏷 販売見積書', book: '見積書', always: TOKU, tokutei: true},
   {tab: '📄 理由書', book: '理由書', more: ['✉ メールで送付', '削除']},
+  // 特定福祉用具写真（ユーザーの指示「特定福祉用具写真のタブを追加で作成する」2026-12-23）：写真だけなので、そのほかはメールで送付だけ
+  {tab: '📷 特定福祉用具写真', book: '写真', always: ['✉ メールで送付'], photo: true},
 ];
 const row1 = page.getByRole('group', {name: '保存・印刷'});
 const menu = page.getByRole('menu', {name: 'その他'});
 
 /** タブを開いて、上の段のボタンの名前・位置・色を読む */
-const open = async ({tab, tokutei}) => {
+const open = async ({tab, tokutei, photo}) => {
   await page.getByRole('tab', {name: tab}).click();
   await page.getByRole('tab', {name: tab, selected: true}).waitFor();
   if (tokutei) await frame.getByLabel('商品名').first().waitFor({timeout: 20000});
+  if (photo) await frame.getByRole('region', {name: '納品写真'}).waitFor({timeout: 20000});
   await row1.waitFor();
   await page.waitForTimeout(300);
   return page.evaluate(() => {
@@ -110,7 +113,7 @@ for (const width of [1366, 1600, 390]) {
     if (width === 1366) await page.screenshot({path: path.join(outDir, `toolbar-${TABS.indexOf(t) + 1}.png`), clip: {x: 0, y: 0, width, height: 290}});
     if (width === 390) await page.screenshot({path: path.join(outDir, `toolbar-phone-${TABS.indexOf(t) + 1}.png`), clip: {x: 0, y: 0, width, height: 600}});
   }
-  // どのタブでも、上の段のボタンは同じ位置・同じ大きさ・同じ色・同じ字の大きさ（印刷の書類の名前はどれも3字）
+  // どのタブでも、上の段のボタンは同じ位置・同じ大きさ・同じ色・同じ字の大きさ（印刷の書類の名前はどれも3字。2字の「写真」は左右を半字ずつ広げてある）
   const [first] = seen;
   for (const {t, m} of seen.slice(1)) {
     // スマホでは、理由書のタブ（その他 ▼ があるので3列）だけボタンの幅がちがう
@@ -125,7 +128,7 @@ for (const width of [1366, 1600, 390]) {
   }
   // 色：Excel は薄い緑・印刷は薄い水色・その他は白（ui.tsx の softGreen・softSky・white。Tailwind の色は oklab で返るので class で見る）
   for (const {t, m} of seen) assert.deepEqual(m.b1.slice(0, 2).map((b) => b.cls.match(/\bbg-(emerald-50|sky-50|white)\b/)?.[1]), ['emerald-50', 'sky-50'], t.tab);
-  log(`${width}px：5つのタブとも Excelで保存・〇〇を印刷・その他 ▼（中はタブごとの機能、最後に削除）。同じ位置・大きさ・色 OK`);
+  log(`${width}px：6つのタブ（平面図のほか）とも Excelで保存・〇〇を印刷・その他 ▼（中はタブごとの機能、最後に削除）。同じ位置・大きさ・色 OK`);
 }
 await page.setViewportSize({width: 1366, height: 900});
 

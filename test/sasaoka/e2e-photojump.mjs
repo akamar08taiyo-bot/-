@@ -1,6 +1,6 @@
 // 携帯・タブレットの「📷 写真へ」（写真の欄へすぐ飛ぶ）を確かめる（ユーザーの指示「携帯から見る場合とタブレットから見る場合のみ…一番メインのタブのところに…
 // 写真の欄に飛ぶ…スクロールしてもすぐに飛べる」2026-10-29。PhotoJump.tsx）：
-//   1. iPhone：タブの格子の理由書のとなり。工事見積書のタブで押す → 住宅改修申請書のタブに替わって写真の欄が画面の上。右下の浮かぶボタンは「↑ 上へ」→ いちばん上へ。
+//   1. iPhone：タブの格子の8つ目（7つのタブを4つずつ2段。特定福祉用具写真のとなり。2026-12-23。前は3つずつ2段の下に1段）。工事見積書のタブで押す → 住宅改修申請書のタブに替わって写真の欄が画面の上。右下の浮かぶボタンは「↑ 上へ」→ いちばん上へ。
 //      入れる欄のあたりでは「📷 写真へ」→ 写真の欄へ。写真の欄の ✏️・↻ は指で押しやすい大きさ（40px）
 //   2. iPad の縦（820px）：「← 一覧へ戻る」の右（タブの段に入れると右が切れた）。タブの段が切れない
 //   3. iPad の横（1180px）：様邸の名前の右。5つのタブとも、上のボタンの段の高さが同じ（タブの段に入れると介護保険証の枠が次の段に落ちた）
@@ -14,7 +14,7 @@ const [site, outDir] = process.argv.slice(2);
 const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({env: {...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8'}});
 const errors = [];
-const TABS = ['📝 住宅改修申請書', '📋 工事見積書', '🛁 特定福祉用具申請書', '🏷 販売見積書', '📄 理由書', '📐 平面図'];
+const TABS = ['📝 住宅改修申請書', '📋 工事見積書', '🛁 特定福祉用具申請書', '🏷 販売見積書', '📄 理由書', '📐 平面図', '📷 特定福祉用具写真'];
 
 /** サンプルの様邸を開く（一覧から開くと工事見積書のタブ） */
 async function openSample(opt) {
@@ -52,10 +52,21 @@ const selected = (page) => page.locator('[role=tab][aria-selected=true]').getAtt
   const tablist = page.locator('[data-job-tabs]');
   const jump = page.getByRole('button', {name: '写真の欄へ'});
   assert.equal(await jump.count(), 1);
-  // タブの格子の中、いちばん下の段（理由書・平面図の段）の下に1段まるごと（携帯のタブは「☰」のとなりに3つずつ2段。2026-11-11。前は2つずつ3段）
+  // タブの格子の中、4つずつ2段の右下（7つのタブのすぐあと。2026-12-23。前は3つずつ2段の下に1段まるごと）。どのタブの字も切れない
   assert.equal(await jump.evaluate((el) => !!el.closest('[data-job-tabs]')), true);
-  const [first, riyu, madori, j] = [await page.getByRole('tab', {name: '📝 住宅改修申請書'}).boundingBox(), await page.getByRole('tab', {name: '📄 理由書'}).boundingBox(), await page.getByRole('tab', {name: '📐 平面図'}).boundingBox(), await jump.boundingBox()];
-  assert.ok(Math.abs(riyu.y - madori.y) < 1 && j.y > riyu.y + riyu.height - 1 && Math.abs(j.x - first.x) < 2 && Math.abs(j.x + j.width - (madori.x + madori.width)) < 2, `${JSON.stringify(riyu)} ${JSON.stringify(j)}`);
+  const [hanbai, photo, j] = [await page.getByRole('tab', {name: '🏷 販売見積書'}).boundingBox(), await page.getByRole('tab', {name: '📷 特定福祉用具写真'}).boundingBox(), await jump.boundingBox()];
+  assert.ok(Math.abs(photo.y - j.y) < 1 && j.x > photo.x + photo.width - 1 && Math.abs(j.x - hanbai.x) < 1 && Math.abs(j.width - hanbai.width) < 1 && hanbai.y < photo.y, `${JSON.stringify(hanbai)} ${JSON.stringify(photo)} ${JSON.stringify(j)}`);
+  const cut = await tablist.evaluate((tl) =>
+    [...tl.querySelectorAll('[role=tab], button')]
+      .filter((b) => {
+        const g = document.createRange();
+        g.selectNodeContents([...b.children].find((c) => c.getClientRects().length) ?? b);
+        const [a, q] = [g.getBoundingClientRect(), b.getBoundingClientRect()];
+        return a.left < q.left || a.right > q.right || a.top < q.top - 1 || a.bottom > q.bottom + 1;
+      })
+      .map((b) => b.textContent),
+  );
+  assert.deepEqual(cut, []);
   await tablist.screenshot({path: path.join(outDir, 'photojump-iphone-tabs.png')});
   // 工事見積書のタブから押す → 住宅改修申請書のタブの写真の欄
   await jump.click();
@@ -93,7 +104,7 @@ const selected = (page) => page.locator('[role=tab][aria-selected=true]').getAtt
   await fab(page).click();
   await atPhotos(page);
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390);
-  log('iPhone：タブの格子の理由書のとなり・工事見積書のタブから写真の欄へ・右下の「↑ 上へ」「📷 写真へ」・✏️ ↻ は 40px OK');
+  log('iPhone：タブの格子の右下（4つずつ2段）・工事見積書のタブから写真の欄へ・右下の「↑ 上へ」「📷 写真へ」・✏️ ↻ は 40px OK');
   await ctx.close();
 }
 
@@ -136,10 +147,12 @@ for (const [name, viewport, where] of [
   }
   assert.ok(ys.every((y) => y === ys[0]), `${name} 上のボタンの段の高さ ${ys}`);
   // 押すと写真の欄へ（理由書のタブから）
+  await page.getByRole('tab', {name: '📄 理由書'}).click();
+  await page.getByRole('tab', {name: '📄 理由書', selected: true}).waitFor();
   await page.getByRole('button', {name: '写真の欄へ'}).click();
   await page.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent?.includes('住宅改修申請書'));
   await atPhotos(page);
-  log(`${name}：${where === 'back' ? '「← 一覧へ戻る」の右' : '様邸の名前の右'}・タブの段が切れない・5つのタブで上のボタンの段の高さが同じ・写真の欄へ OK`);
+  log(`${name}：${where === 'back' ? '「← 一覧へ戻る」の右' : '様邸の名前の右'}・タブの段が切れない・7つのタブで上のボタンの段の高さが同じ・写真の欄へ OK`);
   await ctx.close();
 }
 

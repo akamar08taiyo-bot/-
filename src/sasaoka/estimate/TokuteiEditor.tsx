@@ -1,6 +1,7 @@
-// 様邸の画面の「🛁 特定福祉用具申請書」「🏷 販売見積書」のタブ：特定福祉用具のアプリ（太陽ポータルの tokutei/）を、この様邸のお客様の情報を渡して中に出す（tokuteiLink.ts）。
+// 様邸の画面の「🛁 特定福祉用具申請書」「🏷 販売見積書」「📷 特定福祉用具写真」のタブ：特定福祉用具のアプリ（太陽ポータルの tokutei/）を、この様邸のお客様の情報を渡して中に出す（tokuteiLink.ts）。
 // 申請書のタブは申請書だけ（view=shinsei）、販売見積書のタブは見積書だけ（view=quote）。どちらも同じ特定福祉用具の案件（ユーザーの指示「申請書の中の商品名を入力したら、隣のタブの販売見積書に自動転記」）
 
+// 写真のタブは納品写真（納品名・撮影日・写真）と写真用紙だけ（view=photo。ユーザーの指示「特定福祉用具写真のタブを追加で作成する」2026-12-23）
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {jobName} from '../calc.ts';
@@ -152,20 +153,37 @@ export function TokuteiEditor({
       return false;
     }
   };
-  const book = view === 'shinsei' ? '申請書' : '見積書';
+  // 写真のタブ：この画面（枠の外。タブを押したすぐあとなど）で Ctrl+V した写真も、中のアプリの納品写真に貼る（中のアプリの DeliveryPhotos.tsx が受ける）
+  useEffect(() => {
+    if (view !== 'photo') return;
+    const onPaste = (e: ClipboardEvent) => {
+      const w = frame.current?.contentWindow as (Window & typeof globalThis) | null | undefined;
+      const t = e.target instanceof Element ? e.target : null;
+      if (e.defaultPrevented || !e.clipboardData || !w || !frameReady(frame.current)) return;
+      if (t?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])') || document.querySelector('[role="dialog"]')) return;
+      const inner = new w.ClipboardEvent('paste', {clipboardData: e.clipboardData, bubbles: true, cancelable: true});
+      w.document.body.dispatchEvent(inner);
+      if (inner.defaultPrevented) e.preventDefault();
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [view]);
+  const book = {shinsei: '申請書', quote: '見積書', photo: '写真'}[view];
   return (
     <div className="space-y-3">
       <div ref={head}>
         <JobHeader
           onBack={onBack}
           // 介護保険証から入れるは、ほかのタブと同じく上の段の右の端（JobHeader.tsx の extra）
-          extra={update && <CardFill job={job} setJob={setJob} />}
+          // 写真のタブには出さない：Ctrl+V・ドロップした納品写真を保険証として読んでしまうので
+          extra={update && view !== 'photo' && <CardFill job={job} setJob={setJob} />}
           // お客様名がまだないときの名前は、ほかのタブ（新しい申請書・新しい見積書・新しい理由書）と同じ長さに（長いと2段目のボタンが右へずれ、タブごとに位置が変わる）
-          title={<JobTitle name={job.customer.trim() ? jobName(job) : view === 'shinsei' ? '新しい申請書' : '新しい見積書'} badge={insurer ? INSURER_INFO[insurer].name : undefined} />}
+          title={<JobTitle name={job.customer.trim() ? jobName(job) : view === 'quote' ? '新しい見積書' : '新しい申請書'} badge={insurer ? INSURER_INFO[insurer].name : undefined} />}
           primary={
             <>
               {docs?.excel}
-              <Btn color="softSky" onClick={() => cmd('print')}>
+              {/* 印刷の書類の名前はほかのタブが3字なので、2字の「写真」は左右を半字ずつ広げて、ボタンの大きさをどのタブでも同じにする */}
+              <Btn color="softSky" className={view === 'photo' ? 'sm:!px-[calc(0.875rem+0.5em)]' : ''} onClick={() => cmd('print')}>
                 🖨 {book}を印刷
               </Btn>
             </>
@@ -173,7 +191,8 @@ export function TokuteiEditor({
           // 「その他 ▼」と削除はなくし、中にあったボタンはいつも出しておく（ユーザーの指示「特定福祉用具申請書のタブを開いているときと、特定福祉用具見積書を
           // 開いている場合は、赤枠で囲んでいる部分（カタログを印刷・販売受注簿を作成・売上伝票を作成・白紙に戻す）を常時表示するようにする」
           // 「その他をなくす。削除もなくす」2026-12-09）。メールで送付も、その他がなくなるので並べて出す。並びは前の「その他 ▼」の中と同じ
-          after={
+          // 写真のタブは写真だけなので、カタログ・受注簿・売上伝票・白紙に戻す（商品も消える）は出さず、メールで送付だけ
+          after={view === 'photo' ? docs?.mail :
             <>
               {/* カタログを印刷は2つのタブとも同じ所（〇〇を印刷のすぐ右）。販売見積書のタブは、前は中のアプリの右の欄（金額のまとめの下）にあった
                   （その欄はユーザーの指示「この部分は全て不要です」2026-10-28 で外した） */}

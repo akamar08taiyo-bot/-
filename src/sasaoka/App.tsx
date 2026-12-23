@@ -105,35 +105,41 @@ function loadMonth(): string {
   return thisMonth();
 }
 
+/** 中に特定福祉用具のアプリを出すタブか（特定福祉用具申請書・販売見積書・特定福祉用具写真） */
+const isTokuteiTab = (v: JobView) => v === 'tokutei' || v === 'hanbai' || v === 'shashin';
+
 /**
- * 様邸の画面のタブ：左から 住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書・理由書（ユーザーの指示「住宅改修申請書、工事見積書、特定福祉用具申請書、販売見積書の順にする」、2026-10-23。
+ * 様邸の画面のタブ：左から 住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書・理由書・平面図・特定福祉用具写真（ユーザーの指示「住宅改修申請書、工事見積書、特定福祉用具申請書、販売見積書の順にする」、2026-10-23。
  * その前は「上のタブのところに、住宅改修申請書、特定福祉用具申請書、工事見積書、理由書の順番で、並べてください」、2026-10-22。
  * その前は「新規作成で、保険者を選んだら、2種類、タブを作る。左側に、申請書、右側に見積もり」・「必要に応じて住宅改修の理由書にも飛べるようにする」）。
  * 同じ様邸の内容（氏名・住所・被保険者番号・改修の箇所・金額）なので、どれで直しても、ほかにすぐ出る。特定福祉用具申請書は、特定福祉用具のアプリをお客様の情報を渡して中に出す（TokuteiEditor.tsx）
  */
 function JobTabs({view, onView, cls}: {view: JobView; onView: (v: JobView) => void; cls: (on: boolean) => string}) {
   // 携帯（md 未満）だけ、タブの下に「📷 写真へ」（写真の欄へ飛ぶ。タブではない。タブレットは JobHeader.tsx。PhotoJump.tsx）。
-  // タブは6つ（2つずつ3段）なので、前のように理由書を1段まるごとにはしない（平面図のタブを足した。2026-11-09）
+  // タブは7つ。携帯は4つずつ2段で、8つ目の所に「📷 写真へ」（前は6つを3つずつ2段と、その下に「📷 写真へ」の段。2026-12-23）
   // ユーザーの指示「住宅改修申請書、工事見積書、特定福祉用具申請書、販売見積書の順にする」（2026-10-23）。理由書は最後
   // 3つ目は携帯（md 未満）の短い名前（2行。ユーザーの指示「上のタブの部分をコンパクトにして、あまりスクロール幅が少ないように。携帯で見た場合」2026-11-11）
   const tabs: [JobView, string, string][] = [
     ['shinsei', '📝 住宅改修申請書', '📝住宅改修\n申請書'],
     ['estimate', '📋 工事見積書', '📋工事\n見積書'],
-    ['tokutei', '🛁 特定福祉用具申請書', '特定福祉用具\n申請書'],
+    ['tokutei', '🛁 特定福祉用具申請書', '🛁特定福祉\n用具申請書'],
     ['hanbai', '🏷 販売見積書', '🏷販売\n見積書'],
     ['riyu', '📄 理由書', '📄\n理由書'],
     // 平面図（見取図）を描く（ユーザーの指示「平面図をつくれるような機能を追加する。まどりっちの機能やマイホームクラウドの機能もつけくわえる」2026-11-09。madori/）
     ['madori', '📐 平面図', '📐\n平面図'],
+    // 特定福祉用具の納品写真（ユーザーの指示「特定福祉用具写真のタブを追加で作成する」2026-12-23。平面図の右）
+    ['shashin', '📷 特定福祉用具写真', '📷特定福祉\n用具写真'],
   ].filter(([v]) => !DEMO || DEMO_JOB_VIEWS.includes(v as JobView)) as [JobView, string, string][]; // デモは住宅改修申請書と平面図だけ（DEMO_JOB_VIEWS）
+  const many = tabs.length > 4; // デモは少ないので、字・余白を小さくしない
   // 画面の上の帯のタブ（ユーザーの指示「メインタブが二つある為、わかりづらい。住宅改修申請書、工事見積書、特定福祉用具申請書、販売見積書、理由書がメインのタブに入る」2026-11-03。
   // 前は帯の下の白い枠のタブ）。スマホ・タブレットの縦の幅では2つずつ並べる（5つ目の理由書は1段まるごと。「📷 写真へ」があるときは理由書のとなり）
   return (
     <div
       data-job-tabs
       role="tablist"
-      aria-label="住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書・理由書・平面図"
-      // 携帯は「☰」のとなりに1段（デモは4つ）か2段（6つを3つずつ）。前は2つずつ3段で、方眼までのスクロールが長かった
-      className={`grid min-w-0 flex-1 gap-1 ${tabs.length <= 2 ? 'grid-cols-2 md:flex' : tabs.length <= 4 ? 'grid-cols-4 md:flex' : 'grid-cols-3 lg:flex'} md:gap-1.5`}
+      aria-label="住宅改修申請書・工事見積書・特定福祉用具申請書・販売見積書・理由書・平面図・特定福祉用具写真"
+      // 携帯・タブレットの縦は「☰」のとなりに1段（デモは4つまで）か2段（7つを4つずつ。どちらも2行の短い名前）。前は2つずつ3段で、方眼までのスクロールが長かった
+      className={`grid min-w-0 flex-1 gap-1 ${tabs.length <= 2 ? 'grid-cols-2 md:flex' : tabs.length <= 4 ? 'grid-cols-4 md:flex' : 'grid-cols-4 lg:flex'} md:gap-1.5`}
     >
       {tabs.map(([v, text, short]) => (
         <button
@@ -143,15 +149,13 @@ function JobTabs({view, onView, cls}: {view: JobView; onView: (v: JobView) => vo
           aria-selected={view === v}
           aria-label={text}
           onClick={() => onView(v)}
-          className={`${cls(view === v)} max-md:!min-h-10 max-md:!whitespace-pre-line max-md:!px-1 max-md:!py-1 max-md:!text-[12px] max-md:!leading-tight`}
+          className={`${cls(view === v)} max-md:!min-h-10 max-md:!whitespace-pre-line max-md:!py-1 max-md:!text-[12px] max-md:!leading-tight ${many ? 'max-md:!px-0.5 md:max-lg:!whitespace-pre-line md:max-lg:!px-1 md:max-lg:!py-1 md:max-lg:!text-[15px] md:max-lg:!leading-tight lg:!px-1.5 lg:!text-[14px] xl:!px-3 xl:!text-[16px] min-[90rem]:!px-4 min-[90rem]:!text-[17px]' : 'max-md:!px-1'}`}
         >
-          <span className="md:hidden">
-            {v === 'tokutei' && <span className="max-[360px]:hidden">🛁</span>}{short}
-          </span>
-          <span className="max-md:hidden">{text}</span>
+          <span className={many ? 'lg:hidden' : 'md:hidden'}>{short}</span>
+          <span className={many ? 'max-lg:hidden' : 'max-md:hidden'}>{text}</span>
         </button>
       ))}
-      <PhotoJumpButton className="col-span-full rounded-lg bg-sky-50 px-2 py-1.5 text-sm md:hidden" />
+      <PhotoJumpButton className={`rounded-lg bg-sky-50 md:hidden ${many ? 'px-0.5 text-[12px]' : 'col-span-full px-2 py-1.5 text-sm'}`} />
     </div>
   );
 }
@@ -357,7 +361,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   // 離れるときに消さない（前は消えて、特定福祉用具の案件が行き先のない id につながったままになり、作り直すと案件が2つになった）
   const tokuteiOpened = useRef(new Set<string>());
   useEffect(() => {
-    if (estimateJob && (jobView === 'tokutei' || jobView === 'hanbai')) tokuteiOpened.current.add(estimateJob.id);
+    if (estimateJob && isTokuteiTab(jobView)) tokuteiOpened.current.add(estimateJob.id);
   }, [estimateJob?.id, jobView]);
   useEffect(() => {
     document.title = DEMO ? `${DEMO_NAME}｜${APP_TITLE}` : APP_TITLE;
@@ -450,7 +454,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   // 様邸の画面の左の「📖 カタログを表示」「🖨 カタログを印刷」：カタログは特定福祉用具のアプリにあるので、🛁 のタブを開く（販売見積書のタブならそのまま）。
   // 頼みは TokuteiEditor.tsx が中のアプリに渡す（tokuteiLink.ts の askCatalog）
   useEffect(() => {
-    const onCatalog = () => setJobView((v) => (v === 'tokutei' || v === 'hanbai' ? v : 'tokutei'));
+    const onCatalog = () => setJobView((v) => (isTokuteiTab(v) ? v : 'tokutei'));
     window.addEventListener(CATALOG_EVENT, onCatalog);
     return () => window.removeEventListener(CATALOG_EVENT, onCatalog);
   }, []);
@@ -478,7 +482,7 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   // 特定福祉用具申請書のタブを離れるときは、中の特定福祉用具のアプリの保存が終わってから（枠を消すと保存が途中で止まる。tokuteiLink.ts）
   const leaveTokutei = (go: () => void) => {
     const id = ++navigation.current;
-    if (tab !== 'estimate' || !estimateJob || (jobView !== 'tokutei' && jobView !== 'hanbai')) return go();
+    if (tab !== 'estimate' || !estimateJob || !isTokuteiTab(jobView)) return go();
     void flushTokutei().then((saved) => {
       if (id !== navigation.current) return;
       if (saved) go();
@@ -531,18 +535,20 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
   // 「📗 Excelで保存」「✉ メールで送付」（どのタブからも同じ。DocsDialog.tsx。初めは開いているタブの書類だけにチェック）。作る前に、開いている特定福祉用具のタブの変更と、
   // この様邸の変更を保存させる。Excelで保存は上の段（JobHeader.tsx）の2段目の初め、メールで送付は3段目の初め（前の「📦 まとめて保存」の所。
   // ユーザーの指示「Excel で保存っていうので、一つに…プラスアルファで、メールで送付」2026-10-30）
+  // 特定福祉用具写真のタブは、写真用紙の入っている特定福祉用具申請書（同じ Excel の「完了写真」などのシート）
+  const docView = jobView === 'order' ? 'estimate' : jobView === 'shashin' ? 'tokutei' : jobView;
   const docs = estimateJob && {
-    excel: <DocsButton mode="excel" job={estimateJob} s={data.settings} view={jobView === 'order' ? 'estimate' : jobView} onBeforeSave={() => Promise.all([flushTokutei(), store.flush()])} />,
-    mail: <DocsButton mode="mail" job={estimateJob} s={data.settings} view={jobView === 'order' ? 'estimate' : jobView} onBeforeSave={() => Promise.all([flushTokutei(), store.flush()])} />,
+    excel: <DocsButton mode="excel" job={estimateJob} s={data.settings} view={docView} onBeforeSave={() => Promise.all([flushTokutei(), store.flush()])} />,
+    mail: <DocsButton mode="mail" job={estimateJob} s={data.settings} view={docView} onBeforeSave={() => Promise.all([flushTokutei(), store.flush()])} />,
   };
-  // 販売見積書と特定福祉用具は、写真用紙がある保険者だけ納品写真へ。
-  const isSaleView = jobView === 'tokutei' || jobView === 'hanbai';
+  // 特定福祉用具の3つのタブは、写真用紙がある保険者だけ納品写真へ。販売見積書からは特定福祉用具写真のタブへ（申請書のタブは、その中の納品写真の欄へ）
+  const isSaleView = isTokuteiTab(jobView);
   const canJumpPhotos = !isSaleView || (!!estimateJob && ['kanda', 'yukuhashi', 'miyako', 'kouiki'].includes(jobInsurer(estimateJob)));
   const goPhotos = () => {
     if (isSaleView) {
-      if (jobView === 'tokutei') scrollToPhotos(true);
+      if (jobView !== 'hanbai') scrollToPhotos(true);
       else leaveTokutei(() => {
-        setJobView('tokutei');
+        setJobView('shashin');
         scrollToPhotos(true);
       });
       return;
@@ -725,12 +731,12 @@ function MainApp({start, cloud, cloudOn, gateOn}: {start: MainTab; cloud: Cloud;
                         }
                   }
                 />
-              ) : estimateJob && (jobView === 'tokutei' || jobView === 'hanbai') ? (
-                // 特定福祉用具申請書は申請書だけ、販売見積書は見積書だけを出す（同じ特定福祉用具の案件。申請書で入れた商品は見積書にも出る）
+              ) : estimateJob && isTokuteiTab(jobView) ? (
+                // 特定福祉用具申請書は申請書だけ、販売見積書は見積書だけ、特定福祉用具写真は納品写真だけを出す（同じ特定福祉用具の案件。申請書で入れた商品は見積書にも出る）
                 <TokuteiEditor
                   key={`${estimateJob.id}:${jobView}`}
                   job={estimateJob}
-                  view={jobView === 'tokutei' ? 'shinsei' : 'quote'}
+                  view={jobView === 'tokutei' ? 'shinsei' : jobView === 'hanbai' ? 'quote' : 'photo'}
                   update={store.update}
                   settings={data.settings}
                   onBack={() =>

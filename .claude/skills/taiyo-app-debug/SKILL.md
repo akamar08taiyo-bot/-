@@ -43,7 +43,7 @@ description: 太陽ポータルの「申請書・見積書作成」（住宅改�
 
 | 道具 | 見るもの | 使い方 |
 |---|---|---|
-| `sweep.mjs` | 全保険者×6つのタブ：エラー・横のはみ出し・undefined や NaN・文字の切れたボタン。画面も残す | `node sweep.mjs <サイト> <出力> pc`（`phone`・`small`・`ipad`・`ipadv`。最後に `2027-01-31T08:10:00+09:00` のように書くと、その時刻で開く） |
+| `sweep.mjs` | 全保険者×7つのタブ：エラー・横のはみ出し・undefined や NaN・文字の切れたボタン。画面も残す | `node sweep.mjs <サイト> <出力> pc`（`phone`・`small`・`ipad`・`ipadv`。最後に `2027-01-31T08:10:00+09:00` のように書くと、その時刻で開く） |
 | `print-check.mjs` | 印刷の PDF：ページ数・空白のページ・紙の端の切れ・おかしな文字・印刷のあと画面が元に戻るか | `node print-check.mjs <サイト> <出力> jutaku kanda,yukuhashi,miyako`（特定福祉用具は `tokutei 行橋市,苅田町`） |
 | `excel-check.mjs` | 「📗 Excelで保存」の全部のファイル：開けない値・ファイル名・枚数 | `node excel-check.mjs <サイト> <出力> kanda,kouiki` |
 | `broken-check.mjs` | 保存したデータの一部がこわれていても開けるか（決まった種で毎回同じ） | `node broken-check.mjs <サイト> 1 12`（種・回数） |
