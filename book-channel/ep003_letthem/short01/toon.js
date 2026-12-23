@@ -66,7 +66,7 @@ function hana(o){G(()=>{c.translate(o.x,o.y);c.rotate(o.rot||0);const s=o.s||1,q
  if(!o.tee)P('M-104 -176C-120 -230 120 -230 104 -176C90 -140 -90 -140 -104 -176Z',YES,9);
  // ズボンとパーカー
  P('M-100 -14C-112 40 -116 62 -112 84L-12 90L0 54L12 90L112 84C116 62 112 40 100 -14Z',BL,9);P('M20 40L12 88L112 84C116 62 112 40 104 10Z',BLS,0);P('M-100 -14C-112 40 -116 62 -112 84L-12 90L0 54L12 90L112 84C116 62 112 40 100 -14Z',null,9);
- const T='M-80 -184C-108 -150 -116 -50 -114 12C-70 34 70 34 114 12C116 -50 108 -150 80 -184C40 -170 -40 -170 -80 -184Z';P(T,YE,0);clipTo(T,()=>{P('M46 -200C70 -120 60 -40 30 40H140V-200Z',YES,0)});P('M-112 -10C-70 12 70 12 112 -10',null,7);P('M-58 -8L-46 -72H46L58 -8',null,7);P(T,null,9);if(!o.tee){P('M-24 -170V-118M24 -170V-122',null,6,'#fff');P('M-24 -112v6M24 -116v6',null,9)}
+ const T='M-80 -184C-108 -150 -116 -50 -114 12C-70 34 70 34 114 12C116 -50 108 -150 80 -184C40 -170 -40 -170 -80 -184Z';P(T,YE,0);clipTo(T,()=>{P('M46 -200C70 -120 60 -40 30 40H140V-200Z',YES,0)});P('M-112 -10C-70 12 70 12 112 -10',null,7);P('M-58 -8L-46 -72H46L58 -8',null,7);P(T,null,9);if(!o.tee){P('M-24 -170V-118M24 -170V-122',null,6,'#fff');P('M-24 -112v6M24 -116v6',null,9)}if(o.over)o.over();
  const arm=(sx,A)=>{const a=limb([sx*86,-150],A.h,A.len||250,sx*(A.bend??.7),o.tee?38:44,o.tee?SK:YE,null);if(o.tee){const S=[sx*86,-150],d=Math.hypot(A.h[0]-S[0],A.h[1]-S[1])||1;limb(S,[S[0]+(A.h[0]-S[0])/d*52+sx*14,S[1]+(A.h[1]-S[1])/d*52+10],60,0,56,YE,null)}else G(()=>{c.translate(...A.h);c.rotate(a);RR(-26,-29,24,58,10,YES,8)});hand(A.h[0]+cos(a)*8,A.h[1]+sin(a)*8,a,A.t||'fist',1,sx)};
  if(L.back)arm(-1,L);if(R.back)arm(1,R);
  G(()=>{c.translate(hd[0],-318+hd[1]);c.rotate(hd[2]);head(o)});
