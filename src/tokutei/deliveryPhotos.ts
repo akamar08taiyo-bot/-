@@ -1,4 +1,4 @@
-import type {DeliveryPhoto, DeliveryStamp, SaleItem, StampColor} from './types.ts';
+import type {DeliveryPhoto, DeliveryStamp, Sale, SaleItem, StampColor} from './types.ts';
 import type {Box} from './xlsxEdit.ts';
 
 /** 写真用紙を持つ原本だけ。撮影日・署名欄、用紙の外枠を避ける。 */
@@ -115,9 +115,33 @@ export function validStamp(s: unknown): s is DeliveryStamp {
 }
 /** 読み込んだ写真の日付を整える（使えない日付は外す。写真は残す） */
 export function cleanPhoto(p: DeliveryPhoto): DeliveryPhoto {
-  if (p.stamp === undefined || validStamp(p.stamp)) return p.stamp ? {...p, stamp: {date: p.stamp.date, color: p.stamp.color}} : p;
-  const {stamp: _bad, ...rest} = p;
-  return rest;
+  const {stamp, taken, ...rest} = p;
+  return {...rest, ...(validStamp(stamp) ? {stamp: {date: stamp.date, color: stamp.color}} : {}), ...(typeof taken === 'string' && stampLabel(taken) ? {taken} : {})};
+}
+
+// ---------------- 写真用紙の撮影日（苅田町・行橋市の完了写真の B4。みやこ町・広域連合の用紙には撮影日の欄がない）
+// ユーザーの指示「特定福祉用具の撮影日は、写真の日付と同じにする。変更もできるようにする」2026-12-23
+
+/** 写真用紙に撮影日の欄がある保険者 */
+export const hasPhotoDay = (insurer: string): boolean => insurer === 'kanda' || insurer === 'yukuhashi';
+/** 写真の日付：右下に重ねた日付、なければ撮影日時・写っている日付（分からなければ空） */
+export const photoDate = (p: Pick<DeliveryPhoto, 'stamp' | 'taken'>): string => p.stamp?.date || p.taken || '';
+/** 写真用紙の撮影日：日付の分かる最初の写真の日付。写真の日付がなければ手で入れた日。手で空にしたとき（''）は書かない */
+export function photoDayOf(sale: Pick<Sale, 'insurer' | 'deliveryPhotos' | 'photoDay'>): string {
+  if (!hasPhotoDay(sale.insurer) || sale.photoDay === '') return '';
+  const dates = (sale.deliveryPhotos ?? []).filter((p) => p.insurer === sale.insurer).map(photoDate);
+  return dates.find(Boolean) || sale.photoDay || '';
+}
+/**
+ * 撮影日を直す：写真の日付も同じ日にそろえる（住宅改修の写真の欄の撮影日と同じ。写真に写り込んでいる日付は変わらない）。
+ * 空にしたら撮影日だけを書かない（写真の日付はそのまま。写真がなければ、次に入れる写真の日付に任せる）
+ */
+export function withPhotoDay(sale: Sale, day: string): Sale {
+  const {photoDay: _old, ...rest} = sale;
+  const mine = (p: DeliveryPhoto) => p.insurer === sale.insurer;
+  if (!day) return (sale.deliveryPhotos ?? []).some(mine) ? {...rest, photoDay: ''} : rest;
+  const photos = sale.deliveryPhotos?.map((p) => (!mine(p) ? p : p.stamp ? {...p, stamp: {...p.stamp, date: day}} : {...p, taken: day}));
+  return {...rest, photoDay: day, ...(photos ? {deliveryPhotos: photos} : {})};
 }
 
 /** 字の幅（字の大きさの何倍か。太字のゴシック：数字は 0.62、ほかの英数字は 0.6、年・月・日は 1） */

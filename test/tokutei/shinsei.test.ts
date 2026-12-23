@@ -6,6 +6,7 @@ import {defaultSettings, OFFICES, settingsForOffice} from '../../src/tokutei/def
 import {
   carePlanOf,
   corpShort,
+  excelDate,
   fillShinsei,
   FUKUOKA_SHEET,
   fukuokaInsurerNo,
@@ -35,7 +36,7 @@ import type {ShinseiKey} from '../../src/tokutei/shinsei.ts';
 import {sheetPreview, shinseiPreview} from '../../src/tokutei/shinseiPreview.ts';
 import {cleanSales, cleanSettings} from '../../src/tokutei/storage.ts';
 import {copySale} from '../../src/tokutei/sales.ts';
-import {deliveryRange, pairedNames, photoName, stampBox, stampLabel} from '../../src/tokutei/deliveryPhotos.ts';
+import {deliveryRange, pairedNames, photoName, stampBox, stampLabel, withPhotoDay} from '../../src/tokutei/deliveryPhotos.ts';
 import {KK_CELLS} from '../../src/tokutei/shinsei/kitakyushuCells.ts';
 import {KU_CELLS} from '../../src/tokutei/shinsei/kurumeCells.ts';
 import type {Sale, SaleItem, Settings} from '../../src/tokutei/types.ts';
@@ -132,6 +133,25 @@ test('納品名は2商品ずつ。規格を付けた以前の明細・同名・�
     const t = shinseiPreview(template(k), SHINSEI[k], v).find((p) => p.photo)?.texts.find((x) => x.ref === ref);
     assert.ok(t?.oneLine);
     assert.equal(t.runs.map((r) => r.text).join(''), two + '\n浴槽台 見本A');
+  }
+});
+
+test('完了写真の撮影日（苅田町・行橋市の B4）：写真の日付と同じ日。書き方・字の大きさは原本のまま（苅田町は令和・行橋市は西暦）。プレビューも同じで、押すと撮影日の欄へ', () => {
+  const photo = {id: 'p1', itemId: '', src: 'data:image/jpeg;base64,/9j/2Q==', width: 480, height: 320, stamp: {date: '2026-12-23', color: 'white' as const}};
+  for (const [k, text] of [['kanda', '令和8年12月23日'], ['yukuhashi', '2026年12月23日']] as const) {
+    const over = {deliveryPhotos: [{...photo, insurer: k}]};
+    const f = fill(k, over);
+    assert.equal(readCell(f, '完了写真', 'B4'), String(excelDate('2026-12-23')), k); // Excel の日付の数（Excel で直せる）
+    const box = (files: Files) => cellBox(files, '完了写真', 'B4');
+    assert.deepEqual(box(f), box(template(k)), k + ' の欄の大きさ・書式は原本のまま');
+    const page = shinseiPreview(template(k), SHINSEI[k], shinseiValues(sale({insurer: k, ...over}), S)).find((p) => p.photo)!;
+    assert.equal(page.texts.find((x) => x.ref === 'B4')?.runs.map((r) => r.text).join(''), text);
+    assert.ok(page.fields.some((x) => x.field === 'photoDay' && x.ref === 'B4'), k);
+    // 手で直した日・写真のない案件（納品日は使わない）
+    assert.equal(readCell(fill(k, withPhotoDay(sale({insurer: k, ...over}), '2026-12-24')), '完了写真', 'B4'), String(excelDate('2026-12-24')));
+    assert.equal(readCell(fill(k, {deliveryDate: '2026-12-23'}), '完了写真', 'B4') ?? '', '');
+    // ほかの日付（申請日・購入日・支給申請日）は、前と同じで書かない
+    assert.equal(readCell(f, '用具・受領委任払', 'C26'), readCell(template(k), '用具・受領委任払', 'C26'), k);
   }
 });
 
@@ -316,7 +336,7 @@ test('行橋市：事前申請書・委任状・完了写真に書く', () => {
   // 委任者の氏名は自筆（ユーザーの指示「委任状では、名前の部分は自筆となるため、印字しない」2026-10-27）：原本の「氏　名　…㊞」のまま
   assert.equal(readCell(f, '委任状', 'A36'), readCell(template('yukuhashi'), '委任状', 'A36'));
   assert.ok(!readCell(f, '委任状', 'A36').includes('見本'));
-  // 完了写真：氏名・番号は式（答えも合わせる）。式の誤り（G2 が AD7）は直してある。納品名は書く（撮影日は書かない。Excel で手入力。2026-10-28）
+  // 完了写真：氏名・番号は式（答えも合わせる）。式の誤り（G2 が AD7）は直してある。納品名は書く。撮影日は写真の日付（写真がなければ空。納品日とは連動しない）
   assert.equal(readCell(f, '完了写真', 'B2'), '見本 花子');
   assert.equal(cellFormula(f, '完了写真', 'G2'), '用具・受領委任払!AC7');
   assert.equal(['D2', 'E2', 'F2', 'G2', 'H2', 'I2', 'J2', 'K2', 'L2', 'M2'].map((r) => readCell(f, '完了写真', r)).join(''), '0001234567');

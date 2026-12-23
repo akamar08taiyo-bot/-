@@ -120,8 +120,8 @@ export function SaleEditor({
   };
   /** プレビューの欄を押したとき：左のその入れる所へ（見える所まで動かして、打てるように）。福祉用具の行なら、その商品の欄へ */
   const goField = (f: ShinseiField, item?: number) => {
-    // 写真用紙の納品名は、下の納品写真の欄（DeliveryPhotos）にある
-    const scope = f === 'photoName' ? document.querySelector<HTMLElement>('[data-delivery-photos]') : inputsRef.current;
+    // 写真用紙の納品名・撮影日は、下の納品写真の欄（DeliveryPhotos）にある
+    const scope = f === 'photoName' || f === 'photoDay' ? document.querySelector<HTMLElement>('[data-delivery-photos]') : inputsRef.current;
     const box = scope?.querySelector<HTMLElement>(`[data-field="${f}"]`);
     const id = item === undefined ? undefined : shownItems[item]?.id;
     const el = (id && scope?.querySelector<HTMLElement>(`[data-field="${f}"] [data-item="${id}"]`)) || box;

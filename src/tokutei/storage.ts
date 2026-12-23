@@ -9,7 +9,7 @@ import {taxOf} from './calc.ts';
 import {cleanJutakuFields} from './jutaku.ts';
 import type {AppData, BurdenRatio, CarePlan, Gender, PayMethod, Product, Sale, SaleItem, SaleStatus, Settings, TaxType} from './types.ts';
 import {uid} from './util.ts';
-import {cleanPhoto, validPhoto} from './deliveryPhotos.ts';
+import {cleanPhoto, stampLabel, validPhoto} from './deliveryPhotos.ts';
 
 const DB_NAME = 'taiyo-tokutei';
 const STORE = 'kv';
@@ -329,6 +329,8 @@ export function cleanSales(raw: unknown): Sale[] {
       note: str(s.note),
       items: Array.isArray(s.items) ? s.items.filter(isObj).map(cleanItem) : [],
       ...(Array.isArray(s.deliveryPhotos) ? {deliveryPhotos: s.deliveryPhotos.filter(validPhoto).map(cleanPhoto)} : {}),
+      // 写真用紙の撮影日を手で入れた日（'' は「書かない」。使えない日付は外して写真の日付に）
+      ...(typeof s.photoDay === 'string' && (!s.photoDay || stampLabel(s.photoDay)) ? {photoDay: s.photoDay} : {}),
       createdAt: numv(s.createdAt),
       updatedAt: numv(s.updatedAt),
       // 住宅改修の様邸から開いた案件（jutaku.ts）

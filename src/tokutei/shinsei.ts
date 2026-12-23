@@ -8,7 +8,7 @@
 import {insurerAreaName, insurerNoOf} from './insurerNumbers.ts';
 import {shinseiOfficeName} from './shinseiOffice.ts';
 import {saleTotals} from './calc.ts';
-import {deliveryLabel, deliveryRange, pairedNames} from './deliveryPhotos.ts';
+import {deliveryLabel, deliveryRange, pairedNames, photoDayOf} from './deliveryPhotos.ts';
 import type {DeliveryPhoto} from './types.ts';
 import {isBlankItem} from './sales.ts';
 import {CATEGORIES, docLabel, subShort} from './category.ts';
@@ -101,7 +101,8 @@ export type ShinseiValues = {
   careManager: string; // ケアマネジャーだけ（大分市の「記入者名」）
   carePlan: CarePlan; // 居宅サービス計画の届出（みやこ町）
   applyDate: string; // 申請日（'YYYY-MM-DD'）
-  deliveryDate: string; // 納品日＝購入（予定）日・撮影日
+  deliveryDate: string; // 納品日＝購入（予定）日
+  photoDay: string; // 写真用紙の撮影日（写真の日付。納品写真の欄で直せる）
   claimDate: string; // 支給申請日
   benefit: number; // 保険給付額（保険者負担）。負担割合を選んでいなければ 0（委任状の金額は空欄）
   ratioSet: boolean; // 負担割合を選んであるか
@@ -196,13 +197,15 @@ export function shinseiValues(sale: Sale, settings: Settings): ShinseiValues {
     office: sale.careOffice.trim(),
     careManager: sale.careManager.trim(),
     carePlan: carePlanOf(sale),
-    // 申請書の日付（申請日・購入日＝納品日・支給申請日・完了写真の撮影日）は書かない（空欄）。Excel に保存してから手で入れる
+    // 申請書の日付（申請日・購入日＝納品日・支給申請日）は書かない（空欄）。Excel に保存してから手で入れる
     // （ユーザーの指示「特定福祉用具申請書の赤枠部分は、連動すると都合が悪いため、すべてなくす。入力が必要なときは、EXCELにおとして、手入力します」2026-10-28。
     // 前は案件の applyDate・deliveryDate・claimDate を書いていた。状態の「申請」「納品」で入る日付・販売見積書の納品日がそのまま申請書に出て困った）。
     // 戻すときは、ここを sale.applyDate などに戻し、ShinseiInputs.tsx の入れる所と、確かめ（shinseiChecks・missingFields）・プレビューの押せる欄（shinseiPreview.ts）を足す
     applyDate: '',
     deliveryDate: '',
     claimDate: '',
+    // 完了写真の撮影日だけは書く（ユーザーの指示「特定福祉用具の撮影日は、写真の日付と同じにする。変更もできるようにする」2026-12-23。納品日とは連動しない）
+    photoDay: photoDayOf(sale),
     benefit: t.ratioSet ? t.insurerBurden : 0,
     ratioSet: t.ratioSet,
     ratio: t.ratio,
@@ -383,9 +386,9 @@ function photoFields(v: ShinseiValues, key: ShinseiKey, ref: string, itemId = ''
   };
 }
 
-/** 完了写真（行橋市・苅田町）：納品名（原本の式は #VALUE! になるので商品名を書く）・撮影日（納品日） */
+/** 完了写真（行橋市・苅田町）：納品名（原本の式は #VALUE! になるので商品名を書く）・撮影日（写真の日付。欄の表示形式は原本のまま＝苅田町は令和・行橋市は西暦） */
 function photoCells(v: ShinseiValues): [string, CellValue][] {
-  return [['B3', deliveryNames(v)], ...when(v.deliveryDate, [['B4', excelDate(v.deliveryDate)]])];
+  return [['B3', deliveryNames(v)], ...when(v.photoDay, [['B4', excelDate(v.photoDay)]])];
 }
 
 /** 行橋市・苅田町の事前申請書（同じ並び。被保険者番号の行だけ違う） */

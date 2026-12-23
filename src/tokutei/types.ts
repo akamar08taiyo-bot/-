@@ -85,11 +85,13 @@ export type DeliveryPhoto = {
   width: number;
   height: number;
   stamp?: DeliveryStamp; // 右下の日付（なしなら日付を入れない）
+  taken?: string; // 日付を重ねていない写真の日付 'YYYY-MM-DD'（撮影日時・写っている日付・外す前の日付）。写真用紙の撮影日に使う（deliveryPhotos.ts の photoDate）
 };
 
 /** 案件（お客様1件の販売） */
 export type Sale = {
   deliveryPhotos?: DeliveryPhoto[];
+  photoDay?: string; // 写真用紙の撮影日を手で入れたとき（なしなら写真の日付。'' は書かない。deliveryPhotos.ts の photoDayOf）
   id: string;
   customer: string; // お客様名（「様」は付けない）
   kana: string; // フリガナ
@@ -118,7 +120,7 @@ export type Sale = {
   estimateDate: string; // 見積日 'YYYY-MM-DD'
   applyDate: string; // 申請日
   approveDate: string; // 承認日
-  deliveryDate: string; // 納品日（＝購入日。事前申請書の購入予定日・支給申請書の購入日・写真の撮影日）
+  deliveryDate: string; // 納品日（＝購入日。事前申請書の購入予定日・支給申請書の購入日）
   claimDate: string; // 支給申請日（支給申請書の日付。空なら空欄）
   collectDate: string; // 集金日
   status: SaleStatus;

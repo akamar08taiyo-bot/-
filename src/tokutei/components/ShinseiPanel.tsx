@@ -6,7 +6,7 @@ import {useToast} from './ui.tsx';
 
 /**
  * 申請書（保険者の Excel の原本に書き込んだもの）を作る。1つのファイルに 事前申請書・支給申請書・委任状・写真の用紙 が入る
- * （納品のあとに作り直すと、購入日・撮影日も入る。広域連合は支給申請書と写真の用紙）。まだ入っていない欄は空欄のまま作る
+ * （広域連合は支給申請書と写真の用紙。日付は写真の用紙の撮影日だけ書く）。まだ入っていない欄は空欄のまま作る
  * （入っていない欄はプレビューの薄い黄色で分かる）。ボタンは案件の上の段（SaleEditor.tsx。住宅改修の申請書のタブと同じ所）
  */
 export function useShinseiExcel(sale: Sale, settings: Settings): {make: () => Promise<void>; busy: boolean} {

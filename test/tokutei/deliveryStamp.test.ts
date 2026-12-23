@@ -1,8 +1,11 @@
 // 納品写真の右下の日付・撮影日・納品名（ユーザーの指示「住宅改修同様に日付の変更もできるようにする」「商品名もこちらで編集できるようにする」2026-12-18）
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {cleanPhoto, deliveryLabel, exifDate, stampBox, stampLabel, todayStamp, validStamp} from '../../src/tokutei/deliveryPhotos.ts';
-import type {DeliveryPhoto} from '../../src/tokutei/types.ts';
+import {defaultSettings} from '../../src/tokutei/defaults.ts';
+import {cleanPhoto, deliveryLabel, exifDate, photoDate, photoDayOf, stampBox, stampLabel, todayStamp, validStamp, withPhotoDay} from '../../src/tokutei/deliveryPhotos.ts';
+import {blankSale, copySale} from '../../src/tokutei/sales.ts';
+import {cleanSales} from '../../src/tokutei/storage.ts';
+import type {DeliveryPhoto, Sale} from '../../src/tokutei/types.ts';
 
 /** Exif の入った JPEG の先頭（撮影日時 DateTimeOriginal を Exif の IFD に、tag0132 の日時を最初の IFD に） */
 function jpeg({original = '', dateTime = '', big = false}: {original?: string; dateTime?: string; big?: boolean}): DataView {
@@ -60,7 +63,53 @@ test('日付の文字は「2026年12月18日」。ない日・形のちがう日
   // 使えない日付は外す（写真は残す）。使える日付は日付と色だけ残す
   assert.deepEqual(cleanPhoto({...p, stamp: {date: '2026-13-01', color: 'red'}}), p);
   assert.deepEqual(cleanPhoto({...p, stamp: {date: '2026-12-18', color: 'red', extra: 1} as never}), {...p, stamp: {date: '2026-12-18', color: 'red'}});
-  assert.equal(cleanPhoto(p), p);
+  assert.deepEqual(cleanPhoto(p), p);
+  // 重ねていない写真の日付（taken）も、使える日だけ残す
+  assert.deepEqual(cleanPhoto({...p, taken: '2026-09-17'}), {...p, taken: '2026-09-17'});
+  assert.deepEqual(cleanPhoto({...p, taken: '2026-02-30'}), p);
+});
+
+test('写真用紙の撮影日：写真の日付と同じ。直すと写真の日付も同じ日に（ユーザーの指示「撮影日は、写真の日付と同じにする。変更もできるようにする」2026-12-23）', () => {
+  const photo = (id: string, more: Partial<DeliveryPhoto> = {}): DeliveryPhoto => ({id, insurer: 'kanda', itemId: '', src: 'data:image/jpeg;base64,/9j/2Q==', width: 4, height: 3, ...more});
+  const sale = (more: Partial<Sale>) => ({insurer: 'kanda', ...more}) as Sale;
+  const white = (date: string) => ({date, color: 'white' as const});
+  // 写真がなければ空。重ねた日付・写っている日付のどちらでも。日付の分からない写真は飛ばす
+  assert.equal(photoDayOf(sale({})), '');
+  assert.equal(photoDayOf(sale({deliveryPhotos: [photo('a', {stamp: white('2026-12-20')}), photo('b', {stamp: white('2026-12-23')})]})), '2026-12-20');
+  assert.equal(photoDayOf(sale({deliveryPhotos: [photo('a'), photo('b', {taken: '2026-12-23'})]})), '2026-12-23');
+  // ほかの保険者の用紙の写真は見ない。撮影日の欄のない用紙（みやこ町・広域連合）は空
+  assert.equal(photoDayOf(sale({deliveryPhotos: [photo('a', {insurer: 'yukuhashi', stamp: white('2026-12-20')})]})), '');
+  assert.equal(photoDayOf(sale({insurer: 'kouiki', photoDay: '2026-12-23', deliveryPhotos: [photo('a', {insurer: 'kouiki', stamp: white('2026-12-20')})]})), '');
+  // 直す：写真の日付（重ねた日付・写っている日付）も同じ日に。色とほかの保険者の写真はそのまま
+  const before = sale({deliveryPhotos: [photo('a', {stamp: {date: '2026-12-20', color: 'red'}}), photo('b', {taken: '2026-12-21'}), photo('c', {insurer: 'yukuhashi', stamp: white('2026-12-01')})]});
+  const after = withPhotoDay(before, '2026-12-24');
+  assert.equal(photoDayOf(after), '2026-12-24');
+  assert.deepEqual(after.deliveryPhotos!.map(photoDate), ['2026-12-24', '2026-12-24', '2026-12-01']);
+  assert.equal(after.deliveryPhotos![0].stamp!.color, 'red');
+  assert.equal(after.deliveryPhotos![1].stamp, undefined);
+  assert.deepEqual(before.deliveryPhotos!.map(photoDate), ['2026-12-20', '2026-12-21', '2026-12-01'], 'もとの案件は変えない');
+  // そのあと写真の日付を直したら、撮影日も写真と同じ
+  assert.equal(photoDayOf({...after, deliveryPhotos: [photo('a', {stamp: white('2026-12-25')})]}), '2026-12-25');
+  // 空にする：写真の日付はそのままで撮影日だけ書かない。写真がなければ、次に入れる写真の日付に任せる
+  const blank = withPhotoDay(after, '');
+  assert.equal(photoDayOf(blank), '');
+  assert.equal(photoDate(blank.deliveryPhotos![0]), '2026-12-24');
+  assert.ok(!('photoDay' in withPhotoDay(sale({photoDay: '2026-12-01'}), '')));
+  // 写真がなくても手で入れられる
+  assert.equal(photoDayOf(withPhotoDay(sale({}), '2026-12-23')), '2026-12-23');
+});
+
+test('撮影日・写真の日付は保存して読み直しても残る（使えない日は外す）。複製・白紙に戻すでは引き継がない', () => {
+  const p = {id: 'p', insurer: 'kanda', itemId: '', src: 'data:image/jpeg;base64,/9j/2Q==', width: 4, height: 3, taken: '2026-12-23'};
+  const read = (more: object) => cleanSales([{id: 's1', insurer: 'kanda', deliveryPhotos: [p], ...more}])[0];
+  assert.equal(read({photoDay: '2026-12-24'}).photoDay, '2026-12-24');
+  assert.equal(read({photoDay: ''}).photoDay, '');
+  assert.ok(!('photoDay' in read({photoDay: '2026-13-45'})));
+  assert.ok(!('photoDay' in read({})));
+  assert.equal(read({}).deliveryPhotos![0].taken, '2026-12-23');
+  const s = read({photoDay: '2026-12-24'});
+  assert.ok(!('photoDay' in copySale(s, [s])));
+  assert.ok(!('photoDay' in blankSale(s, [s], defaultSettings())));
 });
 
 test('日付の置き場所：写真の右下（右と下に短い辺の 2.5% の余白）。字の高さは短い辺の 5%（6〜16pt）', () => {

@@ -29,6 +29,7 @@ export type ShinseiField =
   | 'careLevel'
   | 'items'
   | 'photoName'
+  | 'photoDay'
   | 'reason'
   | 'recorder'
   | 'carePlan'
@@ -54,6 +55,7 @@ export const FIELD_LABEL: Record<ShinseiField, string> = {
   careLevel: '要介護度',
   items: '商品',
   photoName: '写真用紙の納品名',
+  photoDay: '写真用紙の撮影日',
   reason: '福祉用具が必要な理由',
   recorder: '居宅介護支援事業所・ケアマネジャー',
   carePlan: '居宅サービス計画の届出',
@@ -98,6 +100,7 @@ const PHOTO: SheetLinks = {
   sheet: '完了写真',
   links: [
     ['photoName', ['B3']],
+    ['photoDay', ['B4']],
   ],
 };
 const MIYAKO_ROWS = [12, 14, 16, 18];

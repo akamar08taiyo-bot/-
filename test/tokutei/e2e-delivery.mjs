@@ -5,6 +5,8 @@
 // 3. 「貼り付け」のボタンで、コピーした写真を全部。写真がなければお知らせ
 // 4. 上の「日付 なし」なら日付を入れない。写真ごとの「📅 日付」で日付・色を直す → プレビューと Excel にも
 // 5. 納品名を直す → プレビュー・Excel の写真用紙だけ。プレビューの納品名を押すとその欄へ。読み込み直しても残る
+// 5b. 写真用紙の撮影日（ユーザーの指示「撮影日は、写真の日付と同じにする。変更もできるようにする」2026-12-23）：写真の日付が入る・直すと写真の日付も同じ日に・
+//    空にすると書かない・プレビューの撮影日を押すとその欄へ・Excel にも。苅田町は原本どおり令和。写真に写っている日付も入る。みやこ町・広域連合に欄は出ない
 // 6. みやこ町（商品ごとの用紙）：選んだ商品の欄へ貼る。欄を選ばずに貼るとお知らせ。スマホの幅で横にはみ出さない
 //   npm run build:tokutei && node test/tokutei/e2e-delivery.mjs <出力フォルダ>
 import assert from 'node:assert/strict';
@@ -145,6 +147,7 @@ try {
   ]);
   await until(async () => (await panel.locator('[data-photo]').count()) === 2, '2枚が入らない');
   assert.deepEqual(await stamps(), ['2026年10月5日', today]);
+  assert.equal(await panel.getByLabel('撮影日', {exact: true}).inputValue(), '2026-10-05', '撮影日が1枚目の写真の日付にならない');
   assert.equal(await panel.locator('[data-photo] svg text').first().getAttribute('fill'), '#FFFFFF');
   await panel.getByText('2枚を用紙に配置').waitFor();
   // プレビュー（完了写真）にも写真と日付
@@ -192,6 +195,7 @@ try {
   await first.getByRole('button', {name: /^写真用紙の1枚目の日付の色/}).click();
   assert.equal(await first.locator('svg text').getAttribute('fill'), '#FF2A1A');
   await preview.locator('[data-photo-stamp="2026-12-01"]').waitFor();
+  assert.equal(await panel.getByLabel('撮影日', {exact: true}).inputValue(), '2026-12-01', '写真の日付を直しても撮影日が変わらない');
   assert.equal(await preview.locator('[data-photo-stamp="2026-12-01"]').evaluate((e) => getComputedStyle(e).color), 'rgb(255, 42, 26)');
   // 6枚目（日付なし）に「📅 日付」で入れる → 今日・白
   await panel.locator('[data-photo]').nth(5).getByRole('button', {name: '写真用紙の6枚目に日付を入れる'}).click();
@@ -245,6 +249,58 @@ try {
   assert.equal((await stamps())[0], '2026年12月1日');
   assert.equal(await panel.getByLabel('納品名（1）').inputValue(), 'シャワーいす');
 
+  // ---- 5b. 写真用紙の撮影日
+  const day = panel.getByLabel('撮影日', {exact: true});
+  const sheetDay = preview.locator('[data-pv-field="photoDay"]').first();
+  /** プレビューの写真用紙に、その文字がいくつ出ているか（写真に重ねた日付も数える） */
+  const onSheet = async (text) => (await preview.locator('[role="group"]').filter({has: page.locator('[data-pv-field="photoDay"]')}).first().innerText()).split(text).length - 1;
+  /** 保存した Excel の完了写真の撮影日（B4。日付の数） */
+  const excelDay = async (name) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: '📗 申請書をExcelで保存'}).click()]);
+    await file.saveAs(join(out, name));
+    const z = unzipSync(new Uint8Array(readFileSync(join(out, name))));
+    const id = /<sheet [^>]*name="完了写真"[^>]*r:id="([^"]+)"/.exec(strFromU8(z['xl/workbook.xml']))[1];
+    const path = [...strFromU8(z['xl/_rels/workbook.xml.rels']).matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0]).find((t) => t.includes(`Id="${id}"`));
+    const xml = strFromU8(z['xl/' + /Target="([^"]+)"/.exec(path)[1].replace(/^\/?xl\//, '')]);
+    const v = /<c r="B4"[^>]*>(?:<v>(\d+)<\/v>)?/.exec(xml)?.[1];
+    return v ? new Date(Date.UTC(1899, 11, 30) + Number(v) * 86400000).toISOString().slice(0, 10) : '';
+  };
+  assert.equal(await day.inputValue(), '2026-12-01', '読み込み直すと撮影日が変わる');
+  await until(async () => (await onSheet('2026年12月1日')) === 2, '写真用紙に撮影日が出ない'); // 撮影日と1枚目の写真
+  // プレビューの撮影日を押すと、その欄へ
+  await sheetDay.click();
+  await until(async () => (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === '撮影日', 'プレビューの撮影日を押しても欄へ行かない');
+  // 直す：重ねてある日付も同じ日に（写真に写っている日付の3枚目は重ねないまま）
+  await day.fill('2026-12-24');
+  await until(async () => (await stamps()).join() === ['2026年12月24日', '2026年12月24日', '', '2026年12月24日', '2026年12月24日', '2026年12月24日'].join(), '撮影日を直しても写真の日付がそろわない');
+  await until(async () => (await onSheet('2026年12月24日')) === 6, '直した撮影日が写真用紙に出ない');
+  assert.equal(await excelDay('delivery-day.xlsx'), '2026-12-24');
+  // 空にする：撮影日だけ書かない（写真の日付はそのまま）。読み込み直しても空のまま
+  await day.fill('');
+  await until(async () => (await onSheet('2026年12月24日')) === 5, '空にしても撮影日が残る');
+  assert.equal((await stamps())[0], '2026年12月24日');
+  assert.equal(await excelDay('delivery-day-blank.xlsx'), '');
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.getByRole('button', {name: '📄 申請書', exact: true}).click().catch(() => undefined);
+  await panel.waitFor();
+  assert.equal(await day.inputValue(), '', '空にした撮影日が、読み込み直すと戻る');
+  await day.fill('2026-12-24');
+  // 苅田町：書き方は原本どおり令和。日付の写っている写真（「日付 なし」で入れる）でも、その日付が入る
+  await page.getByLabel('保険者', {exact: true}).selectOption('kanda');
+  await page.getByRole('tab', {name: '📄 申請書（苅田町）'}).waitFor();
+  await panel.getByRole('group', {name: '写真の日付'}).getByRole('button', {name: 'なし'}).click();
+  await paste([{bytes: await jpeg({w: 1200, h: 1600, color: '#7a5a3c', stamp: '2026年9月17日木曜日'}), name: 'line2.jpg'}]);
+  await until(async () => (await day.inputValue()) === '2026-09-17', '写真に写っている日付が撮影日に入らない', 90000);
+  assert.deepEqual(await stamps(), ['']);
+  await until(async () => (await onSheet('令和8年9月17日')) === 1, '苅田町の撮影日が令和で出ない');
+  assert.equal(await excelDay('delivery-day-kanda.xlsx'), '2026-09-17');
+  await panel.getByRole('group', {name: '写真の日付'}).getByRole('button', {name: 'あり'}).click();
+  // 撮影日の欄のない用紙（みやこ町・広域連合）には出さない
+  await page.getByLabel('保険者', {exact: true}).selectOption('kouiki');
+  await page.getByRole('tab', {name: /^📄 申請書（.*広域連合.*）$/}).waitFor();
+  assert.equal(await day.count(), 0);
+
   // ---- 6. みやこ町：商品ごとの用紙。欄を選ばずに貼るとお知らせ。2つ目の商品の欄を選んで貼るとそこへ
   await page.getByLabel('保険者', {exact: true}).selectOption('miyako');
   await page.getByRole('tab', {name: '📄 申請書（みやこ町）'}).waitFor();
@@ -273,7 +329,7 @@ try {
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, 'スマホの幅で横にはみ出している（行橋市）');
 
   assert.deepEqual(errors, []);
-  console.log('ok: 納品写真（何枚も貼る・日付・納品名・Excel・みやこ町・スマホの幅）');
+  console.log('ok: 納品写真（何枚も貼る・日付・撮影日・納品名・Excel・みやこ町・スマホの幅）');
 } finally {
   await browser.close();
   server.close();

@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {FocusEvent, ReactNode} from 'react';
 import type {DeliveryPhoto, DeliveryStamp, Sale, SaleItem, StampColor} from '../types.ts';
 import type {Update} from '../useStore.ts';
-import {deliveryLabel, deliveryRange, photoName, photoTakenDate, setStampColor, setStampOn, STAMP_HEX, stampColor, stampOn, todayStamp, validPhoto} from '../deliveryPhotos.ts';
+import {deliveryLabel, deliveryRange, hasPhotoDay, photoDate, photoDayOf, photoName, photoTakenDate, setStampColor, setStampOn, STAMP_HEX, stampColor, stampOn, todayStamp, validPhoto, withPhotoDay} from '../deliveryPhotos.ts';
 import {isBlankItem} from '../sales.ts';
 import {readStampDate} from '../stampDate.ts';
 import {uid} from '../util.ts';
@@ -69,10 +69,10 @@ function transferImages(data: DataTransfer | null): File[] {
   return list.filter(isImage);
 }
 
-/** 新しく入れる写真の日付：写真の撮影日（Exif）、なければ納品日（今日より先なら使わない）、なければ今日 */
+/** 新しく入れる写真の日付：写真の撮影日（Exif）、なければ手で決めた撮影日、なければ納品日（今日より先なら使わない）、なければ今日 */
 function startDate(sale: Sale, taken = ''): string {
   const today = todayStamp();
-  return taken || (sale.deliveryDate && sale.deliveryDate <= today ? sale.deliveryDate : '') || today;
+  return taken || (sale.photoDay ? photoDayOf(sale) : '') || (sale.deliveryDate && sale.deliveryDate <= today ? sale.deliveryDate : '') || today;
 }
 
 const control = 'min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-sky-900 ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-40';
@@ -166,14 +166,19 @@ function Slot({sale, update, itemId, label, slots, used, stamping, color, childr
     update('sales', (list) => list.map((x) => {
       if (x.id !== sale.id || (itemId && !x.items.some((i) => i.id === itemId))) return x;
       const all = x.deliveryPhotos ?? [];
-      return {...x, updatedAt: Date.now(), deliveryPhotos: [...all.filter((p) => !belongs(p)), ...fn(all.filter(belongs))]};
+      const mine = fn(all.filter(belongs));
+      // 撮影日を空にしてあっても、写真を全部消したら、次に入れる写真の日付に戻す
+      const {photoDay, ...rest} = x;
+      return {...rest, ...(photoDay || (photoDay === '' && mine.length) ? {photoDay} : {}), updatedAt: Date.now(), deliveryPhotos: [...all.filter((p) => !belongs(p)), ...mine]};
     }));
   };
-  const setStamp = (id: string, stamp: DeliveryStamp | undefined) =>
+  /** 写真の日付を直す・外す。外しても、写真用紙の撮影日のために日付は覚えておく（taken） */
+  const setStamp = (id: string, stamp: DeliveryStamp | undefined, day?: (p: DeliveryPhoto) => string) =>
     edit((prev) => prev.map((p) => {
       if (p.id !== id) return p;
-      const {stamp: _old, ...rest} = p;
-      return stamp ? {...rest, stamp} : rest;
+      const {stamp: _old, taken: _taken, ...rest} = p;
+      const taken = day ? day(p) : photoDate(p);
+      return stamp ? {...rest, stamp} : {...rest, ...(taken ? {taken} : {})};
     }));
   /**
    * 写真を入れる（何枚でも。1つずつ順に読み、読んでいる間に貼った写真も待って続けて入れる）。replace＝差し替え・回す写真。
@@ -195,26 +200,29 @@ function Slot({sale, update, itemId, label, slots, used, stamping, color, childr
         return;
       }
       const photos: DeliveryPhoto[] = [];
-      const unread: {file: Blob; id: string}[] = [];
+      const unread: {file: Blob; id: string; first: string}[] = [];
       let failed = 0;
       for (const file of replace ? files.slice(0, 1) : files) {
         try {
           const [taken, photo] = await Promise.all([rotate ? Promise.resolve('') : photoTakenDate(file), readPhoto(file, insurer, itemId, rotate)]);
           // 回した写真は日付をそのまま。差し替え・新しい写真は「日付 あり」なら初めの日付を入れる
           const stamp = rotate ? replace?.stamp : on ? {date: startDate(sale, taken), color} : undefined;
-          const next = {...photo, ...(replace ? {id: replace.id} : {}), ...(stamp ? {stamp} : {})};
+          const day = rotate ? replace?.taken : taken;
+          const next: DeliveryPhoto = {...photo, ...(replace ? {id: replace.id} : {}), ...(stamp ? {stamp} : day ? {taken: day} : {})};
           photos.push(next);
-          if (stamp && !rotate && !taken) unread.push({file, id: next.id});
+          // 日付を重ねないときも、撮影日の欄がある用紙なら写っている日付を読む
+          if (!rotate && !taken && (stamp || hasPhotoDay(insurer))) unread.push({file, id: next.id, first: photoDate(next)});
         } catch {
           failed++;
         }
       }
       if (photos.length) edit((prev) => (replace ? prev.map((p) => (p.id === replace.id ? photos[0] : p)) : [...prev, ...photos]));
       if (failed) toast(photos.length ? `${failed}枚は読み込めませんでした` : '写真を読み込めませんでした', 'error');
-      // 撮影日のない写真：写っている日付を読む（少しかかるので写真を入れてから。読めたら重ねた日付は外す）
-      for (const {file, id} of unread) {
+      // 撮影日のない写真：写っている日付を読む（少しかかるので写真を入れてから。読めたら重ねた日付は外す）。
+      // 読んでいる間に手で日付を直したら、手で入れた日を残す
+      for (const {file, id, first} of unread) {
         void readStampDate(file).then((day) => {
-          if (day) setStamp(id, undefined);
+          if (day) setStamp(id, undefined, (p) => (photoDate(p) === first ? day : photoDate(p)));
         });
       }
     });
@@ -270,7 +278,7 @@ function Slot({sale, update, itemId, label, slots, used, stamping, color, childr
               <button type="button" className={control + ' min-w-11'} aria-label="後ろへ移動" disabled={i === pictures.length - 1} onClick={() => move(p.id, 1)}>→</button>
             </div>
           )}
-          <StampRow label={`${label}の${i + 1}枚目`} stamp={p.stamp} color={color} start={() => startDate(sale)} onChange={(s) => setStamp(p.id, s)} />
+          <StampRow label={`${label}の${i + 1}枚目`} stamp={p.stamp} color={color} start={() => p.taken || startDate(sale)} onChange={(s) => setStamp(p.id, s)} />
           <div className="grid grid-cols-3 gap-1 text-sm font-bold text-sky-900">
             <button type="button" className="min-h-11 rounded-lg bg-sky-50 hover:bg-sky-100" onClick={() => add(fetch(p.src).then(async (r) => [await r.blob()]), {replace: p, rotate: true, empty: '写真を回せませんでした'})}>右回転</button>
             <button type="button" className="min-h-11 rounded-lg bg-sky-50 hover:bg-sky-100" onClick={() => choose(p.id)}>差し替え</button>
@@ -330,6 +338,7 @@ export function DeliveryPhotos({sale, update, changeItem, onFocusField}: Props) 
     setColor(c);
     setStampColor(c);
   };
+  const setPhotoDay = (day: string) => update('sales', (list) => list.map((x) => (x.id === sale.id ? {...withPhotoDay(x, day), updatedAt: Date.now()} : x)));
   const slotProps = {sale, update, slots, used: (id: string) => (last.current = id), stamping, color};
   return (
     <section aria-label="納品写真" data-delivery-photos onFocus={onFocusField} className="mt-4 scroll-mt-2 space-y-3 rounded-xl border border-sky-200 bg-white p-3 sm:p-4">
@@ -374,6 +383,19 @@ export function DeliveryPhotos({sale, update, changeItem, onFocusField}: Props) 
                 <NameInput key={i.id} item={i} label={shown.length > 1 ? `${n + 1}．` : ''} name={shown.length > 1 ? `納品名（${n + 1}）` : '納品名'} changeItem={changeItem} />
               ))}
             </div>
+          )}
+          {hasPhotoDay(sale.insurer) && (
+            <label data-field="photoDay" className="flex min-w-0 items-center gap-2 text-sm text-slate-700">
+              <span className="shrink-0 font-bold">撮影日</span>
+              <input
+                type="date"
+                value={photoDayOf(sale)}
+                aria-label="撮影日"
+                title="写真の日付と同じ日が入ります。直すと写真の右下の日付も同じ日になります"
+                onChange={(e) => setPhotoDay(e.target.value)}
+                className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900 sm:max-w-56"
+              />
+            </label>
           )}
           <Slot key={sale.insurer} {...slotProps} itemId="" label="写真用紙" />
         </>
