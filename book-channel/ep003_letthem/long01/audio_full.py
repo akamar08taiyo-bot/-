@@ -15,15 +15,12 @@ for p,t,_d in C['parts']:                          # 録音ごとの大きさだ
 a=re.sub(r'CH=\[.*?\]\n',"CH=[(s+.03,e-.03) for p in CU for T in CU[p] for s,e,_x,_w in T if e-s>.12]\n",a,count=1,flags=re.S)
 exec(a)
 # ---------- 出だし ----------
-a_,b_=q('p',0,1)-.03,q('p',0,2)-.03
-fx('land',.0,.62,rate=.6);fx('squeak2',.03,.22,rate=.5);fx('land',a_,.42,rate=.8);fx('upwind',a_+.1,.18,b_-a_-.1,1.2);fx('land',b_,.70,rate=.55);fx('crate',b_,.40,rate=.6);fx('squeak2',b_+.02,.26,rate=.45);fx('heart',b_+.5,.20,.9)
+ka,kb=q('k',0,1)-.04,q('k',0,2)-.04;R0=z('k',0)+.22;m0,m1=q('m',0,0)-.03,q('m',0,1)-.03;p0,a_,b_=q('p',0)-.10,q('p',0,1)-.03,q('p',0,2)-.03
+fx('land',.0,.56,rate=.6);[fx('pop',.02+i*.06,.16,rate=1.1-.1*i) for i in range(3)];fx('land',ka,.36,rate=.9);fx('upwind',ka+.5,.14,kb-ka-.5,1.2);fx('land',kb,.62,rate=.6);fx('crate',kb,.30,rate=.7);fx('squeak2',kb+.02,.16,rate=.6)
+fx('whip',R0-.05,.16);fx('phone',R0+.06,.30,m0-R0-.06);fx('boing',m0,.24);fx('squeak2',m0+.02,.14,rate=.9);fx('squeak',m1,.14,rate=.7);fx('land',m1,.30,rate=.9)
+fx('whip',p0-.12,.18);fx('land',p0,.60,rate=.6);fx('squeak2',p0+.03,.20,rate=.5);fx('land',a_,.42,rate=.8);fx('upwind',a_+.1,.18,b_-a_-.1,1.2);fx('land',b_,.70,rate=.55);fx('crate',b_,.40,rate=.6);fx('squeak2',b_+.02,.26,rate=.45);fx('heart',b_+.5,.20,.7)
 for k,t in enumerate((q('r',0,0)+.12,q('r',0,1)+.05,q('r',0,2)+.05)):fx('whip',t-.12,.22+.05*k,rate=1.3-.1*k);fx('crate',t,.38+.09*k,rate=1.2-.15*k)
-f_,h_=q('s',0,0)-.02,q('s',0,1)+.30;fx('whip',f_,.24);fx('upwind',f_+.15,.16,h_-f_-.3,1.5);fx('whip',h_-.22,.24,rate=.9);fx('boing',h_,.34);fx('land',h_,.40);fx('squeak',h_+.05,.14,rate=.7)
-k_,n_=q('s',0,2),q('s',0,3)+.10
-for g,w_ in((k_+.24,.34),(k_+.62,.42)):fx('snip',g-.06,w_,rate=.8);fx('crate',g,w_*.7,rate=1.9)
-fx('land',n_,.60,rate=.7);fx('crate',n_,.44,rate=1.5);fx('snip',n_,.30,rate=.5);[fx('coins',n_+.12,.10,.8)]
-fx('gust',q('u',0,0)-.3,.10,3.2,.7,.4)
-v0,v1=q('v',0,0),q('v',0,1)-.05;fx('page',v0-.15,.18,rate=1.2);fx('crate',v0+.18,.34,rate=1.3);fx('page',v0+.16,.16,rate=1.3);fx('crate',v0+.52,.40,rate=1.1);fx('land',v1,.44);fx('shimmer',v1+.05,.20,1.4);fx('sparkle',v1+.1,.20);fx('upwind',q('v',0,2)+.3,.16,.8,1.4)
+v0,v1=q('v',0,0),q('v',0,1)-.05;fx('page',v0-.30,.18,rate=1.2);fx('crate',v0+.22,.34,rate=1.3);fx('page',v0+.02,.16,rate=1.3);fx('crate',v0+.56,.40,rate=1.1);fx('land',v1,.44);fx('shimmer',v1+.05,.20,1.4);fx('sparkle',v1+.1,.20);fx('upwind',q('v',0,2)+.3,.16,.8,1.4)
 w0=q('w',0)-.26;fx('whip',w0-.1,.16);fx('page',w0+.1,.16);n1=O(17.95);fx('land',n1,.40);fx('cheer',n1+.05,.13);[fx('pop',n1+.05+i*.12,.05,rate=1.1+.08*(i%4)) for i in range(11)];fx('pop',q('w',1)-.03,.22,rate=.8);T=q('w',2)-.03;fx('land',T,.40);fx('shimmer',T,.16,1.1,1.2)
 fx('whip',q('x',0)-.34,.14);[fx('pop',q('x',0)+i*.13,.18,rate=1.2-.12*i) for i in range(4)];[fx('pop',q('x',1)-.1+i*.05,.07,rate=1.3) for i in range(8)];fx('whip',q('x',2)-.25,.18);fx('land',q('x',2),.36);fx('squeak2',q('x',2)+.05,.16,.6,.6);fx('whip',q('x',3)-.22,.18,rate=1.1)
 fx('whip',q('x',4)-.2,.14);x6=q('x',4,2)-.03;fx('upwind',q('x',4),.16,x6-q('x',4),.7,.4);fx('land',x6,.54);fx('squeak2',x6+.04,.16,rate=.5)

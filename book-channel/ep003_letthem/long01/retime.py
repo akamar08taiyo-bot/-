@@ -1,5 +1,5 @@
 """テンポを上げる：録音はそのまま使い、句と句の間の無音だけを短くして（言葉の途中では切らない）、速さを5%だけ上げる。
-いちばん強い場面（e の「いつまで、そうしてるの？」）を頭に置いた、新しい並びの声を作る。
+見る人への問いかけと、いちばん強い場面（e の「いつまで、そうしてるの？」）を頭に置いた、新しい並びの声を作る。
 cues_v1.json（録音そのままの時刻）→ voice/n_*.wav・cues.json・cues.js"""
 import json,os,subprocess,numpy as np,soundfile as sf
 R=1.05;SR=48000;C=json.load(open('cues_v1.json'));Q=C['cue'];T0={p:t for p,t,_ in C['parts']}
@@ -40,13 +40,18 @@ def put(i,y,new,groups,gap):                       # groups=句をセリフご�
     global t
     sf.write(f'voice/n_{i}.wav',y,SR);parts.append([i,round(t,3),round(len(y)/SR,3)]);it=iter(new);cue[i]=[[[round(t+s,2),round(t+e,2),x,w] for s,e,x,w in (next(it) for _ in range(n))] for n in groups];t=cue[i][-1][-1][1]+gap
 O_=lambda a,b:[(s,e,x,'N') for s,e,x in OPEN[a:b]]
-# 頭：いちばん強い場面
-t=.06;y,nw=build('p_e',E(0,(2,3,4)),lead=.04,tailx=.2);put('p',y,nw,[3],.20)
-y,nw=build('p_e',E(1,(0,1,2)),lead=.05,tailx=.25);put('r',y,nw,[3],.26)
-y,nw=build('p_e',E(2,(0,1,2,3)),lead=.05,tailx=.3);put('s',y,nw,[4],.55)
-y,nw=build('open1',O_(0,3),lead=.05,tailx=.12);put('u',y,nw,[3],.32)
-y,nw=build('open1',O_(3,6),lead=.06,tailx=.3);put('v',y,nw,[3],.30)
-y,nw=build('open1',O_(6,11),lead=.06,tailx=.3);put('w',y,nw,[3,1,1],.40)
+# 頭：見る人への問いかけ「どうしても、縁を切れない人が、いますか？」。「います」（始まりの録音）の息だけの終わりに、「どうなると思いますか」の「か」を、無音の一瞬でつなぐ
+def ask():
+    a,_=sf.read('voice/open1.wav',always_2d=True);b,_=sf.read('voice/p_d.wav',always_2d=True);a=a.mean(1);b=b.mean(1);c=lambda x,s,e:x[int(s*SR):int(e*SR)].copy();rm=lambda x:np.sqrt(np.mean(x**2))
+    A=c(a,.10,3.30);f=int(.03*SR);A[-f:]*=np.linspace(1,0,f);B=c(b,11.862,12.10);g=int(.004*SR);B[:g]*=np.linspace(0,1,g);g=int(.02*SR);B[-g:]*=np.linspace(1,0,g)
+    B*=rm(c(a,3.0,3.17))*10**(-2/20)/rm(c(b,11.90,12.03));o=np.concatenate([A,np.zeros(int(.035*SR)),B,np.zeros(int(.4*SR))]);sf.write('voice/ask.wav',o,SR);return 3.20+.035+.21
+qe=ask()
+t=.04;y,nw=build('ask',[(.12,.96,'どうしても、','N'),(1.3,2.68,'縁を切れない人が、','N'),(2.88,qe,'いますか？','N')],lead=.03,tailx=.2);put('k',y,nw,[3],.95)
+y,nw=build('p_e',E(0,(0,1)),lead=.05,tailx=.2);put('m',y,nw,[2],.24)
+y,nw=build('p_e',E(0,(2,3,4)),lead=.04,tailx=.2);put('p',y,nw,[3],.22)
+y,nw=build('p_e',E(1,(0,1,2)),lead=.05,tailx=.25);put('r',y,nw,[3],.42)
+y,nw=build('open1',O_(3,6),lead=.06,tailx=.3);put('v',y,nw,[3],.34)
+y,nw=build('open1',O_(6,11),lead=.06,tailx=.3);put('w',y,nw,[3,1,1],.42)
 y,nw=build('open1',O_(12,19),lead=.05,tailx=.4);put('x',y,nw,[1,1,1,1,3],.75)
 idx=lambda p,i,j=0:sum(len(a) for a in Q[p][:i])+j
 ADD={'a':{idx('a',12):.12},'b':{idx('b',11):.12},'c':{idx('c',9,1):.10},'d':{idx('d',6):.10},'e':{idx('e',1):.05,idx('e',8):.15},'f':{idx('f',3):.12,idx('f',3,1):.06},'g':{idx('g',5,1):.12,idx('g',6):.10,idx('g',6,3):.05},'h':{idx('h',3):.15,idx('h',5):.15}}
@@ -56,7 +61,7 @@ for p,_,_ in C['parts']:
 end=round(cue['h'][-1][-1][1]+3.3,2)
 # 前の時刻 → 新しい時刻（曲と効果音で、数字のまま書いてある所に使う）
 W=[[s0,s1] for p in 'abcdefgh' for A,B in zip(Q[p],cue[p]) for (s0,*_),(s1,*_) in zip(A,B)]+[[C['end'],end]]
-nw=[c for k in 'uvwx' for g in cue[k] for c in g];od=OPEN[:11]+OPEN[12:];OT=[[a[0],n[0]] for a,n in zip(od,nw)]+[[od[-1][1],nw[-1][1]]]
+nw=[c for k in 'vwx' for g in cue[k] for c in g];od=OPEN[3:11]+OPEN[12:];OT=[[a[0],n[0]] for a,n in zip(od,nw)]+[[od[-1][1],nw[-1][1]]]
 json.dump(dict(parts=parts,cue=cue,end=end,map=W,omap=OT),open('cues.json','w'),ensure_ascii=False)
 open('cues.js','w').write('const CUE='+json.dumps(cue,ensure_ascii=False)+f';const CEND={end};const OPENMAP='+json.dumps(OT)+';\n')
 print('全体',end,'（前は',C['end'],'）');[print(p,t,d,' '.join(x[2] for g in cue[p] for x in g)[:60]) for p,t,d in parts]
