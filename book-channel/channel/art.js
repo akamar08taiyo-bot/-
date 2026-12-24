@@ -1,0 +1,54 @@
+{
+// チャンネルの絵一式：icon 丸いアイコン / banner / t1 1作目ショート / t2 3本目ショート / t3 3本目本編。写真は src/woman_st.png（白いふちどり付き）
+const cv=document.getElementById('cv');cv.width=W*S;cv.height=H*S;c=cv.getContext('2d');c.scale(S,S);
+const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='src/'+n+'.png'});
+const TEAL='#12a79d',CREAM='#fff6e2',RED='#e8392b',YEL='#ffd21f';
+const ray2=(cx,cy,n,col,rot=0)=>{for(let i=0;i<n;i++){const a=rot+i/n*2*PI,b=a+PI/n;const p=new Path2D();p.moveTo(cx,cy);p.lineTo(cx+cos(a)*4000,cy+sin(a)*4000);p.lineTo(cx+cos(b)*4000,cy+sin(b)*4000);p.closePath();c.fillStyle=col;c.fill(p)}};
+const half=(col,step,f)=>{c.fillStyle=col;let j=0;for(let y=0;y<H+step;y+=step*.866,j++)for(let x=(j%2)*step/2;x<W+step;x+=step){const r=f(x/W,y/H)*step*.5;if(r>.6){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}};
+const bg=col=>{c.fillStyle=col;c.fillRect(0,0,W,H)};
+// 写真：顔の中心(x,y)と、もとの写真に対する倍率
+const FX=835,FY=490;const lady=(im,x,y,s,r=0)=>G(()=>{c.translate(x,y);c.rotate(r);c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=26*S;c.shadowOffsetX=10*S;c.shadowOffsetY=14*S;c.drawImage(im,-FX*s,-FY*s,im.width*s,im.height*s)});
+const pic=(im,x,y,h,r=0,f=1)=>G(()=>{c.translate(x,y);c.rotate(r);c.scale(f,1);c.shadowColor='rgba(0,0,0,.30)';c.shadowBlur=18*S;c.shadowOffsetY=10*S;const s=h/960;c.drawImage(im,-750*s,-1345*s,1500*s,1500*s)});
+// 太い見出し：黒文字＋白ふち、または色文字＋黒ふち＋白ふち
+const big=(s,x,y,sz,o={})=>G(()=>{c.translate(x,y);c.rotate(o.r||0);c.scale(o.sx||1,1);c.font=`${sz}px ${o.f||'De'}`;c.textAlign=o.al||'center';c.textBaseline='middle';c.lineJoin='round';if('letterSpacing' in c)c.letterSpacing=(o.ls||0)*sz+'px';for(const [w,col] of o.st||[[.2,'#fff']]){c.lineWidth=sz*w;c.strokeStyle=col;c.strokeText(s,0,0)}c.fillStyle=o.c||INK;c.fillText(s,0,0)});
+const spines=(x0,x1,base,h,seed=1)=>{const C=['#e8392b','#ffd21f','#1f6fd1','#fff6e2','#ff8f3a','#2fb36a','#f27aa5','#7a5bd6','#12a79d'];let x=x0,i=seed;while(x<x1-26){const w=Math.min(46+hash(i)*54,x1-x),k=h*(.72+.26*hash(i+50)),col=C[Math.floor(hash(i+9)*C.length)];RR(x,base-k,w,k,5,col,7);if(hash(i+3)>.35){RR(x+w*.28,base-k+k*.14,w*.44,k*.40,3,col==='#fff6e2'?'#e9d9b4':'#fff6e2',0)}P(`M${x+4} ${base-k*.16}H${x+w-4}`,null,5);x+=w+2;i++}};
+const board=(y,t=34)=>{RR(-40,y,W+80,t,0,'#d08a4a',9);c.fillStyle='#a9652c';c.fillRect(-40,y+t*.62,W+80,t*.30)};
+const D={
+ async icon(){const w=await load('woman_st');bg(TEAL);ray2(400,430,18,'#1bb7ac',.1);lady(w,400,338,.64)},
+ async banner(){const [w,g,h,o]=await Promise.all(['woman_st','gma_joy','hero_joy','old_joy'].map(load));
+  bg('#f7dca8');half('#f1cd8c',30,(x,y)=>.42);
+  // 上の棚・下の棚（テレビで見える所）
+  spines(-10,2570,440,330,3);board(440);spines(-10,2570,1400,330,40);board(1400);
+  // まん中の棚（どの画面でも見える所。文字と顔は 508〜2052 × 508〜931 の中）
+  spines(-10,150,936,300,77);spines(2420,2570,936,300,95);
+  G(()=>{const p=new Path2D();p.rect(0,0,W,938);c.clip(p);lady(w,1790,700,.445)});
+  hana({x:205,y:936-172*.62,s:.62,face:1,eyes:'happy',mouth:'open',look:[.4,0],brow:[4,0],blush:1.1,sway:.2,L:{h:[-150,-14],len:230,bend:.7},R:{h:[180,-330],t:'open',len:270,bend:-.4}});
+  pic(g,415,948,285,-.02);pic(h,2165,948,300,.02);
+  const B={c:'rd',x:2385,y:640,w:220,h:153,r:.10,e:'smile',look:[0,0],t:1,es:.6};str(knot(B),[2272,800],16,1,6);bub(B);
+  board(936);
+  big('うごく本だな',1030,668,158,{st:[[.20,'#fff']],c:INK});
+  G(()=>{c.translate(1030,815);c.rotate(-.008);RR(-430,-50,860,100,14,RED,0);big('売れた本を、アニメでサクッと。',0,3,55,{f:'Ma',c:'#fff',st:[]})})},
+ async t1(){const [w,o,g]=await Promise.all(['woman_st','old_shock','gma_mad'].map(load));
+  bg(YEL);ray2(540,1250,20,'#ffc400',.07);
+  big('80代になると',540,175,146);big('たいてい',540,365,178);big('ボケるか',540,585,232);
+  lady(w,540,1425,.86);
+  big('死ぬ。',570,868,392,{r:-.03,c:RED,st:[[.26,'#fff'],[.10,INK]]});
+  pic(o,190,1905,470,-.05);pic(g,890,1905,470,.05)},
+ async t2(){const w=await load('woman_st');
+  bg('#1aa7ee');ray2(540,1250,20,'#38b6f5',.07);
+  big('他人のことは',540,190,150);
+  big('放って',540,455,300,{r:-.03,c:YEL,st:[[.28,'#fff'],[.16,INK]]});
+  lady(w,540,1425,.86);
+  big('おけ。',590,785,330,{r:-.03,c:YEL,st:[[.28,'#fff'],[.16,INK]]});
+  const h={x:150,y:1908-172*.80,s:.80,eyes:'happy',mouth:'open',look:[.3,-.4],brow:[4,0],blush:1.1,sway:.2,L:{h:[-130,-20],len:230,bend:.7},R:{h:[150,-300],t:'open',len:270,bend:-.4}};hana(h);
+  const B=MOM(905,1640,320,1,{e:'angry',look:[-.6,-.2],r:.1});acc(B,'mom');const k=knot(B);str(k,[k[0]-60,k[1]+130],30,1,7)},
+ async t3(){const w=await load('woman_st');
+  bg('#c2182f');ray2(1360,480,24,'#d42a40',.05);
+  lady(w,1400,470,.96);
+  const B=MOM(290,215,400,1,{e:'angry',look:[.7,.5],r:-.06});const K=knot(B);
+  P(`M${K[0]} ${K[1]}C${K[0]-20} 560 150 620 -40 640`,null,46);P(`M${K[0]} ${K[1]}C${K[0]-20} 560 150 620 -40 640`,null,28,'#fff');acc(B,'mom');
+  big('縁を',800,300,300,{r:-.02,c:'#fff',st:[[.24,INK]]});
+  big('切れない人。',690,800,226,{r:-.02,c:YEL,st:[[.30,'#fff'],[.18,INK]]});
+  sciss(330,520,.62,-1.2,.34)}};
+(async()=>{await Promise.all(['De','Yu','Po'].map(f=>document.fonts.load(`40px ${f}`,'本80')).concat(document.fonts.load('900 40px Ma','本80')));await D[PIECE]();window.ready=true})();
+}
