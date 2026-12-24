@@ -16,7 +16,7 @@ const board=(y,t=34)=>{RR(-40,y,W+80,t,0,'#d08a4a',9);c.fillStyle='#a9652c';c.fi
 const D={
  async icon(){const w=await load('woman_st');bg(TEAL);ray2(400,430,18,'#1bb7ac',.1);lady(w,400,338,.64)},
  async banner(){const [w,g,h,o]=await Promise.all(['woman_st','gma_joy','hero_joy','old_joy'].map(load));
-  bg('#f7dca8');half('#f1cd8c',30,(x,y)=>.42);
+  const SOFT=new URLSearchParams(location.search).get('soft');bg(SOFT?'#ffe6e4':'#f7dca8');half(SOFT?'#ffd6d5':'#f1cd8c',30,(x,y)=>.42);
   // 上の棚・下の棚（テレビで見える所）
   spines(-10,2570,440,330,3);board(440);spines(-10,2570,1400,330,40);board(1400);
   // まん中の棚（どの画面でも見える所。文字と顔は 508〜2052 × 508〜931 の中）
@@ -26,6 +26,11 @@ const D={
   pic(g,415,948,285,-.02);pic(h,2165,948,300,.02);
   const B={c:'rd',x:2385,y:640,w:220,h:153,r:.10,e:'smile',look:[0,0],t:1,es:.6};str(knot(B),[2272,800],16,1,6);bub(B);
   board(936);
+  // やわらかい見た目：?soft=小さい行|大きい行（[ ]の中は色つき）|帯の言葉
+  if(SOFT){const [s1,s2,s3]=SOFT.split('|'),seg=s2.split(/(\[[^\]]*\])/).filter(Boolean).map(s=>s[0]==='['?[s.slice(1,-1),'#ee4b5e']:[s,'#3a2a2e']);
+   c.font='900 100px Ma';const w0=seg.reduce((s,[t])=>s+c.measureText(t).width,0),z=Math.min(172,960/w0*100);
+   const line=(L,y,z,K)=>G(()=>{c.font=`900 ${z}px Ma`;c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';const x0=1030-L.reduce((s,[t])=>s+c.measureText(t).width,0)/2;for(const k of K){let x=x0;for(const [t,col] of L){if(!k){c.lineWidth=z*.26;c.strokeStyle='#fff';c.strokeText(t,x,y)}else{c.fillStyle=col;c.fillText(t,x,y)}x+=c.measureText(t).width}}});
+   for(const K of[[0],[1]]){line([[s1,'#3a2a2e']],567,88,K);line(seg,708,z,K)};G(()=>{c.translate(1030,850);RR(-420,-42,840,84,42,'#ee4b5e',0);big(s3,0,3,46,{f:'Ma',c:'#fff',st:[]})});return}
   const NM=(new URLSearchParams(location.search).get('n')||'うごく本だな').split('／');   // ?n=名前（／で2行）
   if(NM.length>1){const z=Math.min(116,930/Math.max(...NM.map(s=>s.length)));NM.forEach((s,i)=>big(s,1030,581+i*z*1.13,z,{st:[[.20,'#fff']],c:INK}))}else big(NM[0],1030,668,Math.min(158,950/NM[0].length),{st:[[.20,'#fff']],c:INK});
   G(()=>{c.translate(1030,NM.length>1?853:815);c.rotate(-.008);if(NM.length>1)c.scale(.86,.86);RR(-430,-50,860,100,14,RED,0);big('売れた本を、アニメでサクッと。',0,3,55,{f:'Ma',c:'#fff',st:[]})})},
