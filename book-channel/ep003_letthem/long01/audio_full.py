@@ -1,20 +1,37 @@
-"""本編ぜんたいの音：声（切り貼り・速さ変更なし）＋曲＋効果音 → tmp/mix.wav。中身の計算は audio.py と同じ。時刻は cues.json から取る"""
-import json,os
+"""本編ぜんたいの音：声（retime.py が作った voice/n_*.wav）＋曲＋効果音 → tmp/mix.wav。中身の計算は audio.py と同じ。時刻は cues.json から取る"""
+import json,os,re
 C=json.load(open('cues.json'));CU=C['cue'];q=lambda p,i,j=0:CU[p][i][j][0];z=lambda p,i,j=-1:CU[p][i][j][1];at=lambda p,i,j=0:q(p,i,j)-.22
+def mp(L,t):
+    if t<=L[0][0]:return L[0][1]+t-L[0][0]
+    for (a,b),(c,d) in zip(L,L[1:]):
+        if t<c:return b+(t-a)*(d-b)/(c-a)
+    return L[-1][1]+t-L[-1][0]
+M=lambda t:mp(C['map'],t);O=lambda t:mp(C['omap'],t)
 o=open('audio.py').read()
 a,b=o.split("fx('upwind',.02",1);op,b=b.split('fxs=fxs[:N]',1)
-a=a.replace('END=35.9','END=420.34').replace("x=rd('voice/open1.wav')[:N];v[:len(x)]+=x","""
-def put(p,t):                                      # 録音ごとの大きさだけそろえて、そのまま置く
-    x=rd(p);x=x*(.12/np.sqrt(np.mean(x[np.abs(x)>.01*np.abs(x).max()/.6]**2)));k=int(t*SR);x=x[:N-k];v[k:k+len(x)]+=x
-put('voice/open1.wav',0)
-for p,t,_d in C['parts']:put(f'voice/p_{p}.wav',t)""").replace("rd(f'../short01/sfx/{name}.wav')","rd(f'sfx/{name}.wav' if os.path.exists(f'sfx/{name}.wav') else f'../short01/sfx/{name}.wav')")
-a=a.replace('def rd(p):',"CH=CH+[(s+.03,e-.03) for p in 'abcdefgh' for T in CU[p] for s,e,_x,_w in T if e-s>.12]\ndef rd(p):",1)
-exec(a);exec("fx('upwind',.02"+op)
+a=a.replace('END=35.9',f"END={C['end']}").replace("x=rd('voice/open1.wav')[:N];v[:len(x)]+=x","""
+for p,t,_d in C['parts']:                          # 録音ごとの大きさだけそろえて置く
+    x=rd(f'voice/n_{p}.wav');x=x*(.12/np.sqrt(np.mean(x[np.abs(x)>.01*np.abs(x).max()/.6]**2)));k=int(t*SR);x=x[:N-k];v[k:k+len(x)]+=x""").replace("rd(f'../short01/sfx/{name}.wav')","rd(f'sfx/{name}.wav' if os.path.exists(f'sfx/{name}.wav') else f'../short01/sfx/{name}.wav')")
+a=re.sub(r'CH=\[.*?\]\n',"CH=[(s+.03,e-.03) for p in CU for T in CU[p] for s,e,_x,_w in T if e-s>.12]\n",a,count=1,flags=re.S)
+exec(a)
+# ---------- 出だし ----------
+a_,b_=q('p',0,1)-.03,q('p',0,2)-.03
+fx('land',.0,.62,rate=.6);fx('squeak2',.03,.22,rate=.5);fx('land',a_,.42,rate=.8);fx('upwind',a_+.1,.18,b_-a_-.1,1.2);fx('land',b_,.70,rate=.55);fx('crate',b_,.40,rate=.6);fx('squeak2',b_+.02,.26,rate=.45);fx('heart',b_+.5,.20,.9)
+for k,t in enumerate((q('r',0,0)+.12,q('r',0,1)+.05,q('r',0,2)+.05)):fx('whip',t-.12,.22+.05*k,rate=1.3-.1*k);fx('crate',t,.38+.09*k,rate=1.2-.15*k)
+f_,h_=q('s',0,0)-.02,q('s',0,1)+.30;fx('whip',f_,.24);fx('upwind',f_+.15,.16,h_-f_-.3,1.5);fx('whip',h_-.22,.24,rate=.9);fx('boing',h_,.34);fx('land',h_,.40);fx('squeak',h_+.05,.14,rate=.7)
+k_,n_=q('s',0,2),q('s',0,3)+.10
+for g,w_ in((k_+.24,.34),(k_+.62,.42)):fx('snip',g-.06,w_,rate=.8);fx('crate',g,w_*.7,rate=1.9)
+fx('land',n_,.60,rate=.7);fx('crate',n_,.44,rate=1.5);fx('snip',n_,.30,rate=.5);[fx('coins',n_+.12,.10,.8)]
+fx('gust',q('u',0,0)-.3,.10,3.2,.7,.4)
+v0,v1=q('v',0,0),q('v',0,1)-.05;fx('page',v0-.15,.18,rate=1.2);fx('crate',v0+.18,.34,rate=1.3);fx('page',v0+.16,.16,rate=1.3);fx('crate',v0+.52,.40,rate=1.1);fx('land',v1,.44);fx('shimmer',v1+.05,.20,1.4);fx('sparkle',v1+.1,.20);fx('upwind',q('v',0,2)+.3,.16,.8,1.4)
+w0=q('w',0)-.26;fx('whip',w0-.1,.16);fx('page',w0+.1,.16);n1=O(17.95);fx('land',n1,.40);fx('cheer',n1+.05,.13);[fx('pop',n1+.05+i*.12,.05,rate=1.1+.08*(i%4)) for i in range(11)];fx('pop',q('w',1)-.03,.22,rate=.8);T=q('w',2)-.03;fx('land',T,.40);fx('shimmer',T,.16,1.1,1.2)
+fx('whip',q('x',0)-.34,.14);[fx('pop',q('x',0)+i*.13,.18,rate=1.2-.12*i) for i in range(4)];[fx('pop',q('x',1)-.1+i*.05,.07,rate=1.3) for i in range(8)];fx('whip',q('x',2)-.25,.18);fx('land',q('x',2),.36);fx('squeak2',q('x',2)+.05,.16,.6,.6);fx('whip',q('x',3)-.22,.18,rate=1.1)
+fx('whip',q('x',4)-.2,.14);x6=q('x',4,2)-.03;fx('upwind',q('x',4),.16,x6-q('x',4),.7,.4);fx('land',x6,.54);fx('squeak2',x6+.04,.16,rate=.5)
 def ho(t):fx('whip',t-.05,.16);fx('land',t,.30);fx('shimmer',t+.05,.14,1.2,1.2)      # 「放っておこう」
 def item(t):fx('pop',t,.16,rate=1.2);fx('sparkle',t+.05,.22);fx('shimmer',t+.45,.12,1.2,1.1)
-for t in(35.9,at('a',5),at('a',8),at('a',13),at('b',0),at('b',4),at('b',9),at('b',12),at('c',0),at('c',4),at('c',10),at('c',12),at('d',0),at('d',5),at('d',8),at('e',3),at('e',6),at('e',10),at('f',0),at('f',6),at('g',0),at('g',5),at('h',0),at('h',2),at('h',5)):fx('whip',t-.10,.13)
+for t in(at('a',0),at('a',5),at('a',8),at('a',13),at('b',0),at('b',4),at('b',9),at('b',12),at('c',0),at('c',4),at('c',10),at('c',12),at('d',0),at('d',5),at('d',8),at('e',3),at('e',6),at('e',10),at('f',0),at('f',6),at('g',0),at('g',5),at('h',0),at('h',2),at('h',5)):fx('whip',t-.10,.13)
 # 1 人の目
-fx('steps',36.0,.09,1.6);[fx('pop',q('a',0,1)+i*.07,.09,rate=1.2+.05*i) for i in range(5)]
+fx('steps',at('a',0)+.1,.09,1.6);[fx('pop',q('a',0,1)+i*.07,.09,rate=1.2+.05*i) for i in range(5)]
 f=q('a',1,1);fx('boing',f-.02,.20);fx('land',f+.28,.36);fx('coins',q('a',1,3)+.1,.20,2.2)
 fx('inflate',at('a',2)+.1,.10,.8);fx('inflate',at('a',3)+.1,.10,.8,1.1);[fx('pop',q('a',4,2)+i*.24,.08,rate=1+.05*i) for i in range(9)]
 [fx('pop',q('a',5,2)+i*.2,.09,rate=1.1+.12*i) for i in range(3)];fx('land',q('a',6,1),.16,rate=1.3);fx('land',q('a',7,1),.22,rate=1.1);fx('steps',q('a',7,2),.08,1.6)
@@ -27,7 +44,7 @@ fx('page',at('b',4),.12);fx('pop',q('b',4,2),.12,rate=.9);fx('pop',q('b',4,3),.1
 fx('upwind',q('b',6,0)+.1,.16,2.0,1.4);fx('squeak',q('b',6,1),.12,rate=.8);fx('boing',at('b',7),.18);fx('squeak2',at('b',7)+.9,.08,rate=1.2)
 [fx('tick',at('b',9)+i*.32,.10,.2,1.6) for i in range(8)];fx('land',q('b',9,2)+.1,.16,rate=1.4);fx('page',at('b',10),.10);fx('page',q('b',10,2)-.15,.12);fx('crate',q('b',10,3),.26);ho(at('b',11)+.17);item(at('b',12)+.12)
 # 3 友だち
-fx('birds',146.2,.07,2.2,1.,.3);fx('pop',q('c',0,1)-.15,.16);fx('inflate',at('c',1),.10,.8,1.1);[fx('page',at('c',2)+i*.8,.10,rate=1.2) for i in range(3)]
+fx('birds',M(146.2),.07,2.2,1.,.3);fx('pop',q('c',0,1)-.15,.16);fx('inflate',at('c',1),.10,.8,1.1);[fx('page',at('c',2)+i*.8,.10,rate=1.2) for i in range(3)]
 fx('cricket',at('c',3),.10,3.2,1.,.3);[fx('pop',q('c',4,2)+i*.2,.08) for i in range(3)];[fx('crate',q('c',5,j)-.05,.30,rate=.9) for j in(0,1,4)]
 fx('cheer',at('c',6),.09,3.);[fx('pop',q('c',7,j),.14,rate=1.) for j in(1,2,3)];fx('gust',q('c',7,4)-.35,.26);fx('upwind',q('c',7,5),.12,1.6);fx('gust',at('c',8),.09,3.,.8,.3)
 f=q('c',9,1);fx('squeak',at('c',9),.10,rate=.7);fx('snip',f-.05,.12);fx('upwind',f,.14,1.2,1.4);ho(at('c',9,2)+.17)
@@ -45,7 +62,7 @@ fx('birds',at('e',5),.05,2.6,1.,.3);[fx('gust',q('e',5,3)+i*.62,.06,.8,1.2,.15) 
 fx('pour',q('e',9,1)-.3,.0);fx('tick',at('e',9)+.4,.12,.3);[fx('pop',q('e',9,0)+.5+i*.14,.09,rate=1.5) for i in range(4)];fx('chime',q('e',9,1)-.05,.10);[fx('pop',q('e',10,1)-.1+i*.1,.07,rate=.9) for i in range(14)]
 fx('pop',q('e',11,1),.16,rate=.8);fx('snip',q('e',11,2)+.1,.12)
 # もうひとつの手
-fx('birds',300.8,.06,3.,1.,.3);fx('crate',q('f',0,2)-.02,.30,rate=.8);fx('whip',q('f',0,4)-.12,.20,rate=1.1);fx('knock',q('f',0,4)-.0,.40,.22,.8);fx('crate',q('f',0,4)+.02,.55,rate=1.05);fx('land',q('f',0,4)+.02,.30)
+fx('birds',M(300.8),.06,3.,1.,.3);fx('crate',q('f',0,2)-.02,.30,rate=.8);fx('whip',q('f',0,4)-.12,.20,rate=1.1);fx('knock',q('f',0,4)-.0,.40,.22,.8);fx('crate',q('f',0,4)+.02,.55,rate=1.05);fx('land',q('f',0,4)+.02,.30)
 fx('rope',at('f',1)+.4,.14,1.6);fx('rope',q('f',1,2)-.1,.30,.7,1.4);fx('boing',at('f',2)+.05,.12,rate=.8);T=q('f',3,1)-.03;fx('land',T,.48);fx('cheer',T,.16);fx('shimmer',T+.1,.20)
 fx('steps',at('f',4),.08,2.6);fx('birds',q('f',4,3)-.1,.07,2.4,1.,.3);fx('steps',q('f',4,3),.09,1.6);T=q('f',5,2)-.03;fx('whip',T-.2,.16);fx('land',T,.36);fx('sparkle',T+.1,.24);fx('shimmer',T+.2,.16)
 [fx('page',q('f',6,1)-.1+i*.1,.07,rate=1.4) for i in range(3)];fx('rope',q('f',6,4),.12,1.6,1.2);fx('phone',q('f',7,1)-.1,.12,1.0);fx('page',q('f',7,2)-.1,.12);fx('tick',q('f',7,3)-.05,.22,1.1);fx('chime',z('f',7)+.02,.06)
@@ -57,6 +74,6 @@ fx('fire',at('g',6),.20,3.9,1.,.2);fx('fire',at('g',6)+3.7,.22,3.9,.95,.3);fx('f
 fx('squeak',q('g',7,1),.10,rate=.8);fx('squeak2',q('g',7,4)+.02,.18,rate=.6);fx('crate',q('g',7,4)+.02,.30);fx('heart',q('g',7,5)-.1,.13,2.6);fx('chime',q('g',7,7)-.05,.12)
 # おわり
 fx('land',q('h',0,1)-.02,.34);fx('shimmer',q('h',0,1),.14);[fx('pop',at('h',1)+i*.12,.07,rate=1.1) for i in range(5)];fx('pop',q('h',1,1),.16,rate=.8);fx('rope',q('h',1,3)-.1,.12,1.4,1.2);fx('pop',q('h',1,4),.14)
-fx('birds',at('h',2),.07,3.2,1.,.3);fx('pour',q('h',2,2)-.05,.18,1.0);fx('shimmer',q('h',2,2)+.4,.12);fx('sparkle',q('h',3,2),.12);fx('upwind',q('h',4,1),.10,1.2,1.2);fx('shimmer',q('h',4,1),.16);fx('shimmer',q('h',4,3),.12);[fx('pop',at('h',5)+i*.12,.07,rate=1.1) for i in range(6)];fx('tick',q('h',5,1),.08,.3);fx('birds',416.5,.06,3.6,1.,.4);fx('pop',z('h',5)+.55,.16)
+fx('birds',at('h',2),.07,3.2,1.,.3);fx('pour',q('h',2,2)-.05,.18,1.0);fx('shimmer',q('h',2,2)+.4,.12);fx('sparkle',q('h',3,2),.12);fx('upwind',q('h',4,1),.10,1.2,1.2);fx('shimmer',q('h',4,1),.16);fx('shimmer',q('h',4,3),.12);[fx('pop',at('h',5)+i*.12,.07,rate=1.1) for i in range(6)];fx('tick',q('h',5,1),.08,.3);fx('birds',M(416.5),.06,3.6,1.,.4);fx('pop',z('h',5)+.55,.16)
 b='fxs=fxs[:N]'+b;b=b.replace("e=int(.18*SR);out[-e:]","e=int(.9*SR);out[-e:]").replace("min(r),r)","min(r),[(round(a,1),x) for (a,_b),x in zip(CH,r) if x<13.2])")
 exec(b)

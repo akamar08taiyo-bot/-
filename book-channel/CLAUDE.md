@@ -12,6 +12,8 @@
   - 次の本では、キャラ・絵の作り・舞台・たとえ・場面の並び・曲・字幕の見た目を、その本の題名と中身から考え直す。きぐるみのクッキーは『80代になると〜』だけのもの。使い回さない
   - 始める前に `ledger.json` を見て、前の回と似ていないか確かめる。使い回してよいのは裏方の道具だけ（書き出し、声を聞き取りやすくする処理、音の大きさの検査）
   - 残すのは「聞き取りやすい」「わかりやすい」「先に1場面を見せる」と、下のナレーションの声
+- **いちばん強い場面を最初に置いて、一気に引きつける（本人の決まり）**：「動画は一番最初に一番インパクトの強いものを持ってくる。で、一気に引きつける。ような構成がいいです。」（2026-12-24）。本の紹介や前置きから始めない。0秒から声と絵を同時に出す
+- **テンポは速めに（本人の決まり）**：「動画のテンポが若干遅いように感じます」（2026-12-24、間を入れて1分232字だった本編への言葉）。文と文の間は0.3秒前後に詰める。大事なひと言の前だけ間を残す
 - **ナレーションの声は全作で同じ（本人の決まり）**：「喋りに関しては、2作目、3作目、4作目をみんな同じにしようと考えている」「真面目で、一生懸命で、可愛い、綺麗な声」「後で顔写真付きの、チャンネルのやつも作るんで、応援したくなるような綺麗な声」
   - キャラ・絵・舞台・曲は本ごとに新しくするが、語り手の声と話し方の頼み方は変えない。登場人物のセリフ（おばあちゃん等）は本ごとに別の声でよい
   - **決定：C「やわらかい声・一生懸命」**（本人「c」、2026-12-23）。vidIQ の声 Kyoko（ID `4lOQ7A2l7HPuG7UIHiKA`）。頼み方は、最初の文に `[sincere, earnest young woman doing her best, sweet clear voice, natural pace]`、その後の文は `[sincere, 気持ち]`（例 `[sincere, warm]`・`[sincere, heartfelt]`・`[bright, earnest]`）。全部の文に sincere を入れると声の調子がそろう
@@ -62,8 +64,9 @@
 - `sfx/` は git に入れていない。名前と元の効果音は `sfx.json`（vidIQ の効果音検索で取り直す）
 
 ## 3本目の本編の作り直し（`ep003_letthem/long01/` で）
+- **第2版（見本を送って本人の返事待ち）**：`python3 retime.py`（録音はそのまま、無音だけ短くして速さを5%上げ、いちばん強い場面を頭に置いた声 `voice/n_*.wav`・`cues.json`・`cues.js` を作る。`rubberband-cli` が要る）→ `music_full.py` → `audio_full.py` → 書き出し。新しい出だしの絵は `hook.js`。全体は5分46秒になる。第1版の時刻は `cues_v1.json`。見本は `out/ep003_letthem_long01_v2_mihon.mp4`（頭から1章の終わりまで、77秒）
 - 台本は `daihon.md`（公開の時の題名・概要欄の案も）、録音の元は `serifu.json`。声は `voice/open1.mp3`（0秒から）と `voice/p_a〜p_h.mp3`。切り貼りせず、録音ごとに `cues.json` の `parts` の時刻へそのまま置く。声に使ったのは合計40クレジット（本人のOKの上限ちょうど。録り直すなら聞く）
-- 声の時刻：`python3 align.py` → `cues.json`・`cues.js`（wavもここで作る。`open1.wav` だけは `ffmpeg -i voice/open1.mp3 -ac 1 -ar 48000 voice/open1.wav`）
+- 声の時刻：`python3 align.py` → `cues_v1.json`・`cues_v1.js`（wavもここで作る。`open1.wav` だけは `ffmpeg -i voice/open1.mp3 -ac 1 -ar 48000 voice/open1.wav`）
 - 絵：`main.html` がまとめ役。`open.js`＝始まり、`body1.js`・`body2.js`＝章ごとの場面、`kit.js`・`toon4.js`＝部品、`cuts.js`＝場面の並びと字幕。一覧で見る：`rm -f tmp/sheet_*; node sheet.cjs '場面名' .35,.88 3x4`
 - 音：`python3 music_full.py`（曲）→ `python3 audio_full.py`（声・曲・効果音。約30秒）。中で `music.py`・`audio.py`（見本36秒ぶん）を読む。効果音の名前は `sfx.json` と `../short01/sfx.json`（vidIQ の検索で取り直す。無料）
 - 書き出し：`ROOT=$(cd ..;pwd) PAGE=long01/main.html OUT=tmp/full S=1 node ../short01/render.js video`（約7分、裏で動かす。一部だけは `SEG=番号`、2.5秒ずつ）→ `O=out/ep003_letthem_long01.mp4 P=out/ep003_letthem_long01_phone.mp4 sh finish.sh` → `python3 verify.py out/ep003_letthem_long01.mp4`

@@ -60,4 +60,4 @@ if __name__=='__main__':
         for q in P:T[q['turn']].append([round(O+q['s'],2),round(O+q['e'],2),q['txt'],q['who']])
         cue[p['id']]=T;R.append([p['id'],round(O,3),round(len(x)/sr,3)]);O+=S[-1][1]+g
     if not only:
-        json.dump(dict(parts=R,cue=cue,end=round(O+d.get('tail',2.2),2)),open('cues.json','w'),ensure_ascii=False);open('cues.js','w').write('window.CUE='+json.dumps(cue,ensure_ascii=False)+';window.CEND='+str(round(O+d.get('tail',2.2),2)));print(R,'終わり',round(O+d.get('tail',2.2),2))
+        json.dump(dict(parts=R,cue=cue,end=round(O+d.get('tail',2.2),2)),open('cues_v1.json','w'),ensure_ascii=False);open('cues_v1.js','w').write('window.CUE='+json.dumps(cue,ensure_ascii=False)+';window.CEND='+str(round(O+d.get('tail',2.2),2)));print(R,'終わり',round(O+d.get('tail',2.2),2))
