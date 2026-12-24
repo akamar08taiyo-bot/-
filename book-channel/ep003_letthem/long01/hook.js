@@ -1,4 +1,4 @@
-// 新しい出だし：見る人への問いかけから入る。k=縁を切れない人、いますか？ m=お母さんの電話 p=いつまで、そうしてるの？ r=こたえるんです v=もうひとつの手 w=本 x=四つの風船
+// 新しい出だし：見る人への問いかけから入る。k=縁を切れない人、いますか？ m=お母さんの電話 p=いつまで、そうしてるの？ r=こたえるんです v=もうひとつの手 w=本 n=著者 x=四つの風船
 const OT=t=>{const M=OPENMAP;if(t<=M[0][1])return M[0][0]+(t-M[0][1]);for(let i=0;i+1<M.length;i++)if(t<M[i+1][1]){const [a,b]=M[i],[c2,d]=M[i+1];return a+(t-b)*(c2-a)/(d-b)}const e=M[M.length-1];return e[0]+(t-e[1])};
 const shk=(t,L)=>L.map(([g,a])=>shake(t,g,a)).reduce((x,y)=>[x[0]+y[0],x[1]+y[1]],[0,0]);
 const flash=(t,t0,d=.09,col='#fff')=>{const u=t-t0;if(u>=0&&u<d)tone(col,.85*(1-u/d))};
@@ -25,7 +25,7 @@ function H0(t){                       // どうしても、縁を切れない人
  if(t>b)G(()=>{const p=pk(t,b,20,9);c.translate(960+x*.5,hot?690+y*.5:770+y*.5);c.rotate(-.02);c.scale(lp(1.4,1,cl(p)),lp(1.4,1,cl(p)));pop('縁を切れない人、',0,0,hot?150:190,t,b-.3,'#fff',0)});
  if(hot)G(()=>{const p=pk(t,d,20,9);c.translate(960+x*.6,905+y*.6);c.rotate(-.02);c.scale(lp(1.5,1,cl(p)),lp(1.5,1,cl(p)));pop('いますか？',0,0,250,t,d-.3,'#ffd91f',0)});flash(t,d,.07)}
 function HP(t){                       // たとえば、お母さんからの電話。（お母さん）ごはん食べてる？ ちゃんと寝てる？
- const r0=z('k',0)+.24,a=q('m',0,0)-.03,b=q('m',0,1)-.03,on=t>=a,rg=on?0:sin(t*85)*.05,[x,y]=shk(t,[[a,18],[b,30]]);
+ const r0=R0+.02,a=q('m',0,0)-.03,b=q('m',0,1)-.03,on=t>=a,rg=on?0:sin(t*85)*.05,[x,y]=shk(t,[[a,18],[b,30]]);
  zoom(1+.04*pr(t,a,b)+.10*eo(pr(t,b,b+.12)),1150,480,x,y,()=>{fill(on?'#ffd23c':'#7fd6ff','hp'+on,on?'#ffc31a':'#5fc6f8',mid(.6,.5,.2));if(on)focus(1240,430,620,56,'#fff',t,.6);
   hn(t,430,1.02,{gy:GY+110,eyes:on?t>b?'squeeze':'shock':'normal',mouth:on?t>b?'grit':'wave':'smile',look:[.9,-.1],brow:on?[10,-.35]:[4,0],head:[t>b?-16:0,0,t>b?-.06:0],R:{h:[250,-70],t:'open',len:285,bend:-.3},L:{h:[-140,-20],len:230,bend:.7}});
   phone(on?900:960,on?690:540,on?1.15:1.55,on?.10:.04+rg,()=>{c.fillStyle=on?'#fff0c0':'#2b2550';c.fillRect(-90,-182,180,364);if(!on){EL(0,-70,52,52,'#ff6b5e',7);for(const k of[-1,0,1])EL(k*34,-116-(k?0:8),20,18,'#7a4a3a',6);for(const k of[-1,1])EL(k*18,-72,6,8,INK,0);txt('お母さん',0,20,40,'#fff',{o:0,f:'Ma',w:900,wh:0});for(const [k,cc] of[[-1,'#ff4a5a'],[1,'#35c46a']])EL(k*48,120,30,30,cc,6)}});
@@ -39,4 +39,16 @@ function H6(t){                       // だから今日は、もうひとつの
  const z=1+.04*pr(t,m,g)+.22*ei(pr(t,g+.35,g+1.05));zoom(z,960,560,x,y,()=>{rays(960,560,30,'#2c1f5e','#38297a',t*.25);c.drawImage(dots('h6c',W+160,H+160,34,'#1d1346',mid(.5,.52,.30)),-80,-80);G(()=>{const r=c.createRadialGradient(960,600,20,960,600,620);r.addColorStop(0,'#fff6c0');r.addColorStop(.35,'#ffd91fcc');r.addColorStop(1,'#ffd91f00');c.globalAlpha=.9;c.fillStyle=r;c.fillRect(-80,-80,W+160,H+160)});
   const k=pk(t,m,13,7);G(()=>{c.translate(960,1010);c.scale(k,k);post(0,0,1.55,{sil:'#120b2a'})});G(()=>{c.translate(960,430+sin(t*5)*8);c.rotate(sin(t*4)*.06);c.scale(k,k);pop('？',0,0,270,t,m-.4,'#fff',0)});for(let i=0;i<7;i++)spark(500+hash(i)*920,330+hash(i+4)*560,1.1,t+i,'#fff')});
  pop('もうひとつの手',960,140,190,t,m,'#ffd91f',-.02,1.6);if(t>m+.35)strip('がまんでも、絶縁でもなく',960,815,62,back(pr(t,m+.35,m+.5),1.2));flash(t,m,.07)}
-const R0=z('k',0)+.22,HOOK=[[0,H0],[R0,HP],[q('p',0)-.10,H1],[q('r',0)-.12,H2],[q('v',0)-.34,H6],[q('w',0)-.26,t=>L5(OT(t))],[q('x',0)-.24,t=>L6a(OT(t))],[q('x',1)-.14,t=>L6b(OT(t))],[q('x',4)-.16,t=>L7(OT(t))]],T_V=HOOK[4][0],T_W=HOOK[5][0],T_X=HOOK[6][0],T_X4=HOOK[8][0];
+const mic=(x,y,s,t)=>G(()=>{c.translate(x,y);c.scale(s,s);P('M0 210V330M-120 340H120',null,40);P('M0 210V330M-120 340H120',null,18,'#8a93a8');P('M-170 0C-170 270 170 270 170 0',null,38);P('M-170 0C-170 270 170 270 170 0',null,17,'#8a93a8');RR(-110,-290,220,430,110,'#5b6ee1',13);for(let i=0;i<5;i++)P(`M-84 ${-190+i*54}H84`,null,7,'#fff')});
+const kata=(x,y,k,a,b,col,ic)=>{if(k<=.01)return;G(()=>{c.translate(x,y);c.scale(k,k);RR(-540+12,-105+14,1080,210,26,INK,0);RR(-540,-105,1080,210,26,'#fffdf4',12);RR(-540,-105,200,210,26,col,12);ic();txt(a,90,-48,46,'#5a4a8a',{o:0,f:'Ma',w:900});txt(b,90,32,b.length>9?74:84,INK,{o:0})})};
+function NA(t){                       // この本を書いた、メル・ロビンズ。　どんな人かを、出版社の著者紹介の言葉で見せる（似顔は出さない）
+ const a=q('n',0,0),b=q('n',0,1)-.03,b1=NB1,b2=NB2,[x,y]=shk(t,[[b,34],[b1,18],[b2,24]]);
+ zoom(1+.02*(t-a)+.05*eo(pr(t,b,b+.12)),960,540,x,y,()=>{rays(430,560,26,t<b?'#ffc31a':'#ffb0c8',t<b?'#ffb400':'#ff9cba',t*.14);c.drawImage(dots('na'+(t<b),W+160,H+160,34,t<b?'#f39a00':'#ff7fa8',mid(.25,.5,.42)),-80,-80);
+  for(let i=0;i<3;i++){const u=(t*1.1+i/3)%1;if(t>b1)G(()=>{c.globalAlpha=(1-u)*.8;EL(372,560,240+u*330,240+u*330,null,14,'#fff')})}
+  book(372,lp(1500,560,eo(cl((t-a+.18)/.2)))+sin(t*2.2)*6,1.06,-.06+sin(t*1.7)*.012)});
+ strip('この本を書いたのは',1240,120,62,back(pr(t,a-.05,a+.12),1.2));
+ if(t>b)G(()=>{const p=pk(t,b,20,9);c.translate(1250+x*.5,270+y*.5);c.rotate(-.02);c.scale(lp(1.4,1,cl(p)),lp(1.4,1,cl(p)));pop('メル・ロビンズ',0,0,168,t,b-.3,'#ffd91f',0)});
+ kata(1250+x*.3,505,pk(t,b1,18,9),'世界194か国の人が聞く','人気番組の司会者','#6cc6ff',()=>mic(-440,-6,.23,t));
+ kata(1250+x*.3,765,pk(t,b2,18,9),'世界的に知られる','行動を変える専門家','#ffd91f',()=>{G(()=>{c.translate(-440,0);P('M-52 40C-70 -10 -58 -70 0 -72S66 -20 48 10L60 26L46 34V56H10V76H-40Z','#ff8fb8',9);P('M-26 -8L-6 14L30 -30',null,14,'#fff')})});
+ if(t>b2+.2)txt('※あさ出版の著者紹介より',1250,918,32,INK,{o:0,f:'Ma',w:900});flash(t,b,.07)}
+const NB1=q('n',0,1)+.40,NB2=q('n',0,1)+.95,R0=q('m',0)-.70,HOOK=[[0,H0],[q('w',0)-.24,t=>L5(OT(t))],[q('n',0)-.20,NA],[R0,HP],[q('p',0)-.10,H1],[q('r',0)-.12,H2],[q('v',0)-.34,H6],[q('x',0)-.24,t=>L6a(OT(t))],[q('x',1)-.14,t=>L6b(OT(t))],[q('x',4)-.16,t=>L7(OT(t))]],T_W=HOOK[1][0],T_N=HOOK[2][0],T_M=HOOK[3][0],T_V=HOOK[6][0],T_X=HOOK[7][0],T_X4=HOOK[9][0];

@@ -46,12 +46,23 @@ def ask():
     A=c(a,.10,3.30);f=int(.03*SR);A[-f:]*=np.linspace(1,0,f);B=c(b,11.862,12.10);g=int(.004*SR);B[:g]*=np.linspace(0,1,g);g=int(.02*SR);B[-g:]*=np.linspace(1,0,g)
     B*=rm(c(a,3.0,3.17))*10**(-2/20)/rm(c(b,11.90,12.03));o=np.concatenate([A,np.zeros(int(.035*SR)),B,np.zeros(int(.4*SR))]);sf.write('voice/ask.wav',o,SR);return 3.20+.035+.21
 qe=ask()
-t=.04;y,nw=build('ask',[(.12,.96,'どうしても、','N'),(1.3,2.68,'縁を切れない人が、','N'),(2.88,qe,'いますか？','N')],lead=.03,tailx=.2);put('k',y,nw,[3],.95)
+def auth():                                       # 「この本を書いたメル・ロビンズは、」の「は、」を外して、名前で言い切る。最後の「ズ」の母音は、声の波の1周期ずつ重ねて少しのばし、自然に消す
+    x,_=sf.read('voice/p_b.wav',always_2d=True);x=x.mean(1);A=x[int(15.19*SR):int(16.872*SR)].copy();w=int(.02*SR);r=A[-w:]
+    lag=max(range(int(SR/200),int(SR/150)),key=lambda k:float(np.dot(r,A[-w-k:-k])/np.sqrt(np.dot(A[-w-k:-k],A[-w-k:-k])+1e-9)))   # 声の高さ1周期（150〜200Hz）
+    n0=len(A);u=np.linspace(0,1,lag)
+    for _i in range(14):                          # 終わりの1周期を、なじませながらくり返す
+        seg=A[-2*lag:].copy();A=np.concatenate([A[:-lag],A[-lag:]*(1-u)+seg[:lag]*u,seg[lag:]])
+    e=np.ones(len(A));k=len(A)-(n0-int(.02*SR));e[-k:]=np.cos(np.linspace(0,np.pi/2,k))**1.6;A*=e
+    sf.write('voice/auth.wav',np.concatenate([A,np.zeros(int(.4*SR))]),SR);return .10,len(A)/SR-.03
+# 並び：問いかけ → すぐ本の題名・部数・著者（だれの話かを先に見せて、離れるのを防ぐ） → お母さんの電話 → いちばん強いひとこと → もうひとつの手 → 四つの風船
+qe=ask();as_,ae=auth()
+t=.04;y,nw=build('ask',[(.12,.96,'どうしても、','N'),(1.3,2.68,'縁を切れない人が、','N'),(2.88,qe,'いますか？','N')],lead=.03,tailx=.2);put('k',y,nw,[3],.36)
+y,nw=build('open1',O_(6,11),lead=.06,tailx=.3);put('w',y,nw,[3,1,1],.40)
+AT=16.17-15.19;y,nw=build('auth',[(as_,AT,'この本を書いた、','N'),(AT,ae,'メル・ロビンズ。','N')],lead=.04,tailx=.2);put('n',y,nw,[2],2.26)
 y,nw=build('p_e',E(0,(0,1)),lead=.05,tailx=.2);put('m',y,nw,[2],.24)
 y,nw=build('p_e',E(0,(2,3,4)),lead=.04,tailx=.2);put('p',y,nw,[3],.22)
 y,nw=build('p_e',E(1,(0,1,2)),lead=.05,tailx=.25);put('r',y,nw,[3],.42)
-y,nw=build('open1',O_(3,6),lead=.06,tailx=.3);put('v',y,nw,[3],.34)
-y,nw=build('open1',O_(6,11),lead=.06,tailx=.3);put('w',y,nw,[3,1,1],.42)
+y,nw=build('open1',O_(3,6),lead=.06,tailx=.3);put('v',y,nw,[3],.42)
 y,nw=build('open1',O_(12,19),lead=.05,tailx=.4);put('x',y,nw,[1,1,1,1,3],.75)
 idx=lambda p,i,j=0:sum(len(a) for a in Q[p][:i])+j
 ADD={'a':{idx('a',12):.12},'b':{idx('b',11):.12},'c':{idx('c',9,1):.10},'d':{idx('d',6):.10},'e':{idx('e',1):.05,idx('e',8):.15},'f':{idx('f',3):.12,idx('f',3,1):.06},'g':{idx('g',5,1):.12,idx('g',6):.10,idx('g',6,3):.05},'h':{idx('h',3):.15,idx('h',5):.15}}
@@ -64,7 +75,8 @@ for p,_,_ in C['parts']:
 end=round(cue['h'][-1][-1][1]+3.3,2)
 # 前の時刻 → 新しい時刻（曲と効果音で、数字のまま書いてある所に使う）
 W=[[s0,s1] for p in 'abcdefgh' for A,B in zip(Q[p],cue[p]) for (s0,*_),(s1,*_) in zip(A,B)]+[[C['end'],end]]
-nw=[c for k in 'vwx' for g in cue[k] for c in g];od=OPEN[3:11]+OPEN[12:];OT=[[a[0],n[0]] for a,n in zip(od,nw)]+[[od[-1][1],nw[-1][1]]]
+w_=[c for g in cue['w'] for c in g];x_=[c for g in cue['x'] for c in g]           # 始まりの絵（open.js）の時刻。本の場面（w）と、四つの風船（x）だけ
+OT=[[a[0],n[0]] for a,n in zip(OPEN[6:11],w_)]+[[OPEN[10][1],w_[-1][1]],[OPEN[10][1]+1.05,w_[-1][1]+1.0],[OPEN[12][0]-1.05,x_[0][0]-1.0]]+[[a[0],n[0]] for a,n in zip(OPEN[12:],x_)]+[[OPEN[-1][1],x_[-1][1]]]
 json.dump(dict(parts=parts,cue=cue,end=end,map=W,omap=OT),open('cues.json','w'),ensure_ascii=False)
 open('cues.js','w').write('const CUE='+json.dumps(cue,ensure_ascii=False)+f';const CEND={end};const OPENMAP='+json.dumps(OT)+';\n')
 print('全体',end,'（前は',C['end'],'）');[print(p,t,d,' '.join(x[2] for g in cue[p] for x in g)[:60]) for p,t,d in parts]
