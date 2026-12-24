@@ -34,7 +34,7 @@
    - 第4版の作り：声の組み合わせ `voice_v4.json`（録音は `voice/real/maji1・c2・gma2`）→ `warp.json`・`voice/voice_full.wav`。第3版の対応表は `warp_v3.json`、声は `voice/voice_b.wav`
    - 途中で送った見本：`out/sample_ojii_obaa.mp4`（新しいキャラ）、`out/sample_voice_nama.mp4`（憎たらしい声。取りやめ）、`out/sample_voice_maji.mp4`（いまの声を選んだ聞き比べ）
 2. 写真: チャンネルの顔写真・バナー・各サムネのプロンプトを `photo_prompts.md` にまとめて送付（本人「サムネなど全ての写真の、プロンプト」、2026-12-23）。本人がChatGPTで画像を作る → 届いたら題名の文字を入れて仕上げる
-3. **3本目『THE LET THEM THEORY「放っておこう」』**（本人「e」、2026-12-23）：見本を見せて本人「お願い」（続きも全部作る・台本などのGitHub保存、どちらも）→ 第1版（56秒、`out/ep003_letthem_short01.mp4`）を送付 → 本人「ショートから長編動画にひったぱってこれるようにする」→ 第2版（67秒、終わりを本編へつなぐ形に。`out/ep003_letthem_short01_v2.mp4`）と、本編の始まりの見本（横長36秒）を送付 → 本人「お願い」（本編の残りも最後まで作る・声のクレジット・台本などのGitHub保存、全部OK）→ **本編の第1版（横長・7分00秒、`ep003_letthem/long01/out/ep003_letthem_long01.mp4`、携帯用 `…_phone.mp4`）を送付、本人の返事待ち**。投稿・予約はする前に必ず聞く
+3. **3本目『THE LET THEM THEORY「放っておこう」』**（本人「e」、2026-12-23）：見本を見せて本人「お願い」（続きも全部作る・台本などのGitHub保存、どちらも）→ 第1版（56秒、`out/ep003_letthem_short01.mp4`）を送付 → 本人「ショートから長編動画にひったぱってこれるようにする」→ 第2版（67秒、終わりを本編へつなぐ形に。`out/ep003_letthem_short01_v2.mp4`）と、本編の始まりの見本（横長36秒）を送付 → 本人「お願い」（本編の残りも最後まで作る・声のクレジット・台本などのGitHub保存、全部OK）→ **本編の第1版（横長・7分00秒、`ep003_letthem/long01/out/ep003_letthem_long01.mp4`、携帯用 `…_phone.mp4`）を送付** → 本人「動画のテンポが若干遅い」「一番最初に一番インパクトの強いものを」→ 見本1 → 本人「最初のスタートがちょっとよくわかりません」「疑問形から入る感じがいいのかな」→ 問いかけから始まる見本2 → 本人「お願い」（2026-12-24、最後まで作り直す）→ **本編の第2版（5分49秒、`ep003_letthem/long01/out/ep003_letthem_long01_v2.mp4`、携帯用 `…_v2_phone.mp4`）を送付、本人の返事待ち**。投稿・予約はする前に必ず聞く
    - たとえ：他人のひと言＝糸のついた吹き出しの風船。にぎるほど動けなくなり、手を放すと両手が空いて、自分の花に水をやれる（レット・ゼム＝放っておこう → レット・ミー＝自分がやる）。このたとえは動画のオリジナルで、本に出てくるものではない
    - 使わないこと：「著者が考えた言葉」とは言わない（同じ題の詩を先に書いた人がいて、もめている）。「2025年に一番売れた」も出どころが弱いので使わない。使う数字は「世界1,100万部」（紀伊國屋書店の商品ページ本文「全世界1100万部突破」で確認）
    - 本の裏付けは、紀伊國屋書店・あさ出版の商品ページと melrobbins.com（本のページ、家族の回 episode-237）で読める。レット・ミーの日本語版の言い方は「私はこうしよう」
@@ -65,9 +65,9 @@
 - `sfx/` は git に入れていない。名前と元の効果音は `sfx.json`（vidIQ の効果音検索で取り直す）
 
 ## 3本目の本編の作り直し（`ep003_letthem/long01/` で）
-- **第2版（見本を送って本人の返事待ち）**：`python3 retime.py`（録音はそのまま、無音だけ短くして速さを5%上げ、問いかけといちばん強い場面を頭に置いた声 `voice/n_*.wav`・`cues.json`・`cues.js` を作る。`rubberband-cli` が要る）→ `music_full.py` → `audio_full.py` → 書き出し。新しい出だしの絵は `hook.js`。全体は5分46秒になる。第1版の時刻は `cues_v1.json`。見本1 `out/ep003_letthem_long01_v2_mihon.mp4` は「最初がよくわからない」→ 問いかけから始める見本2 `out/ep003_letthem_long01_v2_mihon2.mp4`（頭から1章の終わりまで、78秒）を送付。問いかけの「か？」は `p_d` の録音から足した（`retime.py` の `ask`）
+- **いまの形は第2版（5分49秒）**。作り直す順番：`python3 retime.py`（録音はそのまま、無音だけ短くして速さを5%上げ、問いかけといちばん強い場面を頭に置いた声 `voice/n_*.wav`・`cues.json`・`cues.js` を作る。`apt-get install rubberband-cli` が要る）→ `music_full.py` → `audio_full.py` → 書き出し。出だしの絵は `hook.js`。問いかけの「か？」は `p_d` の録音から足した（`retime.py` の `ask`）。相談先の電話番号の画面は、読めるように1.2秒長く止めてある。第1版の時刻は `cues_v1.json`
 - 台本は `daihon.md`（公開の時の題名・概要欄の案も）、録音の元は `serifu.json`。声は `voice/open1.mp3`（0秒から）と `voice/p_a〜p_h.mp3`。切り貼りせず、録音ごとに `cues.json` の `parts` の時刻へそのまま置く。声に使ったのは合計40クレジット（本人のOKの上限ちょうど。録り直すなら聞く）
 - 声の時刻：`python3 align.py` → `cues_v1.json`・`cues_v1.js`（wavもここで作る。`open1.wav` だけは `ffmpeg -i voice/open1.mp3 -ac 1 -ar 48000 voice/open1.wav`）
 - 絵：`main.html` がまとめ役。`open.js`＝始まり、`body1.js`・`body2.js`＝章ごとの場面、`kit.js`・`toon4.js`＝部品、`cuts.js`＝場面の並びと字幕。一覧で見る：`rm -f tmp/sheet_*; node sheet.cjs '場面名' .35,.88 3x4`
 - 音：`python3 music_full.py`（曲）→ `python3 audio_full.py`（声・曲・効果音。約30秒）。中で `music.py`・`audio.py`（見本36秒ぶん）を読む。効果音の名前は `sfx.json` と `../short01/sfx.json`（vidIQ の検索で取り直す。無料）
-- 書き出し：`ROOT=$(cd ..;pwd) PAGE=long01/main.html OUT=tmp/full S=1 node ../short01/render.js video`（約7分、裏で動かす。一部だけは `SEG=番号`、2.5秒ずつ）→ `O=out/ep003_letthem_long01.mp4 P=out/ep003_letthem_long01_phone.mp4 sh finish.sh` → `python3 verify.py out/ep003_letthem_long01.mp4`
+- 書き出し：`ROOT=$(cd ..;pwd) PAGE=long01/main.html OUT=tmp/full S=1 node ../short01/render.js video`（約7分、裏で動かす。一部だけは `SEG=番号`、2.5秒ずつ）→ `D=tmp/full O=out/ep003_letthem_long01_v2.mp4 P=out/ep003_letthem_long01_v2_phone.mp4 sh finish.sh`（約4分）→ `python3 verify.py out/ep003_letthem_long01_v2.mp4`

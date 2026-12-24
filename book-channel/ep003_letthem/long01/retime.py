@@ -57,7 +57,10 @@ idx=lambda p,i,j=0:sum(len(a) for a in Q[p][:i])+j
 ADD={'a':{idx('a',12):.12},'b':{idx('b',11):.12},'c':{idx('c',9,1):.10},'d':{idx('d',6):.10},'e':{idx('e',1):.05,idx('e',8):.15},'f':{idx('f',3):.12,idx('f',3,1):.06},'g':{idx('g',5,1):.12,idx('g',6):.10,idx('g',6,3):.05},'h':{idx('h',3):.15,idx('h',5):.15}}
 SLOW={'g':[idx('g',6,8),idx('g',6,9)]+[idx('g',7,j) for j in(5,6,7,8)]}   # 助けを呼ぶ所と「消えてしまいたい」は急がせない
 for p,_,_ in C['parts']:
-    ph=[(s-T0[p],e-T0[p],x,w) for a in Q[p] for s,e,x,w in a];y,nw=build('p_'+p,ph,lead=.06,add=ADD.get(p,{}),slow=SLOW.get(p,()));put(p,y,nw,[len(a) for a in Q[p]],.52)
+    ph=[(s-T0[p],e-T0[p],x,w) for a in Q[p] for s,e,x,w in a];y,nw=build('p_'+p,ph,lead=.06,add=ADD.get(p,{}),slow=SLOW.get(p,()))
+    if p=='g':                                     # 相談先の電話番号の画面（2か所）は、読めるように止めておく
+        k=idx('g',7);i=int((nw[k][0]-.10)*SR);f=int(.02*SR);A,B=y[:i].copy(),y[i:].copy();A[-f:]*=np.linspace(1,0,f);B[:f]*=np.linspace(0,1,f);y=np.concatenate([A,np.zeros(int(1.2*SR)),B]);nw=nw[:k]+[(s+1.2,e+1.2,x,w) for s,e,x,w in nw[k:]]
+    put(p,y,nw,[len(a) for a in Q[p]],1.7 if p=='g' else .52)
 end=round(cue['h'][-1][-1][1]+3.3,2)
 # 前の時刻 → 新しい時刻（曲と効果音で、数字のまま書いてある所に使う）
 W=[[s0,s1] for p in 'abcdefgh' for A,B in zip(Q[p],cue[p]) for (s0,*_),(s1,*_) in zip(A,B)]+[[C['end'],end]]
