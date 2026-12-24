@@ -1743,7 +1743,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   );
   // 戻す・進むはど真ん中（ユーザーの指示「戻るボタンの位置は中央にもってくる」「戻る進むもど真ん中」2026-11-10）。いまは描く道具の2行目の、左（部屋の描き方・住設）と右（方眼・拡大縮小）の間のまん中（ユーザーの矢印 2026-11-17。13インチでも1行に収まるように）
   const undoGroup = (
-    <div className="flex flex-wrap items-center justify-center gap-1 lg:justify-self-center" data-undo-center>
+    <div className="flex flex-wrap items-center justify-center gap-1 lg:mx-auto [&>button]:whitespace-nowrap" data-undo-center>
       <Btn color="white" small onClick={undo} disabled={!hist.current.past.length} title="Ctrl+Z">
         ↶ 戻す
       </Btn>
@@ -1789,7 +1789,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   // 右の端から少し左へ（広い画面だけ。ユーザーの指示「少しだけ左によせる」2026-12-02＝段の右の端の方眼・寸法・広さ・−・＋・全体を、左向きの矢印で少し左へ。
   // 1700px より狭い画面は、寄せるとまん中の戻す・削除などが2行に折れるので、今のまま右の端）
   const viewGroup = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:justify-self-end min-[1700px]:mr-36" data-view-group>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-[1700px]:mr-36" data-view-group>
       {/* 方眼（尺）：編集の画面のマス目を出すか（初めは出す。外したら false を覚える。そろえる幅は同じ） */}
       <label className="flex items-center gap-1">
         <input type="checkbox" checked={m.showGrid !== false} onChange={(e) => change((mm) => ({...mm, showGrid: e.target.checked, updatedAt: Date.now()}))} className="h-4 w-4" />
@@ -1820,7 +1820,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     <div
       role="toolbar"
       aria-label="描く道具"
-      className="flex flex-wrap items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 shadow-sm max-lg:order-2 lg:col-span-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-1.5"
+      className="flex flex-wrap items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 shadow-sm max-lg:order-2 lg:col-span-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:max-xl:grid-cols-[fit-content(calc(100%_-_40rem))_auto_minmax(0,1fr)] lg:gap-1.5"
     >
       {/* 左右の列は中身が多いと折り返す（いつも出す図形・住設を増やしても、まん中の道具は段のど真ん中のまま）。1行目の左の端に階（1階・＋階） */}
       <div className="flex flex-wrap items-center justify-center gap-1 lg:justify-between">
@@ -1930,9 +1930,11 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         </button>
       </div>
       {/* 2行目：左に「部屋の描き方」と住設 ▼・いつも出す住設、まん中に戻す・進む・削除・全て削除・頂点の編集、右に方眼・寸法・広さ・拡大縮小
-          （前は上に別の段があった。ユーザーの指示「ボタンの位置を移動して、なるべく、入力スペースをなるべく広く取る」2026-11-17） */}
+          （前は上に別の段があった。ユーザーの指示「ボタンの位置を移動して、なるべく、入力スペースをなるべく広く取る」2026-11-17）。
+          1行に入らない幅（タブレット）では、入らないかたまりごと次の行へ送る（前は左右が先に幅を取り、まん中の戻す・削除などが縦に積まれた。
+          ユーザーの「タブレットで見たときに、平面図の入力が変になる」2026-12-24） */}
       <div
-        className="flex flex-wrap items-center justify-center gap-1 lg:col-span-3 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-3 lg:border-t lg:border-slate-100 lg:pt-1"
+        className="flex flex-wrap items-center justify-center gap-1 lg:col-span-3 lg:justify-end lg:gap-x-3 lg:border-t lg:border-slate-100 lg:pt-1"
         data-fix-row
       >
         {/* 部屋の描き方（初めは枠込み。ユーザーの指示「この辺に枠がこみか頂点で図を書くかの選択をできるようにする。デフォルトは枠が込み」2026-11-17）。

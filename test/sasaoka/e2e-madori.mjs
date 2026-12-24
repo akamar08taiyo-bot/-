@@ -1194,6 +1194,16 @@ log('スマホの幅で横にはみ出さない・方眼の上の 🗑 で消す
   const tcanvas = tp.locator('[data-madori-canvas] svg');
   await tcanvas.waitFor();
   assert.equal(await tp.evaluate(() => matchMedia('(pointer: coarse), (hover: none)').matches), true, 'iPad の画面');
+  // 道具の段：iPad のどの幅でも、戻す・進む・削除・全て削除・頂点の編集が1行に並ぶ（前は縦に積まれて大きな空きができた。2026-12-24）
+  for (const width of [1024, 1080, 1133, 1200, 1366, 1180]) {
+    await tp.setViewportSize({width, height: 820});
+    const bar = await tp.evaluate(() => {
+      const u = document.querySelector('[data-undo-center]');
+      const t = document.querySelector('[role="toolbar"][aria-label="描く道具"]');
+      return {rows: new Set([...u.children].map((b) => Math.round(b.getBoundingClientRect().y))).size, lines: u.offsetHeight, bar: t.offsetHeight, over: t.scrollWidth - t.clientWidth};
+    });
+    assert.ok(bar.rows === 1 && bar.lines <= 36 && bar.bar <= 200 && bar.over <= 0, `道具の段 ${width}px ${JSON.stringify(bar)}`);
+  }
   const tart = () => tcanvas.evaluate((s) => s.querySelector('g:not([opacity])')?.innerHTML ?? '');
   const tpx = (x, y) =>
     tp.evaluate(
