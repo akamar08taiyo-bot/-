@@ -26,11 +26,11 @@ const D={
   pic(g,415,948,285,-.02);pic(h,2165,948,300,.02);
   const B={c:'rd',x:2385,y:640,w:220,h:153,r:.10,e:'smile',look:[0,0],t:1,es:.6};str(knot(B),[2272,800],16,1,6);bub(B);
   board(936);
-  // やわらかい見た目：?soft=小さい行|大きい行（[ ]の中は色つき）|帯の言葉
-  if(SOFT){const [s1,s2,s3]=SOFT.split('|'),seg=s2.split(/(\[[^\]]*\])/).filter(Boolean).map(s=>s[0]==='['?[s.slice(1,-1),'#ee4b5e']:[s,'#3a2a2e']);
+  // やわらかい見た目：?soft=小さい行|大きい行（[ ]の中は色つき）|帯の言葉|時計を入れるなら1
+  if(SOFT){const [s1,s2,s3,s4]=SOFT.split('|'),seg=s2.split(/(\[[^\]]*\])/).filter(Boolean).map(s=>s[0]==='['?[s.slice(1,-1),'#ee4b5e']:[s,'#3a2a2e']);
    c.font='900 100px Ma';const w0=seg.reduce((s,[t])=>s+c.measureText(t).width,0),z=Math.min(172,960/w0*100);
    const line=(L,y,z,K)=>G(()=>{c.font=`900 ${z}px Ma`;c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';const x0=1030-L.reduce((s,[t])=>s+c.measureText(t).width,0)/2;for(const k of K){let x=x0;for(const [t,col] of L){if(!k){c.lineWidth=z*.26;c.strokeStyle='#fff';c.strokeText(t,x,y)}else{c.fillStyle=col;c.fillText(t,x,y)}x+=c.measureText(t).width}}});
-   for(const K of[[0],[1]]){line([[s1,'#3a2a2e']],567,88,K);line(seg,708,z,K)};G(()=>{c.translate(1030,850);RR(-420,-42,840,84,42,'#ee4b5e',0);big(s3,0,3,46,{f:'Ma',c:'#fff',st:[]})});return}
+   for(const K of[[0],[1]]){if(s4&&K[0])clock(1316,570,.195,1,{r:.1});line([[s1,'#3a2a2e']],567,88,K);line(seg,708,z,K)};G(()=>{c.translate(1030,850);RR(-420,-42,840,84,42,'#ee4b5e',0);big(s3,0,3,46,{f:'Ma',c:'#fff',st:[]})});return}
   const NM=(new URLSearchParams(location.search).get('n')||'うごく本だな').split('／');   // ?n=名前（／で2行）
   if(NM.length>1){const z=Math.min(116,930/Math.max(...NM.map(s=>s.length)));NM.forEach((s,i)=>big(s,1030,581+i*z*1.13,z,{st:[[.20,'#fff']],c:INK}))}else big(NM[0],1030,668,Math.min(158,950/NM[0].length),{st:[[.20,'#fff']],c:INK});
   G(()=>{c.translate(1030,NM.length>1?853:815);c.rotate(-.008);if(NM.length>1)c.scale(.86,.86);RR(-430,-50,860,100,14,RED,0);big('売れた本を、アニメでサクッと。',0,3,55,{f:'Ma',c:'#fff',st:[]})})},
