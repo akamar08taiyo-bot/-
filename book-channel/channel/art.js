@@ -26,8 +26,9 @@ const D={
   pic(g,415,948,285,-.02);pic(h,2165,948,300,.02);
   const B={c:'rd',x:2385,y:640,w:220,h:153,r:.10,e:'smile',look:[0,0],t:1,es:.6};str(knot(B),[2272,800],16,1,6);bub(B);
   board(936);
-  big('うごく本だな',1030,668,158,{st:[[.20,'#fff']],c:INK});
-  G(()=>{c.translate(1030,815);c.rotate(-.008);RR(-430,-50,860,100,14,RED,0);big('売れた本を、アニメでサクッと。',0,3,55,{f:'Ma',c:'#fff',st:[]})})},
+  const NM=(new URLSearchParams(location.search).get('n')||'うごく本だな').split('／');   // ?n=名前（／で2行）
+  if(NM.length>1){const z=Math.min(116,930/Math.max(...NM.map(s=>s.length)));NM.forEach((s,i)=>big(s,1030,581+i*z*1.13,z,{st:[[.20,'#fff']],c:INK}))}else big(NM[0],1030,668,Math.min(158,950/NM[0].length),{st:[[.20,'#fff']],c:INK});
+  G(()=>{c.translate(1030,NM.length>1?853:815);c.rotate(-.008);if(NM.length>1)c.scale(.86,.86);RR(-430,-50,860,100,14,RED,0);big('売れた本を、アニメでサクッと。',0,3,55,{f:'Ma',c:'#fff',st:[]})})},
  async t1(){const [w,o,g]=await Promise.all(['woman_st','old_shock','gma_mad'].map(load));
   bg(YEL);ray2(540,1250,20,'#ffc400',.07);
   big('80代になると',540,175,146);big('たいてい',540,365,178);big('ボケるか',540,585,232);
