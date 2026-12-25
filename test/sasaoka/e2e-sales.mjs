@@ -272,6 +272,53 @@ await page.getByLabel('見本二様邸の利益率').waitFor();
 for (const h of await jutaku.locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 72, `iPad の幅で、利益率のある行が折り返している（高さ ${h}）`); // 利益率は欄の下に小さく出るので、その行だけ少し高い
 await noOverflow(page, 'iPad の幅の売上見込み（利益率あり）');
 await page.screenshot({path: path.join(outDir, 'sales-02d-plan-1000-cost.png')});
+// タブレットの幅：上の段のボタンが縦に積まれず（前は右の列が細く縮んで大きな空白ができた）、行のボタン・欄の位置がそろい、仕入金額の末尾が切れない
+// （ユーザーの指摘「タブレットでみたら行の空白がある。きっちり整列させる」2026-12-25）
+for (const width of [820, 1000, 1024, 1080, 1112, 1180, 1194, 1280, 1366]) {
+  await page.setViewportSize({width, height: 800});
+  await page.waitForTimeout(150);
+  const bar = await page.getByRole('group', {name: '売上見込みの印刷・Excel・受注残'}).evaluate((g) => {
+    const box = (e) => e.getBoundingClientRect();
+    const mid = (e) => box(e).top + box(e).height / 2;
+    const [bar, main] = [g.parentElement, g.parentElement.children[0]];
+    const kids = [...g.children];
+    return {
+      spread: Math.max(...kids.map(mid)) - Math.min(...kids.map(mid)),
+      blank: box(bar).height - (box(g).top > box(main).top + 20 ? box(main).height + box(g).height + 8 : Math.max(box(main).height, box(g).height)),
+      tall: Math.max(...kids.map((k) => box(k).height)),
+      left: box(g).top > box(main).top + 20 ? box(g).left - box(main).left : 0,
+    };
+  });
+  assert.ok(bar.spread < 2 && Math.abs(bar.blank) < 2 && bar.tall < 60 && Math.abs(bar.left) < 1, `上の段がそろっていない（${width}px） ${JSON.stringify(bar)}`);
+  const cols = await jutaku.locator('li').evaluateAll((els) => els.filter((e) => e.querySelector('input[aria-label$="の仕入金額"]')).map((e) => [...e.querySelectorAll('label, input[aria-label$="の仕入金額"], [role=group]')].map((x) => Math.round(x.getBoundingClientRect().left))));
+  for (const c of cols) assert.deepEqual(c, cols[0], `行の列がそろっていない（${width}px）`);
+  if (width >= 1000) for (const h of await jutaku.locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 72, `行が折り返している（${width}px・高さ ${h}）`);
+  const cost = page.getByRole('textbox', {name: '見本三様邸の仕入金額'});
+  const fit = await cost.evaluate((el, value) => {
+    const css = getComputedStyle(el);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `16px ${css.fontFamily}`; // iPad は 16px
+    return {text: ctx.measureText(value).width, room: el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)};
+  }, width < 1100 || width >= 1360 ? '119,100' : '1,191,000');
+  assert.ok(fit.text <= fit.room, `仕入金額の末尾が切れる（${width}px） ${JSON.stringify(fit)}`);
+  // 100万円をこえても「円」が施工済の欄にかくれず、1行のまま（前はタブレットで「円」がかくれた）
+  if (width >= 1024) {
+    const big = await jutaku.getByRole('listitem').filter({hasText: '見本二様邸'}).evaluate((li) => {
+      const copy = li.cloneNode(true);
+      li.after(copy);
+      const [ex, inc] = copy.querySelectorAll('span.whitespace-nowrap > span');
+      ex.textContent = '税抜 1,086,400円';
+      inc.textContent = '税込 1,195,040円';
+      const out = {hidden: inc.getBoundingClientRect().right - copy.querySelector('label').getBoundingClientRect().left, h: copy.getBoundingClientRect().height};
+      copy.remove();
+      return out;
+    });
+    assert.ok(big.hidden <= 0 && big.h < 72, `100万円をこえる行（${width}px） ${JSON.stringify(big)}`);
+  }
+  await noOverflow(page, `${width}px の売上見込み`);
+  if (width === 1024) await page.screenshot({path: path.join(outDir, 'sales-02e-plan-1024.png')});
+}
+log('タブレットの幅：上の段・行の列がそろう・仕入金額が切れない OK');
 await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).fill('');
 await page.getByRole('textbox', {name: '見本二様邸の仕入金額'}).press('Enter');
 await page.getByLabel('見本二様邸の利益率').waitFor({state: 'detached'});
