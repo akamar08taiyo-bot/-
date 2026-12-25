@@ -1,5 +1,4 @@
 // 高速ショートの後半：怒る人は8歳 → 友だち → 続き → 私はこうしよう → 縁を切れない人 → 本編へ
-const IM={h:new Image()};IM.h.src='src/honpen.jpg';
 const bgd=(a,dot,cx=.5,cy=.5,k=.3)=>fill(a,'f2',dot,mid(cx,cy,k));
 // 大きな体（中に8歳の子ども）。k=おなかの扉が開く量
 function bigMan(x,y,s,t,k){G(()=>{const st=sin(t*13);c.translate(x,y+Math.abs(st)*-10*s);c.scale(s,s);
@@ -27,17 +26,11 @@ function G2(t){const g=K('g6')-.02,x=g+.62,P_=punch(t,[x],.09);P_(()=>{bgd('#2bb
 // ---- 離れていった友だち ----
 function trip(x,y,s,t,look=0){G(()=>{c.translate(x,y);c.rotate(sin(t*2)*.05);c.scale(s,s);for(const j of[-1,1])P(`M${j*120} 150L${j*92} 330`,null,9);G(()=>{c.beginPath();c.rect(-300,100,600,236);c.clip();folk(-52,262,.62,1,t,'look',look);folk(56,266,.62,3,t+1,'look',look)});P('M-112 326H112L92 450Q0 474 -92 450Z','#d99a55',11);for(let i=0;i<3;i++)P(`M${-104+i*4} ${356+i*30}H${104-i*4}`,null,6,'#a8692c');P('M-112 326H112',null,18);
  P('M0 -230C190 -230 240 -60 190 40C160 100 140 130 120 160H-120C-140 130 -160 100 -190 40C-240 -60 -190 -230 0 -230Z','#4fe0c0',12);P('M0 -230C90 -200 110 0 60 160H-60C-110 0 -90 -200 0 -230Z','#fff',9);P('M-140 -130Q-120 -180 -70 -200',null,18,'#ffffffcc')})}
-function H1(t){const g=K('h2'),x=K('h2')+.66,P_=punch(t,[x],.07),u=t-K('h1');P_(()=>{sky('#7fb4ee','#c4defa',1);cloud(150+u*30,760,.8);cloud(930-u*26,1090,.7);town();trip(lp(520,790,io(pr(t,K('h1')-.2,K('h3')))),lp(1010,770,io(pr(t,K('h1')-.2,K('h3')))),lp(1.12,.80,pr(t,K('h1'),K('h3'))),t,-1);
+function H1(t){const g=K('h2'),x=K('h6'),P_=punch(t,[x],.07),u=t-K('h1');P_(()=>{sky('#7fb4ee','#c4defa',1);cloud(150+u*30,760,.8);cloud(930-u*26,1090,.7);town();trip(lp(520,790,io(pr(t,K('h1')-.2,K('t1')))),lp(1010,770,io(pr(t,K('h1')-.2,K('t1')))),lp(1.12,.80,pr(t,K('h1'),K('t1'))),t,-1);
   const on=t>x,w=sin(t*8);shadow(250,.7);hana({x:250,y:GY+12-172*.80,s:.80,sway:w*.3,eyes:on?'normal':'sad',mouth:on?'o':'wave',brow:[8,-.3],look:[.9,-.9],R:{h:[150+w*20,-330],len:275,bend:.4,t:'open'},L:{h:[-130,-20],len:230,bend:.7}})});
  slam('離れていった友だち',540,205,102,t,K('h1')-.02,'#fff',-.03);if(t>g-.03){slam('嫌われた？',540,400,176,t,g-.02,'#ff5a96',-.04,.5);const q=eo(pr(t,x,x+.14));if(q>0)G(()=>{c.translate(540,402);c.rotate(-.06);for(const [w,cc] of[[52,'#fff'],[36,INK],[20,'#ff3d3d']])P(`M-450 0H${lp(-450,450,q)}`,null,w,cc)})}}
-// ---- 引っ越し・転職・風が吹いただけ（まんが3コマ） ----
-function H2(t){const T=[K('h3'),K('h4'),K('h5')];c.fillStyle='#fffdf4';c.fillRect(0,0,W,H);c.drawImage(dots('pg2',W,H,30,'#cfe6ff',(x,y)=>cl(Math.abs(y-.4)*1.5-.2)),0,0);
- for(let i=0;i<3;i++)RR(50,130+i*530,980,500,6,'#eef4ff',9,'#c9d3e6');const pn=(i,col,dot,f)=>{const k=back(pr(t,T[i]-.12,T[i]+.10),1.3);if(k<=0)return;panel(lp(i%2?1180:-1100,50,k),130+i*530,980,500,()=>{c.fillStyle=col;c.fillRect(0,0,980,500);c.drawImage(dots('pn'+i,980,500,28,dot,(x,y)=>cl(y*1.1-.35)),0,0);G(()=>{c.translate(0,46);f(t-T[i])})})};
- pn(0,'#ffd95a','#ffc21f',u=>{P('M-20 352H1000V490H-20Z','#8b93a8',9);for(let i=0;i<7;i++)RR(((i*170-u*700)%1190+1190)%1190-100,386,90,14,4,'#fff',0);const b=Math.abs(sin(t*20))*-8;G(()=>{c.translate(650,b);RR(-190,110,300,212,12,'#fff',11);home(-40,300,.44);P('M110 160H190Q222 162 232 200L250 250V322H110Z','#ff5a5a',11);P('M130 182H184L204 236H130Z','#bfeaff',8);for(const j of[-110,170]){EL(j,330,46,46,'#33304a',10);EL(j,330,18,18,'#dfe6f2',6)}});for(let i=0;i<3;i++)P(`M${380-i*26} ${190+i*50}h${-90-i*30}`,null,11,'#fff');pop('引っ越し',262,60,116,t,T[0]-.02,'#fff',-.04,.5)});
- pn(1,'#8fd3ff','#62bdf7',u=>{for(let i=0;i<3;i++){const x=600+i*140,h=[230,310,260][i];RR(x-60,380-h,126,h+80,4,['#fff','#ffe9b8','#d8f3ff'][i],10);for(let a=0;a<4;a++)for(let b=0;b<2;b++)RR(x-40+b*50,400-h+a*54,30,32,3,'#6cc6ff',6)}P('M-20 392H1000V490H-20Z','#7ed67a',9);const x=lp(330,470,pr(u,-.1,1.2)),y=Math.abs(sin(t*13))*-16;folk(x,262+y,.78,0,t,'look',1);G(()=>{c.translate(x+92,366+y);RR(-50,-34,100,72,10,'#a8662f',9);P('M-18 -34v-16h36v16',null,9);P('M-50 0H50',null,6)});pop('転職',200,60,132,t,T[1]-.02,'#fff',-.04,.5)});
- pn(2,'#5fd6c4','#3cc2ae',u=>{G(()=>{c.scale(.62,.62);wind(t*1.4,.9)});trip(lp(330,800,eo(pr(u,0,1.1))),lp(180,90,eo(pr(u,0,1.1))),.46,t);G(()=>{c.translate(500,378);pop('風が、吹いただけ',0,0,104,t,T[2]-.02,'#ffe11f',-.03,.5)})})}
 // ---- 放っておくだけだと、ひとりぼっち ----
-function I1(t){const g=K('i2')+.90;c.fillStyle='#26356f';c.fillRect(0,0,W,H);c.drawImage(dots('i1',W,H,34,'#1b2758',(x,y)=>cl(1-y*1.3)),0,0);for(let i=0;i<30;i++)EL(hash(i)*W,520+hash(i+30)*560,3+hash(i+9)*3,3+hash(i+9)*3,'#fff6c8',0);G(()=>{c.globalAlpha=.20;P('M470 520H610L860 1420H220Z','#fff6c8',0)});
+function I1(t){const g=K('i6');c.fillStyle='#26356f';c.fillRect(0,0,W,H);c.drawImage(dots('i1',W,H,34,'#1b2758',(x,y)=>cl(1-y*1.3)),0,0);for(let i=0;i<30;i++)EL(hash(i)*W,520+hash(i+30)*560,3+hash(i+9)*3,3+hash(i+9)*3,'#fff6c8',0);G(()=>{c.globalAlpha=.20;P('M470 520H610L860 1420H220Z','#fff6c8',0)});
  for(let i=0;i<3;i++)wave(1400+i*150,t+i,'#5f78d0',.9);P('M-60 1370Q540 1330 1140 1370V1980H-60Z','#1e2f74',9);for(let i=0;i<4;i++)wave(1450+i*120,t*1.2+i*2,'#4d66c4',.9);P('M290 1400Q340 1270 540 1262Q740 1270 790 1400Q540 1440 290 1400Z','#ffe3b0',11);
  const z=lp(1.05,.86,pr(t,K('i1'),K('i4')));hana({x:540,y:1318-172*z,s:z,rot:sin(t*2)*.015,sway:sin(t*2)*.3,eyes:'sad',mouth:t>g?'wave':'frown',brow:[10,-.35],look:[0,.7],tear:t>g?1:0,L:{h:[-62,-70],len:215,bend:.9},R:{h:[62,-70],len:215,bend:-.9}});
  slam('放っておくだけだと',540,232,106,t,K('i1')-.02,'#fff',-.03);if(t>g-.03)slam('ひとりぼっち',540,430,164,t,g-.02,'#8fc8ff',-.03,.4)}
@@ -47,7 +40,7 @@ function I2(t){const g=K('i4')-.02,P_=punch(t,[g],.10),on=t>g;P_(()=>{rays(540,1
    const n=(t*7)%1;G(()=>{c.scale(2.5,2.5);openBook(0,40,1,0);G(()=>{c.scale(lp(1,-1,n),1);P('M0 -14C30 -70 90 -64 138 -40V74C90 56 40 60 0 104Z','#fffdf4',6);for(let i=0;i<4;i++)P(`M24 ${-6+i*20}Q70 ${-34+i*20} 118 ${-22+i*20}`,null,3,'#b8a7c9')})})});
   hana({x:540,y:lp(1360,990,back(pr(t,g-.04,g+.20),1.5)),s:.72,eyes:'happy',mouth:'open',blush:1.4,hup:.4,L:{h:[-220,-330],len:275,bend:.3,t:'open'},R:{h:[220,-330],len:275,bend:.3,t:'open'},sq:1+wob(t,g+.15,.1,22,7)});
   G(()=>{c.translate(540,1230);c.scale(2.5,2.5);c.beginPath();c.rect(-170,-6,340,120);c.clip();openBook(0,40,1,0)})});
- slam('だから、',540,220,140,t,K('i3')-.02,'#fff',-.03);if(on)slam('続きがある！',540,410,166,t,g,'#ff3d7f',-.04,.5)}
+ slam(t<K('i5')-.03?'だから、':'この本には、',540,220,t<K('i5')-.03?140:126,t,t<K('i5')-.03?K('i3')-.02:K('i5')-.02,'#fff',-.03);if(on)slam('続きがある！',540,410,166,t,g,'#ff3d7f',-.04,.5)}
 // ---- わたしは、こうしよう ----
 function J1(t){const g=K('j2')-.02,on=t>g,P_=punch(t,[g],.12);P_(()=>{rays(540,1050,20,on?'#12b8a6':'#2bcdbb',on?'#2fd0bd':'#45dcca',t*.5);focus(540,1050,on?740:660,46,'#fff',t,.8);P('M-60 1560Q540 1480 1140 1560V1980H-60Z','#ffe9b8',9);
   const u=Math.max(0,t-g),w=sin(t*9),h={x:500,y:1600-172*1.2-(on?Math.abs(sin(Math.min(u*6,PI)))*40:0),s:1.2,sway:w*.4,blush:1.5,brow:[on?14:4,on?0:.2],eyes:on?'happy':'normal',mouth:on?'open':'smile',sq:1+wob(t,g,.10,22,7),L:{h:on?[-190,-40]:[-20,-96],len:225,bend:.8},R:{h:on?[190,-250]:[150,-20],len:270,bend:.4}};
@@ -71,7 +64,7 @@ function J3(t){const g=K('j6')-.02,cam=lp(0,1080,io(pr(t,g+.10,g+.80)));G(()=>{c
   const x=lp(560,1660,io(pr(t,K('j5')-.1,g+.95))),wl=walk(t,15),out=x>1120,s=.92;EL(x,GY+22,150*s,18*s,'#00000022',0);hana({x,y:GY+14-172*s+wl.bob*s,s,sway:-.6,fl:wl.fl,fr:wl.fr,eyes:out?'happy':'sad',mouth:out?'open':'frown',brow:out?[12,0]:[6,-.3],look:[.9,0],sweat:out?0:(t*2)%1,L:{h:[-140+wl.arm*46,-30],len:225,bend:.8},R:{h:[140+wl.arm*46,-30],len:225,bend:.8}})});
  slam('つらいなら',540,215,140,t,K('j5')-.02,'#fff',-.03);if(t>g)slam('その場を、離れる',540,395,120,t,g,'#ffe11f',-.035,.5)}
 // ---- 縁を切れない、お母さんや、上司は？ ----
-function Kk(t){const cut=K('k2')+.34,m=K('k3')-.03,o=K('k3')+.52,q=K('k3')+.86,P_=punch(t,[cut,m,o],.06);P_(()=>{bgd('#7a1f3d','#5e1430',.5,.42,.25);if(t>m)focus(540,820,680,46,'#ffd3a0',t,.5);P('M-60 1540Q540 1490 1140 1540V1980H-60Z','#a83256',9);
+function Kk(t){const cut=K('k2')+.34,m=K('k3')-.03,o=lp(K('k3'),Ke('k3'),.56),q=Ke('k3')-.10,P_=punch(t,[cut,m,o],.06);P_(()=>{bgd('#7a1f3d','#5e1430',.5,.42,.25);if(t>m)focus(540,820,680,46,'#ffd3a0',t,.5);P('M-60 1540Q540 1490 1140 1540V1980H-60Z','#a83256',9);
   const w=sin(t*24),h={x:540,y:1640-172*.95,s:.95,rot:w*.02,sway:w*.4,eyes:t>m?'shock':'squeeze',mouth:t>m?'wave':'grit',brow:[10,-.3],look:[0,-1],sweat:(t*2)%1,L:{h:[-200,-330+w*8],len:285,bend:.4},R:{h:[200,-330-w*8],len:285,bend:.4}};
   const A_={c:'rd',x:285+sin(t*2)*8,y:760+sin(t*2.3)*10,w:430,h:300,r:-.05,e:'angry',look:[.5,.8],t,es:1.1},B_={c:'bl',x:800+sin(t*1.8)*8,y:760+cos(t*2.1)*10,w:430,h:300,r:.05,e:'side',look:[-.5,.8],t:t+2,es:1.1};
   for(const [b,hd,kd,tt] of[[A_,h.L.h,'mom',m],[B_,h.R.h,'boss',o]]){const p=hw(h,hd),k0=knot(b);if(kd==='boss')k0[1]+=80;
@@ -81,10 +74,3 @@ function Kk(t){const cut=K('k2')+.34,m=K('k3')-.03,o=K('k3')+.52,q=K('k3')+.86,P
   hana(h);
   if(t>K('k2')-.15&&t<m+.02){const u=pr(t,K('k2')-.15,K('k2')+.1),j=t>cut?sin((t-cut)*60)*14*Math.exp(-5*(t-cut)):0;sciss(lp(-300,105,eo(u))+j,1190,.8,PI/2-.25,t<cut?.44-.30*pr(t,cut-.14,cut):.16);if(t>cut)sfxT('カキン！',270,1440,112,-.08,'#ffe11f',t,cut)}});
  slam('縁を切れない、',540,215,132,t,K('k2')-.02,'#fff',-.03);if(t>m)slam('お母さん',285,480,112,t,m+.02,'#ff86b3',-.05,.7);if(t>o)slam('上司',800,480,132,t,o+.02,'#6cc6ff',.05,.7);if(t>q){slam('？',190,1370,270,t,q,'#ffe11f',-.12,.9);slam('？',890,1370,270,t,q+.10,'#ffe11f',.12,.9)}}
-// ---- 本編へ ----
-function Z(t){const a=K('z1'),b=K('z2');rays(540,850,22,'#ffd91f','#ffe766',t*.4);if(t>b)focus(540,850,820,40,'#fff',t,.7);
- const k=spr(t-a+.06,13,9);G(()=>{c.translate(540,lp(2300,830,k));c.rotate(-.02+wob(t,b,.03,20,5));const z=1+wob(t,b,.05,22,6);c.scale(z,z);RR(-462,-252,960,552,26,INK,0);RR(-480,-272,960,552,26,'#fff',13);c.save();const p=new Path2D();p.roundRect(-460,-252,920,512,14);c.clip(p);c.drawImage(IM.h,-460,-255,920,517.5);c.restore();EL(0,4,84,84,'#ff3d7f',12);P('M-26 -40L48 4L-26 48Z','#fff',0)});
- slam('本編動画が',540,235,146,t,a-.03,'#fff',-.025,.5);slam('気になる方は',540,420,134,t,a+.42,'#fff',-.025,.5);
- slam('こちらへ！',540,1250,196,t,b-.03,'#ff3d7f',-.035,.6);
- if(t>b-.05){const j=Math.abs(sin((t-b)*6))*34,s=spr(t-b+.05,14,8),w=sin(t*12);G(()=>{c.translate(230-j*.3,1490+j);c.rotate(.35);c.scale(s,s);P('M-46 -130H46V10H112L0 136L-112 10H-46Z','#ff3d7f',13)});G(()=>{c.globalAlpha=pr(t,b+.05,b+.2);txt('画面の下のリンクから',610,1395,54,INK,{o:0})});
-  hana({x:800,y:1908-172*.56,s:.56,sway:w*.4,eyes:'happy',mouth:'open',blush:1.4,rot:-.05,brow:[12,0],L:{h:[-250,-60+w*14],len:285,bend:.3,t:'open'},R:{h:[190,-320],len:275,bend:.4,t:'open'}})}}

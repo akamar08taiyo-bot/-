@@ -25,7 +25,11 @@ fx('boom',0,.40);fx('hit',0,.22);[fx('whip',.06+i*.212,.15,rate=.9+.05*(i%4)) fo
 # 本：1100万部
 fx('whip',K['b1']-.20,.18);fx('land',K['b1']+.04,.34);fx('riser',K['b2']-.40,.10,.42,1.6,.15);fx('boom',K['b2']-.03,.46);fx('hit',K['b2']-.02,.26);fx('cheer',K['b2']+.05,.14);[fx('pop',K['b2']+.10+i*.07,.08,rate=1.1+.07*i) for i in range(9)]
 # 高速
-w=(K['c1']-K['b3'])/.15;fx('whip',K['b3']-.18,.18);[fx('l_knock',K['b3']+i*.15,.10,.1,1.6) for i in range(int(w)-1)];fx('page',K['b3']+.1,.12);fx('upwind',K['b4']-.10,.24,1.0,1.4);fx('hit',K['b4']-.03,.30);[fx('tick',K['b3']+i*.25,.12,.2,1.4) for i in range(6)]
+w=(K.get('p1',K['c1'])-K['b3'])/.15;fx('whip',K['b3']-.18,.18);[fx('l_knock',K['b3']+i*.15,.10,.1,1.6) for i in range(int(w)-1)];fx('page',K['b3']+.1,.12);fx('upwind',K['b4']-.10,.24,1.0,1.4);fx('hit',K['b4']-.03,.30);[fx('tick',K['b3']+i*.25,.12,.2,1.4) for i in range(6)]
+if 'p1' in K:
+    fx('whip',K['p1']-.18,.16);fx('land',K['p1']+.08,.24);fx('hit',K['p2']-.02,.26);fx('squeak2',K['p2']+.12,.06,.2,.6);[fx('pop',K['p3']+.05+i*.07,.10,rate=.9+.06*i) for i in range(11)];fx('chime',K['p4'],.16,.8);fx('cheer',K['p4']+.05,.12,1.)
+    fx('whip',K['s1']-.18,.16);[fx('pop' if i%3 else 'boing',K['s1']+.12+i*(K['s3']-K['s1'])/17,.10,rate=.8+.03*i) for i in range(17)];fx('inflate',K['s2'],.14,.7);fx('hit',K['s3']-.02,.34);fx('land',K['s3']-.02,.34);[fx('squeak',K['s3']+.1+i*.16,.10,.12,.8) for i in range(3)]
+    fx('whip',K['s4']-.18,.12);fx('pop',K['s5']-.02,.18,rate=.8);fx('shimmer',K['s6'],.20,.9);fx('chime',K['s6'],.12,.7,.9)
 # 放っておこう ×3
 fx('whip',K['c1']-.18,.16);fx('boing',K['c1']+.04,.12);fx('squeak',K['c2'],.10,rate=.8)
 r=K['c3'];fx('pop',r-.03,.36);fx('hit',r-.02,.26);fx('upwind',r,.24,.8,1.5);fx('land',r+.12,.30);fx('shimmer',r+.1,.10,.7)
@@ -40,15 +44,21 @@ g=K['f3'];fx('whip',K['f2']-.18,.16);fx('riser',g-.62,.12,.6,1.4,.2);fx('boom',g
 if 'g1' in K:
     sw=lambda k,g=.15:fx('whip',K[k]-.18,g)                  # 場面がかわる
     sw('g1');[fx('land',K['g1']+i*.326,.26,rate=.75) for i in range(int((K['g4']-K['g1']-.1)/.326)+1)];fx('l_fire',K['g1'],.10,K['g4']-K['g1'],1.,.2);g=K['g4'];fx('l_crate',g-.05,.28,.6,1.1);fx('pop',g+.05,.30);fx('boing',g+.10,.20);fx('l_baby',g+.12,.13,.8);fx('hit',g-.02,.26)
+    sw('g7');fx('l_baby',K['g7'],.10,1.1);fx('l_baby',K['g8']+.1,.08,1.0);fx('pop',K['g8'],.22,rate=.8)
     x=K['g6']+.60;sw('g5');fx('land',K['g5']+.02,.24);[fx('s_wood',K['g5']+.1+i*.11,.09,rate=1.5) for i in range(int((x-K['g5']-.2)/.11))];fx('s_stamp',x-.02,.46);fx('hit',x,.26);fx('cheer',x+.1,.10,.7)
-    sw('h1');fx('upwind',K['h1'],.14,1.2,.8,.3);fx('squeak',K['h1']+.3,.07,rate=.8);fx('land',K['h2'],.22);fx('s_slide',K['h2']+.62,.26)
-    for k,f1,g1,r1 in(('h3','steps',.16,1.6),('h4','steps',.16,1.2),('h5','l_gust',.26,1.2)):fx('page',K[k]-.14,.24);fx('land',K[k]-.02,.24);fx(f1,K[k],g1,.6 if k!='h5' else 1.0,r1)
-    sw('i1');fx('l_cricket',K['i1']+.1,.12,1.3);fx('l_gust',K['i1'],.10,1.8,.7,.3);fx('squeak2',K['i2']+.92,.08,rate=.6)
+    sw('h1');fx('upwind',K['h1'],.14,1.2,.8,.3);fx('squeak',K['h1']+.3,.07,rate=.8);fx('land',K['h2'],.22);fx('s_slide',K['h6']-.04,.26)
+    sw('t1');[fx('boing',K['t1']+.1+i*.5,.08,rate=.8+.1*i) for i in range(3)];fx('hit',K['t2']-.02,.28);[(fx('l_crate',K[k]-.05,.30,.5,1.+.1*i),fx('land',K[k]-.03,.40),fx('hit',K[k]-.02,.16+.05*i)) for i,k in enumerate(('t3','t4','t6'))];fx('cheer',K['t6']+.1,.12,.8);fx('l_heart',K['t6']+.15,.12,.6)
+    m2=K['h3']+(E['h3']-K['h3'])*.52;v2=K['h5']+(E['h5']-K['h5'])*.42
+    for q,r1 in((K['h3'],1.6),(m2,1.2)):fx('page',q-.14,.24);fx('land',q-.02,.26);fx('steps',q,.16,.55,r1)
+    sw('h5');fx('s_slide',v2-.05,.28);fx('l_crate',v2+.02,.26,.6,.8);fx('squeak2',v2+.15,.10,.4,.6)
+    sw('i1');fx('l_cricket',K['i1']+.1,.12,1.3);fx('l_gust',K['i1'],.10,1.8,.7,.3);fx('squeak2',K['i6']+.05,.08,rate=.6)
     g=K['i4'];sw('i3');fx('riser',g-.40,.10,.4,1.5,.1);fx('page',g-.06,.30);fx('boom',g-.02,.42);fx('shimmer',g,.20,1.0);fx('boing',g+.05,.14,rate=1.2);[fx('pop',g+.05+i*.06,.09,rate=1.1+.08*i) for i in range(8)]
     g=K['j2'];sw('j1');fx('boom',g-.02,.48);fx('hit',g-.02,.32);fx('l_paper',g+.05,.18,.5);fx('cheer',g+.05,.18,.9)
+    g=K['m1']+(E['m1']-K['m1'])*.5;sw('m1');[fx('tick',K['m1']+.1+i*.22,.12,.1,1.) for i in range(int((g-K['m1'])/.22))];fx('whip',g-.04,.24);fx('hit',g,.24);fx('cheer',g+.05,.12,.8)
     g=K['j4'];sw('j3');[fx('tick',K['j3']+.05+i*.11,.10,.08,1.6) for i in range(5)];fx('send',g+.03,.28);fx('pop',g+.05,.16,rate=1.1);fx('chime',g+.63,.18,.8);fx('l_heart',g+.65,.14,.6);fx('pop',g+.63,.20,rate=1.4);[fx('l_sparkle',g+.68,.12,.7)]
     g=K['j6'];sw('j5');fx('l_fire',K['j5'],.10,.6);[fx('squeak2',K['j5']+i*.16,.10,.12,.7) for i in range(3)];fx('steps',K['j5'],.16,1.4,1.7);fx('whip',g+.12,.22);fx('birds',g+.4,.12,.9);fx('shimmer',g+.4,.14,.8)
-    c=K['k2']+.34;m1=K['k3']-.03;o1=K['k3']+.52;sw('k1');fx('whip',K['k2']-.12,.16);fx('snip',c-.06,.30);fx('hit',c,.34);fx('ding' if 0 else 's_glint',c,.24);[(fx('land',q,.36),fx('hit',q,.22),fx('l_rope',q+.02,.14,.4)) for q in(m1,o1)];fx('boing',K['k3']+.86,.18,rate=.8)
+    x=K['l2']+(E['l2']-K['l2'])*.62;g=K['l4'];sw('l1');[fx('tick',K['l1']+.1+i*.2,.10,.1,1.3) for i in range(int((x-K['l1'])/.2))];fx('l_gust',K['l1'],.10,1.2,.8,.2);fx('s_slide',x-.04,.28);fx('hit',x+.05,.22);[fx('l_rope',K['l3']+i*.26,.14,.24,1.2+.1*i) for i in range(int((g-K['l3']-.1)/.26))];fx('riser',g-.55,.12,.55,1.5,.15);fx('boom',g-.02,.46);fx('hit',g-.02,.30);fx('chime',g+.02,.18,.9);fx('cheer',g+.06,.18,1.);[fx('pop',g+.04+i*.09,.14) for i in range(3)]
+    c=K['k2']+.34;m1=K['k3']-.03;o1=K['k3']+(E['k3']-K['k3'])*.56;sw('k1');fx('whip',K['k2']-.12,.16);fx('snip',c-.06,.30);fx('hit',c,.34);fx('ding' if 0 else 's_glint',c,.24);[(fx('land',q,.36),fx('hit',q,.22),fx('l_rope',q+.02,.14,.4)) for q in(m1,o1)];fx('boing',E['k3']-.10,.18,rate=.8)
     a,b=K['z1'],K['z2'];sw('z1');fx('s_slide',a,.14);fx('land',a+.12,.26);fx('hit',b-.03,.32);fx('land',b-.03,.32);fx('cheer',b+.05,.14);[fx('pop',b+.05+i*.52,.12,rate=.9) for i in range(3)]
 fxs=fxs[:N]
 e=uf(np.abs(v),2400);on=mf((e>.012).astype(float),int(.22*SR));sm=butter(1,3.2,'lp',fs=SR,output='sos');k=np.clip(sosfiltfilt(sm,on),0,1)

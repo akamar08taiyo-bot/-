@@ -22,7 +22,7 @@ function B(t){const b=K('b2'),P_=punch(t,[K('b1'),b+.02]);P_(()=>{rays(540,980,2
 function B2(t){const h0=K('b4');c.fillStyle='#22c3f0';c.fillRect(0,0,W,H);c.drawImage(dots('b2',W+160,H+160,34,'#10a6d6',(x,y)=>cl(y*1.1-.2)),-80,-80);streak(t,'#fff',30,t>h0?7600:3600,.85);
  P(`M-40 ${GY-6}H${W+40}V${H+40}H-40Z`,'#ffe9b8',9);streak(t+3,'#f2cf86',8,5200,1);shadow(500,1);const w=sin(t*21),h=runH(450,GY+8,.98,t);h.R={h:[150,-250+w*14],len:255,bend:.6};h.look=[.7,0];hana(h);const p=hw(h,h.R.h);G(()=>{c.translate(p[0]+34,p[1]-20);openBook(0,0,.95,.10+w*.05)});
  for(let i=0;i<5;i++){const u=((t*2.6+i/5)%1);G(()=>{c.globalAlpha=(1-u)*.9;EL(330-u*330,GY-6-u*60+sin(i*9)*20,24+u*40,20+u*30,'#fff',7)})}
- slam('「放っておこう」',540,205,116,t,K('b3')-.02,'#fff',-.03);if(t<h0-.03)slam('中身を、',540,390,132,t,K('b3')+.56,'#ffe11f',-.03);else slam('高速で！',540,405,210,t,h0-.02,'#ff3d7f',-.05,.7)
+ slam('「放っておこう」',540,205,116,t,K('b3')-.02,'#fff',-.03);if(t<h0-.03)slam('中身を、',540,390,132,t,lp(K('b3'),Ke('b3'),.64),'#ffe11f',-.03);else slam('高速で！',540,405,210,t,h0-.02,'#ff3d7f',-.05,.7)
  clock(925,1130,.52,t*9,{r:.1+sin(t*30)*.05,face:'smile'})}
 // ---- 放っておこう！ ×3 ----
 function rnd(t,o){const {a,r,sk,b,end}=o,P_=punch(t,[r],.10);let rel=t>r;P_(()=>{sky(sk[0],sk[1],1);cloud(160+t*20,260,.8);cloud(930-t*16,1010,.6);town();if(rel)focus(540,900,680,46,'#fff',t,.9*(1-pr(t,r+.5,r+.9)));
@@ -30,14 +30,14 @@ function rnd(t,o){const {a,r,sk,b,end}=o,P_=punch(t,[r],.10);let rel=t>r;P_(()=>
  const h={x:540,y:GY+8-172*.92-jump,s:.92,sq:1+wob(t,r,.10,22,7),sway:rel?sin(t*8)*.6:w*.4,hup:jump/120,L:{h:[-150,-14],len:230,bend:.7},R:{h:[96,-420],len:285,bend:.35}};
  if(!rel)Object.assign(h,{eyes:o.e1,mouth:o.m1,brow:[6,-.3],look:[.2,-1],sweat:(t*1.9)%1,rot:w*.02});else{h.eyes=o.e2;h.mouth='open';h.brow=[14,0];h.blush=1.4;h.R={h:o.rh||[230,-400],len:290,bend:.3,t:'open'};h.L={h:o.lh||[-230,-300],len:270,bend:.4,t:'open'}}
  const bb={x:540+sin(t*3)*8,y:lp(-420,470,inn),w:640,h:400,r:sin(t*4)*.03,t,...b};const HH=hw(h,[96,-420]);
- if(!rel){bb.sx=1+wob(t,a+.1,.08,24,6);bb.x+=w*4;str(knot(bb),HH,w*12,t,9);hana(h);bub(bb)}else{hana(h);o.fly(bb,u,h)}});
+ if(!rel){bb.sx=1+wob(t,a+.1,.08,24,6);bb.x+=w*4;str(knot(bb),HH,w*12,t,9);hana(h);o.dr?o.dr(bb):bub(bb)}else{hana(h);o.fly(bb,u,h)}});
  if(rel){slam('放って',540,272,176,t,r-.01,'#fff',-.045,.4);slam('おこう！',540,462,190,t,r+.12,'#ffe11f',-.045,.4)}
  G(()=>{for(let i=0;i<3;i++){const on=i<o.n-(rel?0:1),x=390+i*150,k=i===o.n-1&&rel?spr(t-r,14,8):1;EL(x,118,46,46,on?'#ff3d7f':'#ffffffcc',9);if(on)G(()=>{c.translate(x,118);c.scale(k,k);P('M-20 2L-5 18L24 -16',null,13,'#fff')})}})}
 const tailStr=(b,t)=>{const k=knot(b);str(k,[k[0]+sin(t*16)*50,k[1]+190],sin(t*13)*40,t,8)};
 function C1(t){rnd(t,{n:1,a:K('c1'),r:K('c3')-.02,sk:['#58c8ff','#bdeeff'],e1:'sad',m1:'wave',e2:'happy',b:{c:'pk',e:'side',look:[0,.9],txt:['返事が来ない'],fs:90},fly(b,u){b.y-=u*900+u*u*3600;b.r=u*.8;b.e='smile';tailStr(b,t);bub(b)}})}
-function C2(t){rnd(t,{n:2,a:K('d1'),r:K('d3')-.02,sk:['#ffb23d','#ffd98a'],e1:'squeeze',m1:'grit',e2:'happy',jump:55,b:{c:'bl',e:'sigh',txt:t<K('d2')-.02?['はぁ…']:['ふつうはさぁ'],fs:t<K('d2')-.02?150:90},fly(b,u){// ぴゅーっと、しぼんで飛ぶ
+function C2(t){rnd(t,{n:2,a:K('d1'),r:K('d3')-.02,sk:['#ffb23d','#ffd98a'],e1:'squeeze',m1:'grit',e2:'happy',jump:55,b:{c:'bl',e:'sigh',txt:t<K('d2')-.02?['上司']:['はぁ…'],fs:140},dr:b=>{bub(b);G(()=>{c.translate(b.x,b.y);c.rotate(b.r||0);for(const s of[-1,1])RR(s*48-42,-114,84,68,18,null,9);P('M-6 -84H6',null,9);for(let i=0;i<4;i++)P(`M${-100+i*52} -196q34 ${-36-i*3} 92 -6`,null,9)})},fly(b,u){// ぴゅーっと、しぼんで飛ぶ
   const v=u*1.5,x=540+sin(v*9)*430*(1-v*.3),y=700-v*760+cos(v*9)*160;for(let i=1;i<7;i++){const q=v-i*.035;if(q>0)EL(540+sin(q*9)*430*(1-q*.3),700-q*760+cos(q*9)*160,30-i*3,24-i*2,'#fff',6)}Object.assign(b,{x,y,r:v*9,sc:Math.max(.12,.8-v*.75),txt:null,talk:1,e:'angry'});bub(b)}})}
-function C3(t){rnd(t,{n:3,a:K('e1'),r:K('e3')-.02,sk:['#a88bff','#cdbcff'],e1:'shock',m1:'frown',e2:'happy',jump:70,rh:[270,-250],b:{c:'pu',e:'side',look:[-.4,.9],txt:t<K('e2')-.02?['あの人、']:['変だよね'],fs:t<K('e2')-.02?122:118},fly(b,u){// けっとばされて、星になる
+function C3(t){rnd(t,{n:3,a:K('e1'),r:K('e3')-.02,sk:['#a88bff','#cdbcff'],e1:'shock',m1:'frown',e2:'happy',jump:70,rh:[270,-250],b:{c:'pu',e:'side',look:[-.4,.9],txt:t<K('e2')-.02?null:['ひそひそ'],fs:122},fly(b,u){// けっとばされて、星になる
   const k=eo(cl(u/.42));if(k<1){Object.assign(b,{x:540+k*380,y:470-k*240,r:u*16,sc:lp(1,.06,k),txt:null,e:'angry',talk:1});bub(b)}else{const q=u-.42,s=1.5*Math.exp(-4*q)+.35,x=920,y=230;G(()=>{c.translate(x,y);c.rotate(q*2);c.scale(s,s);P('M0 -90Q10 -10 90 0Q10 10 0 90Q-10 10 -90 0Q-10 -10 0 -90Z','#fff',9)})}}})}
 // ---- どう思うかは、その人の自由 ----
 function D1(t){const s=K('f1'),u=t-s;sky('#58c8ff','#bdeeff',1);cloud(150+u*50,980,.9);cloud(900-u*40,300,.9);cloud(560+u*20,130,.6);town();
@@ -51,10 +51,10 @@ function D2(t){const g=K('f3'),P_=punch(t,[g],.12);P_(()=>{const on=t>g-.02;rays
  slam('変えられるのは',540,205,118,t,K('f2')-.02,'#fff',-.03);slam('自分だけ。',540,405,196,t,g-.02,'#ffe11f',-.045,.4)}
 // ---- 字幕 ----
 function capsAll(t){const o=(a,b,s,sz=74,y=1462)=>cap(s,t,K(a)-.02,typeof b==='string'?K(b)-.02:b,y,sz);
- o('c1','c3','[返事]が、来ない。',82);o('d1','d3','はぁ…。[ふつうはさぁ。]',74);o('e1','e3','「あの人、[変だよね]」',78);
- cap('どう思うかは、',t,K('f1')-.02,K('f1')+.74,1462,84);cap('[その人の自由。]',t,K('f1')+.76,K('f2')-.12,1462,92);
- if(QM.g1){o('g1','g2','この本いわく、',80);o('g2','g3','[怒る人]は、',84);o('g3','g4','[大きな体]に入った、',78);cap('[8歳の子ども。]',t,K('g4')-.02,K('g5')-.12,1462,88);
-  cap('嫌われたとは、[かぎらない。]',t,K('h2')-.02,K('h3')-.12,1462,68);cap('じゃあ、',t,K('k1')-.02,K('k2')-.02,1790,76)}
- let nt=t<K('b1')-.1?'※絵とたとえは、この動画のオリジナルです':t<K('c1')-.1?'※本の絵はイメージです':'※暴力やいじめは別です。一人でがまんせず、相談を',y=t<K('b1')-.1?1700:1592;
- if(t>K('f2')-.1)nt='';if(QM.g1){if(t>K('g1')-.1&&t<K('g5')-.1)nt='※暴力やいじめは別です。一人でがまんせず、相談を';if(t>K('h1')-.1&&t<K('h3')-.1)nt='※絵とたとえは、この動画のオリジナルです';if(t>K('j5')-.1&&t<K('k1')-.1){nt='※暴力やいじめは別です。一人でがまんせず、相談を';y=1640}}
+ o('c1','c3','[返事]が、来ない。',82);o('d1','d3','上司が、[ため息]をついた。',74);o('e1','e3','かげで、[何か言われてる。]',72);
+ cap('どう思うかは、',t,K('f1')-.02,K('f4')-.02,1462,84);cap('[その人の自由。]',t,K('f4')-.02,K('f2')-.12,1462,92);
+ if(QM.g1){o('g1','g2','この本いわく、',80);o('g2','g3','[怒る人]は、',84);o('g3','g4','[大きな体]に入った、',78);cap('[8歳の子ども。]',t,K('g4')-.02,K('g7')-.12,1462,88);cap('で、[聞かれる]',t,lp(K('p3'),Ke('p3'),.64),K('p4')-.04,1500,80);cap('番組の、[司会者]です。',t,K('p4')-.02,K('s1')-.12,1500,80);
+  cap('嫌われたとは、[かぎらない。]',t,K('h2')-.02,K('t1')-.12,1462,68);cap('じゃあ、',t,K('k1')-.02,K('k2')-.02,1790,76)}
+ let nt=t<K('b1')-.1?'※絵とたとえは、この動画のオリジナルです':t<K('p1')-.1?'※本の絵はイメージです':t<K('c1')-.1?'':'※暴力やいじめは別です。一人でがまんせず、相談を',y=t<K('b1')-.1?1700:1592;
+ if(t>K('f2')-.1)nt='';if(t>K('p3')-.1&&t<K('s1')-.1){nt='※肩書きは、あさ出版の著者紹介より';y=1640}if(QM.g1){if(t>K('g1')-.1&&t<K('g5')-.1)nt='※暴力やいじめは別です。一人でがまんせず、相談を';if(t>K('g7')-.1&&t<K('g5')-.1)y=1862;if(t>K('h1')-.1&&t<K('t1')-.1)nt='※絵とたとえは、この動画のオリジナルです';if(t>K('j5')-.1&&t<K('l1')-.1){nt='※暴力やいじめは別です。一人でがまんせず、相談を';y=1640}}
  if(nt)G(()=>{c.globalAlpha=.92;c.font='900 30px Ma';c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.lineJoin='round';c.strokeStyle='#fff';c.fillStyle=INK;c.strokeText(nt,540,y);c.fillText(nt,540,y)})}
