@@ -1171,6 +1171,7 @@ node test/sasaoka/e2e-resync.mjs http://127.0.0.1:5190 /tmp/out # 「同期で�
 node test/sasaoka/e2e-photodims.mjs http://127.0.0.1:5190 /tmp/out # 写真を押して入れ替えるとき、場所・寸法も一緒に動かすか聞く・写真の下と申請書の寸法がいつも同じ
 node test/sasaoka/e2e-phototouch.mjs http://127.0.0.1:5190 /tmp/out # 写真を指で使うとき（2026-12-22 のデバッグ）：貼る順番を送る・長押しで並べ替え・北九州市の改修前の日付・平面図の「戻す」・納品写真を読み込み中のタブ替え（`<サイト>/tokutei/` も要る）
 node test/sasaoka/e2e-tokutei.mjs http://127.0.0.1:5190 /tmp/out   # 特定福祉用具申請書のタブ：4つのタブ・localStorage の受け渡し（項目の名前と値）・中の枠（<サイト>/tokutei/ に特定福祉用具のビルドを置けば中のアプリまで）・🛁 のタブを開いた新しい様邸は空でも消さない
+node test/sasaoka/e2e-printswitch.mjs http://127.0.0.1:5190 /tmp/out   # 特定福祉用具の2つのタブ：カタログの印刷の画面を開いたまま「見積書を印刷」などを押すと、押したものが前に出る（2026-12-25）
 node test/sasaoka/e2e-data.mjs http://127.0.0.1:5190 /tmp/out      # 保存と取り込み：IndexedDB に書けないときは「保存できませんでした」と出し、書けるようになったら保存／前の版のタブで保存しても新しい版の項目は消えない／「別のファイルにする」とメーカー名を推測し直す（手で打った名前はそのまま）
 ```
 
