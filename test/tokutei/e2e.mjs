@@ -1037,9 +1037,9 @@ try {
     return pdfPages(`${out}/${name}.pdf`);
   };
   assert.equal(await printedPages('shinsei-print-1'), 1);
-  await pagesGroup.getByRole('checkbox', {name: '2枚目'}).check();
+  await pagesGroup.getByRole('checkbox', {name: '支給申請書'}).check();
   assert.equal(await printedPages('shinsei-print-2'), 2);
-  await pagesGroup.getByRole('checkbox', {name: '2枚目'}).uncheck();
+  await pagesGroup.getByRole('checkbox', {name: '支給申請書'}).uncheck();
   await page.locator('.print-overlay').screenshot({path: `${out}/10-shinsei-print.png`});
   await page.getByRole('button', {name: '閉じる'}).click();
   assert.equal(await page.getByRole('button', {name: '複製', exact: true}).count(), 1); // 見積もりの上の段の複製

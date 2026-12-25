@@ -7,7 +7,7 @@ import {unzipSync} from 'fflate';
 import {defaultSettings, settingsForOffice} from '../../src/tokutei/defaults.ts';
 import {KOUIKI_SHEETS, SHINSEI, shinseiValues} from '../../src/tokutei/shinsei.ts';
 import type {ShinseiKey} from '../../src/tokutei/shinsei.ts';
-import {missingFields, SHINSEI_LINKS, shinseiPreview} from '../../src/tokutei/shinseiPreview.ts';
+import {missingFields, printLabels, SHINSEI_LINKS, shinseiPreview} from '../../src/tokutei/shinseiPreview.ts';
 import type {PayMethod, Sale, SaleItem} from '../../src/tokutei/types.ts';
 import type {Files} from '../../src/tokutei/xlsxEdit.ts';
 
@@ -120,6 +120,20 @@ test('プレビュー：書き込むシートごとに1枚（行橋市・苅田�
   const before = Object.keys(t).length;
   shinseiPreview(t, SHINSEI.yukuhashi, shinseiValues(sale(), S));
   assert.equal(Object.keys(t).length, before);
+});
+
+test('印刷の画面のページの名前：「3枚目」ではなく書類の名前（ユーザーの指示「特定福祉用具の場合も委任状と出す」2026-12-25）', () => {
+  const want: Record<ShinseiKey, string[]> = {
+    yukuhashi: ['申請書', '委任状', '請求書', '写真'],
+    kanda: ['事前申請書', '支給申請書', '委任状', '写真'],
+    miyako: ['申請書', '支給申請書', '委任状', '写真①', '写真②'],
+    kouiki: ['支給申請書', '写真'],
+    fukuoka: ['申請書'],
+    kitakyushu: ['支給申請書', '支給申請書（裏・委任状）', '概要書', '概要書（裏）'],
+    kurume: ['申請書', '委任状', '請求書', '委任状（提出用）'],
+    oita: ['支給申請書', '委任状'],
+  };
+  for (const key of KEYS) assert.deepEqual(printLabels(shinseiPreview(template(key), SHINSEI[key], shinseiValues(sale({insurer: key}), S))), want[key], key);
 });
 
 test('プレビュー：広域連合は支払方法の様式（償還払いなら償還払い用）。題名を押すと支払方法へ', () => {

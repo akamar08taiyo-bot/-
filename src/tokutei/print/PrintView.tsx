@@ -1,8 +1,9 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ShinseiPages} from '../components/ShinseiPreview.tsx';
 import {estimateBaseName, estimatePreview} from '../estimateBook.ts';
 import type {EstimateField} from '../estimateBook.ts';
+import {printLabels} from '../shinseiPreview.ts';
 import type {PvPage, ShinseiField} from '../shinseiPreview.ts';
 import type {Sale, Settings} from '../types.ts';
 import {saveEstimateBook, useEstimateTemplate} from './estimateFiles.ts';
@@ -115,17 +116,34 @@ export function ShinseiPrintView({pages, title, onClose, onExcel, photo = false}
   // photo（特定福祉用具写真のタブ）は写真用紙だけなので、初めから全部（みやこ町は商品ごとに1枚）
   const [picked, setPicked] = useState<Set<number>>(() => new Set(photo ? pages.map((_, i) => i) : [0]));
   const last = Math.max(-1, ...picked);
-  const toggle = (i: number) =>
+  // チェックの名前は「3枚目」ではなく書類の名前（委任状など）で、チェックを入れるとそのページへ飛ぶ（ユーザーの指示「特定福祉用具の場合も委任状と出す
+  // 印刷しやすいようにする」2026-12-25。住宅改修の申請書の印刷 ShinseiPrint.tsx と同じ）
+  const labels = useMemo(() => printLabels(pages), [pages]);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const sheetRefs = useRef<(HTMLDivElement | null)[]>([]);
+  /** 上の帯に隠れないよう、その下に出す */
+  const jumpTo = (i: number) => {
+    const box = overlayRef.current;
+    const el = sheetRefs.current[i];
+    if (!box || !el) return;
+    const top = box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - (barRef.current?.offsetHeight ?? 0) - 8;
+    box.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+  };
+  const toggle = (i: number) => {
+    const on = !picked.has(i);
     setPicked((c) => {
       const next = new Set(c);
       if (next.has(i)) next.delete(i);
       else next.add(i);
       return next;
     });
+    if (on) jumpTo(i);
+  };
   // 案件の画面（印刷しない main の中）から開くので、body の直下に出す（main ごと印刷から外れないように）
   return createPortal(
-    <div className="print-overlay">
-      <div className="print-toolbar">
+    <div ref={overlayRef} className="print-overlay">
+      <div ref={barRef} className="print-toolbar">
         <span className="font-bold">{photo ? '写真用紙' : '申請書'}（A4縦）</span>
         <button
           type="button"
@@ -136,11 +154,15 @@ export function ShinseiPrintView({pages, title, onClose, onExcel, photo = false}
           🖨 印刷する
         </button>
         {pages.length > 1 && (
-          <span role="group" aria-label="印刷するページ" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span role="group" aria-label="印刷するページ" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-base">
             {pages.map((p, i) => (
-              <label key={i} className="flex items-center gap-1" title={p.sheet}>
-                <input type="checkbox" checked={picked.has(i)} onChange={() => toggle(i)} className="h-4 w-4" />
-                {i + 1}枚目{p.photo && !photo && '（写真）'}
+              <label
+                key={i}
+                className={`flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 ${picked.has(i) ? 'bg-white/20 ring-1 ring-white/60' : 'hover:bg-white/10'}`}
+                title={`${i + 1}枚目：${p.sheet.trim()}`}
+              >
+                <input type="checkbox" checked={picked.has(i)} onChange={() => toggle(i)} className="h-5 w-5 shrink-0" />
+                {labels[i]}
               </label>
             ))}
           </span>
@@ -154,7 +176,14 @@ export function ShinseiPrintView({pages, title, onClose, onExcel, photo = false}
       </div>
       <div className="print-root" style={{zoom}}>
         {pages.map((p, i) => (
-          <div key={i} className={`est-sheet est-wide ${picked.has(i) ? '' : 'est-skip'} ${i === last ? 'est-last' : ''}`} aria-label={`申請書の印刷（${i + 1}ページ目）`}>
+          <div
+            key={i}
+            ref={(el) => {
+              sheetRefs.current[i] = el;
+            }}
+            className={`est-sheet est-wide ${picked.has(i) ? '' : 'est-skip'} ${i === last ? 'est-last' : ''}`}
+            aria-label={`申請書の印刷（${labels[i]}）`}
+          >
             <div className="print-shrink" style={SHRINK_WIDE}>
               <ShinseiPages pages={[p]} missing={NO_FIELDS} active={null} label={() => ''} onOpen={() => undefined} title="申請書" print fixedScale={Math.min(INNER_WIDE.w / (p.width + 36), INNER_WIDE.h / (p.height + 36))} />
             </div>
