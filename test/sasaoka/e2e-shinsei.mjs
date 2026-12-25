@@ -456,20 +456,24 @@ assert.ok(await emptySlot(slot('①', '玄関', '改修後')));
 await dropFile(slot('①', '玄関', '改修後'), green, 'green.png');
 await slot('①', '玄関', '改修後').locator('img').waitFor();
 const greenSrc = await srcOf(slot('①', '玄関', '改修後'));
-// 押して入れ替える：①の改修前を押して（選ぶ）、②の改修前を押す
+// 押して入れ替える：①の改修前を押して（選ぶ）、②の改修前を押す。寸法のちがう箇所どうしは「写真だけ」かを聞く（2026-12-25。くわしくは e2e-photodims.mjs）
+const photoOnly = () => page.getByRole('dialog', {name: '写真を入れ替えます'}).getByRole('button', {name: '写真だけ入れ替える'}).click();
 await slot('①', '玄関', '改修前').click();
 assert.equal(await slot('①', '玄関', '改修前').getAttribute('aria-pressed'), 'true');
 await page.getByRole('status', {name: '選んでいる写真'}).waitFor();
 await slot('②', 'トイレ', '改修前').click();
+await photoOnly();
 assert.deepEqual([await srcOf(slot('①', '玄関', '改修前')), await srcOf(slot('②', 'トイレ', '改修前'))], [blueSrc, redSrc]);
 assert.equal(await page.getByRole('status', {name: '選んでいる写真'}).count(), 0);
 // 押して移す（空いた枠）・入れ替える（写真のある枠）。写真をドラッグしてほかの箇所に重ねるのは、写真番号の入れ替え（下）
 await slot('①', '玄関', '改修後').click();
 await slot('②', 'トイレ', '改修後').click();
+await photoOnly();
 assert.equal(await srcOf(slot('②', 'トイレ', '改修後')), greenSrc);
 assert.ok(await emptySlot(slot('①', '玄関', '改修後')));
 await slot('②', 'トイレ', '改修前').click();
 await slot('①', '玄関', '改修前').click();
+await photoOnly();
 assert.deepEqual([await srcOf(slot('①', '玄関', '改修前')), await srcOf(slot('②', 'トイレ', '改修前'))], [redSrc, blueSrc]);
 // 消す：押して「削除」
 await slot('②', 'トイレ', '改修後').click();
