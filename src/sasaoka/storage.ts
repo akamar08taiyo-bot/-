@@ -92,7 +92,7 @@ export async function loadStamps(): Promise<Stamps> {
         };
       }
       tx.oncomplete = () => resolve(out);
-      tx.onerror = () => reject(tx.error);
+      tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('読み込みが中断されました'));
     });
   } catch {
     return {};
@@ -112,7 +112,7 @@ export async function loadKeyStamped(key: DataKey): Promise<{value: unknown; sta
         value: v.result,
         stamp: typeof s.result === 'string' ? s.result : undefined,
       });
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('読み込みが中断されました'));
   });
 }
 
@@ -753,9 +753,11 @@ export async function loadAllStamped(): Promise<{
         };
       }
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('読み込みが中断されました'));
     });
-  } catch {
+  } catch (e) {
+    // 一度は開けていたら、空の一覧を出さない（データはある）。「読み込めませんでした」を出して、読み込み直してもらう
+    if (everOpened) throw e;
     /* localStorage を見る */
   }
   for (const k of DATA_KEYS) if (raw[k] === undefined) raw[k] = lsGet(k);

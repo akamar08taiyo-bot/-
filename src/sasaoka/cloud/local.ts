@@ -47,7 +47,7 @@ async function readKey(db: Db, key: string): Promise<unknown> {
     const tx = d.transaction(STORE, 'readonly');
     const r = tx.objectStore(STORE).get(key);
     tx.oncomplete = () => resolve(r.result);
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('読み込みが中断されました'));
   });
 }
 
@@ -208,7 +208,8 @@ function tx<T>(store: (typeof STATE_STORES)[number], mode: IDBTransactionMode, f
         const t = db.transaction(store, mode);
         const r = fn(t.objectStore(store));
         t.oncomplete = () => resolve(r ? r.result : undefined);
-        t.onerror = () => reject(t.error);
+        // 容量がいっぱい・接続切れでは、書き込みの終わりに abort だけが届く。受けないと待ったままで、同期が「同期中…」から進まない（2026-12-25 のデバッグ）
+        t.onerror = t.onabort = () => reject(t.error ?? new Error('同期の覚えを保存できませんでした'));
       }),
   );
 }

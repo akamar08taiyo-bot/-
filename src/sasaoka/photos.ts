@@ -80,7 +80,7 @@ export async function getPhotos(ids: string[]): Promise<Map<string, StoredPhoto>
       };
     }
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('写真を読めませんでした'));
+    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('写真を読めませんでした'));
   });
   return out;
 }
@@ -120,7 +120,7 @@ export async function prunePhotos(keep: Set<string>, before: number): Promise<nu
       cur.continue();
     };
     tx.oncomplete = () => resolve(removed);
-    tx.onerror = () => reject(tx.error ?? new Error('写真を整理できませんでした'));
+    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('写真を整理できませんでした'));
   });
 }
 
