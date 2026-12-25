@@ -18,3 +18,9 @@ rank001_2026/voice/r[123].mp3
 channel/src/
 channel/out/
 ep003_letthem/**/src/
+ep004_shukan/**/out/
+ep004_shukan/**/sfx/
+ep004_shukan/**/sfx_r
+ep004_shukan/**/voice/**/*.wav
+ep004_shukan/long01/old_kari/
+ep004_shukan/short01/
