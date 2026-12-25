@@ -1,0 +1,80 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:Zk;src:url(fonts/ZenKakuGothicNew_900Black.ttf)}@font-face{font-family:Zm;src:url(fonts/ZenOldMincho_900Black.ttf)}@font-face{font-family:De;src:url(fonts/dela.woff2)}@font-face{font-family:De;src:url(fonts/dela-l.woff2);unicode-range:U+0000-00FF}@font-face{font-family:Po;src:url(fonts/potta.woff2)}@font-face{font-family:Po;src:url(fonts/potta-l.woff2);unicode-range:U+0000-00FF}body{margin:0;background:#333}</style><canvas id=cv></canvas><script src=cues.js></script><script src=paper.js></script><script src=people.js></script><script src=kit.js></script><script>
+const S=+(new URLSearchParams(location.search).get('s')||1),cv=document.getElementById('cv');cv.width=W*S;cv.height=H*S;c=cv.getContext('2d');
+const O=i=>K('o'+i);
+const IM={};const load=(k,s)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=s});
+// 私：動かさない写真（本人の決まり）。出すのは、最初の1枚と、題名がそろう場面だけ
+function shiori(x,top,w){const i=IM.w;G(()=>{sh(2.4);c.drawImage(i,x-w/2,top,w,w*i.height/i.width)})}
+// ---- 本 ----
+const obi=(a,b,sa,sb,col=RED)=>()=>{T(a,-4,178,sa,INK);T(b,-4,236,sb,col)};
+const BK={
+ r10:{bg:'#efe6d0',fg:'#17504d',v:['反応しない','練習'],vx:[74,-26],vy:[-246,-108],vs:70,au:'草薙龍瞬',art:()=>{G(()=>{c.globalAlpha=.9;L('M-150 40A150 150 0 1 1 60 150',26,'#c9dcc8')})},obi:obi('発売から11年','ロングセラー',44,62)},
+ r9:{bg:'#2a7fb8',fg:'#fff',v:['その島のひとたちは、','ひとの話をきかない'],vx:[92,6],vy:[-262,-252],vs:37,lh:1.0,au:'森川すいめい',art:()=>{E(-120,150,190,120,'#57b56a');E(-120,240,300,120,'#1d649a');E(-150,-210,44,44,'#ffd76a')},obi:obi('精神科医が探す','生きやすさ',40,68)},
+ r8:{bg:'#191a3a',fg:'#fff',v:['スマホ脳'],vx:[84],vy:[-236],vs:88,lh:1.0,au:'アンデシュ・ハンセン',as:24,art:()=>{R(-170,-220,150,280,20,'#5fe0ff');R(-158,-206,126,252,10,'#0e1030');brain(-95,-80,.42)},obi:obi('シリーズ累計','99万部突破',42,70)},
+ r1:{bg:'#ff5d8f',fg:'#fff',v:['放って','おこう'],vx:[104,-12],vy:[-232,-176],vs:98,lh:1.0,au:'メル・ロビンズ',art:()=>{E(-150,-190,46,56,'#ffd23f');L('M-150 -134q14 50 -6 110',4,'#fff');E(-150,20,34,42,'#7fe3d4')},obi:obi('全世界で','1100万部突破',42,58)}};
+// 本の動き：呼ばれたら大きく出て、説明が始まったら右上へ
+// 「第10位」：まん中に大きく出て、しおりへ飛んでいく
+function rank(n,t,t0,t1,col){const k=eo(pr(t,t1-.24,t1-.02));if(t>t0-.06&&k<1){const z=1+1.6*Math.exp(-15*Math.max(0,t-t0+.06));G(()=>{c.translate(lp(540,178,k),lp(860,230,k));c.rotate(lp(-.05,0,k));c.scale(z*lp(1,.3,k),z*lp(1,.3,k));c.globalAlpha=cl((t-t0+.06)*20);P('M-470 -270L456 -292L474 262L-486 286Z',col,2);const g=n>9?345:265;T('第',-g,70,170,'#fff');T(n+'',0,0,n>9?430:500,'#fff');T('位',g,70,170,'#fff')})}ribbon(n,t,t1-.10,col)}
+function bookAct(b,t,t0,t1){if(t<t0-.05)return;const k=spr(t-t0+.05,13,9),m=t1?eo(pr(t,t1-.12,t1+.16)):0,f=sin(t*2.2)*.012;book(lp(655,812,m),lp(lp(2300,800,k),462,m),lp(1.52,.72,m),lp(lp(.5,-.045,k),.055,m)+f,{...b,obT:t0+.34},t)}
+const note=(s,col='#ffffffcc')=>T(s,W/2-30,1566,27,col);
+// ---- 0 はじまり：サムネをドンと出す ----
+const OS=O(6)+.44;                    // 「おすすめする」と言う時刻
+function rays(x,y,n,r,col,w=150){G(()=>{c.translate(x,y);c.rotate(r);for(let i=0;i<n;i++){c.rotate(2*PI/n);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.lineTo(-w,-2300);c.lineTo(w,-2300);c.fill()}})}
+function star(x,y,r1,r2,n,col,rot=0,k=1.4){let d='';for(let i=0;i<n*2;i++){const a=rot+i*PI/n,r=i%2?r2*(.92+.16*hash(i)):r1*(.86+.28*hash(i+5));d+=(i?'L':'M')+(x+cos(a)*r).toFixed(1)+' '+(y+sin(a)*r).toFixed(1)}P(d+'Z',col,k)}
+const shake=(t,hs)=>{let x=0,y=0;hs.forEach(([h,a])=>{x+=wob(t,h,a,74,11);y+=wob(t,h,a*1.2,61,10)});return[x,y]};
+const flash=(t,h,a=.85)=>{const k=t-h;if(k>=0&&k<.13){c.fillStyle=`rgba(255,255,255,${a*(1-k/.13)})`;c.fillRect(0,0,W,H)}};
+// ちぎれた紙がはじけ飛ぶ
+function shards(t,h,x,y,n,cols){const u=t-h;if(u<0||u>1.5)return;for(let i=0;i<n;i++){const a=hash(i+3)*2*PI,v=700+hash(i+40)*1500,d=v*(1-Math.exp(-3.4*u))/2.1+120,X=x+cos(a)*d,Y=y+sin(a)*d+520*u*u,s=22+hash(i+70)*54;G(()=>{c.translate(X,Y);c.rotate(a+u*(hash(i+9)*14-7));c.scale(1,.35+.65*Math.abs(cos(u*(5+hash(i)*7))));P(`M${-s} ${-s*.5}L${s*.8} ${-s*.7}L${s} ${s*.4}L${-s*.6} ${s*.7}Z`,cols[i%cols.length],.8)})}}
+const strip=(s,x,y,sz,bg,fg,r=0,k=1,pad=34)=>{const w=MW(s,sz)+pad*2;G(()=>{c.translate(x,y);c.rotate(r);c.scale(k,k);P(`M${-w/2} ${-sz*.72}L${w/2+8} ${-sz*.78}L${w/2-4} ${sz*.72}L${-w/2-8} ${sz*.78}Z`,bg,1.5);T(s,0,3,sz,fg)})};
+const D_=(s,x,y,sz,f,o={})=>T(s,x,y,sz,f,{f:'De',...o});
+// 中身のわからない本（？）：r番目の色
+const QC=['#e8232f','#2b7a5e','#ff8fb0','#5a4fcf','#ff7f3b','#fff6e4','#1d4f91','#8bc34a','#7b3f98','#2f93e0'];
+const qbook=(i,x,y,s,r)=>G(()=>{c.translate(x,y);c.rotate(r);c.scale(s,s);R(-140,-200,280,400,10,'#f3ead6',1.2);R(-152,-210,280,400,10,QC[i%10],.4);R(-152,-210,30,400,0,'#0002');T('？',-6,-10,230,i%10==5?INK:'#fff')});
+// 開いた赤い本：ここから本が飛び出す
+function openbook(x,y,s,t){G(()=>{c.translate(x,y);c.scale(s,s);P('M0 40C-120 -40 -330 -50 -500 10V330C-330 270 -120 280 0 360C120 280 330 270 500 330V10C330 -50 120 -40 0 40Z','#b3141f',2.2);P('M0 20C-120 -60 -320 -70 -474 -10V290C-320 235 -120 245 0 325Z','#fffaf0',.8);P('M0 20C120 -60 320 -70 474 -10V290C320 235 120 245 0 325Z','#f6ecd8',.8);for(let i=0;i<5;i++){L(`M-420 ${40+i*46}C-300 ${10+i*46} -140 ${20+i*46} -50 ${70+i*46}`,7,'#d9ccb0');L(`M420 ${40+i*46}C300 ${10+i*46} 140 ${20+i*46} 50 ${70+i*46}`,7,'#d0c2a4')}})}
+const pop=(t,h,a=1,k=15)=>1+(t>=h?a*Math.exp(-k*(t-h)):0);
+// 文字を横に並べて、まん中にそろえる：[文字, 大きさ, 色, 出る時刻, 書体]
+function row(ps,y,t,o={}){const w=ps.map(p=>MW(p[0],p[1],p[4]||'De')),g=o.g??6;let x=(o.x??540)-(w.reduce((a,b)=>a+b,0)+g*(ps.length-1))/2;G(()=>{c.translate(540,y);c.rotate(o.r??-.03);c.translate(-540,0);ps.forEach((p,i)=>{T(p[0],x+w[i]/2,(p[5]||0),p[1],p[2],{f:p[4]||'De',o:INK,ow:o.ow||54,k:pop(t,p[3],.8)});x+=w[i]+g})})}
+// 積み上がる本の山：nは積む数
+const pile=[...Array(200)].map((_,i)=>({x:[150,410,670,930][i%4]+(hash(i+11)-.5)*44,y:1880-(i/4|0)*37,w:232+hash(i+21)*36,h:34,r:(hash(i+31)-.5)*.05,c:QC[(i*7+(i/4|0)*3)%10]}));
+function P0(t){const[sx,sy]=shake(t,[[0,26],[O(1),16],[O(3),30],[O(4)-.0,18],[O(5),44],[OS,24],[O(8),30]]),mv=f=>G(()=>{c.translate(sx,sy);f()}),X1=O(1)-.05,X2=O(3)-.06,X3=O(6)-.08,X4=O(7)-.07;
+ if(t<X1||t>=X2&&t<X3){       // A 題名がぜんぶ入った1枚（写真は止めたまま）
+  const h3=O(3)-.03,h4=O(4)-.03,h5=O(5)-.03,b=pop(t,h3,.10,8)*pop(t,h5,.12,8);
+  mv(()=>{page('#c50f1f');c.fillRect(-80,-80,W+160,H+160);rays(560,1180,22,t*.22,'#e8202c',165);star(560,1180,900*b,640*b,18,'#ffb400',t*.14,1.6);star(560,1180,720*b,520*b,18,'#ffdf3a',-t*.12,.8);
+   for(let i=0;i<10;i++){const a=i/10*2*PI+t*1.15,s=.50+.12*sin(a);qbook(i,560+cos(a)*(470+20*b),1270+sin(a)*230,s,sin(t*3+i*2)*.2)}
+   shards(t,h5,540,1540,34,['#ffe11f','#fffdf6','#ff7f3b','#5fe0ff'])});
+  shiori(560,806,1160);
+  mv(()=>{row([['年間',112,'#fff',-1,'De',24],['200冊',222,'#ffe11f',-1]],166,t,{ow:50});strip('読む私が、',540,352,98,INK,'#fff',-.03);
+   T('これだけは',540,528,206,'#ffe11f',{f:'De',o:INK,ow:58,r:-.03,k:pop(t,h3,.9)});T('読んでほしい本',546,714,142,'#fff',{f:'De',o:INK,ow:48,r:-.03,k:pop(t,h4,.8)});
+   row([['ベスト',160,'#fff',h5,'De',14],['10',300,'#ffe11f',h5]],1530,t,{ow:60,g:14})});}
+ else if(t<X2){              // 年間200冊：本の山がのびる
+  mv(()=>{page('#ffc21a');c.fillRect(-80,-80,W+160,H+160);rays(540,1500,22,t*.3,'#ffd34d',170);const u=(t-X1)/(O(2)-.02-X1),n=Math.round(200*eo(cl(u))),lift=lp(0,-60,cl(u));
+   G(()=>{for(let i=0;i<n;i++){const p=pile[i],k=eo(cl((n-i)/14));G(()=>{c.translate(p.x,p.y-(1-k)*420);c.rotate(p.r);R(-p.w/2,-p.h/2,p.w,p.h,5,p.c,i>n-10||i<4?.7:.25);R(-p.w/2+10,-p.h/2+5,p.w-14,p.h-10,3,'#fffaf0');R(-p.w/2,-p.h/2,30,p.h,4,p.c)})}});
+   const kk=pop(t,X1,.5,10)*pop(t,O(2)-.02,.35,12);G(()=>{c.translate(540,820);c.rotate(-.04);c.scale(kk,kk);T('年間',0,-292,170,'#fff',{f:'De',o:INK,ow:54});T(String(n),-96,0,330,'#ffe11f',{f:'De',o:'#fff',ow:100});T(String(n),-96,0,330,'#ffe11f',{f:'De',o:INK,ow:68});T('冊',390,48,190,'#fff',{f:'De',o:INK,ow:54})});
+   if(t>=O(2)-.05)strip('読む私が、',540,1190,150,INK,'#fff',-.03,pop(t,O(2)-.05,1,16))})}
+ else if(t<X4){              // B 私が、おすすめする：赤い本から、本が飛び出す
+  mv(()=>{page('#ffc21a');c.fillRect(-80,-80,W+160,H+160);rays(540,1420,22,-t*.22,'#ffd34d',170);const u=t-X3,ob=spr(u+.05,13,9);
+   for(let i=0;i<14;i++){const u2=u-.03-i*.06;if(u2<0)continue;const d=(i%2?1:-1),x=540+d*(120+hash(i+2)*430)*eo(cl(u2/.8)),y=1420-(1250+hash(i+30)*420)*u2*1.5+1150*u2*u2;qbook(i,x,y,.62+.2*hash(i+9),d*u2*1.5)}
+   openbook(540,lp(2100,1330,ob),1.02+wob(t,OS,.05,20,7),t);
+   T('私が、',540,470,330,INK,{f:'De',o:'#fff',ow:80,r:-.04,k:pop(t,O(6)-.04,1.1),a:cl((t-O(6)+.05)*22)});
+   const g=t-OS+.04;if(g>0){const s=1+1.2*Math.exp(-16*g);G(()=>{c.translate(540,930);c.rotate(-.035);c.scale(s,s);c.globalAlpha=cl(g*20);P('M-520 -146L512 -160L526 144L-508 158Z',RED,2.4);T('おすすめする',0,4,160,'#fff',{f:'De'})})}})}
+ else{                       // C 2026年の、10冊：10冊がそろって並ぶ
+  const h=O(8)-.03;mv(()=>{page('#15101c');c.fillRect(-80,-80,W+160,H+160);rays(540,1150,24,t*.26,t>=h?'#7d0c1c':'#33213f',150);if(t>=h){const k=eo(pr(t,h,h+.2));star(540,1150,900*k,600*k,18,'#e8232f',t*.12,1.8);star(540,1150,700*k,480*k,18,'#ffb400',-t*.1,1)}
+   for(let i=0;i<10;i++){const t0=X4+.06+i*.085,k=spr(t-t0,13,9);if(t<t0)continue;const x=[-396,-198,0,198,396][i%5]+540,y=i<5?985:1330;G(()=>{c.translate(x,lp(2200,y,k)-(t>=h?Math.abs(sin((t-h)*9+i*.7))*26:0));c.rotate(sin(i*2.1)*.05);R(-82,-138,176,290,8,'#f3ead6',1.4);R(-90,-146,176,290,8,QC[i],.5);R(-90,-146,20,290,0,'#0002');T(String(10-i),2,-14,i?132:112,i==5?INK:'#fff',{f:'De'});T('位',2,86,58,i==5?INK:'#fff')})}
+   strip('私がおすすめする',540,200,104,RED,'#fff',-.02);slam('2026年の',540,430,214,t,O(7)-.05,'#fff',{o:INK,ow:46,r:-.03});
+   if(t>=h)row([['10',216,'#ffe11f',h],['冊',164,'#fff',h,'De',16]],660,t,{ow:54,g:16})})}
+ [X1,X2,X3,X4].forEach(h=>flash(t,h,.45));flash(t,O(5)-.03,.8);flash(t,O(8)-.03,.6)}
+</script><script src=books.js></script><script>
+// ---- おわり：本編へ ----
+function PE(t){page('#ffc21a');rays(540,830,22,t*.2,'#ffd34d',170);
+ const a=K('z1'),b=K('z2');slam('本編動画が',540,250,144,t,a-.05,INK,{o:'#fff',ow:36,r:-.02});slam('気になる方は',540,420,136,t,a+.42,INK,{o:'#fff',ow:36,r:-.02});
+ const k=spr(t-a+.02,13,9);G(()=>{c.translate(540,lp(2300,830,k));c.rotate(-.02+wob(t,b,.03,20,5));c.scale(1+wob(t,b,.05,22,6),1+wob(t,b,.05,22,6));R(-478,-276,956,552,26,'#fff',2.4);const p=new Path2D();p.roundRect(-460,-258,920,516,16);clip(p,()=>c.drawImage(IM.h,-460,-258,920,517));E(0,0,84,84,'#000a');P('M-28 -46L52 0L-28 46Z','#fff',0)});
+ slam('こちらへ！',560,1235,196,t,b-.04,RED,{o:'#fff',ow:44,r:-.03,sh:0});
+ if(t>b-.05){const j=Math.abs(sin((t-b)*6))*34,s=spr(t-b+.05,14,8);G(()=>{c.translate(230-j*.3,1440+j);c.rotate(.35);c.scale(s,s);P('M-46 -130H46V10H112L0 136L-112 10H-46Z',RED,1.6)});T('画面の下のリンクから',620,1420,56,INK,{a:pr(t,b+.05,b+.2)})}}
+// ---- 並び ----
+const D=.32,CUT=[[0,P0],...[P10,P9,P8,P7,P6,P5,P4,P3,P2,P1].map((f,i)=>[K(10-i+'r')-.2,f]),[K('z1')-.2,PE]];
+function draw(t){c.setTransform(S,0,0,S,0,0);let i=0;CUT.forEach((x,j)=>{if(t>=x[0])i=j});const d=D,k=i?(t-CUT[i][0])/d:1,f=()=>CUT[i][1](t);
+ if(k<1)flip(k,()=>CUT[i-1][1](t),f,['#fff6e4','#f7ecd4'][i%2]);else f();gutter();grain()}
+const ready_=Promise.all(['10px Zk','10px Zm','10px Po','10px De'].map(f=>document.fonts.load(f,'あ反応位10TOP')).concat([load('w','src/woman_film.png'),load('h','src/honpen.jpg')]));
+ready_.then(()=>window.ready=true);
+async function shot(t,q=.95){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}
+</script>

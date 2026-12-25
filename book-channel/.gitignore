@@ -10,3 +10,11 @@ ep001_kirawareru/out/
 ep003_letthem/**/out/
 ep003_letthem/**/sfx/
 ep003_letthem/**/voice/**/*.wav
+rank001_2026/out/
+rank001_2026/src/
+rank001_2026/sfx/
+rank001_2026/voice/*.wav
+rank001_2026/voice/r[123].mp3
+channel/src/
+channel/out/
+ep003_letthem/**/src/
