@@ -4,7 +4,7 @@ import {cutRow, dimsLengths, fillAdded, lengthsToRows, midBrackets, placeAfterQt
 import {photoNoteAuto, workItems} from '../../src/sasaoka/shinsei.ts';
 import {estimateQty} from '../../src/sasaoka/calc.ts';
 import {applySheet} from '../../src/sasaoka/sheetEdit.ts';
-import {laborRow, materialRow} from '../../src/sasaoka/rows.ts';
+import {codeKey, laborRow, materialRow} from '../../src/sasaoka/rows.ts';
 import type {Job, Material, Place, Row, Settings} from '../../src/sasaoka/types.ts';
 
 const S = {estimateRate: 0.8, estimateLaborRate: 1.5, estimateHourRate: 2500, estimateOverheadRate: 0.1, taxRate: 0.1} as const satisfies Pick<
@@ -216,4 +216,15 @@ test('中間のブラケットを入れないとき：マツ六の 35 の丸棒�
   // 2行に分けてある（手で入れた）ならそのまま
   const two = place([rail(), materialRow(MID_G, 1), materialRow(MID_G, 1)], {dims: {l: '2400'}});
   assert.deepEqual(mids(withBrackets(two, placeFromDims(two), MATS)), [['BD-01G', 1], ['BD-01G', 1]]);
+});
+
+test('品番の横棒が別の記号（Mac の「−」、貼り付けた「–」など）でも同じ品番（2026-12-25 のデバッグ）', () => {
+  for (const d of ['-', '−', '–', '—', '‐', '‑', 'ー', '－', '']) {
+    assert.equal(codeKey(`ＢＤ${d}132`), 'bd132', d);
+    // 品番の欄が空で、品名の中に書いた「BD−132」も 35 の丸棒（自分で入れた BD-01G が、1800mm なら1個になる）
+    const mid: Row = {...materialRow(MID_G, 0), id: 'mid'};
+    const withL = place([], {dims: {l: '1800'}});
+    const bar = rail({code: '', name: `BD${d}132 35アッシュ丸棒 ディンプル付 Mオーク 2m`});
+    assert.deepEqual(mids(withBrackets(withL, {...withL, rows: [bar, mid]}, MATS)), [['BD-01G', 1]], d);
+  }
 });

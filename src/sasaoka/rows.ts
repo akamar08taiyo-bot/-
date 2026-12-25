@@ -5,8 +5,8 @@ import {normalize} from './priceImport.ts';
 import type {Kit, LaborItem, Material, Place, Row, RowKind} from './types.ts';
 import {uid} from './util.ts';
 
-/** 品番を比べるための形（全角・大文字小文字・空白・ハイフンの違いは同じとみる） */
-export const codeKey = (code: string) => normalize(code).toLowerCase().replace(/[\s\-‐－ー―]/g, '');
+/** 品番を比べるための形（全角・大文字小文字・空白・ハイフンの違いは同じとみる。Mac の「−」・貼り付けた「–」も。前は「BD−132」が部材リストの BD-132 と別物になった。2026-12-25） */
+export const codeKey = (code: string) => normalize(code).toLowerCase().replace(/[\s\-‐‑–—―ー−]/g, '');
 
 const BLANK: Omit<Row, 'id' | 'kind'> = {
   refId: null,

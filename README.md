@@ -1167,6 +1167,7 @@ node test/sasaoka/e2e-drop.mjs http://127.0.0.1:5190 /tmp/out      # ドロッ�
 node test/sasaoka/e2e-photojump.mjs http://127.0.0.1:5190 /tmp/out # 携帯・タブレットの「📷 写真へ」：iPhone（タブの格子の右下・工事見積書のタブから写真の欄へ・右下の「↑ 上へ」「📷 写真へ」・✏️ ↻ 40px）／iPad の縦・横（置き場所・7つのタブで上のボタンの段の高さが同じ）／パソコンには出さない
 node test/sasaoka/e2e-shashin.mjs http://127.0.0.1:5190 /tmp/out # 📷 特定福祉用具写真のタブ：写真の欄と写真用紙だけ・枠の外の Ctrl+V・プレビューへのドロップ・写真だけの印刷・Excel・みやこ町（商品ごと）・写真用紙のない保険者・携帯（特定福祉用具のビルドも要る）
 node test/sasaoka/e2e-typing.mjs http://127.0.0.1:5190 /tmp/out # 同期しながら申請書に入力しても文字が消えない（知らせが遅れて届く回線・もう1台も同時に直す）・納品写真の入った 1MiB をこえる案件の同期
+node test/sasaoka/e2e-number.mjs http://127.0.0.1:5190 /tmp/out # 遅いパソコンで、数字の欄へ Tab で移りながら続けて打っても打った通りに入る（2026-12-25 のデバッグ）
 node test/sasaoka/e2e-resync.mjs http://127.0.0.1:5190 /tmp/out # 「同期できていません」の理由・再試行・自動のやり直し・ネットを切って戻す・2台の直しが両方残る・同期の前の控え（taiyo-jutaku-backup）・前からの様邸が変わらない
 node test/sasaoka/e2e-photodims.mjs http://127.0.0.1:5190 /tmp/out # 写真を押して入れ替えるとき、場所・寸法も一緒に動かすか聞く・写真の下と申請書の寸法がいつも同じ
 node test/sasaoka/e2e-phototouch.mjs http://127.0.0.1:5190 /tmp/out # 写真を指で使うとき（2026-12-22 のデバッグ）：貼る順番を送る・長押しで並べ替え・北九州市の改修前の日付・平面図の「戻す」・納品写真を読み込み中のタブ替え（`<サイト>/tokutei/` も要る）

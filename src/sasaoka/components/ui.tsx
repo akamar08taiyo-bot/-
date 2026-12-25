@@ -49,6 +49,20 @@ export function Btn({
 }
 
 /**
+ * 数字の欄に入ったら、前の数字を全部選ぶ（続けて打つと置きかわる）。raw は欄に出す「3360」の形の文字。
+ * 前は次の描画のあと（requestAnimationFrame）だけで選んでいたので、Tab で移ってすぐ打つと、遅いパソコンでは打ち始めの字のあとに選んで「3000」が「00」になったり、
+ * 選ぶ前に打った字が前の数字のうしろに足されたり（「3300」に「3000」→「33003000」）した（2026-12-25 のデバッグ）。
+ * 数字を書きかえたらすぐ選び、クリックのとき（ブラウザがカーソルを置く）のために次の描画のあとにもう一度。打ち始めていたら・ほかの欄へ移っていたら選ばない（select() は欄に戻ってしまう）
+ */
+function selectNumber(el: HTMLInputElement, raw: string) {
+  const all = () => {
+    if (document.activeElement === el && el.value === raw) el.select();
+  };
+  queueMicrotask(all);
+  requestAnimationFrame(all);
+}
+
+/**
  * 数字の入力欄。打っている途中（空・「1.」など）は文字のまま持ち、数字として読めたときだけ反映する。
  * blankZero：0 のときは空欄に見せ、空にしたら 0 にする（長さなど、入れないこともある欄）
  */
@@ -96,10 +110,9 @@ export function NumberInput({
       value={text}
       onFocus={(e) => {
         focused.current = true;
-        setText(Number.isFinite(value) && !(blankZero && value === 0) ? String(value) : '');
-        const el = e.currentTarget;
-        // 選ぶのは次の描画のあと（数字を書き換えてから）。その前に Tab で次の欄へ移っていたら選ばない（select() は欄に戻ってしまう）
-        requestAnimationFrame(() => document.activeElement === el && el.select());
+        const raw = Number.isFinite(value) && !(blankZero && value === 0) ? String(value) : '';
+        setText(raw);
+        selectNumber(e.currentTarget, raw);
       }}
       onBlur={() => {
         focused.current = false;

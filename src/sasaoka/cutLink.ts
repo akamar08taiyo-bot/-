@@ -175,7 +175,7 @@ export const BRACKET_SPAN_MM = 900;
 /** 行の品番（比べる形）。品番の欄が空なら品名の中の「BD-132」など（見積書に手で打ち込んだ行） */
 function rowCode(r: Row): string {
   if (r.code.trim()) return codeKey(r.code);
-  const m = /(^|[^A-Z0-9])(BD[-‐－]?\d{2,3}(?:BK|[GSB])?)(?![0-9A-Z])/i.exec(r.name.normalize('NFKC'));
+  const m = /(^|[^A-Z0-9])(BD[-‐‑–—―ー−]?\d{2,3}(?:BK|[GSB])?)(?![0-9A-Z])/i.exec(r.name.normalize('NFKC'));
   return m ? codeKey(m[2]) : '';
 }
 const isMazroc = (r: Row) => !r.maker.trim() || /マツ六|mazroc/i.test(r.maker.normalize('NFKC'));

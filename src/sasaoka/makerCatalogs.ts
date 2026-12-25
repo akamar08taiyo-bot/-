@@ -134,7 +134,7 @@ export const bookOf = (id: BookId) => BOOKS.find((b) => b.id === id) ?? BOOKS[0]
 export const codeKey = (s: string) =>
   nfkc(s)
     .toUpperCase()
-    .replace(/[\s\-‐‑‒–—―ー－]/g, '');
+    .replace(/[\s\-‐‑‒–—―ー－−]/g, '');
 const baseOf = (k: string) => k.split('#')[0];
 /**
  * 入り数の札（矢崎化工の「CYA-1300 3ﾎﾞﾝｲﾘ SGD」「EBT-S5 10ｲﾚ SL」の「3ﾎﾞﾝｲﾘ」「10ｲﾚ」）を除いた形。
