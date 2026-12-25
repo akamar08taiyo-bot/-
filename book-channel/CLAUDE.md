@@ -49,7 +49,10 @@
 ## 公開のやり方（2026-12-25に確かめた）
 - 公開する動画ごとに、本人のOKをもらう（1本のOKを、ほかの動画に使わない）。投稿先・題名・公開範囲・サムネ・時間を見せてから
 - vidIQ：`vidiq_video_upload`（localFile。返ってきた命令を実行 → uploadId でもう一度呼ぶ）→ サムネは `vidiq_upload_image`（2MBまで）→ `vidiq_social_post_draft_create`（YOUTUBE、`privacyStatus`、AI表示は `containsSyntheticMedia:true`）→ `vidiq_social_post_publish` → `vidiq_social_post_status`。どれも0クレジット。本編を先、ショートを後
-- 「関連動画」は道具では付けられない。本人が YouTube Studio で付ける
+- **ショートには必ず「関連動画」で本編を付ける（本人の決まり、2026-12-25）**：「関連動画で必ずつなげてください」「ショート動画には必ず関連動画をつけて本編にすぐ飛べるようにする」
+  - 道具では付けられない（vidIQ の `vidiq_update_video`・`vidiq_social_post_draft_create` に項目がない）。本人が YouTube Studio で付ける：ショートの編集画面 `https://studio.youtube.com/video/動画ID/edit` → 「関連動画」→ 本編を選ぶ → 「保存」。上級者向け機能が使えるチャンネルだけ（公式 https://support.google.com/youtube/answer/14075157?hl=ja ）
+  - 付け忘れを防ぐ順番：本編を先に公開 → ショートは時間を決めた予約（`publishAt`）で入れる → 編集画面のリンクを本人に送り、公開の前に付けてもらう → 本人の「付けた」のあと、公開ページで確かめる
+  - ショートの説明欄・コメントに書いたURLは押せない（公式 https://support.google.com/youtube/answer/13748639?hl=ja ）。代わりにならない
 - 公開したあとの表紙の差し替え：画像を2秒の動画にして `vidiq_video_upload` → `vidiq_edit_media` の `extract_thumbnail`（1クレジット）で画像のURLを作る → `vidiq_update_video_thumbnail`（5クレジット）。最初から `thumbnailImageId` を付けておけば0クレジット。ただしショートは、横長の枠（検索など）の表紙だけが替わり、縦の表紙（`i.ytimg.com/vi/ID/oardefault.jpg`）は途中の場面のまま残った（2026-12-25に確認）
 - チャンネルの名前・説明・アイコン・バナーは道具では変えられない。本人が iPhone の YouTube アプリで変えられる：プロフィール写真 → 「チャンネルを表示」→ 編集（えんぴつ）→ 変える所をタップ → 保存。名前は14日間に2回まで、反映に数日かかることがある（公式 https://support.google.com/youtube/answer/2657964?hl=ja&co=GENIE.Platform%3DiOS と https://support.google.com/youtube/answer/10456525?hl=ja&co=GENIE.Platform%3DiOS ）
 
