@@ -55,7 +55,7 @@ export function SaleEditor({
   update: Update;
   onBack: () => void;
   onOpen: (id: string) => void;
-  onPrint: (id: string) => void;
+  onPrint: (id: string | null) => void; // null：見積書の印刷の画面を閉じる
   // 住宅改修のタブの中：申請書だけ（🛁 特定福祉用具申請書のタブ）・見積書だけ（販売見積書のタブ）。見積もり・申請書のタブは出さない
   fixedView?: 'quote' | 'shinsei' | 'photo';
   catalogAsk?: CatalogAsk | null; // 住宅改修の様邸の画面の左の「📖 カタログを表示」「🖨 カタログを印刷」（App.tsx）
@@ -257,6 +257,7 @@ export function SaleEditor({
     remember([item], true);
   };
   const print = () => {
+    closeOverlays();
     askFavorites();
     onPrint(sale.id);
   };
@@ -272,6 +273,7 @@ export function SaleEditor({
   const [printingShinsei, setPrintingShinsei] = useState(false);
   const printShinsei = () => {
     if (!photoReady()) return;
+    closeOverlays();
     askFavorites();
     setPrintingShinsei(true);
   };
@@ -282,6 +284,25 @@ export function SaleEditor({
   const [uriageOpen, setUriageOpen] = useState(false);
   // カタログの窓（print/CatalogViewer.tsx）。「カタログから検索」に打った字で開く。target：ページの商品を押したときに入れる商品の欄
   const [catalogView, setCatalogView] = useState<{query: string; filter?: CatalogPagesFilter; target?: string} | null>(null);
+  /**
+   * 印刷の画面・カタログの窓・売上伝票の窓は一度に1つだけ：上の段（住宅改修の画面）はその上に残って押せるので、別のものを開く前に前のものを閉じる。
+   * 閉じないと、あとから開いた見積書の印刷の画面がカタログの下にかくれ、押しても何も起きないように見えた（ユーザーの話「見積もり印刷ボタンがおせない」2026-12-25）
+   */
+  const closeOverlays = () => {
+    onPrint(null);
+    setPrintingShinsei(false);
+    setPrintingCatalog(null);
+    setCatalogView(null);
+    setUriageOpen(false);
+  };
+  const printCatalog = () => {
+    closeOverlays();
+    setPrintingCatalog({});
+  };
+  const openUriage = () => {
+    closeOverlays();
+    setUriageOpen(true);
+  };
   const openCatalog: OpenCatalog = (query, filter, target) => setCatalogView({query, filter, target});
   /**
    * カタログの窓でページの商品を押して色・品番を選んだ：商品の欄に商品名・メーカー・品番・TAIS・定価・種目を入れる（販売金額は定価×割引率）。
@@ -322,7 +343,7 @@ export function SaleEditor({
   };
   useEffect(() => {
     if (!catalogAsk) return;
-    if (catalogAsk.action === 'print') setPrintingCatalog({});
+    if (catalogAsk.action === 'print') printCatalog();
     else setCatalogView((c) => c ?? {query: ''});
   }, [catalogAsk]);
   const closeCatalog = useCallback(() => setCatalogView(null), []);
@@ -408,8 +429,8 @@ export function SaleEditor({
     print: () => (onShinsei ? printShinseiIfReady() : (print(), true)),
     delete: () => (remove(), true),
     blank: () => (blank(), true),
-    catalog: () => (setPrintingCatalog({}), true),
-    uriage: () => (setUriageOpen(true), true),
+    catalog: () => (printCatalog(), true),
+    uriage: () => (openUriage(), true),
     hacchu: prepareHacchu,
   };
   useEffect(() => {

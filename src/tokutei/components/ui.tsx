@@ -294,7 +294,8 @@ export function ToastProvider({children}: {children: ReactNode}) {
   return (
     <ToastCtx.Provider value={show}>
       {children}
-      <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-50 flex flex-col items-center gap-2 px-3" aria-live="polite">
+      {/* 印刷の画面（.print-overlay は 60）より前に。下にかくれると、押しても何も起きないように見える */}
+      <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex flex-col items-center gap-2 px-3" aria-live="polite">
         {toasts.map((t) => (
           <div
             key={t.id}
