@@ -14,8 +14,8 @@ const big=(s,x,y,sz,o={})=>G(()=>{c.translate(x,y);c.rotate(o.r||0);c.scale(o.sx
 const spines=(x0,x1,base,h,seed=1)=>{const C=['#e8392b','#ffd21f','#1f6fd1','#fff6e2','#ff8f3a','#2fb36a','#f27aa5','#7a5bd6','#12a79d'];let x=x0,i=seed;while(x<x1-26){const w=Math.min(46+hash(i)*54,x1-x),k=h*(.72+.26*hash(i+50)),col=C[Math.floor(hash(i+9)*C.length)];RR(x,base-k,w,k,5,col,7);if(hash(i+3)>.35){RR(x+w*.28,base-k+k*.14,w*.44,k*.40,3,col==='#fff6e2'?'#e9d9b4':'#fff6e2',0)}P(`M${x+4} ${base-k*.16}H${x+w-4}`,null,5);x+=w+2;i++}};
 const board=(y,t=34)=>{RR(-40,y,W+80,t,0,'#d08a4a',9);c.fillStyle='#a9652c';c.fillRect(-40,y+t*.62,W+80,t*.30)};
 // チャンネル名（ここだけ直せば、バナーとサムネの名札が変わる）
-const NAME='俺の|[時短]読書術|何十万部も売れた本が、アニメですぐわかる。|1',PINK='#ee4b5e';
-const tag=(x,y,s,r=0)=>G(()=>{c.translate(x,y);c.rotate(r);c.scale(s,s);RR(-300,-52,600,104,52,'#fff',0);RR(-290,-42,580,84,42,PINK,0);clock(-236,6,.135,1,{r:.1});big(NAME.split('|').slice(0,2).join('').replace(/[\[\]]/g,''),34,3,58,{f:'Ma',c:'#fff',st:[]})});
+const NAME='しおりの|[時短]読書術|何十万部も売れた本が、アニメですぐわかる。|1',PINK='#ee4b5e';
+const tag=(x,y,s,r=0)=>G(()=>{c.translate(x,y);c.rotate(r);c.scale(s,s);RR(-300,-52,600,104,52,'#fff',0);RR(-290,-42,580,84,42,PINK,0);clock(-236,6,.135,1,{r:.1});big(NAME.split('|').slice(0,2).join('').replace(/[\[\]]/g,''),38,3,50,{f:'Ma',c:'#fff',st:[]})});
 // 部数の帯（本の「帯」の形）。x0〜x1 の幅いっぱいに、小さい2行＋大きい数字＋あとの言葉。数字は出どころを確かめたものだけ
 const obi=(x0,x1,y,h,small,num,unit,r=0)=>G(()=>{const w=x1-x0;c.translate((x0+x1)/2,y);c.rotate(r);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=20*S;c.shadowOffsetY=8*S;c.fillStyle='#fff';c.fillRect(-w/2,-h/2,w,h);c.shadowColor='transparent';c.fillStyle=RED;c.fillRect(-w/2,-h/2,w,h*.055);c.fillRect(-w/2,h/2-h*.055,w,h*.055);
  const m=(t,z)=>{c.font=`${z}px De`;return c.measureText(t).width},z1=h*.27,z2=h*.90,z3=h*.70,z4=h*.36,g=h*.07,A=Math.max(...small.map(t=>m(t,z1))),b=m(num,z2),d=m('万部',z3),e=m(unit,z4),L=A+b+d+e+g*3,vis=Math.min(W,x1)-Math.max(0,x0),k=Math.min(1.25,(vis-h*.28)/L);
