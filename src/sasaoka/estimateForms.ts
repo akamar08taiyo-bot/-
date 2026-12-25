@@ -257,11 +257,30 @@ export function sortByPhotoNumber(places: Place[], rates: EstimateRates): Place[
 function placeInOrder(places: Place[], order: Place[], numbers: number[], rates: EstimateRates): Place[] {
   const nums = photoNumbers({places}, rates);
   const slots = places.flatMap((p, i) => (nums.has(p.id) ? [i] : []));
+  // 同じ番号が2つあれば、うしろの方から1つずつ送る（③③④ → ③④⑤）。前はそのままで、番号を選び直しても2つとも同じ番号になり、直せなかった
+  const own = numbers.slice();
+  for (let i = 1; i < own.length; i++) if (own[i] <= own[i - 1]) own[i] = own[i - 1] + 1;
   const out = places.slice();
   slots.forEach((slot, i) => {
-    out[slot] = order[i].photo === numbers[i] ? order[i] : {...order[i], photo: numbers[i]};
+    out[slot] = order[i].photo === own[i] ? order[i] : {...order[i], photo: own[i]};
   });
   return out;
+}
+/** 番号の順に並んでいて、同じ番号がないか */
+function inNumberOrder(places: Place[], rates: EstimateRates): boolean {
+  const nums = [...photoNumbers({places}, rates).values()];
+  return nums.every((n, i) => i === 0 || n > nums[i - 1]);
+}
+/**
+ * 2台（2つのタブ）で同時に直した箇所をまとめたあと（merged）の番号をそろえる：片方で番号を入れ替え、もう片方で箇所を消す・足す・入れ替えると、
+ * 同じ番号が2つになったり、順番が番号の順でなくなったりして、写真の下の寸法と申請書の改修の内容の寸法がちがって見えた（2026-12-25）。
+ * まとめる前がどちらもそろっていたときだけ直す（取り込んだ見積書の番号など、もとからの並びは変えない）
+ */
+export function tidyMergedPlaces(merged: Place[], mine: Place[], theirs: Place[], rates: EstimateRates): Place[] {
+  if (inNumberOrder(merged, rates) || !inNumberOrder(mine, rates) || !inNumberOrder(theirs, rates)) return merged;
+  const order = numberedInOrder(merged, rates);
+  const nums = photoNumbers({places: merged}, rates);
+  return placeInOrder(merged, order, order.map((p) => nums.get(p.id)!), rates);
 }
 /** 番号の出ている箇所を、いまの番号の順に（同じ番号どうしは今の順） */
 function numberedInOrder(places: Place[], rates: EstimateRates): Place[] {

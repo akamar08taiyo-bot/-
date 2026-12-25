@@ -4,7 +4,9 @@
 //   片方だけが変えたところ → その方／両方が変えた様邸・箇所・行 → 中の項目ごとに比べる（同じ項目を両方で変えていたら、こちら）
 //   消したものは、もう片方がそのあいだに直していなければ消す（直していれば残す）。向こうが足したものは、うしろに足す
 
-import type {AppData} from './types.ts';
+import {tidyMergedPlaces} from './estimateForms.ts';
+import {NUMBER_RATES} from './placeRemove.ts';
+import type {AppData, Place} from './types.ts';
 
 type Rec = {id: string};
 type Obj = Record<string, unknown>;
@@ -21,6 +23,8 @@ const same = (a: unknown, b: unknown) => a === b || canon(a) === canon(b);
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const hasIds = (v: unknown): v is Rec[] => Array.isArray(v) && v.every((x) => isObj(x) && typeof x.id === 'string');
 
+const isPlaces = (v: unknown): v is Place[] => hasIds(v) && v.every((x) => typeof (x as unknown as Obj).photo === 'number' && Array.isArray((x as unknown as Obj).rows));
+
 /** 3つを比べてまとめる。片方だけが変えていればその方。両方が変えていれば中まで比べ、それでも同じところを両方が変えていたらこちら */
 export function mergeValue<T>(base: T, mine: T, theirs: T): T {
   if (same(mine, theirs)) return mine;
@@ -34,6 +38,8 @@ export function mergeValue<T>(base: T, mine: T, theirs: T): T {
       // 直した時刻は新しい方
       out[k] = k === 'updatedAt' && typeof m === 'number' && typeof t === 'number' ? Math.max(m, t) : mergeValue(base[k], m, t);
     }
+    // 様邸の箇所：まとめたあとの番号が重なる・順番とずれるときはそろえる
+    if (isPlaces(out.places) && isPlaces(mine.places) && isPlaces(theirs.places)) out.places = tidyMergedPlaces(out.places, mine.places, theirs.places, NUMBER_RATES);
     return out as T;
   }
   return mine;

@@ -830,6 +830,7 @@ export function PhotoBoard({
   // 「＋ 2枚目以降を追加」（上の「📷 写真を選ぶ」の横。ユーザーの指示「2枚目以降の写真を追加するボタン」2026-12-04）：写真のある枠に足して並べる。
   // 写真を選んでいればその枠、写真のある枠が1つだけならその枠。ほかは、足す枠を押してもらう（adding）
   const [adding, setAdding] = useState(false);
+  const [swapAsk, setSwapAsk] = useState<{a: PhotoKey; b: PhotoKey} | null>(null); // 写真の入れ替えで、寸法も一緒に動かすか聞いている
   const filled = list.flatMap(({place}) => (['before', 'after'] as const).filter((slot) => place.photos?.[slot]).map((slot): PhotoKey => ({placeId: place.id, slot})));
   const startAdd = () => {
     if (!onAdd) return;
@@ -848,11 +849,29 @@ export function PhotoBoard({
       return;
     }
     if (selected && !same(selected, key)) {
+      // ほかの箇所の写真と入れ替えるとき、寸法がちがえば、寸法も一緒に動かすか聞く（写真だけ動くと、写真の下の寸法がその写真のものでなくなる。
+      // ユーザーの指摘「写真の下に書いてある寸法と、申請書…一覧の寸法が違う時がある。写真を入れ替えたりするとき」2026-12-25）
+      const [a, b] = [selected, key].map((k) => list.find((x) => x.place.id === k.placeId)?.place);
+      if (a && b && a.id !== b.id && selected.slot === key.slot && photoNoteAuto(a).join() !== photoNoteAuto(b).join()) {
+        setSwapAsk({a: selected, b: key});
+        return;
+      }
       actions.swap(selected, key);
       setSelected(null);
     } else if (same(selected, key)) setSelected(null);
     else if (filled) setSelected(key);
     else pick(key);
+  };
+  const askLabel = (k: PhotoKey) => {
+    const x = list.find((y) => y.place.id === k.placeId);
+    return x ? [`${circled(x.no)}${x.place.name || '改修場所'}`, ...photoNoteAuto(x.place)].join('　') : '';
+  };
+  const answerSwap = (all: boolean) => {
+    if (!swapAsk) return;
+    if (all) actions.swapPlaces(swapAsk.a.placeId, swapAsk.b.placeId);
+    else actions.swap(swapAsk.a, swapAsk.b);
+    setSwapAsk(null);
+    setSelected(null);
   };
   const selPlace = selected ? list.find((x) => x.place.id === selected.placeId) : undefined;
   const swapPlaces = (a: string, b: string) => {
@@ -1467,6 +1486,22 @@ export function PhotoBoard({
             );
           })}
         </div>
+      )}
+      {swapAsk && (
+        <Modal title="写真を入れ替えます" onClose={() => setSwapAsk(null)}>
+          <div className="space-y-1 text-sm text-slate-700">
+            <p>{askLabel(swapAsk.a)}</p>
+            <p>{askLabel(swapAsk.b)}</p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Btn color="softGreen" onClick={() => answerSwap(true)}>
+              場所・寸法も一緒に入れ替える
+            </Btn>
+            <Btn color="white" onClick={() => answerSwap(false)}>
+              写真だけ入れ替える
+            </Btn>
+          </div>
+        </Modal>
       )}
       {footer && (
         <div className="mt-2" onFocus={onEditFocus}>
