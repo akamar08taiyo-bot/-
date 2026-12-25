@@ -196,8 +196,45 @@ export function SaleEditor({
   };
   const changeItem = (id: string, patch: Partial<SaleItem>) => change({items: sale.items.map((i) => (i.id === id ? {...i, ...patch} : i))});
 
+  // 日本語の変換中は、郵便番号・住所の入れかえをしない（変換中の欄の文字を書きかえると、確定で同じ文字がもう一度入る：全角で「８２４０００５」と打つと
+  // 「824-0005８２４０００５」、郵便番号から入れた住所のうしろに頭から打ち直すと「福岡県行橋市中央福岡県行橋市行事」になった 2026-12-25 のデバッグ）。
+  // 確定したときに、変換の前の値と比べてまとめて行う（住宅改修の src/sasaoka/useStore.ts と同じ考え）
+  const latest = useRef(sale);
+  latest.current = sale;
+  const composing = useRef(false);
+  const held = useRef<{field: 'zip' | 'address'; was: string} | null>(null);
+  const settleHeld = useRef(() => {});
+  settleHeld.current = () => {
+    const h = held.current;
+    if (!h || composing.current) return;
+    held.current = null;
+    const now = latest.current;
+    if (h.field === 'zip') applyZip(now.zip, now);
+    else applyAddress(now.address, {...now, address: h.was});
+  };
+  useEffect(() => {
+    const start = () => {
+      composing.current = true;
+    };
+    const end = () => {
+      composing.current = false;
+      window.setTimeout(() => settleHeld.current(), 0); // 確定の字が欄に入ったあと（ブラウザによって、確定の知らせが先に来る）
+    };
+    document.addEventListener('compositionstart', start);
+    document.addEventListener('compositionend', end);
+    return () => {
+      document.removeEventListener('compositionstart', start);
+      document.removeEventListener('compositionend', end);
+    };
+  }, []);
+
   /** 住所を打つと、郵便番号が1つに決まれば入れる（郵便番号が空か、前に自動で入れた番号のとき） */
   const changeAddress = (typed: string) => {
+    if (!composing.current) return applyAddress(typed, sale);
+    held.current ??= {field: 'address', was: sale.address};
+    change({address: typed});
+  };
+  const applyAddress = (typed: string, sale: Sale) => {
     // 郵便番号から入れた住所の頭のうしろに、住所を頭から打ち直したら、頭を外す（2回にしない）
     const address = withoutDoubledHead(typed, sale.zip);
     const hits = zipCandidates(address);
@@ -226,6 +263,11 @@ export function SaleEditor({
    * 新しい郵便番号の住所の頭に替える（打ち間違えて1字ずつ打ち直したときも。住宅改修のアプリの zip.ts の withZipAddress と同じ）
    */
   const changeZip = (typed: string) => {
+    if (!composing.current) return applyZip(typed, sale);
+    held.current ??= {field: 'zip', was: sale.zip};
+    change({zip: typed});
+  };
+  const applyZip = (typed: string, sale: Sale) => {
     // 7けたを打ち終わったら「800-0333」の形に（ハイフンなし・全角で打っても。ユーザーの指示「郵便番号は、ハイフンなしでもありでも自動計算」2026-10-29）
     const zip = typed.normalize('NFKC').replace(/\D/g, '').length === 7 ? zipLabel(typed) : typed;
     const head = !sale.address.trim() || isZipHead(sale.address) ? addressOfZip(zip) : '';

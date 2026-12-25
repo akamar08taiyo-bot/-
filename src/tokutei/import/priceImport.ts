@@ -32,8 +32,10 @@ export function parsePrice(s: unknown): number | null {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 }
 
-/** 文字コードを判定して文字にする（UTF-8 でなければ Shift_JIS とみなす） */
+/** 文字コードを判定して文字にする（UTF-8 でなければ Shift_JIS とみなす。先頭に FF FE・FE FF があれば UTF-16＝Excel の「Unicode テキスト」） */
 export function decodeText(bytes: Uint8Array): string {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
   try {
     return new TextDecoder('utf-8', {fatal: true}).decode(bytes).replace(/^﻿/, '');
   } catch {
@@ -190,9 +192,46 @@ const has = (cell: string, keys: string[]) => {
   const c = normalize(cell).toLowerCase().replace(/\s+/g, '');
   return keys.some((k) => c.includes(k.toLowerCase()));
 };
-const priceScore = (cell: string) => (normalize(cell).includes('率') ? 0 : keyScore(cell, PRICE_KEYS));
-const isListHeader = (cell: string) => has(cell, LIST_KEYS) && keyScore(cell, PRICE_KEYS) < 5; // 「定価・売価」のように仕切の言葉もあれば定価にしない
+const compact = (cell: string) => normalize(cell).replace(/\s+/g, '');
+// 仕切の言葉の点。「小売価格」には「売価」、「仕入先」には「仕入」が入っているので、除いてから数える
+// （前は「希望小売価格」だけの表で仕切＝定価になり、「仕入先」の列を仕切と読んで「単価」の列を捨てた。2026-12-25 のデバッグ。住宅改修の取り込みは 2026-10-23 に直してあった）
+const priceKeyScore = (cell: string) => keyScore(compact(cell).replace(/(?:希望)?小売(?:価格)?|仕入先/g, ''), PRICE_KEYS);
+const priceScore = (cell: string) => (normalize(cell).includes('率') ? 0 : priceKeyScore(cell));
+const isListHeader = (cell: string) => has(cell, LIST_KEYS) && priceKeyScore(cell) < 5; // 「定価・売価」のように仕切の言葉もあれば定価にしない
 const taxIn = (cell: string | undefined) => /税込/.test(normalize(cell));
+// 税込の列と、その税抜（税別・本体）の列（「定価(税抜)」「定価(税込)」）。両方あれば税抜の方を使う（税込から割り戻すと、切り捨ての表で1円ずれる）
+const TAX_WORDS = /[()[\]]|税込み?|税抜き?|税別|本体/g;
+const taxInSibling = (cell: string, other: string | undefined) =>
+  other !== undefined && taxIn(cell) && /税抜|税別|本体/.test(compact(other)) && compact(cell).replace(TAX_WORDS, '') === compact(other).replace(TAX_WORDS, '');
+
+/** 見出しの続きの行に入る言葉（定価・単価・税抜 など） */
+const SUB_WORDS = /定価|単価|価格|売価|仕切|納価|掛|率|税|入数|単位|数量|金額|上代|下代|ネット|net/i;
+const hasRole = (s: string) => priceKeyScore(s) > 0 || has(s, LIST_KEYS);
+
+/** 見出しが2行に分かれた表（「現行価格」「改定価格」の下に「定価・単価」、「希望小売価格」の下に「税抜・税込」）の、下の行。2行でなければ null */
+function subHeaderOf(grid: Grid, header: number): string[] | null {
+  const row = grid[header + 1];
+  if (!row) return null;
+  const cells = row.map((c) => normalize(c)).filter(Boolean);
+  if (cells.length < 2 || !cells.every((c) => c.length <= 8 && parsePrice(c) === null && SUB_WORDS.test(c))) return null;
+  return row.map((c) => normalize(c));
+}
+
+/** 列の見出しの文字。2行なら下の行の言葉で決め（右の組ほど新しい）、下が「税抜」だけなら上の行とつなぐ。上が空の列は左の組の名前を引き継ぐ（結合したセル） */
+function headerLabels(grid: Grid, header: number): string[] {
+  const top = (grid[header] ?? []).map((c) => normalize(c));
+  const sub = subHeaderOf(grid, header);
+  if (!sub) return top;
+  let group = '';
+  return Array.from({length: Math.max(top.length, sub.length)}, (_, c) => {
+    const t = top[c] ?? '';
+    const s = sub[c] ?? '';
+    if (t) group = s ? t : '';
+    else if (!s) group = '';
+    if (s && hasRole(s)) return s;
+    return [t || group, s].filter(Boolean).join(' ');
+  });
+}
 
 export function columnCount(grid: Grid): number {
   return grid.reduce((n, r) => Math.max(n, r.length), 0);
@@ -207,12 +246,12 @@ const NO_COLUMNS = {code: -1, maker: -1, unit: -1, list: -1, spec: -1, tais: -1,
 export function detectMapping(grid: Grid): Mapping {
   const cols = columnCount(grid);
   for (let r = 0; r < Math.min(grid.length, 30); r++) {
-    const row = grid[r];
+    const labels = headerLabels(grid, r);
     const m: Mapping = {header: r, name: -1, price: -1, ...NO_COLUMNS};
     let codeBest = 0;
     let nameBest = 0;
     let score = 0;
-    row.forEach((cell, c) => {
+    labels.forEach((cell, c) => {
       const t = normalize(cell);
       // 見出しは短い言葉。長い文（注意書き）は見出しにしない
       if (!t || t.length > 24) return;
@@ -241,17 +280,17 @@ export function detectMapping(grid: Grid): Mapping {
           m.name = c;
         }
         return;
-      } else if (m.maker < 0 && has(cell, MAKER_KEYS)) m.maker = c;
+      } else if (m.maker < 0 && has(cell, MAKER_KEYS) && !has(cell, LIST_KEYS) && priceKeyScore(cell) === 0) m.maker = c; // 「メーカー希望小売価格」は定価の列
       else if (m.unit < 0 && has(cell, UNIT_KEYS)) m.unit = c;
       else if (m.cat < 0 && has(cell, CAT_KEYS)) m.cat = c;
       else if (m.tax < 0 && has(cell, TAX_KEYS) && !/価格|金額|単価|定価/.test(t)) m.tax = c;
       else if (has(cell, SPEC_KEYS)) m.spec = c; // 色の列が2つ（色の記号・色の名前）なら右の方
-      if (has(cell, LIST_KEYS)) {
+      if (has(cell, LIST_KEYS) && !taxInSibling(cell, labels[m.list])) {
         m.list = c;
         m.listTaxIn = taxIn(cell);
       }
       const s = isListHeader(cell) ? 0 : priceScore(cell);
-      if (s > 2 && s >= score) {
+      if (s > 2 && s >= score && !taxInSibling(cell, labels[m.price])) {
         score = s;
         m.price = c;
         m.priceTaxIn = taxIn(cell);
@@ -259,11 +298,11 @@ export function detectMapping(grid: Grid): Mapping {
     });
     // お客様向けの価格表（「自己負担」の列がある＝このアプリで作った介援隊カタログの価格表など）の「販売価格」は、お客様に売る値段で仕切ではない。
     // 仕切の列がなければ仕切は空欄（2026-11-01 ユーザーの指示「仕切りは空白で良い」。前は販売価格を仕切に入れ、利益率がでたらめになった）
-    const forCustomer = row.some((cell) => /自己負担/.test(normalize(cell)));
-    if (forCustomer && m.price >= 0 && /販売/.test(normalize(row[m.price])) && !/仕切|仕入|納/.test(normalize(row[m.price]))) m.price = -1;
+    const forCustomer = labels.some((cell) => /自己負担/.test(cell));
+    if (forCustomer && m.price >= 0 && /販売/.test(labels[m.price]) && !/仕切|仕入|納/.test(labels[m.price])) m.price = -1;
     if (m.name >= 0 && (m.price >= 0 || m.list >= 0)) {
       // 仕切の見出しがなければ、定価より右の見出しのない列に金額が入っていればそれを使う。なければ仕切は空欄で取り込む
-      if (m.price < 0 && !forCustomer) m.price = untitledPriceColumn(grid, r, m.list, new Set([m.name, m.code, m.maker, m.unit, m.spec, m.tais, m.jan, m.tax, m.cat]));
+      if (m.price < 0 && !forCustomer) m.price = untitledPriceColumn(grid, r, labels, m.list, new Set([m.name, m.code, m.maker, m.unit, m.spec, m.tais, m.jan, m.tax, m.cat]));
       return m;
     }
     // 商品名の列がなくても、品番と仕切があれば「仕切だけを入れる表」として読む
@@ -308,11 +347,11 @@ export function detectMapping(grid: Grid): Mapping {
  * 定価の列より右にある見出しのない列のうち、定価のある行の半分以上に金額（1円以上）が入っている一番右の列。なければ -1。
  * 仕切の列の見出しが空の価格表があるため（今は空欄でも、あとで金額を入れて取り込めば仕切になる）
  */
-function untitledPriceColumn(grid: Grid, header: number, list: number, taken: Set<number>): number {
+function untitledPriceColumn(grid: Grid, header: number, labels: string[], list: number, taken: Set<number>): number {
   if (list < 0) return -1;
   let best = -1;
   for (let c = list + 1; c < columnCount(grid); c++) {
-    if (taken.has(c) || normalize(grid[header]?.[c])) continue;
+    if (taken.has(c) || labels[c]) continue;
     let rows = 0;
     let prices = 0;
     for (let r = header + 1; r < grid.length; r++) {
@@ -435,7 +474,7 @@ export function taxTypeOf(...texts: string[]): TaxType {
 
 /** TAISコードを「5桁-6桁」にそろえる（11桁の数字なら区切りを入れる。そのほかはそのまま） */
 export function taisText(s: string): string {
-  const t = normalize(s).replace(/[\s－ー―]/g, '-');
+  const t = normalize(s).replace(/[\s‐‑–—―ー−]/g, '-');
   const digits = t.replace(/\D/g, '');
   return digits.length === 11 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : t;
 }
@@ -693,7 +732,8 @@ export function detectListNth(lines: string[]): number {
 // ---------------------------------------------------------------- 商品マスタへの取り込み
 
 const norm = (s: string) => normalize(s).toLowerCase();
-const codeKey = (maker: string, code: string) => `${norm(maker)}|${norm(code)}`;
+/** 品番を比べる形：空白とハイフンの字の違い（PDF の「‐」「−」、手で打った「ー」）は同じとみる。前は字が違うと、取り込むたびに同じ品番の商品が2つになった */
+const codeKey = (maker: string, code: string) => `${norm(maker)}|${norm(code).replace(/[\s\-‐‑–—―ー−]/g, '')}`;
 const nameKey = (maker: string, name: string) => `${norm(maker)}|${norm(name)}`;
 
 export type MergeResult = {list: Product[]; added: number; updated: number; unchanged: number};

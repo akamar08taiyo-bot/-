@@ -5,11 +5,11 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
-import {CATALOG} from '../../src/tokutei/catalog.ts';
+import {CATALOG, codeKey} from '../../src/tokutei/catalog.ts';
 import {catalogItemPatch, parseCatalogPage} from '../../src/tokutei/catalogItems.ts';
 import type {CatalogProduct, CatalogVariant, PageBox, PdfText} from '../../src/tokutei/catalogItems.ts';
 import {pageRules} from '../../src/tokutei/print/catalogRules.ts';
-import {codeKey, isColorWord, saleVariant, variantMark} from '../../src/tokutei/print/catalogMarker.ts';
+import {isColorWord, saleVariant, variantMark} from '../../src/tokutei/print/catalogMarker.ts';
 
 const root = new URL('../../node_modules/pdfjs-dist/', import.meta.url);
 type Page = {page: number; items: PdfText[]; products: CatalogProduct[]};
@@ -153,6 +153,10 @@ test('見積もりの商品（品番・名前）から、その品番・色を�
   assert.equal(pick({code: '536-440', name: `${name} ピンク`})?.variant, null); // カタログのこの商品にない色
   assert.equal(pick({code: '536-440', name, variantLabel: 'ブルー'})?.variant, null);
   assert.equal(pick({code: '261-S0145', name: 'すべり止めマット オーバルリンク マットタイプM 幅38×長さ55×厚さ0.2cm ライトグリーン'})?.variant?.label.endsWith(' ライトグリーン'), true);
+  // 品番の横棒が別の記号（Mac の「−」、貼り付けた「–」「—」）でも同じ品番。商品名の色を漢字だけで書いても食い違いに気づく
+  for (const d of ['−', '–', '—', '‑', 'ー', '']) assert.equal(pick({code: `536${d}440`, name})?.variant?.code, '536-440', d);
+  for (const c of ['青', '青色', '（青）', '（緑色）']) assert.equal(pick({code: '536-440', name: `${name} ${c}`})?.variant, null, c);
+  for (const c of ['赤', '（赤色）']) assert.equal(pick({code: '536-440', name: `${name} ${c}`})?.variant?.code, '536-440', c);
   assert.equal(pick({code: '', name}), null);
   assert.equal(pick({code: '999-999', name}), null);
 });

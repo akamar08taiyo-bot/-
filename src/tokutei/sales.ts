@@ -158,7 +158,7 @@ export function unregisteredItems(sale: Pick<Sale, 'items'>, products: (Pick<Pro
  */
 function sameProduct(p: {name: string; maker: string; code?: string}, i: {name: string; maker: string; code?: string}): boolean {
   const name = (v: string) => v.normalize('NFKC').replace(/\s+/g, '');
-  const code = (v = '') => v.normalize('NFKC').replace(/[\s\-‐－ー―]/g, '').toUpperCase();
+  const code = (v = '') => v.normalize('NFKC').replace(/[\s\-‐‑–—―ー−]/g, '').toUpperCase();
   return name(p.name) === name(i.name) && makerKey(p.maker) === makerKey(i.maker) && (!code(p.code) || !code(i.code) || code(p.code) === code(i.code));
 }
 

@@ -2,7 +2,8 @@ import {useEffect, useRef, useState} from 'react';
 import type {PointerEvent as ReactPointerEvent, ReactNode} from 'react';
 import type {CatalogProduct, PdfText} from '../catalogItems.ts';
 import type {SaleItem} from '../types.ts';
-import {codeKey, saleVariant, variantMark} from './catalogMarker.ts';
+import {codeKey} from '../catalog.ts';
+import {saleVariant, variantMark} from './catalogMarker.ts';
 import type {MarkItem} from './catalogMarker.ts';
 import {DPI} from './catalogPdf.ts';
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {strToU8, zipSync} from 'fflate';
 import {
+  decodeText,
   detectMapping,
   gridCandidates,
   guessMaker,
@@ -287,4 +288,31 @@ test('取り込みの割引率：入れた商品・書き換えた商品に付�
   // 保存して読み直しても残る（数字でないものは捨てて設定の割引率）
   assert.equal(cleanProducts(r.list)[0].discountRate, 25);
   assert.equal(cleanProducts([{...old, discountRate: 'x'}])[0].discountRate, undefined);
+});
+
+// 2026-12-25 のデバッグ：住宅改修の取り込み（2026-10-23）で直した読みちがいが、こちらには残っていた。金額は架空
+test('見出しの読みちがい：小売価格を仕切にしない・メーカー希望小売価格はメーカーの列でない・仕入先は仕切でない・税抜の列を使う・2行の見出し', () => {
+  const read = (grid: string[][]) => gridCandidates(grid, detectMapping(grid), '見本社').map((c) => [c.name, c.code, c.maker, c.listPrice, c.price]);
+  assert.deepEqual(read([['品番', '商品名', '小売価格'], ['AB-100', '見本いす', '1000']]), [['見本いす', 'AB-100', '見本社', 1000, null]]);
+  assert.deepEqual(read([['品番', '商品名', 'メーカー希望小売価格', '仕切価格'], ['AB-100', '見本いす', '1000', '700']]), [['見本いす', 'AB-100', '見本社', 1000, 700]]);
+  assert.deepEqual(read([['品番', '商品名', '仕入先', '定価', '単価'], ['AB-100', '見本いす', '見本商店', '1000', '700']]), [['見本いす', 'AB-100', '見本社', 1000, 700]]);
+  // 税込の切り捨て（999 → 1098）から割り戻すと 998 になる → 税抜の列があればそちら。税込だけの表は今までどおり割り戻す
+  assert.deepEqual(read([['品番', '商品名', '定価(税抜)', '定価(税込)'], ['AB-100', '見本いす', '999', '1098']]), [['見本いす', 'AB-100', '見本社', 999, null]]);
+  assert.deepEqual(read([['品番', '商品名', '定価(税込)'], ['AB-100', '見本いす', '1100']]), [['見本いす', 'AB-100', '見本社', 1000, null]]);
+  assert.deepEqual(read([['品番', '商品名', '希望小売価格', '', '仕切価格', ''], ['', '', '税抜', '税込', '税抜', '税込'], ['AB-100', '見本いす', '999', '1098', '700', '770']]), [['見本いす', 'AB-100', '見本社', 999, 700]]);
+  assert.deepEqual(read([['品番', '商品名', '現行価格', '', '改定価格', ''], ['', '', '定価', '単価', '定価', '単価'], ['AB-100', '見本いす', '1000', '700', '1100', '750']]), [['見本いす', 'AB-100', '見本社', 1100, 750]]);
+});
+
+test('Excel の「Unicode テキスト」（UTF-16）を読む・品番の横棒の字が違っても同じ商品として更新する', () => {
+  const t = '品番\t商品名\t定価\r\nAB-100\t見本いす\t1000\r\n';
+  const le = new Uint8Array([0xff, 0xfe, ...[...t].flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8])]);
+  const grid = (code: string, p: string) => [['品番', '商品名', 'メーカー', '定価'], [code, '見本いす', '見本社', p]];
+  assert.deepEqual(textToGrid(decodeText(le))[1], ['AB-100', '見本いす', '1000']);
+  const of = (g: string[][]) => gridCandidates(g, detectMapping(g), '');
+  const first = mergeProducts([], of(grid('AB-100', '1000'))).list;
+  for (const d of ['−', '‐', '–', 'ー', '－']) {
+    const r = mergeProducts(first, of(grid(`AB${d}100`, '1200')));
+    assert.deepEqual([r.list.length, r.added, r.updated], [1, 0, 1], d);
+  }
+  assert.equal(mergeProducts(first, of(grid('AB-1001', '1200'))).added, 1);
 });

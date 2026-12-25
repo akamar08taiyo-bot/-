@@ -7,6 +7,7 @@
 //     ② ①に色がなければ、その品番の写真の下の色の名前 → 品番の右のいちばん近い同じ色の字 → 囲みの中に1か所だけの同じ色の字
 //   1つに決まらない色には引かない（missing）。見積もりの商品名の色・大きさが品番と合わないとき（saleVariant の note）も引かず、画面で知らせる
 // 全ページ・全品番の結果は test/tokutei/catalogMarker.test.ts と、ページの絵に重ねた目視で確かめた
+import {codeKey} from '../catalog.ts';
 import type {CatalogProduct, CatalogVariant, PageBox, PdfText} from '../catalogItems.ts';
 import type {SaleItem} from '../types.ts';
 
@@ -262,14 +263,15 @@ export function variantMark(items: PdfText[], p: CatalogProduct, v: CatalogVaria
   }
 }
 
-export const codeKey = (s: string) => s.normalize('NFKC').replace(/[\s\-‐－―ー]/g, '').toUpperCase();
-
 export type MarkItem = Pick<SaleItem, 'code' | 'name' | 'variantLabel'>;
 /** variant：マーカーを引く品番（null＝引かない）。codeOnly：色・大きさが分からないので品番だけに引く。note：画面の知らせ */
 export type SaleVariant = {product: CatalogProduct; variant: CatalogVariant | null; codeOnly: boolean; note: string};
 
 /** よくある色の名前（その商品のカタログにない色が商品名に書いてあるのを見つけるため） */
 const COLORS = ['レッド', 'ブルー', 'グリーン', 'オレンジ', 'ブラウン', 'グレー', 'ホワイト', 'ピンク', 'ベージュ', 'アイボリー', 'ブラック', 'イエロー', 'ネイビー', 'パープル', 'シルバー', 'ボルドー', 'ワインレッド', 'ライトグリーン', 'ライトブルー', 'ダークブラウン'];
+/** 商品名に漢字だけで書いた色（「… 青」「（赤色）」）。カタログの色の名前を足して見くらべる。「赤チェック」「グリップボール白×2」はカタログの名前そのものなので読まない */
+const KANJI_COLORS: Record<string, string> = {赤: 'レッド', 青: 'ブルー', 緑: 'グリーン', 茶: 'ブラウン', 灰: 'グレー', 白: 'ホワイト', 黒: 'ブラック', 黄: 'イエロー', 紺: 'ネイビー', 紫: 'パープル', 銀: 'シルバー', 桃: 'ピンク'};
+const kanjiColors = (s: string) => [...s.matchAll(/(?:^|[\s(/【])([赤青緑茶灰白黒黄紺紫銀桃])色?(?=$|[\s)/】])/g)].map((m) => ` ${KANJI_COLORS[m[1]]}`).join('');
 const bare = (s: string) => plain(s).replace(/^\(|\)$/g, '');
 const wordsOf = (label: string) => [...new Set(label.split(/\s+/).map(bare).filter(Boolean))];
 const kindOf = (c: string | undefined) => (!c ? '' : KANA.test(c) ? 'kana' : /[A-Za-z0-9.-]/.test(c) ? 'ascii' : /[一-龠]/.test(c) ? 'kanji' : '');
@@ -293,7 +295,8 @@ export function saleVariant(item: MarkItem, products: CatalogProduct[]): SaleVar
   const norm = (s: string) => s.normalize('NFKC').replace(/[～〜]/g, '~').replace(/\s+/g, ' ').trim();
   const head = norm(product.name);
   const full = norm(item.name);
-  const text = `${full.startsWith(head) ? full.slice(head.length) : full} ${norm(item.variantLabel ?? '')}`;
+  const typed = `${full.startsWith(head) ? full.slice(head.length) : full} ${norm(item.variantLabel ?? '')}`;
+  const text = typed + kanjiColors(typed);
   const same = product.variants.filter((v) => codeKey(v.code) === key);
   let variant: CatalogVariant | null = same[0];
   if (same.length > 1) {
