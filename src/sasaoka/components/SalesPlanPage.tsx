@@ -258,15 +258,16 @@ export function SalesPlanPage({
           1行に入らない幅（iPad の横など）では、印刷・Excel・受注残をまとめて次の行の左の端へ（前は grid で右の列が細く縮み、ボタンが縦に積まれて上の段に大きな空白ができた。
           ユーザーの指摘「タブレットでみたら行の空白がある。きっちり整列させる」2026-12-25） */}
       <div className="flex flex-wrap items-center gap-2 lg:gap-x-6">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {lead}
-          <div className="flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-1 shadow-sm">
+          {/* 小さい携帯（幅360px）では月の欄が縮む（min-w-0。前は縮まず、画面が横に広がった。2026-12-25 のデバッグ） */}
+          <div className="flex min-w-0 max-w-full items-center gap-1 rounded-lg border border-slate-300 bg-white p-1 shadow-sm">
             <button type="button" className="rounded-md px-3 py-1.5 text-lg font-bold text-slate-600 hover:bg-slate-100" onClick={() => setMonth(addMonths(month, -1))} aria-label="前の月">
               ◀
             </button>
-            <label className="flex items-center gap-2 px-1">
+            <label className="flex min-w-0 items-center gap-2 px-1">
               <span className="whitespace-nowrap text-lg font-bold text-[#115e59]">{monthLabel(month)}</span>
-              <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="h-8 w-[8.5rem] rounded border border-slate-300 px-1 text-sm sm:w-[9.5rem]" aria-label="売上の月" />
+              <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="h-8 w-[8.5rem] min-w-0 rounded border border-slate-300 px-1 text-sm sm:w-[9.5rem]" aria-label="売上の月" />
             </label>
             <button type="button" className="rounded-md px-3 py-1.5 text-lg font-bold text-slate-600 hover:bg-slate-100" onClick={() => setMonth(addMonths(month, 1))} aria-label="次の月">
               ▶

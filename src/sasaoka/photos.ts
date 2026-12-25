@@ -3,6 +3,7 @@
 // 様邸の箇所には写真の番号（id）だけを持つ（Place.photos）。どの様邸からも使われなくなった写真は、開いたときに消す（prunePhotos）
 
 import {useEffect, useState} from 'react';
+import {keepDb} from './idb.ts';
 import type {FramePic} from './photoImport.ts';
 import type {Tiling} from './photoTile.ts';
 import type {Box} from './shinsei.ts';
@@ -16,24 +17,18 @@ const MAX_SIDE = 1600;
 
 export type StoredPhoto = {id: string; blob: Blob; w: number; h: number; created: number};
 
-let dbPromise: Promise<IDBDatabase> | null = null;
-
-function openDb(): Promise<IDBDatabase> {
-  if (!dbPromise) {
-    dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
+const openDb = keepDb(
+  () =>
+    new Promise<IDBDatabase>((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => {
         if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, {keyPath: 'id'});
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error ?? new Error('写真の保存場所を開けませんでした'));
-    });
-    dbPromise.catch(() => {
-      dbPromise = null;
-    });
-  }
-  return dbPromise;
-}
+    }),
+  STORE,
+);
 
 function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
   return openDb().then(

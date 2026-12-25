@@ -6,6 +6,7 @@
 // 保存したということなので、読み直す・まとめてから保存する（sync.ts）。
 
 import {DEFAULT_LABOR, DEFAULT_PLACES, DEFAULT_STAFF, defaultSettings, OFFICES, OLD_DEFAULT_PLACES, SETTINGS_REV, STAFF_FULL_NAMES, portalOffice, settingsForOffice} from './defaults.ts';
+import {keepDb} from './idb.ts';
 import {guessPieceLengthM} from './priceImport.ts';
 import {jobInsurer, MARK_INFO, MARK_KEYS, NO_SHINSEI} from './estimateForms.ts';
 import {cleanEdit} from './photoEdit.ts';
@@ -22,11 +23,11 @@ const LS_PREFIX = 'sasaoka-app:';
 
 export type DataKey = keyof AppData;
 
-let dbPromise: Promise<IDBDatabase> | null = null;
-
-function openDb(): Promise<IDBDatabase> {
-  if (!dbPromise) {
-    dbPromise = new Promise((resolve, reject) => {
+/** この画面で一度でも開けたか */
+let everOpened = false;
+const openDb = keepDb(
+  () =>
+    new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
         reject(new Error('IndexedDB を使えません'));
         return;
@@ -35,15 +36,14 @@ function openDb(): Promise<IDBDatabase> {
       req.onupgradeneeded = () => {
         if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        everOpened = true;
+        resolve(req.result);
+      };
       req.onerror = () => reject(req.error ?? new Error('IndexedDB を開けません'));
-    });
-    dbPromise.catch(() => {
-      dbPromise = null;
-    });
-  }
-  return dbPromise;
-}
+    }),
+  STORE,
+);
 
 /**
  * この端末のブラウザに「このサイトのデータを消さないで」と頼む（navigator.storage.persist）。
@@ -130,7 +130,9 @@ export async function saveKeySynced<T>(
   let db: IDBDatabase;
   try {
     db = await openDb();
-  } catch {
+  } catch (e) {
+    // 一度は開けていたら localStorage に逃がさない（次に開くときは IndexedDB の前のデータを読むので、直した内容が消える）。まだ保存していない変更として残る
+    if (everOpened) throw e;
     saveLocal(key, value);
     return {value, stamp: undefined, merged: false};
   }

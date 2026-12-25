@@ -71,7 +71,8 @@ export function JobHeader({
     'max-sm:[&>label]:col-span-2 max-sm:[&>label]:justify-center max-sm:[&>*:last-child:nth-child(odd):not(label)]:col-span-2 max-sm:[&>*:last-child:nth-child(odd):not(label)]:mx-auto max-sm:[&>*:last-child:nth-child(odd):not(label)]:w-[calc(50%-0.25rem)] ' +
     // ボタンがちょうど3つ（Excelで保存・〇〇を印刷・その他 ▼）なら、携帯でも1段に3つ（ユーザーの指示「上の部分をコンパクトにして、スクロール幅が少ないように」2026-11-11。前は2段）。
     // 字・余白はボタンに付ける（「その他 ▼」の外の枠に余白を付けると、中のボタンだけ 8px せまくなった）
-    'max-sm:[&:has(>:nth-child(3):last-child)]:grid-cols-3 max-sm:[&:has(>:nth-child(3):last-child)>*:last-child]:!col-span-1 max-sm:[&:has(>:nth-child(3):last-child)>*:last-child]:!mx-0 max-sm:[&:has(>:nth-child(3):last-child)>*:last-child]:!w-full max-sm:[&:has(>:nth-child(3):last-child)>button]:!px-1 max-sm:[&:has(>:nth-child(3):last-child)>button]:!text-[13px] max-sm:[&:has(>:nth-child(3):last-child)>div>button]:!px-1 max-sm:[&:has(>:nth-child(3):last-child)>div>button]:!text-[13px]';
+    // 3つめが売上月の欄（label。商品を入れた販売見積書）のときは当てはめない（細い枠からはみ出して「見積書を印刷」に重なり、画面が横に広がった。2026-12-25 のデバッグ）
+    'max-sm:[&:has(>:nth-child(3):last-child:not(label))]:grid-cols-3 max-sm:[&:has(>:nth-child(3):last-child:not(label))>*:last-child]:!col-span-1 max-sm:[&:has(>:nth-child(3):last-child:not(label))>*:last-child]:!mx-0 max-sm:[&:has(>:nth-child(3):last-child:not(label))>*:last-child]:!w-full max-sm:[&:has(>:nth-child(3):last-child:not(label))>button]:!px-1 max-sm:[&:has(>:nth-child(3):last-child:not(label))>button]:!text-[13px] max-sm:[&:has(>:nth-child(3):last-child:not(label))>div>button]:!px-1 max-sm:[&:has(>:nth-child(3):last-child:not(label))>div>button]:!text-[13px]';
   // 1段：← 一覧へ戻る・様邸の名前、そのすぐ右に Excelで保存・〇〇を印刷・その他 ▼（・売上月）、右の端に extra（介護保険証の欄）。
   // 様邸のタブ（住宅改修申請書・工事見積書…）は画面の上の帯（App.tsx の JobTabs。ユーザーの指示「メインタブが二つある為、わかりづらい」2026-11-03。
   // 前はこの段の上に「← 一覧へ戻る」とタブの段があった）。狭い画面（lg 未満）は、名前の段・ボタンの段をそれぞれ1行にしてまん中に。

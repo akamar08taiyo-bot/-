@@ -1,7 +1,8 @@
-// 全保険者×6つのタブを開いて、エラー・横のはみ出し・おかしな文字・文字の切れたボタンを探す。画面の写真も残す（目でも見る）。
+// 全保険者×7つのタブを開いて、エラー・横のはみ出し・おかしな文字・文字の切れたボタン・ボタンや欄の重なりを探す。画面の写真も残す（目でも見る）。
+// 特定福祉用具には商品を1つ入れてから見る（空のままだと、商品を入れたときだけ出る「売上月」が携帯ではみ出すのを見逃した。2026-12-25）
 // usage: node sweep.mjs <サイト> <出力フォルダ> pc|ipad|ipadv|phone|small [この時刻で開く 2027-01-31T08:10:00+09:00]
 import {mkdirSync} from 'node:fs';
-import {finish, insurer, INSURERS, launch, sample, SIZES, TABS} from './lib.mjs';
+import {finish, insurer, INSURERS, launch, look, sample, SIZES, TABS} from './lib.mjs';
 
 const [site, out, size = 'pc', at] = process.argv.slice(2);
 if (!out || !SIZES[size]) throw new Error('usage: node sweep.mjs <サイト> <出力> pc|ipad|ipadv|phone|small [時刻]');
@@ -10,25 +11,15 @@ mkdirSync(out, {recursive: true});
 const clock =
   at &&
   `{const T=new Date(${JSON.stringify(at)}).getTime()-Date.now();const D=Date;class X extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+T)}static now(){return D.now()+T}};globalThis.Date=X}`;
-const look = () => {
-  const r = [];
-  const W = document.documentElement.clientWidth;
-  if (document.documentElement.scrollWidth > W + 1) r.push(`横のはみ出し ${document.documentElement.scrollWidth}>${W}`);
-  const bad = document.body.innerText.match(/.{0,20}(NaN|undefined|\[object|Invalid Date|null(?![a-z])).{0,20}/g);
-  if (bad) r.push('おかしな文字 ' + bad.slice(0, 3).join(' / '));
-  for (const e of document.querySelectorAll('button, [role=tab]')) {
-    const q = e.getBoundingClientRect();
-    const st = getComputedStyle(e);
-    if (!q.width || !q.height || st.visibility === 'hidden' || st.overflow === 'visible' || /truncate/.test(e.className) || e.querySelector('.truncate')) continue;
-    if (e.scrollWidth > e.clientWidth + 2 && e.innerText.trim()) r.push('文字の切れたボタン ' + e.innerText.trim().slice(0, 20));
-  }
-  return [...new Set(r)];
-};
-
 const browser = await launch();
 const {page} = await sample(browser, site, SIZES[size], clock ? {init: clock} : {});
 const found = [];
 let n = 0;
+await page.getByRole('tab', {name: TABS[2]}).click();
+const product = page.frameLocator('iframe[data-tokutei]').getByLabel('商品名', {exact: true}).last();
+await product.waitFor({timeout: 20000});
+await product.fill('シャワーチェア 見本A');
+await page.waitForTimeout(1000);
 for (const ins of INSURERS) {
   await insurer(page, ins);
   for (const [i, tab] of TABS.entries()) {

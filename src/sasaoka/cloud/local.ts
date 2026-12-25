@@ -4,6 +4,7 @@
 // （画面はその項目を読み直す。まだ保存していない変更があれば、保存するときに3つくらべでまとめる＝useStore.ts）。
 // 同期の覚え（前にそろえた中身・どこまで読んだか・送った写真・鍵）は、この端末だけの別のデータベース（taiyo-jutaku-cloud）に持つ。
 
+import {keepDb} from '../idb.ts';
 import {getPhotos, photoKeys, putPhotoAs} from '../photos.ts';
 import {COLLS, settle} from './engine.ts';
 import type {Base, Coll, PhotoStore, Remote, RemoteDoc, Source, StateStore} from './engine.ts';
@@ -15,33 +16,29 @@ type Db = typeof JUTAKU_DB;
 const STORE = 'kv';
 const STAMP = 'stamp:';
 
-const opened = new Map<string, Promise<IDBDatabase>>();
+const opened = new Map<string, () => Promise<IDBDatabase>>();
 
 /** kv の入れ物のあるデータベースを開く（特定福祉用具をまだ開いたことのない端末では、ここで同じ形に作る） */
 export function openKv(name: string, store = STORE): Promise<IDBDatabase> {
-  let p = opened.get(name);
-  if (!p) {
-    p = new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open(name, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store);
-      };
-      req.onsuccess = () => {
-        const db = req.result;
-        // ほかのタブが新しい版で開こうとしたら閉じる（こちらがつかんだままにしない）
-        db.onversionchange = () => {
-          db.close();
-          opened.delete(name);
-        };
-        resolve(db);
-      };
-      req.onerror = () => reject(req.error ?? new Error(`${name} を開けません`));
-      req.onblocked = () => reject(new Error(`${name} を開けません（ほかのタブ）`));
-    });
-    opened.set(name, p);
-    p.catch(() => opened.delete(name));
-  }
-  return p;
+  let get = opened.get(name);
+  if (!get) opened.set(name, (get = keepDb(() => connectKv(name, store), store)));
+  return get();
+}
+function connectKv(name: string, store: string): Promise<IDBDatabase> {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(name, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store);
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      // ほかのタブが新しい版で開こうとしたら閉じる（こちらがつかんだままにしない）
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+    req.onerror = () => reject(req.error ?? new Error(`${name} を開けません`));
+    req.onblocked = () => reject(new Error(`${name} を開けません（ほかのタブ）`));
+  });
 }
 
 async function readKey(db: Db, key: string): Promise<unknown> {
@@ -202,8 +199,7 @@ function openState(): Promise<IDBDatabase> {
     req.onerror = () => reject(req.error ?? new Error('同期の覚えを開けません'));
   });
 }
-let stateDb: Promise<IDBDatabase> | null = null;
-const state = () => (stateDb ??= openState().catch((e) => ((stateDb = null), Promise.reject(e))));
+const state = keepDb(openState, STATE_STORES[0]);
 
 function tx<T>(store: (typeof STATE_STORES)[number], mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
   return state().then(
