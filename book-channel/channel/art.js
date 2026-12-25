@@ -63,6 +63,13 @@ const D={
   P(`M${K[0]} ${K[1]}C${K[0]-20} 560 150 620 -40 640`,null,46);P(`M${K[0]} ${K[1]}C${K[0]-20} 560 150 620 -40 640`,null,28,'#fff');acc(B,'mom');
   big('縁を',800,285,290,{r:-.02,c:'#fff',st:[[.24,INK]]});
   big('切れない人。',690,768,226,{r:-.02,c:YEL,st:[[.30,'#fff'],[.18,INK]]});
-  sciss(330,520,.62,-1.2,.34);obi(-60,1190,980,178,['世界','累計'],'1100','突破',-.012);tag(800,66,.72)}};
+  sciss(330,520,.62,-1.2,.34);obi(-60,1190,980,178,['世界','累計'],'1100','突破',-.012);tag(800,66,.72)},
+ async t4(){const w=await load('woman_st'),n=await load('nou');
+  bg('#0d6a63');ray2(1360,480,24,'#157d74',.05);
+  lady(w,1400,470,.96);
+  G(()=>{c.translate(222,520);c.rotate(-.05);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=22*S;c.shadowOffsetY=12*S;const s=.44;c.drawImage(n,-750*s,-1180*s,1500*s,1300*s)});
+  big('習慣が',770,222,196,{r:-.02,c:'#fff',st:[[.24,INK]]});big('続かないのは',770,455,132,{r:-.02,c:'#fff',st:[[.30,INK]]});
+  big('脳のせい。',690,752,268,{r:-.02,c:YEL,st:[[.28,'#fff'],[.17,INK]]});
+  obi(-60,1190,980,178,['シリーズ','累計'],'100','突破',-.012);tag(760,66,.72)}};
 (async()=>{await Promise.all(['De','Yu','Po'].map(f=>document.fonts.load(`40px ${f}`,'本80')).concat(document.fonts.load('900 40px Ma','本80')));await D[PIECE]();window.ready=true})();
 }
