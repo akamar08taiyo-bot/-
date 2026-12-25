@@ -50,7 +50,7 @@
 - 公開する動画ごとに、本人のOKをもらう（1本のOKを、ほかの動画に使わない）。投稿先・題名・公開範囲・サムネ・時間を見せてから
 - vidIQ：`vidiq_video_upload`（localFile。返ってきた命令を実行 → uploadId でもう一度呼ぶ）→ サムネは `vidiq_upload_image`（2MBまで）→ `vidiq_social_post_draft_create`（YOUTUBE、`privacyStatus`、AI表示は `containsSyntheticMedia:true`）→ `vidiq_social_post_publish` → `vidiq_social_post_status`。どれも0クレジット。本編を先、ショートを後
 - 「関連動画」は道具では付けられない。本人が YouTube Studio で付ける
-- 公開したあとの表紙の差し替え：画像を2秒の動画にして `vidiq_video_upload` → `vidiq_edit_media` の `extract_thumbnail`（1クレジット）で画像のURLを作る → `vidiq_update_video_thumbnail`（5クレジット）。ショートも最初から `thumbnailImageId` を付けておけば0クレジット（付けないと、途中の場面が表紙に選ばれる）
+- 公開したあとの表紙の差し替え：画像を2秒の動画にして `vidiq_video_upload` → `vidiq_edit_media` の `extract_thumbnail`（1クレジット）で画像のURLを作る → `vidiq_update_video_thumbnail`（5クレジット）。最初から `thumbnailImageId` を付けておけば0クレジット。ただしショートは、横長の枠（検索など）の表紙だけが替わり、縦の表紙（`i.ytimg.com/vi/ID/oardefault.jpg`）は途中の場面のまま残った（2026-12-25に確認）
 - チャンネルの名前・説明・アイコン・バナーは道具では変えられない。本人が iPhone の YouTube アプリで変えられる：プロフィール写真 → 「チャンネルを表示」→ 編集（えんぴつ）→ 変える所をタップ → 保存。名前は14日間に2回まで、反映に数日かかることがある（公式 https://support.google.com/youtube/answer/2657964?hl=ja&co=GENIE.Platform%3DiOS と https://support.google.com/youtube/answer/10456525?hl=ja&co=GENIE.Platform%3DiOS ）
 
 ## ショートから本編へつなぐ（本人「ショートから長編動画にひったぱってこれるようにする」、2026-12-23）
