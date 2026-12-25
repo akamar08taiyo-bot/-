@@ -89,6 +89,24 @@ await top('🖨 カタログを印刷').click();
 await front('カタログ（介援隊）');
 await top('🖨 申請書を印刷').click();
 await front('申請書（A4縦）');
+// チェックは書類の名前。委任状にチェックすると、そのページが上の帯のすぐ下に出る（ユーザーの指示「特定福祉用具の場合も委任状と出す 印刷しやすいようにする」2026-12-25）
+{
+  const group = f.getByRole('group', {name: '印刷するページ'});
+  assert.deepEqual((await group.locator('label').allInnerTexts()).map((t) => t.trim()), ['事前申請書', '支給申請書', '委任状', '写真']);
+  await page.screenshot({path: path.join(outDir, 'labels-1.png')});
+  await group.getByRole('checkbox', {name: '事前申請書'}).uncheck();
+  await group.getByRole('checkbox', {name: '委任状'}).check();
+  await page.waitForTimeout(1200);
+  await page.screenshot({path: path.join(outDir, 'labels-2.png')});
+  const gap = await f.locator('.print-overlay').evaluate((o) => o.querySelector('[aria-label="申請書の印刷（委任状）"]').getBoundingClientRect().top - o.querySelector('.print-toolbar').getBoundingClientRect().bottom);
+  assert.ok(gap >= 0 && gap < 30, `委任状へ飛ばない ${gap}`);
+  assert.equal(await f.locator('.est-sheet:not(.est-skip)').count(), 1, '印刷は委任状だけ');
+  await page.setViewportSize({width: 390, height: 844});
+  await page.waitForTimeout(400);
+  await page.screenshot({path: path.join(outDir, 'labels-phone.png')});
+  assert.equal(await f.locator('.print-overlay').evaluate((o) => o.scrollWidth <= o.clientWidth + 1), true, 'スマホで横にはみ出す');
+  await page.setViewportSize({width: 1720, height: 920});
+}
 await top('🖨 カタログを印刷').click();
 await front('カタログ（介援隊）');
 await close();
