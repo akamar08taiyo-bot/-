@@ -402,7 +402,7 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
           placeholder="仕入(税込)"
           title="仕入金額（税込・任意）。入れると利益率が出ます"
           aria-label={`${row.name}の仕入金額`}
-          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] md:max-[1099px]:w-[6.25rem] min-[1100px]:max-[1359px]:w-[7.25rem] min-[1360px]:w-[6.25rem] min-[1360px]:placeholder:text-transparent min-[1360px]:h-8"
+          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] md:max-[1099px]:w-[6.5rem] min-[1100px]:max-[1359px]:w-[7.75rem] min-[1360px]:w-[6.5rem] min-[1360px]:placeholder:text-transparent min-[1360px]:h-8"
         />
         <span className="hidden min-[1360px]:inline">円</span>
       </label>
@@ -486,7 +486,7 @@ function PlanList({
       ) : (
         <ul>
           {rows.map((r) => (
-            <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-2 lg:max-[1099px]:gap-x-1.5 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0 min-[1360px]:gap-x-3">
+            <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-2 lg:max-[1099px]:gap-x-1.5 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0 min-[1360px]:gap-x-2.5">
               <input type="checkbox" checked={checked.has(rowKey(r))} onChange={() => onToggle(r)} aria-label={`${r.name}を選ぶ`} className="h-5 w-5" />
               {/* 名前は1行に（狭い画面では金額を次の行の右へ） */}
               <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:max-[1359px]:w-[12rem] md:flex-none min-[1360px]:max-2xl:w-[17rem] 2xl:w-[22rem]">

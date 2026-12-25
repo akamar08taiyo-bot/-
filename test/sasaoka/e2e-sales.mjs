@@ -299,7 +299,7 @@ for (const width of [820, 1000, 1024, 1080, 1112, 1180, 1194, 1280, 1366]) {
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = `16px ${css.fontFamily}`; // iPad は 16px
     return {text: ctx.measureText(value).width, room: el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)};
-  }, width < 1100 || width >= 1360 ? '119,100' : '1,191,000');
+  }, width < 1100 || width >= 1360 ? '888,888' : '8,888,888');
   assert.ok(fit.text <= fit.room, `仕入金額の末尾が切れる（${width}px） ${JSON.stringify(fit)}`);
   // 100万円をこえても「円」が施工済の欄にかくれず、1行のまま（前はタブレットで「円」がかくれた）
   if (width >= 1024) {
