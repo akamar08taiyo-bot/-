@@ -5,7 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import type {Plugin} from 'vite';
 import {viteSingleFile} from 'vite-plugin-singlefile';
-import {scrubTemplate} from './src/sasaoka/demo/scrub.ts';
+import {SECRETS, scrubTemplate} from './src/sasaoka/demo/scrub.ts';
 import {APP_BUILD, appVersion} from './vite.version.ts';
 
 /**
@@ -46,6 +46,34 @@ function demoTemplates(): Plugin {
   };
 }
 
+/**
+ * 社内の同期・ログイン・利用者の管理の部品は、デモでは画面に出さない（`cloudEnabled()` が false）が、ファイルの中には会社名・営業所の一覧・
+ * 社内のデータの置き場所が残っていた（2026-12-25）。社外に渡すものなので空にしてから組み立て、でき上がりに残っていたらビルドを止める
+ */
+const STORE = /jyutyu-fc9f9|AIza[\w-]{30,}|1021858690729/;
+function demoNoCloud(): Plugin {
+  return {
+    name: 'years-demo-no-cloud',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/src\/sasaoka\/.*\.tsx?$/.test(id)) return null;
+      // 営業所の名前とくらべる所（大分市の様式。デモでは大分市を出さない）は、どの営業所とも合わない字に
+      code = code.replace(/([!=]==) '[^\s']{1,8}営業所'/g, "$1 '-'").replace(/'笹岡工務店'/g, "'-'");
+      if (!/src\/sasaoka\/(cloud\/|components\/(CloudSection|AdminPanel|LoginScreen)\.tsx)/.test(id)) return code;
+      return code
+        .replace(/'[^'\n]*'/g, (t) => (STORE.test(t) || /^'[^\s']{1,8}営業所'$/.test(t) ? "''" : t))
+        .replace(/太陽シルバーサービス/g, '');
+    },
+    generateBundle(_, bundle) {
+      for (const f of Object.values(bundle)) {
+        const text = f.type === 'chunk' ? f.code : typeof f.source === 'string' ? f.source : '';
+        // 営業所の名前だけの字（「小倉営業所」など）は company.ts の一覧にあるもの（SECRETS）で見る
+        if (STORE.test(text) || SECRETS.some((t) => text.includes(t))) this.error(`${f.fileName} に社内の値が残っています`);
+      }
+    },
+  };
+}
+
 function htmlAsIndex(): Plugin {
   return {
     name: 'years-html-as-index',
@@ -70,7 +98,7 @@ function statusFile(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [demoCompany(), demoTemplates(), react(), tailwindcss(), viteSingleFile(), htmlAsIndex(), appVersion(), statusFile()],
+  plugins: [demoCompany(), demoTemplates(), demoNoCloud(), react(), tailwindcss(), viteSingleFile(), htmlAsIndex(), appVersion(), statusFile()],
   base: './',
   define: {
     __APP_BUILD__: JSON.stringify(APP_BUILD),
