@@ -6,6 +6,7 @@
 
 import {CARE_LEVELS, DEFAULT_STAFF, DEFAULT_SUPPLIERS, defaultSettings, OFFICES, SETTINGS_REV, portalOffice, settingsForOffice} from './defaults.ts';
 import {taxOf} from './calc.ts';
+import {keepDb} from './idb.ts';
 import {cleanJutakuFields} from './jutaku.ts';
 import type {AppData, BurdenRatio, CarePlan, Gender, PayMethod, Product, Sale, SaleItem, SaleStatus, Settings, TaxType} from './types.ts';
 import {uid} from './util.ts';
@@ -16,8 +17,6 @@ const STORE = 'kv';
 const LS_PREFIX = 'tokutei-app:';
 
 export type DataKey = keyof AppData;
-
-let dbPromise: Promise<IDBDatabase> | null = null;
 
 /**
  * 読み込みが終わらないとき（ほかのタブ・前の枠がこのアプリの保存場所をつかんだまま止まっていると、こちらは待ちつづける。
@@ -47,9 +46,11 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-function openDb(): Promise<IDBDatabase> {
-  if (!dbPromise) {
-    dbPromise = new Promise((resolve, reject) => {
+/** この画面で一度でも開けたか */
+let everOpened = false;
+const openDb = keepDb(
+  () =>
+    new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
         reject(new Error('IndexedDB を使えません'));
         return;
@@ -58,16 +59,15 @@ function openDb(): Promise<IDBDatabase> {
       req.onupgradeneeded = () => {
         if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        everOpened = true;
+        resolve(req.result);
+      };
       req.onerror = () => reject(req.error ?? new Error('IndexedDB を開けません'));
       req.onblocked = () => reject(new LoadTimeout());
-    });
-    dbPromise.catch(() => {
-      dbPromise = null;
-    });
-  }
-  return dbPromise;
-}
+    }),
+  STORE,
+);
 
 /** IndexedDB を使えなかったときは localStorage に保存する（ここで失敗したら呼び出し側で警告を出す） */
 export function saveLocal(key: DataKey, value: unknown) {
@@ -135,7 +135,9 @@ export async function saveKeySynced<T>(
   let db: IDBDatabase;
   try {
     db = await openDb();
-  } catch {
+  } catch (e) {
+    // 一度は開けていたら localStorage に逃がさない（次に開くときは IndexedDB の前のデータを読むので、直した内容が消える）。まだ保存していない変更として残る
+    if (everOpened) throw e;
     saveLocal(key, value);
     return {value, stamp: undefined, merged: false};
   }

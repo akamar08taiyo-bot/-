@@ -48,6 +48,50 @@ export async function insurer(page, key) {
   await page.getByRole('combobox', {name: '保険者', exact: true}).selectOption(key);
   await page.waitForTimeout(500);
 }
+/** 画面の中で動かす（evaluate に渡す）：横のはみ出し・おかしな文字・文字の切れたボタン・押すものどうしの重なり */
+export const look = () => {
+  const r = [];
+  const W = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > W + 1) r.push(`横のはみ出し ${document.documentElement.scrollWidth}>${W}`);
+  const bad = document.body.innerText.match(/.{0,20}(NaN|undefined|\[object|Invalid Date|null(?![a-z])).{0,20}/g);
+  if (bad) r.push('おかしな文字 ' + bad.slice(0, 3).join(' / '));
+  for (const e of document.querySelectorAll('button, [role=tab]')) {
+    const q = e.getBoundingClientRect();
+    const st = getComputedStyle(e);
+    if (!q.width || !q.height || st.visibility === 'hidden' || st.overflow === 'visible' || /truncate/.test(e.className) || e.querySelector('.truncate')) continue;
+    if (e.scrollWidth > e.clientWidth + 2 && e.innerText.trim()) r.push('文字の切れたボタン ' + e.innerText.trim().slice(0, 20));
+  }
+  // 押すものどうしの重なり（中に入っているもの・浮いているもの・見えない所のものは除く）
+  const floats = (e) => {
+    for (let p = e; p; p = p.parentElement) if (/fixed|absolute|sticky/.test(getComputedStyle(p).position)) return true;
+    return false;
+  };
+  // 送って見る枠の中は、見えている所だけ
+  const seen = (e) => {
+    const {left, top, right, bottom} = e.getBoundingClientRect();
+    const q = {left, top, right, bottom};
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (getComputedStyle(p).overflow === 'visible') continue;
+      const c = p.getBoundingClientRect();
+      q.left = Math.max(q.left, c.left);
+      q.top = Math.max(q.top, c.top);
+      q.right = Math.min(q.right, c.right);
+      q.bottom = Math.min(q.bottom, c.bottom);
+    }
+    return q;
+  };
+  const list = [...document.querySelectorAll('button, [role=tab], a, select, input:not([type=checkbox]):not([type=radio]):not([type=file])')]
+    .filter((e) => e.offsetParent && !floats(e))
+    .map((e) => [e, seen(e)])
+    .filter(([, q]) => q.right - q.left > 4 && q.bottom - q.top > 4);
+  const name = (e) => (e.getAttribute('aria-label') || e.innerText || e.tagName).trim().slice(0, 16);
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) {
+      const [[a, p], [b, q]] = [list[i], list[j]];
+      if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3 && !a.contains(b) && !b.contains(a)) r.push(`重なり「${name(a)}」と「${name(b)}」`);
+    }
+  return [...new Set(r)];
+};
 /** 番号を書いた写真 n 枚（setInputFiles に渡す） */
 export async function pictures(page, n, w = 640, h = 480) {
   const list = await page.evaluate(
