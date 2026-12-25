@@ -5,9 +5,9 @@ import {CATALOG, catalogLabel, catalogPicks, catalogTitle} from '../catalog.ts';
 import type {CatalogPagesFilter} from '../catalog.ts';
 import {salePages} from '../catalogItems.ts';
 import type {Sale} from '../types.ts';
-import {loadCatalogCodes, loadCatalogPage, loadCatalogProducts} from './catalogPdf.ts';
+import {loadCatalogCodes, loadCatalogItems, loadCatalogPage, loadCatalogProducts} from './catalogPdf.ts';
 import type {CatalogImage} from './catalogPdf.ts';
-import {MarkLayer, MarkToggle, rememberMarks, rememberedMarks, saleMarks, useMarkKeys} from './CatalogMarks.tsx';
+import {MarkLayer, MarkToggle, marksKey, rememberMarks, rememberedMarks, saleMarkNotes, saleMarkers, saleMarks, useMarkKeys} from './CatalogMarks.tsx';
 import type {Mark, Marks} from './CatalogMarks.tsx';
 import {useFitZoom} from './PrintView.tsx';
 import {PRINT_SHRINK} from './shrink.ts';
@@ -31,53 +31,72 @@ export function CatalogPrintView({sale, only, onClose}: {sale: Sale; only?: Cata
   const items = useRef(sale.items); // 開いたときの商品で選ぶ（印刷の画面を開いているあいだに商品は変わらない）
   // 「🔲 枠で囲む」（CatalogMarks.tsx）：ページごとの枠・選んでいる枠・ページの絵の大きさ（枠の位置は絵に対する割合）
   const [marking, setMarking] = useState(false);
-  const [marks, setMarksState] = useState<Marks>(() => rememberedMarks(sale.id));
+  const key = marksKey(items.current);
+  const [marks, setMarksState] = useState<Marks>(() => rememberedMarks(sale.id, key).marks);
+  const done = useRef(new Set(rememberedMarks(sale.id, key).done)); // 自動の枠・マーカーを付け終えたページ
+  const [notes, setNotes] = useState<{page: number; note: string}[]>([]); // 品番と色が合わないなど、マーカーを引けない商品
   const [sel, setSel] = useState<{file: string; i: number} | null>(null);
   const [natural, setNatural] = useState<Record<string, {w: number; h: number}>>({});
   const history = useRef<Marks[]>([]); // 変える前の枠（Ctrl+Z で1つ前に戻す。消した枠も戻る）
+  const latest = useRef(marks); // いちばん新しい枠（自動の枠は、カタログを読むのを待ってから足すので）
   const putMarks = (next: Marks) => {
-    rememberMarks(sale.id, next);
-    return next;
+    latest.current = next;
+    rememberMarks(sale.id, {key, marks: next, done: [...done.current]});
+    setMarksState(next);
   };
   const setMarks = (file: string, list: Mark[]) => {
-    history.current.push(marks);
-    setMarksState(putMarks({...marks, [file]: list}));
+    history.current.push(latest.current);
+    putMarks({...latest.current, [file]: list});
   };
-  const toggleMarking = async () => {
-    if (marking) {
-      setMarking(false);
-      setSel(null);
-      return;
-    }
-    setMarking(true);
-    // 初めて押したとき（枠がひとつもない）は、見積もりの商品のカタログの囲みに枠を付ける
-    if (Object.values(marks).some((l) => l.length)) return;
-    const products = await loadCatalogProducts().catch(() => []);
-    const auto = saleMarks(
-      items.current,
-      products,
-      (page) => natural[CATALOG.find((c) => c.page === page)?.file ?? ''] ?? null,
-      (page) => {
-        const i = CATALOG.findIndex((c) => c.page === page);
-        return i >= 0 && picked.has(i) ? CATALOG[i].file : null;
-      },
-    );
-    if (Object.keys(auto).length) {
-      history.current.push(marks);
-      setMarksState(putMarks(auto));
-    }
+  const toggleMarking = () => {
+    setSel(null);
+    // 枠がひとつもない（初めて押した・全部消した）ときは、付け終えたページも忘れて、見積もりの商品に付け直す
+    if (!marking && !Object.values(latest.current).some((l) => l.length)) done.current.clear();
+    setMarking(!marking);
   };
+  // 見積もりの商品のカタログの囲みに枠、品番と色に黄色のマーカーを付ける。ページごとに1回だけ
+  // （押したあとに絵が読めたページ・あとからチェックしたページにも付ける。前は押したときに読めていたページだけだった）
+  useEffect(() => {
+    if (!marking) return;
+    let live = true;
+    void (async () => {
+      const products = await loadCatalogProducts().catch(() => []);
+      if (!live || !products.length) return;
+      setNotes(saleMarkNotes(items.current, products));
+      const auto = new Map<string, Mark[]>();
+      for (const i of picked) {
+        const {file, page} = CATALOG[i];
+        const size = natural[file];
+        if (!size || done.current.has(file)) continue;
+        const text = await loadCatalogItems(file).catch(() => []);
+        const frames = saleMarks(items.current, products, (n) => (n === page ? size : null), () => file)[file] ?? [];
+        auto.set(file, [...frames, ...saleMarkers(items.current, products, page, text, size)]);
+      }
+      if (!live || !auto.size) return;
+      // 読んでいるあいだに手で足した枠も残す
+      const next = {...latest.current};
+      for (const [file, list] of auto) {
+        done.current.add(file);
+        if (list.length) next[file] = [...(next[file] ?? []), ...list];
+      }
+      if ([...auto.values()].some((l) => l.length)) history.current.push(latest.current);
+      putMarks(next);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [marking, picked, natural]);
   useMarkKeys(
     marking,
     () => {
       if (!sel) return;
-      setMarks(sel.file, (marks[sel.file] ?? []).filter((_, j) => j !== sel.i));
+      setMarks(sel.file, (latest.current[sel.file] ?? []).filter((_, j) => j !== sel.i));
       setSel(null);
     },
     () => {
       const prev = history.current.pop();
       if (!prev) return;
-      setMarksState(putMarks(prev));
+      putMarks(prev);
       setSel(null);
     },
   );
@@ -153,6 +172,8 @@ export function CatalogPrintView({sale, only, onClose}: {sale: Sale; only?: Cata
   // 一覧に出すページ：絞ったページ（とチェックしたページ）。「＋ ほかのページ」で全部
   const narrowed = matched.size > 0 && !showAll;
   const listed = CATALOG.flatMap((_, i) => (!narrowed || matched.has(i) || picked.has(i) ? [i] : []));
+  // 出しているページの商品だけ（同じ知らせは1つに）
+  const warnings = [...new Set(notes.filter((n) => [...picked].some((i) => CATALOG[i].page === n.page)).map((n) => n.note))];
   const ready = picked.size > 0 && [...picked].every((i) => pages[i] && pages[i] !== 'error');
   return createPortal(
     <div className="print-overlay">
@@ -160,7 +181,7 @@ export function CatalogPrintView({sale, only, onClose}: {sale: Sale; only?: Cata
         <span className="font-bold">カタログ（介援隊）</span>
         {/* 広い画面（xl）では「印刷する」は左の空いた所に大きく（下の cat-print-side）。狭い画面はここ（ページの左に置く所がない） */}
         <span className="xl:hidden">
-          <MarkToggle on={marking} onClick={() => void toggleMarking()} />
+          <MarkToggle on={marking} onClick={toggleMarking} />
         </span>
         <button
           type="button"
@@ -192,12 +213,17 @@ export function CatalogPrintView({sale, only, onClose}: {sale: Sale; only?: Cata
         <button type="button" onClick={onClose} className="rounded-md border border-white/40 px-4 py-2 text-sm font-bold text-white hover:bg-white/10">
           閉じる
         </button>
+        {marking && warnings.length > 0 && (
+          <span role="alert" className="basis-full text-center text-sm font-bold text-amber-300">
+            {warnings.map((n) => `⚠ ${n}`).join('　')}
+          </span>
+        )}
       </div>
       {/* 「印刷する」を左の空いた所に大きく（ユーザーの指示「印刷ボタンをこちらに大きくもってくる」2026-10-28。前は上の帯の題名の横の小さなボタン）。
           紙（A4 の幅 794px）の左に 240px ほど空く広い画面（xl・1280px〜）だけ。その上に「🔲 枠で囲む」（ユーザーの指示「カタログを丸で囲むボタンをつくる。
           印刷ボタンと並行して作成する」「丸でかこむは、しかくでわくがこみに変更」2026-11-02） */}
       <div style={sideTop === null ? undefined : {top: sideTop}} className="cat-print-side fixed left-6 top-1/2 z-[2] hidden flex-col gap-3 xl:flex">
-        <MarkToggle big on={marking} onClick={() => void toggleMarking()} />
+        <MarkToggle big on={marking} onClick={toggleMarking} />
         <button
           type="button"
           onClick={() => window.print()}
@@ -218,8 +244,9 @@ export function CatalogPrintView({sale, only, onClose}: {sale: Sale; only?: Cata
             <div key={p.file} className={`est-sheet cat-sheet ${i === last ? 'est-last' : ''}`} aria-label={`カタログ ${catalogLabel(p)}`}>
               {pg && pg !== 'error' ? (
                 natural[p.file] ? (
-                  // 枠を重ねるため、絵と同じ縦横の比の箱に入れる（紙の中で縦横どちらかいっぱい・まん中。印刷の紙の高さ 296mm に収める）
-                  <div className="cat-mark-frame" style={{aspectRatio: `${natural[p.file].w} / ${natural[p.file].h}`, ...(natural[p.file].w / natural[p.file].h > 210 / 296 ? {width: '100%'} : {height: '100%'})}}>
+                  // 枠を重ねるため、絵と同じ縦横の比の箱に入れる（紙の中で縦横どちらかいっぱい・まん中。印刷の紙の高さ 296mm から余白 6mm×2 を引いた 284mm に収める）。
+                  // 前は余白を引かずに比べていて、箱が絵より上下に長く（1034px と 1016px）、枠が紙の上のほうで 2.5mm ほど上・下のほうで下にずれていた（2026-12-25 に直した）
+                  <div className="cat-mark-frame" style={{aspectRatio: `${natural[p.file].w} / ${natural[p.file].h}`, width: `min(100%, ${(284 * natural[p.file].w) / natural[p.file].h}mm)`}}>
                     <MarkLayer
                       marks={marks[p.file] ?? []}
                       on={marking}
