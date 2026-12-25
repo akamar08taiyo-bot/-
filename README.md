@@ -1115,13 +1115,13 @@ npm run build:years      # dist-years/index.html・version.json・status.json（
 
 - 置き場所は新しいリポジトリ `akamar08taiyo-bot/years-demo`（https://akamar08taiyo-bot.github.io/years-demo/ 。main の / を GitHub Pages で公開。2026-11-10 に 8bd8aca のビルドを公開＝years-demo の d30a68c）。
   直したら `npm run build:years` の index.html・version.json を years-demo に置いて push する（status.json は期限を変えるときだけ）。アプリを並べる画面は作らない（ユーザーの答え「アプリを並べる機能ではなく、この工事のアプリのみで大丈夫です」）。
-- 入口（`src/sasaoka/demo/gate.ts`）：開くたびに `https://akamar08taiyo-bot.github.io/years-demo/status.json`（`{"enabled": true, "until": "2026-12-31", "message": ""}`）を読み、
+- 入口（`src/sasaoka/demo/gate.ts`）：開くたびに `https://akamar08taiyo-bot.github.io/years-demo/status.json`（`{"enabled": true, "until": "2027-01-31", "message": ""}`）を読み、
   `enabled` が true で `until` の日まで（その日も）だけアプリを出す。止めた・期限が過ぎた・読めないときは「デモを使えません」の画面（読めないときは「もう一度確かめる」）。
   開いたあとも30分ごとと画面に戻ったときに読み直し、止めたら重ねて隠す（ネットにつながらないだけなら作業は止めない）。いつも同じ URL を読むので、パソコンに保存した写しでもこのファイルで止まる
   （ファイルの中を書きかえられると止められない）。
 - 保存場所（`demo/isolate.ts`）：同じサイトにある今までのアプリのデータを読み書きしないよう、IndexedDB・localStorage・sessionStorage・BroadcastChannel の名前の頭に `years-demo:` を付ける（アプリの本体より先に読み込む）。
 - 社内の値：会社ごとの値（`src/sasaoka/company.ts`＝営業所・所長・担当者・工務店の仕切り・会社名・登録番号・原本の営業所の字）を `src/sasaoka/demo/company.ts`（見本の単価。会社名だけ `株式会社イヤーズ`＝ユーザーの答え「名前が変わって（株）イヤーズ」2026-11-10。営業所・住所・担当者は ⚙ 設定で入れる）に置きかえる。
-  使える期限は 2026-12-31（ユーザーの答え「デモ期間は2026.12.31」。延ばすときは years-demo の status.json の until を書きかえる）。
+  使える期限は 2027-01-31（ユーザーの答え「一月末」2026-12-25。前は 2026-12-31。延ばすときは years-demo の status.json の until を書きかえる）。
   役所の原本（*.xltx）の会社名・営業所・所在地・電話・所長・担当者・作成者は、同じ長さの空白にしてから中に入れる（`demo/scrub.ts`。残っていたらビルドを止める）。
 - 同期・ログイン・利用者の管理の部品は画面に出さないが、ファイルの中には会社名・営業所の一覧・社内のデータの置き場所が残っていた。`vite.years.config.ts` の `demoNoCloud` が空にしてから組み立て、
   でき上がりに社内の値（`scrub.ts` の `SECRETS`・データの置き場所）が残っていたらビルドを止める（2026-12-25）。

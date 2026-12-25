@@ -87,12 +87,12 @@ function htmlAsIndex(): Plugin {
   };
 }
 
-/** 止めるスイッチの初めの中身（新しいリポジトリに置く status.json。期限は 2026-12-31＝ユーザーの答え「デモ期間は2026.12.31」2026-11-10。あとで延ばせる） */
+/** 止めるスイッチの初めの中身（新しいリポジトリに置く status.json。期限は 2027-01-31＝ユーザーの答え「一月末」2026-12-25。あとで延ばせる） */
 function statusFile(): Plugin {
   return {
     name: 'years-demo-status',
     generateBundle() {
-      this.emitFile({type: 'asset', fileName: 'status.json', source: `${JSON.stringify({enabled: true, until: '2026-12-31', message: ''}, null, 2)}\n`});
+      this.emitFile({type: 'asset', fileName: 'status.json', source: `${JSON.stringify({enabled: true, until: '2027-01-31', message: ''}, null, 2)}\n`});
     },
   };
 }
