@@ -1,0 +1,4 @@
+{"_": "本編だけで使う効果音（元の名前。vidIQ の効果音検索で取り直す）。ほかは ../short01/sfx.json",
+ "coins": "foley-seven-coins-dropping-on-wood-16022", "fire": "nature-fire-crackling-7320", "rain": "nature-gentle-garden-drizzle-0708", "rope": "foley-rope-creak-12451", "phone": "ding-old-telephone-ringing-7603",
+ "gust": "nature-wind-gust-11971", "baby": "reaction-baby-crying-16647", "cricket": "nature-night-crickets-11541", "heart": "horror-heartbeat-11488", "sparkle": "ding-appearance-sparkle-0012",
+ "paper": "foley-matte-paper-panel-motion-stack-14565", "crate": "boom-wood-crate-collision-impact-tight-13340", "knock": "foley-three-knocks-on-wood-0503"}
