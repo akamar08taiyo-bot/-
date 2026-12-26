@@ -8,7 +8,7 @@
 | [UDrBfdlOGqo](https://www.youtube.com/shorts/UDrBfdlOGqo) | ランキング：これだけは読んでほしい本 ベスト10【2026年】 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 同上（1位の本） | 付いている（12-26 14:03） |
 | [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（12-26 14:03） |
 | [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I)（12-27 10:00 公開予約） | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s)（12-26 19:00 公開予約） | スマホ脳の本編 | **まだ**。本編の公開のあとに本人が付ける |
-| ep006 ショート1（完成、予約のOK待ち） | そのがまん、タダ働きかも。｜DIE WITH ZERO | ep006 本編（完成、予約のOK待ち） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | 公開の順番：本編 12-29 11:00 → ショート 12-30 10:00（どちらも本人のOKのあと） |
+| [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開予約） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 11:00 公開予約） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **まだ**。本編の公開のあとに本人が付ける |
 
 - 付ける場所：`https://studio.youtube.com/video/ショートのID/edit` → 「関連動画」→ 本編を選ぶ → 「保存」
 - 次に出すランキング：ショート6本に1回。前のランキング（UDrBfdlOGqo）のあとに出たショートは、YC6liNrZQlw・0CFYHA2tx1I の2本。遅くとも、あと4本のうちに1本入れる
