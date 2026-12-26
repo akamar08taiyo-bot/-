@@ -9,6 +9,7 @@
 | [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（12-26 14:03） |
 | [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I)（12-27 10:00 公開予約） | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s)（12-26 19:00 公開予約） | スマホ脳の本編 | **まだ**。本編の公開のあとに本人が付ける |
 | [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開予約） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 11:00 公開予約） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **まだ**。本編の公開のあとに本人が付ける |
+| ランキング2本目（制作中。公開の目標 12-28 10:00） | 自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | 制作中。本編は公開ずみなので、予約したらすぐ付けられる |
 
 - 付ける場所：`https://studio.youtube.com/video/ショートのID/edit` → 「関連動画」→ 本編を選ぶ → 「保存」
 - 次に出すランキング：ショート6本に1回。前のランキング（UDrBfdlOGqo）のあとに出たショートは、YC6liNrZQlw・0CFYHA2tx1I の2本。遅くとも、あと4本のうちに1本入れる

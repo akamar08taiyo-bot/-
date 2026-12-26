@@ -143,6 +143,11 @@
    - 作り直す順番（`ep006_zero/long01/`、git には入れていない）：`python3 koe.py 1.07 [ここまで]` → `python3 music.py` → `python3 audio.py` → `PAGE=honpen.html node scan.cjs` → `PAGE=honpen.html OUT=tmp/full S=1 node render.cjs video` → `D=… O=… P=… sh finish.sh`。録音の分け方は `serifu.py` の `lines()` と `tmp/rokuon.json`（A＝録音ずみ、B＝残り）
    - サムネは「2年半 タダ働き」を主役にした黄色の案に決めた（4案を横320ピクセルに縮めて並べ、いちばん先に目に入った）。描き方：`PAGE=thumb.html OUT=tmp/th S=.6667 N=2 node render.cjs stills 0,1,2,3` → 並べるのは `python3 thsheet.py`
    - つなぐショート（`ep006_zero/short01/`、git には入れていない）：画面の下がレジ（字幕は緑の表示窓）、上は「人生寿司のお会計」の1本の長いレシートで、場面ごとに下から印刷されて上へ流れる。答え「先取り思い出」の名前だけ出して、やり方は本編に残す（検証の仮説）。作り直す順番：`python3 koe.py 1.05` → `python3 music.py` → `python3 audio.py` → `PAGE=main.html node scan.cjs` → `PAGE=main.html OUT=tmp/full S=1 node render.cjs video`（約1分半、裏で）→ `sh finish.sh out/ep006_zero_short01_v1`。場面は `shiito.js`、表紙は `node hyoshi.cjs`、一覧は `sh ichi.sh 名前 秒,秒,… 6x2`
+9. **ランキングのショート2本目「自分を、少し好きになれる本 ベスト4」**（`rank002_yotsuba/`、git には入れていない）：始まりの見本（12秒、声なし。`out/rank002_mihon_phone.mp4`）と表紙の案3つ（`out/hyoshi_an3.jpg`）を作った。本編の相手は n2ceawBUpps（『すごい習慣大百科』）。声・しおりの写真はまだ（約28クレジット。使う前に聞く）
+   - 型：「四つ葉は、踏まれて育つ」。10位からのカウントダウンにせず、本1冊ごとに葉が1枚ずつ縫われて、4枚目（1位）で四つ葉になる。絵は動く刺しゅうとフェルト
+   - 使う数字（原文で確認、2026-12-26）：『ざんねんないきもの事典』シリーズ累計555万部＝高橋書店 https://prtimes.com/main/html/rd/p/000000311.000069413.html ／ウシには上の前歯がない＝同 000000091.000069413 ／『「繊細さん」の本』60万部突破・著者自身もHSP＝飛鳥新社 https://prtimes.com/main/html/rd/p/000000286.000052297.html ／『すごい習慣大百科』は上の4番／『雑草学研究室の踏まれたら立ち上がらない面々』＝小学館 https://prtimes.com/main/html/rd/p/000002294.000013640.html （部数は見つからず。静岡大学農学部教授の本）、四つ葉が踏まれやすい所に多い・立ち上がらずタネを残すほうに力を使う＝本の抜粋 https://president.jp/articles/-/76312
+   - 言いすぎない：四つ葉ができる理由は「いくつかあるうちのひとつ」。「踏まれてよかった」と聞こえないように、「踏んでくる人からは、離れていい」を必ず入れる
+   - 見本を作る順番：`python3 mkcue.py` → `python3 oto_mihon.py` → `PAGE=mihon.html node scan.cjs` → `PAGE=mihon.html OUT=tmp/mi S=.6667 node render.cjs video`。絵の道具は `nui.js`（刺しゅう・フェルト・字幕）と `yotuba.js`（クローバー）、始まりは `hajime.js`、台本は `serifu.py`、表紙は `hyoshi.html`
 
 ## ショートの作り直し（`ep002_80dai/short01/` で）
 - 準備: `npm i`。`sfx/` は git に入れていない（vidIQ の効果音検索で取り直す。名前は `audio.py` の `fx(...)`）
