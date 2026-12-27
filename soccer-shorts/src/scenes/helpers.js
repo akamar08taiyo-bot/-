@@ -36,8 +36,8 @@ export const spark = (c, p, k) => { if (k <= 0 || k >= 1) return; const v = W3(.
 export const netHit = (c, s, i, [x, y, z], amp = .42) => { if (s <= 0) return; const u = c.st.world.nets[i].mat.uniforms; u.uHit.value.set(x, z, -y); u.uAmp.value = amp * Math.exp(-s * 2.6) * Math.cos(s * 9) + .08 * Math.min(1, amp / .42); }; // i: 0 = goal at x -52.5, 1 = goal at +52.5;  s = seconds since the ball reached the net
 export const link = (c, a, b, P, o = {}) => c.fx.link(c.A[a].at(P), c.A[b].at(P), { c: JP, w: .07, a: .95, ...o });
 export const metre = (c, a, b, P, s, o = {}) => c.hud.pin([...mid(c.A, a, b, P, o.k ?? .5), .1], s, c.cam, { num: true, size: 92, c: o.c || JP, bg: 'rgba(5,10,24,.72)', ...o });
-export const big = (c, s, t0, o = {}) => { const k = clamp((c.t - t0) / .14), m = c.hud.W / 2; c.hud.text(s, o.x ?? m, o.y ?? 560, { font: `700 ${lerp(1.27, 1, ease.out(k)) * (o.size ?? 330)}px ${NUM}`, align: 'center', c: o.c || GOLD, a: k * (o.a ?? 1), stroke: 18, shadow: 50 }); };
-export const word = (c, s, t0, o = {}) => { const k = clamp((c.t - t0) / .14), m = c.hud.W / 2; if (k <= 0) return; c.hud.text(s, o.x ?? m, o.y ?? 690, { font: `800 ${lerp(1.2, 1, ease.out(k)) * (o.size ?? 92)}px ${MIN}`, align: 'center', c: o.c || WHITE, a: k * (o.a ?? 1), stroke: 15, shadow: 44 }); };
+export const big = (c, s, t0, o = {}) => { const k = clamp((c.t - t0) / .14), m = c.hud.W / 2; c.hud.text(s, o.x ?? m, o.y ?? c.hud.L.big, { font: `700 ${lerp(1.27, 1, ease.out(k)) * (o.size ?? 330)}px ${NUM}`, align: 'center', c: o.c || GOLD, a: k * (o.a ?? 1), stroke: 18, shadow: 50 }); };
+export const word = (c, s, t0, o = {}) => { const k = clamp((c.t - t0) / .14), m = c.hud.W / 2; if (k <= 0) return; c.hud.text(s, o.x ?? m, o.y ?? c.hud.L.word, { font: `800 ${lerp(1.2, 1, ease.out(k)) * (o.size ?? 92)}px ${MIN}`, align: 'center', c: o.c || WHITE, a: k * (o.a ?? 1), stroke: 15, shadow: 44 }); };
 export const label = (c, s, x, y, k, o = {}) => k > 0 && c.hud.text(s, x, y, { font: `900 ${o.size ?? 48}px ${GO}`, align: 'center', a: clamp(k / .13), stroke: 9, c: '#dbeaff', ...o });
 
 // ---- sound

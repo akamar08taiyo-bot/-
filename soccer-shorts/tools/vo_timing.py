@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """when each caption line is spoken: reading length first, then snapped to the pauses in the recording
-usage: vo_timing.py <dir with l??.wav> data/captions.json data/vo.json"""
+usage: vo_timing.py <dir with l*.wav> data/captions.json data/vo.json"""
 import sys, json, wave, re
 import numpy as np
 d, cap, out = sys.argv[1:4]; C = json.load(open(cap)); R = {}

@@ -28,5 +28,5 @@ elif o.music:
     m = after(o.music, r'"(?:audioUrl|musicUrl|mediaUrl|url)":"(https:[^"]+)"', 4000); print(o.to, 'ok' if m and curl(m.group(1), o.to) else 'FAILED')
 else:
     def one(q):
-        n, job = q.split('='); m = after(job, r'"mediaUrl":"(https:[^"]+)"', 1500); return f'{n} ' + ('ok' if m and curl(m.group(1), n + '.jpg') else 'FAILED')
+        n, job = q.split('='); m = after(job, r'"mediaUrl":"(https:[^"]+)"', 6000); return f'{n} ' + ('ok' if m and curl(m.group(1), n + '.jpg') else 'FAILED')
     print(*ThreadPoolExecutor(6).map(one, o.pairs), sep='\n')

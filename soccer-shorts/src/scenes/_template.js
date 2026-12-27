@@ -39,7 +39,7 @@ const shots = [
   // 4. time stands still: dark around, one number, one reason
   S(X.stop, X.goal, { play: t => -.02 + t * .004, look: c => { dim(c.film, .4, ['run', 'd1']); glow(c.A.run, .18); }, cam: (c, P) => fit(all(c.A, ['run', 'd1'], P), lerp(-70, -40, ease.io(c.u)), 12, { fov: 36, box: [170, 640, 910, 1230] }), fx: (c, P) => { c.fx.ring(...c.A.run.at(P), { r: .85, c: GOLD, dash: 5 }); c.fx.ring(...c.A.d1.at(P), { r: .8, c: RED }); link(c, 'run', 'd1', P, { c: WHITE }); }, hud: (c, P) => { metre(c, 'run', 'd1', P, dist(c.A, 'run', 'd1', P).toFixed(1) + 'm', { t: c.tt - .4, c: WHITE }); word(c, '見ていなかった', X.stop + 1.2, { y: 480, size: 120, c: GOLD }); } }),
   // 5. and once more at full speed
-  S(X.goal, X.end, { play: t => .9 + t, mb: 4, cam: (c, P) => ({ p: [lerp(55.8, 56.3, c.u), -9.2, 1.5], l: [48.6, -.9, 1.15], fov: 44, up: .04, sh: 20 }), fx: (c, P) => { netHit(c, P - GOAL, 1, NET, .5); cheer(c, .1 + .9 * sstep(GOAL, GOAL + .15, P)); ballFx(c, { len: .24 }); }, grade: c => ({ fade: 1 - sstep(X.end - .3, X.end - .03, c.t) }), hud: c => c.hud.note('3Dは再現です。距離と時間は映像から測ったおよその値。', .85 * sstep(X.goal + 1.6, X.goal + 1.9, c.t), 1446) }),
+  S(X.goal, X.end, { play: t => .9 + t, mb: 4, cam: (c, P) => ({ p: [60.4 - c.u * .5, .3, 2.6], l: [50.4, lerp(-.7, -.4, ease.io(c.u)), 1.85], fov: 50, up: .04, sh: 18 }), fx: (c, P) => { netHit(c, P - GOAL, 1, NET, .5); cheer(c, .1 + .9 * sstep(GOAL, GOAL + .15, P)); ballFx(c, { len: .24 }); }, grade: c => ({ fade: 1 - sstep(X.end - .3, X.end - .03, c.t) }) }),
 ];
 const PL = { [X.play]: [[X.play, -1.4], [X.stop, -.02]] }, inv = clocks(shots, PL); // film time -> play time; inv(X.play, -1) = when play time -1 is on screen
 

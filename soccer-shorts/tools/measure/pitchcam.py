@@ -9,10 +9,13 @@ All stills of one camera share the camera's place; only pan, tilt, roll and zoom
   spread  cams.json f1 f2 ... [--dir D] [--pan 12]    further stills, each found from its nearest neighbour in time
   check   cams.json f1 ... --out sheet.jpg            draw the model lines over the stills: they must lie on the paint
   people  cams.json f1 ... [--teams teams.json] [--json people.json]   numbered boxes (<frame>_b.jpg) and ground positions in metres
+          --near 50   when the grass is pale or muddy: search by the colours in teams.json instead of "everything that is not green"
+          --skip "400,100,790,166 1240,20,1910,230"   parts of the picture to leave out (score, banners): x0,y0,x1,y1 in pixels
   at      cams.json frame u,v[,z] ...                 single points: foot (z=0) or a height
   link    people.json links.json                      join the positions of all frames into one path per player
   top     links.json --out map.jpg                    the paths from above, numbered
   name    links.json names.json src.json --t0 3176    {"doan": 4, "morita": [7, 12]} -> data/<scene>.src.json, play clock 0 = t0
+  --pitch 100x66   for a ground of another size (lines near the goal then fit but the centre circle does not, or the other way round)
 Frame names are file names without .jpg; the number in the name (d_3170 -> 3170, d_3175_5 -> 3175.5) is taken as the time in seconds.
 """
 import argparse, json, os, re, sys, time
@@ -54,16 +57,18 @@ def model(step=.4):
     def arc(cx, r, a0, a1):
         th = np.linspace(a0, a1, max(12, int(abs(a1 - a0) * r / step))); out.append((np.stack([cx + r * np.cos(th), r * np.sin(th)], 1), np.stack([-np.sin(th), np.cos(th)], 1)))
     for s in (-1, 1):
-        g, p, a = s * (L2 - w), s * (36 + w), s * (47 + w)
+        g, p, a = s * (L2 - w), s * (L2 - 16.5 + w), s * (L2 - 5.5 + w)
         seg((g, -W2), (g, W2)); seg((p, -20.16), (p, 20.16)); seg((a, -9.16), (a, 9.16)); seg((-L2, s * (W2 - w)), (L2, s * (W2 - w)))
         for y in (20.16 - w, 9.16 - w):
             x1 = p if y > 15 else a; seg((g, y), (x1, y)); seg((g, -y), (x1, -y))
-        ph = np.arccos((41.5 - 36 - w) / (9.15 - w)); arc(s * 41.5, 9.15 - w, *((-ph, ph) if s < 0 else (np.pi - ph, np.pi + ph)))
+        ph = np.arccos((5.5 - w) / (9.15 - w)); arc(s * (L2 - 11), 9.15 - w, *((-ph, ph) if s < 0 else (np.pi - ph, np.pi + ph)))
     seg((0, -W2), (0, W2)); arc(0, 9.15 - w, 0, 2 * np.pi)
     return np.concatenate([a for a, _ in out]), np.concatenate([b for _, b in out])
 
 
 MP, MD = model()
+def pitch(length, width):  # a ground that is not 105 x 68
+    global L2, W2, MP, MD; L2, W2 = length / 2, width / 2; MP, MD = model()
 
 
 def load(d, n): return np.asarray(Image.open(os.path.join(d, n + '.jpg')).convert('RGB'), float)
@@ -202,19 +207,21 @@ def check(path, names, d, out):
 
 
 # teams.json: {"JPN":[r,g,b], ...} shirt colours as they look in the picture; the nearest one is suggested
-def people(path, names, d, teams, out=None):
+def people(path, names, d, teams, out=None, near=0, skip=()):
     J = json.load(open(path)); C, k1 = np.array(J['C']), J['k1']; T = json.load(open(teams)) if teams else {}; res = {}
     for n in names:
         c = J['cams'][n]; im = load(d, n); R, G, B = im[..., 0], im[..., 1], im[..., 2]; m = (G - np.maximum(R, B)) < 14
-        yy, xx = np.mgrid[0:H:8, 0:W:8]; g = ground(c, k1, C, np.stack([xx.ravel(), yy.ravel()], 1)).reshape(yy.shape + (2,)); inp = np.kron((np.abs(g[..., 0]) < 54) & (g[..., 1] < 33.6) & (g[..., 1] > -36), np.ones((8, 8), bool))[:H, :W]
+        if near: q = np.stack([R - G, G - B, (R + G + B) / 6], -1); m = np.min([np.sqrt(((q - [t[0] - t[1], t[1] - t[2], sum(t) / 6]) ** 2).sum(-1)) for t in T.values()], 0) < near  # pale or muddy grass: look for the shirt colours instead of "not green"
+        yy, xx = np.mgrid[0:H:8, 0:W:8]; g = ground(c, k1, C, np.stack([xx.ravel(), yy.ravel()], 1)).reshape(yy.shape + (2,)); inp = np.kron((np.abs(g[..., 0]) < L2 + 1.5) & (g[..., 1] < W2 - .4) & (g[..., 1] > -W2 - 2), np.ones((8, 8), bool))[:H, :W]
         lin = np.zeros(m.shape, bool)
         for u, v in (lambda q: q[vis(q)])(project(C, *c, k1, MP)): lin[max(0, int(v) - 5):int(v) + 6, max(0, int(u) - 6):int(u) + 7] = True
-        m &= ~(lin & (im.min(2) > 120) & (np.ptp(im, axis=2) < 60)); m &= inp; m = binary_opening(binary_closing(m, np.ones((7, 3))), np.ones((2, 2))); lab, _ = label(m, np.ones((3, 3)))
+        m &= ~(lin & (im.min(2) > 120) & (np.ptp(im, axis=2) < 60)); m &= inp; m = binary_opening(binary_closing(m, np.ones((19, 7) if near else (7, 3))), np.ones((2, 2)))
+        for x0, y0, x1, y1 in skip: m[y0:y1, x0:x1] = False; lab, _ = label(m, np.ones((3, 3)))
         I = Image.open(os.path.join(d, n + '.jpg')).convert('RGB'); dr = ImageDraw.Draw(I); k = 0; res[n] = []; print('##', n)
         for i, s in enumerate(find_objects(lab), 1):
             h, w, a = s[0].stop - s[0].start, s[1].stop - s[1].start, (lab[s] == i).sum()
             if a < 60 or h < 14 or h > 260: continue
-            ys, xs = np.where(lab[s] == i); ys, xs = ys + s[0].start, xs + s[1].start; cx, fy = float(xs.mean()), float(ys.max()); top = (ys < ys.min() + .52 * h) & (ys > ys.min() + .14 * h); px = im[ys[top], xs[top]]; own = px[:, 1] - np.maximum(px[:, 0], px[:, 2]) < -4; col = np.median(px[own] if own.sum() > 12 else px, 0)
+            ys, xs = np.where(lab[s] == i); ys, xs = ys + s[0].start, xs + s[1].start; cx, fy = float(xs.mean()), float(ys.max()) + (.05 * h if near else 0); top = (ys < ys.min() + .52 * h) & (ys > ys.min() + .14 * h); px = im[ys[top], xs[top]]; own = px[:, 1] - np.maximum(px[:, 0], px[:, 2]) < -4; col = np.median(px[own] if own.sum() > 12 else px, 0)
             team = min(T, key=lambda q: np.abs(np.array(T[q]) - col).sum()) if T else '-'; X, Y = ground(c, k1, C, [(cx, fy)])[0]; res[n].append([round(float(X), 2), round(float(Y), 2), team, round(cx), round(fy)]); team = team if T else str([int(q) for q in col])
             dr.rectangle([s[1].start, s[0].start, s[1].stop, s[0].stop], outline=(255, 0, 0)); dr.text((s[1].stop + 2, s[0].start - 4), str(k), fill=(255, 255, 0), font=font(22), stroke_width=2, stroke_fill=(0, 0, 0)); print(k, team, '(%.1f, %.1f)' % (X, Y), 'px', round(cx), round(fy), 'h', h); k += 1
         I.save(os.path.join(d, n + '_b.jpg'), quality=88)
@@ -265,12 +272,12 @@ def names(src, table, out, t0):
 
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('cmd', choices=['fit', 'refine', 'spread', 'check', 'people', 'at', 'link', 'top', 'name']); a.add_argument('file'); a.add_argument('rest', nargs='*'); a.add_argument('--dir', default='.'); a.add_argument('--out', default='check.jpg'); a.add_argument('--pan', type=float, default=12); a.add_argument('--teams'); a.add_argument('--t0', type=float, default=0); a.add_argument('--json'); o = a.parse_args(); T0 = time.time()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('cmd', choices=['fit', 'refine', 'spread', 'check', 'people', 'at', 'link', 'top', 'name']); a.add_argument('file'); a.add_argument('rest', nargs='*'); a.add_argument('--dir', default='.'); a.add_argument('--out', default='check.jpg'); a.add_argument('--pan', type=float, default=12); a.add_argument('--teams'); a.add_argument('--t0', type=float, default=0); a.add_argument('--json'); a.add_argument('--pitch', default='105x68'); a.add_argument('--near', type=float, default=0); a.add_argument('--skip', default=''); o = a.parse_args(); T0 = time.time(); pitch(*map(float, o.pitch.split('x')))
     if o.cmd == 'fit': fit(o.file, o.rest[0])
     elif o.cmd == 'refine': refine(o.file, o.dir)
     elif o.cmd == 'spread': spread(o.file, o.rest, o.dir, o.pan)
     elif o.cmd == 'check': check(o.file, o.rest, o.dir, o.out)
-    elif o.cmd == 'people': people(o.file, o.rest or list(json.load(open(o.file))['cams']), o.dir, o.teams, o.json)
+    elif o.cmd == 'people': people(o.file, o.rest or list(json.load(open(o.file))['cams']), o.dir, o.teams, o.json, o.near, [tuple(map(int, q.split(','))) for q in o.skip.split()])
     elif o.cmd == 'link': link(o.file, o.rest[0])
     elif o.cmd == 'top': topview(o.file, o.out)
     elif o.cmd == 'name': names(o.file, o.rest[0], o.rest[1], o.t0)
