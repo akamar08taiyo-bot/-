@@ -4,6 +4,20 @@ import * as THREE from 'three';
 export const NJ = 23;
 const cache = new Map();
 
+// The shirt hangs in one piece: around its centre line the pull of the thighs is the average at that height,
+// the same on both sides - otherwise the hem tears open behind whenever the legs stride.
+function joinHem(meta, n, pos, si, sw, part) {
+  const J = k => meta.joints.indexOf(k), NJ_ = meta.joints.length, mirror = meta.joints.map((k, i) => (k.startsWith('Left') ? J('Right' + k.slice(4)) : k.startsWith('Right') ? J('Left' + k.slice(5)) : i));
+  const hip = meta.rest.Hips, bin = .01, B = 80, y0 = hip[1] - .45, acc = [0, 1].map(() => new Float32Array(B * NJ_)), at = i => [pos[i * 3 + 2] < hip[2] ? 0 : 1, (pos[i * 3 + 1] - y0) / bin];
+  for (let i = 0; i < n; i++) if (part[i] === 1 && Math.abs(pos[i * 3]) < .06) { const [f, u] = at(i); for (let q = Math.max(0, Math.ceil(u - 2.5)); q <= Math.min(B - 1, u + 2.5); q++) for (let k = 0; k < 4; k++) { const j = si[i * 4 + k], w = sw[i * 4 + k] * (3 - Math.abs(q - u)); acc[f][q * NJ_ + j] += w; acc[f][q * NJ_ + mirror[j]] += w; } }
+  for (let i = 0; i < n; i++) {
+    if (part[i] !== 1) continue; const x = Math.min(1, Math.max(0, (Math.abs(pos[i * 3]) - .03) / .09)), [f, u] = at(i), q = Math.round(u), s = (1 - x * x * (3 - 2 * x)) * Math.min(1, Math.max(0, (B - 8 - u) / 12)); if (s <= 0 || q < 0 || q >= B) continue;
+    const c = Math.floor(Math.min(B - 1.001, Math.max(0, u))), v = u - c, m = new Float32Array(NJ_); let t = 0; for (let j = 0; j < NJ_; j++) { m[j] = acc[f][c * NJ_ + j] * (1 - v) + acc[f][(c + 1) * NJ_ + j] * v; t += m[j]; } if (t <= 0) continue;
+    let o = 0; for (let k = 0; k < 4; k++) o += sw[i * 4 + k]; for (let j = 0; j < NJ_; j++) m[j] *= s / t; for (let k = 0; k < 4; k++) m[si[i * 4 + k]] += sw[i * 4 + k] / o * (1 - s);
+    const e = [...m.keys()].sort((a, b) => m[b] - m[a]).slice(0, 4), g = e.reduce((z, j) => z + m[j], 0); for (let k = 0; k < 4; k++) { si[i * 4 + k] = e[k]; sw[i * 4 + k] = Math.round(m[e[k]] / g * 255); }
+  }
+}
+
 export async function loadFigure(name, base = 'fig/') {
   if (cache.has(name)) return cache.get(name);
   const p = (async () => {
@@ -14,6 +28,7 @@ export async function loadFigure(name, base = 'fig/') {
     const pos = take(Float32Array, n * 3), nor = take(Float32Array, n * 3), si = take(Uint8Array, n * 4), sw = take(Uint8Array, n * 4), part = take(Uint8Array, n);
     o += (4 - (n % 4)) % 4;
     const paint = take(Uint8Array, n * 4), ref = take(Float32Array, n * 3), cut = take(Float32Array, n * 3), idx = take(Uint32Array, t * 3);
+    joinHem(meta, n, pos, si, sw, part);
     const attrs = {
       position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 3),
       aJoint: new THREE.BufferAttribute(si, 4), aWeight: new THREE.BufferAttribute(sw, 4, true),

@@ -21,6 +21,8 @@ export class Ball {
 const far = new THREE.Vector3(0, 1, 0);
 export function jointAt(actor, name, t, look) { const v = actor.visible; actor.visible = true; actor.update(t, look || far); const p = actor.f.rig.joint(name); actor.visible = v; return [p.x, -p.z, p.y]; }
 export function toe(actor, side, t, o = {}) { const p = jointAt(actor, side + 'ToeBase', t); const y = actor.s(actor.dyaw, t), f = [Math.sin(y), -Math.cos(y)], fw = o.fw ?? .16, sd = o.sd ?? 0; return [p[0] + f[0] * fw - f[1] * sd, p[1] + f[1] * fw + f[0] * sd, Math.max(R, o.z ?? R)]; }
+// moves a player's run a little so that his foot (or another joint) is exactly at the ball at time t;  w = how long before and after the shift fades (seconds)
+export function meet(actor, t, p, o = {}) { let q, moved = 0; for (let i = 0; i < 2; i++) { q = o.joint ? jointAt(actor, o.joint, t) : toe(actor, o.side || 'Right', t, o); const ex = p[0] - q[0], ey = p[1] - q[1], w = o.w ?? .4; for (let k = 0; k < actor.n; k++) { const s = (actor.t0 + k / 100 - t) / w; if (s > -1 && s < 1) { const g = (1 - s * s) ** 2; actor.dx[k] += ex * g; actor.dy[k] += ey * g; } } if (!i) moved = Math.hypot(ex, ey); } return moved; }
 // running with the ball: a touch every stride of the given foot
 export function carry(actor, t0, t1, start, o = {}) {
   const side = o.side || 'Right', want = side === 'Right' ? .5 : 0; const T = []; let last = null; for (let t = t0; t < t1 - (o.tail ?? .3); t += .01) { const p = ((actor.s(actor.dph, t) - want + .5) % 1 + 1) % 1 - .5; if (last !== null && last < 0 && p >= 0 && p - last < .5) T.push(t); last = p; }

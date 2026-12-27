@@ -17,6 +17,32 @@ const MEAN = {}; // average rotation of each joint over a loop: the centre of th
 function meanOf(clip) { if (MEAN[clip.name]) return MEAN[clip.name]; const m = Array.from({ length: NJ }, () => new THREE.Vector4()), p = new Pose(); for (let k = 0; k < 24; k++) { sample(clip, k / 24, p, 1); for (let i = 0; i < NJ; i++) { const q = p.q[i], s = m[i].dot(q) < 0 ? -1 : 1; m[i].x += q.x * s; m[i].y += q.y * s; m[i].z += q.z * s; m[i].w += q.w * s; } } return (MEAN[clip.name] = m.map(v => new Q(v.x, v.y, v.z, v.w).normalize())); }
 function amplify(q, mean, k) { q2.copy(mean).invert().multiply(q); if (q2.w < 0) q2.set(-q2.x, -q2.y, -q2.z, -q2.w); const a = 2 * Math.acos(clamp(q2.w, -1, 1)), s = Math.sqrt(Math.max(0, 1 - q2.w * q2.w)); if (s < 1e-4) return; v1.set(q2.x / s, q2.y / s, q2.z / s); q.copy(mean).multiply(q2.setFromAxisAngle(v1, a * k)); }
 
+// ------------------------------------------------------------------ keyed poses: falls, slides, crouches
+// keys = [[play time, {pitch, roll, air, j: {Joint: [rx, ry, rz], ...}}], ...].  Legs and back are absolute angles, arms are added to the swing.
+// Thigh: -x = forward, z outward (+ left, - right);  knee: +x = bent;  back: +x = forward;  left arm: +z = up sideways, right arm: -z;  arms -x = forward.
+// The body is then set down so that its lowest point touches the grass (air = height above it).
+const ABS = /Leg|Foot|Back|Spine|Neck/, ONE = new Q();
+export function keyed(keys, o = {}) {
+  const names = [...new Set(keys.flatMap(k => Object.keys(k[1].j || {})))]; const cut = t => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)]; return [a[1], b[1], b[0] > a[0] ? sstep(a[0], b[0], t) : 0]; };
+  const num = n => t => { const [a, b, k] = cut(t); return lerp(a[n] || 0, b[n] || 0, k); }; const Z3 = [0, 0, 0];
+  return { at: 0, before: -keys[0][0], after: keys[keys.length - 1][0], in: o.in ?? .2, out: o.out ?? .35, settle: true, pitch: num('pitch'), roll: num('roll'), airAt: num('air'), pose: (p, t, w) => { const [a, b, k] = cut(t); for (const n of names) { const u = a.j?.[n] || Z3, v = b.j?.[n] || Z3; if (ABS.test(n)) p.q[J(n)].slerp(ONE, w * (o.abs ?? .85)); turn(p, n, lerp(u[0], v[0], k) * w, lerp(u[1] || 0, v[1] || 0, k) * w, lerp(u[2] || 0, v[2] || 0, k) * w); } } };
+}
+const side = (S, j) => { const O = S === 'Left' ? 'Right' : 'Left', out = {}; for (const [n, v] of Object.entries(j)) { const m = S === 'Left' ? n : n.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right'); out[m] = S === 'Left' ? v : [v[0], -(v[1] || 0), -(v[2] || 0)]; } return out; };
+// ready-made keys; S = the leading (stretched) leg
+export const POSES = {
+  stretch: (S = 'Left', k = 1) => ({ pitch: -.10 * k, j: side(S, { LeftUpLeg: [-.62 * k, 0, .52 * k], LeftLeg: [.12, 0, 0], RightUpLeg: [.10 * k, 0, -.10 * k], RightLeg: [.72 * k, 0, 0], LowerBack: [.18 * k, 0, 0], LeftArm: [0, 0, .85 * k], RightArm: [0, 0, -.75 * k] }) }),
+  falling: (S = 'Left') => ({ pitch: -.52, j: side(S, { LeftUpLeg: [-.95, 0, .18], LeftLeg: [.12, 0, 0], RightUpLeg: [-.75, 0, 0], RightLeg: [.62, 0, 0], LowerBack: [.40, 0, 0], Spine: [.15, 0, 0], LeftArm: [0, 0, .80], RightArm: [.5, 0, -.70] }) }),
+  slide: (S = 'Left') => ({ pitch: -1.02, j: side(S, { LeftUpLeg: [-.58, 0, .06], LeftLeg: [.10, 0, 0], RightUpLeg: [-1.00, 0, -.10], RightLeg: [1.75, 0, 0], LowerBack: [.52, 0, 0], Spine: [.30, 0, 0], Neck: [.15, 0, 0], LeftArm: [.2, 0, .60], RightArm: [.75, 0, -.45] }) }),
+  sit: (S = 'Left') => ({ pitch: -.40, j: side(S, { LeftUpLeg: [-1.42, 0, .14], LeftLeg: [.55, 0, 0], RightUpLeg: [-1.55, 0, -.16], RightLeg: [1.70, 0, 0], LowerBack: [.40, 0, 0], Spine: [.25, 0, 0], LeftArm: [-.35, 0, .20], RightArm: [.95, 0, -.35] }) }),
+  crouch: (S = 'Left') => ({ pitch: .10, j: side(S, { LeftUpLeg: [-1.85, 0, .18], LeftLeg: [2.05, 0, 0], RightUpLeg: [-1.10, 0, -.12], RightLeg: [2.15, 0, 0], RightFoot: [.55, 0, 0], LowerBack: [.62, 0, 0], Spine: [.28, 0, 0], Neck: [-.55, 0, 0], LeftArm: [-.25, 0, 1.05], RightArm: [-.15, 0, -.12] }) }),
+  rise: (S = 'Left') => ({ pitch: .26, j: side(S, { LeftUpLeg: [-1.05, 0, 0], LeftLeg: [1.10, 0, 0], RightUpLeg: [-.15, 0, 0], RightLeg: [.65, 0, 0], LowerBack: [.35, 0, 0], Spine: [.15, 0, 0], LeftArm: [0, 0, .75], RightArm: [0, 0, -.35] }) }),
+  kneel: (S = 'Left') => ({ j: side(S, { LeftUpLeg: [-1.50, 0, .08], LeftLeg: [1.55, 0, 0], RightUpLeg: [.05, 0, -.05], RightLeg: [1.62, 0, 0], RightFoot: [.65, 0, 0], LowerBack: [.32, 0, 0], Spine: [.24, 0, 0], Neck: [.38, 0, 0], LeftArm: [-.35, 0, 0], RightArm: [-.15, 0, 0] }) }),
+  // keeper: S = the side he dives to;  k = how far along the ground (0 = upright)
+  dive: (S = 'Left', k = 1, air = 0) => ({ roll: (S === 'Left' ? -1 : 1) * 1.36 * k, air, j: side(S, { LeftUpLeg: [-.35, 0, .10], LeftLeg: [.35, 0, 0], RightUpLeg: [-.80, 0, -.12], RightLeg: [1.05, 0, 0], LowerBack: [.08, 0, .10], LeftArm: [-.25, 0, 2.70], RightArm: [-.60, 0, -2.55] }) }),
+  floored: (S = 'Left') => ({ roll: (S === 'Left' ? -1 : 1) * 1.40, j: side(S, { LeftUpLeg: [-.55, 0, 0], LeftLeg: [.95, 0, 0], RightUpLeg: [-.95, 0, -.05], RightLeg: [1.25, 0, 0], LowerBack: [.18, 0, .08], Spine: [.10, 0, 0], Neck: [-.1, 0, -.35], LeftArm: [-.60, 0, 1.75], RightArm: [-1.05, 0, -.10] }) }),
+};
+const TOUCH = [['Hips', .115], ['Spine1', .125], ['Head', .06], ['LeftLeg', .062], ['RightLeg', .062], ['LeftForeArm', .045], ['RightForeArm', .045], ['LeftHand', .04], ['RightHand', .04], ['LeftArm', .06], ['RightArm', .06]];
+
 const GAIT = [['walk', 1.27], ['jog', 2.78], ['run', 3.63], ['fast', 4.12], ['sprint', 4.7]];
 const STRIDE = [[0, .7], [.6, .95], [1.27, 1.43], [2.78, 2.24], [3.63, 2.69], [4.6, 3.05], [6, 3.55], [7.5, 4.0], [9, 4.4], [12, 4.8]];
 const strideAt = v => { let i = 0; while (i < STRIDE.length - 2 && v > STRIDE[i + 1][0]) i++; const [a, b] = [STRIDE[i], STRIDE[i + 1]]; return lerp(a[1], b[1], clamp((v - a[0]) / (b[0] - a[0]))); };
@@ -58,15 +84,15 @@ export class Actor {
     gait(v, this.s(this.dph, t), legs, p, t + this.name.length, this.o.stance);
     // upper body carries the lean, the whole body the bank
     turn(p, 'LowerBack', lean * .45); turn(p, 'Spine', lean * .35); if (v < 2.5) { const k = (1 - sstep(.6, 2.5, v)) * (this.o.crouch ?? .5); turn(p, 'LeftUpLeg', -.30 * k); turn(p, 'RightUpLeg', -.30 * k); turn(p, 'LeftLeg', .52 * k); turn(p, 'RightLeg', .52 * k); turn(p, 'LeftFoot', -.22 * k); turn(p, 'RightFoot', -.22 * k); turn(p, 'LowerBack', .22 * k); p.root.y -= .055 * k * legs; }
-    let air = 0, noFloor = 0; for (const a of this.acts) { const tau = (t - a.at) * (a.rate || 1); const b = a.before ?? .4, f = a.after ?? .45, fi = a.in ?? .22, fo = a.out ?? .35; const w = Math.min(sstep(-b - fi, -b, tau), 1 - sstep(f, f + fo, tau)) * (a.w ?? 1); if (w <= 0) continue;
+    let air = 0, noFloor = 0, settle = 0, lift = 0; for (const a of this.acts) { const tau = (t - a.at) * (a.rate || 1); const b = a.before ?? .4, f = a.after ?? .45, fi = a.in ?? .22, fo = a.out ?? .35; const w = Math.min(sstep(-b - fi, -b, tau), 1 - sstep(f, f + fo, tau)) * (a.w ?? 1); if (w <= 0) continue;
       if (a.clip) { sample(clips[a.clip], a.c + tau, pA, legs); if (a.mirror) mirror(pA); const y0 = pA.root.y; pA.root.x = pA.root.z = 0; if (a.yaw) pA.q[0].premultiply(q3.setFromAxisAngle(Y, a.yaw)); if (a.upper) { p.mix(pA, w, UPPER(), false); } else { p.mix(pA, w); noFloor = Math.max(noFloor, w); } }
-      if (a.pose) a.pose(p, tau, w, this, t); if (a.y) air += a.y(tau) * w; if (a.lean) lean += a.lean(tau) * w; if (a.roll) roll += a.roll(tau) * w; if (a.pitch) this._pitch = (this._pitch || 0) + a.pitch(tau) * w; if (a.dyaw) yaw += a.dyaw(tau) * w; }
+      if (a.pose) a.pose(p, tau, w, this, t); if (a.settle) { settle = Math.max(settle, w); lift += a.airAt(tau) * w; } if (a.y) air += a.y(tau) * w; if (a.lean) lean += a.lean(tau) * w; if (a.roll) roll += a.roll(tau) * w; if (a.pitch) this._pitch = (this._pitch || 0) + a.pitch(tau) * w; if (a.dyaw) yaw += a.dyaw(tau) * w; }
     p.root.y += air; const rig = this.f.rig, pitch = (this._pitch || 0) + clamp(lean, 0, .3) * .35 * sstep(3, 7, v); this._pitch = 0; const go = () => rig.solve(p, this.pos, yaw, this.f.scale, pitch, roll);
     go(); this.yaw = yaw;
     // eyes on the ball
     const L = this.look ? this.look(t, this) : ball; if (L && (this.o.lookW ?? 1) > 0) { v1.copy(L).sub(rig.joint('Head')); q1.copy(rig.jointQ('Spine1')).invert(); v1.applyQuaternion(q1); const yw = clamp(Math.atan2(v1.x, v1.z), -1.15, 1.15), pt = clamp(-Math.atan2(v1.y, Math.hypot(v1.x, v1.z)), -.55, .75), k = (this.o.lookW ?? .85) * (Math.abs(Math.atan2(v1.x, v1.z)) > 2.4 ? .35 : 1); for (const [n, w] of [['Neck', .3], ['Neck1', .3], ['Head', .4]]) { const q = p.q[J(n)]; q.slerp(q2.identity(), .6 * k); turn(p, n, pt * w * k, yw * w * k); } go(); }
     // keep the boots on the grass
-    const low = Math.min(rig.joint('LeftToeBase').y, rig.joint('RightToeBase').y, rig.joint('LeftFoot').y - this.S.footY * .55, rig.joint('RightFoot').y - this.S.footY * .55) - this.S.toeY * .8; if (low < 0) { p.root.y -= low; go(); } else if (v < 3.2 && air < .01 && low > 0 && !noFloor) { p.root.y -= low * .9; go(); }
+    const low = Math.min(rig.joint('LeftToeBase').y, rig.joint('RightToeBase').y, rig.joint('LeftFoot').y - this.S.footY * .55, rig.joint('RightFoot').y - this.S.footY * .55) - this.S.toeY * .8; if (settle > 0) { let g = low; for (const [n, r] of TOUCH) { const y = rig.joint(n).y - r * this.f.scale; if (y < g) g = y; } this.pos.y -= g * settle - lift; go(); if (settle < 1) { const l2 = low - g * settle + lift; if (l2 < 0) { this.pos.y -= l2 * (1 - settle); go(); } } } else if (low < 0) { p.root.y -= low; go(); } else if (v < 3.2 && air < .01 && low > 0 && !noFloor) { p.root.y -= low * .9; go(); }
     if (this.ik) for (const k of this.ik) k(rig, t, this, ball);
     this.f.sync(); return this;
   }
