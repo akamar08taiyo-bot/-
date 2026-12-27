@@ -1,0 +1,7 @@
+// keep bodies from overlapping: push tracks apart, then smooth the push in time
+export function separate(tracks, names, min = .68, o = {}) {
+  const n = tracks[names[0]].x.length, T = names.map(k => { const t = tracks[k]; return { ...t, x: t.x.slice(), y: t.y.slice() }; }), w = names.map(k => (o.heavy || []).includes(k) ? .25 : 1); const pair = o.pairs || {};
+  for (let r = 0; r < 6; r++) { const px = T.map(() => new Float64Array(n)), py = T.map(() => new Float64Array(n)); for (let i = 0; i < n; i++) for (let a = 0; a < T.length; a++) for (let b = a + 1; b < T.length; b++) { const m = pair[names[a] + '-' + names[b]] ?? pair[names[b] + '-' + names[a]] ?? min; let dx = T[b].x[i] - T[a].x[i], dy = T[b].y[i] - T[a].y[i]; const d = Math.hypot(dx, dy); if (d >= m || m <= 0) continue; if (d < .02) { dx = 1; dy = 0; } else { dx /= d; dy /= d; } const k = (m - d) * 1.1, s = w[a] + w[b]; px[a][i] -= dx * k * w[a] / s; py[a][i] -= dy * k * w[a] / s; px[b][i] += dx * k * w[b] / s; py[b][i] += dy * k * w[b] / s; }
+    const G = []; let S = 0; for (let j = -10; j <= 10; j++) { const g = Math.exp(-((j / 4.5) ** 2) / 2); G.push(g); S += g; } const sm = A => { const B = new Float64Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let j = -10; j <= 10; j++) v += G[j + 10] * A[Math.min(n - 1, Math.max(0, i + j))]; B[i] = v / S; } return B; }; T.forEach((t, k) => { const X = sm(px[k]), Y = sm(py[k]); for (let i = 0; i < n; i++) { t.x[i] += X[i]; t.y[i] += Y[i]; } }); }
+  const out = { ...tracks }; names.forEach((k, i) => (out[k] = T[i])); return out;
+}

@@ -1,0 +1,18 @@
+{
+  "name": "soccer-shorts",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "サッカーの1プレーを3Dで解き明かす縦型ショートの制作エンジン（オリジナル）",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/dela-gothic-one": "^6.0.0",
+    "@fontsource/m-plus-1p": "^6.0.0",
+    "@fontsource/noto-sans-jp": "^6.0.0",
+    "@fontsource/shippori-mincho-b1": "^6.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.188.0"
+  }
+}
