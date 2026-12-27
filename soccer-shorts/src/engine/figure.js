@@ -147,7 +147,7 @@ void main(){
     vec3 brow=uHairC*.8; alb=mix(alb,brow,clamp(vPaint.r*.92,0.,1.));
     alb=mix(alb,alb*vec3(.86,.55,.52),vPaint.g*.75);
     alb=mix(alb,mix(alb,uHairC*.7+.02,.75),vPaint.b*uBeard*(.6+.6*n3(b*22.)));
-    rough=.52; spec=.045; sss=1.;
+    rough=.52; spec=.045; sss=1.; ao=mix(1.,vPaint.a,.62);
   } else if(part==1){ // shirt
     alb=uShirt;
     if(uPattern>.5&&uPattern<1.5){ float s=smoothstep(.42,.58,fract(b.x*7.2+.25*sin(b.y*9.))); alb=mix(uShirt,uShirt2,s*.35); }
@@ -169,20 +169,23 @@ void main(){
   // cloth folds
   if(part==1||part==2){
     vec3 q=b*vec3(8.,2.6,8.); float e=.35; float h0=n3(q*.32), hx=n3((q+vec3(e,0,0))*.32), hy=n3((q+vec3(0,e,0))*.32), hz=n3((q+vec3(0,0,e))*.32);
-    vec3 g=vec3(hx-h0,hy-h0,hz-h0)*1.7; N=normalize(N-(g-dot(g,N)*N)*(part==1?1.:.7)); ao*=.93+.14*h0; float hm=min(vCut.x,vCut.z); alb*=1.-.22*smoothstep(.0016,.0,abs(hm-.012));
+    vec3 g=vec3(hx-h0,hy-h0,hz-h0)*1.7; g*=1./(1.+1.6*length(g)); g.y*=.45; N=normalize(N-(g-dot(g,N)*N)*(part==1?1.:.7)); /* folds run down the cloth; a fold that looks straight at the ground would turn black */
+    ao*=.93+.14*h0; float hm=min(vCut.x,vCut.z); alb*=1.-.22*smoothstep(.0016,.0,abs(hm-.012));
   }
   if(back){ alb*=.35; ao*=.5; }
   float sh=shadowAt(vW,normalize(vN),gl_FragCoord.xy);
-  vec3 col=vec3(0.);
-  float w=sss>.5?.28:.16;
+  vec3 col=vec3(0.); float lit=0.;
+  float w=sss>.5?.28:(part==1||part==2?.24:.16);
   for(int i=0;i<4;i++){
-    float nl=dot(N,uL[i]); float d=clamp((nl+w)/(1.+w),0.,1.); d*=d>0.?1.:0.; float s=i==0?mix(.12,1.,sh):1.;
+    float nl=dot(N,uL[i]); float d=clamp((nl+w)/(1.+w),0.,1.); d*=d>0.?1.:0.; float s=i==0?mix(.12,1.,sh):1.; lit+=dot(uLC[i],vec3(.333))*s*d;
     vec3 dif=vec3(d); if(sss>.5) dif=mix(vec3(d),vec3(d)+vec3(.10,.025,.012)*smoothstep(.0,.25,d)*smoothstep(.55,.2,d),1.);
     vec3 H=normalize(uL[i]+V); float nh=max(dot(N,H),0.); float a=rough*rough; float D=a*a/(3.1416*pow(nh*nh*(a*a-1.)+1.,2.)); float sp=min(D,8.)*spec*max(nl,0.);
     float fr=pow(1.-max(dot(H,V),0.),5.);
     col+=uLC[i]*s*(alb*dif+vec3(sp*(1.+4.*fr)));
   }
-  float up=N.y*.5+.5; col+=alb*mix(uGround,uSky,up)*ao;
+  float up=N.y*.5+.5; vec3 gr=sss>.5?vec3(1.2,1.,.86)*dot(uGround,vec3(.5,.9,.3)):uGround; col+=alb*mix(gr,uSky,up)*ao;
+  // soft light from the camera's side: a face that looks down at the ball must not turn black
+  col+=alb*vec3(.200,.176,.160)*(.3+.7*max(dot(N,V),0.))*(sss>.5?1.:.3)*mix(.6,1.,ao)*smoothstep(.62,.12,lit);
   float fz=pow(1.-max(dot(N,V),0.),3.); float upr=smoothstep(-.4,.6,N.y);
   col+=uRim*fz*upr*(.35+alb*1.5)*ao; col+=alb*sheen*fz*.35*(uSky*2.+uLC[0]*.25);
   col*=mix(.55,1.,ao);

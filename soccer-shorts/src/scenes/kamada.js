@@ -68,7 +68,7 @@ const count = (c, k, x, y = 512) => { if (k <= 0) return; c.hud.text('シュー�
 const spark = (c, p, k) => { if (k <= 0 || k >= 1) return; const v = W3(...p); c.fx.glow(v, { r: .16 + .5 * k, c: '#fff1cf', a: (1 - k) * 1.2, px: 26 }); c.fx.glow(v, { r: .5 + 1.2 * k, c: GOLD, a: (1 - k) * .5, px: 60 }); };
 const SPOT = [43.6, -3.0], BR = ph('l28', 1) + .98; // BR: the moment on screen when the ball touches his hair
 const shots = [
-  S(0, X.hook1, { mb: 6, shutter: .42, play: t => -.36 + t * .62, cam: (c, P) => ({ p: [51.45, -31.0, .40], l: [52.75, -34.95, 1.30], fov: 47, up: .02, sh: 14, dof: [4.0, 1.4, 5] }), fx: (c, P) => { blades(c, 52.0, -33.2, 9); ballFx(c, { len: .2, from: 0 }); } }),
+  S(0, X.hook1, { mb: 6, shutter: .42, play: t => -.36 + t * .62, cam: (c, P) => { const p = [51.45, -31.0, .40], q = c.A.ito.at(P); return { p, l: [52.75, -34.95, 1.30], fov: 47, up: .02, sh: 14, dof: [Math.hypot(p[0] - q[0], p[1] - q[1], .9) - .15, 1.2, 5] }; }, fx: (c, P) => { blades(c, 52.0, -33.2, 9); ballFx(c, { len: .2, from: 0 }); } }),
   S(X.hook1, X.hook2, { mb: 6, shutter: .42, play: t => 1.04 + t * .36, look: c => hide(c, 'nlmid', 'jnear'), cam: (c, P) => ({ p: [47.9, -.7, 1.62], l: [43.6, -2.85, 2.0], fov: 43, up: .04, sh: 14, dof: [4.5, 1.2, 6] }), fx: (c, P) => { ballFx(c, { len: .18 }); spark(c, c.film.ball.h1, (P - HEAD) / .14); } }),
   S(X.hook2, X.hook3, { mb: 6, shutter: .42, play: t => 1.40 + t * .92, cam: () => ({ p: [57.4, 3.3, 1.2], l: [46, -1.6, 1.25], fov: 47, up: .02, sh: 16 }), fx: (c, P) => { net(c, P); c.st.world.crowdU.uCheer.value.set(sstep(1.8, 2.1, P), .1); ballFx(c, { len: .2 }); } }),
   // "he never shot"
