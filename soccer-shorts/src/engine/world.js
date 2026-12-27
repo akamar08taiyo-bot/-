@@ -12,7 +12,7 @@ export function noiseTexture() {
     let v = 0, a = .5; for (const { k, v: t } of lay) { const fx = x / n * k, fy = y / n * k, i = Math.floor(fx), j = Math.floor(fy); let u = fx - i, w = fy - j; u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w); const T = (p, q) => t[((q % k) * k) + (p % k)]; v += a * ((T(i, j) * (1 - u) + T(i + 1, j) * u) * (1 - w) + (T(i, j + 1) * (1 - u) + T(i + 1, j + 1) * u) * w); a *= .5; }
     const o = (y * n + x) * 4; d[o] = v / .9375 * 255; d[o + 1] = R() * 255; d[o + 2] = R() * 255; d[o + 3] = 255;
   }
-  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t;
 }
 
 // ------------------------------------------------------------------ shared uniforms (lights, shadows, haze)
@@ -47,6 +47,9 @@ vec3 grass(vec2 p,vec3 V,float px,out float paint){
   vec3 lo=vec3(.024,.062,.022), hi=vec3(.058,.118,.040); float k=.5+.5*s;
   vec3 c=mix(lo,hi,mix(.5,k,.88)); c*=.93+.14*n1; c*=.93+.14*n2; float fb=texture(uNoise,p*vec2(3.1,4.3)).g*.5+texture(uNoise,p*vec2(1.7,1.3)+.2).b*.5; c*=1.+((n3-.5)*.45+(fb-.5)*1.1)*near; c=mix(c,c*vec3(1.35,1.12,.8),smoothstep(.55,.85,n2)*.22);
   c*=mix(.55,1.,onp); paint=lines(p,px)*(.80+.25*n3); return mix(c,vec3(.62,.65,.62),paint); }`;
+const BAKE_GLSL = /* glsl */`
+float nearLine(vec2 p){ const float w=.8; vec2 a=abs(p), g=vec2(52.5-a.x,a.y); float d=min(abs(a.y-34.),abs(a.x-52.5)); d=min(d,abs(p.x)); d=min(d,abs(length(p)-9.15)); d=min(d,abs(sdBox2(vec2(g.x-8.25,g.y),vec2(8.25,20.16)))); d=min(d,abs(sdBox2(vec2(g.x-2.75,g.y),vec2(2.75,9.16)))); d=min(d,abs(length(g-vec2(11.,0.))-9.15)); d=min(d,abs(length(vec2(52.5,34.)-a)-1.)); d=min(d,length(g-vec2(11.,0.))); d=min(d,length(p)); return step(d,w)*step(a.x,53.6)*step(a.y,35.1); }
+vec4 bakeGrass(vec2 p){ float s=clamp(sin(p.x*3.14159/5.25)*4.,-1.,1.); vec2 a=abs(p); float onp=step(a.x,56.)*step(a.y,37.5); float n1=texture(uNoise,p*.013).r,n2=texture(uNoise,p*.11).r; vec3 lo=vec3(.024,.062,.022),hi=vec3(.058,.118,.040); float k=.5+.5*s; vec3 c=mix(lo,hi,mix(.5,k,.88)); c*=.93+.14*n1; c*=.93+.14*n2; c=mix(c,c*vec3(1.35,1.12,.8),smoothstep(.55,.85,n2)*.22); c*=mix(.55,1.,onp); c*=.86+.22*texture(uNoise,p*.006+.3).r; return vec4(sqrt(c*4.),nearLine(p)); }`;
 export const HAZE_GLSL = /* glsl */`uniform vec4 uHaze; vec3 haze(vec3 c,float d){ return mix(uHaze.rgb,c,exp(-d*uHaze.w)); }`;
 const GSH = /* glsl */`uniform sampler2D uGS; uniform vec4 uArea; vec4 gsh(vec2 p){ vec2 u=(p-uArea.xy)/uArea.zw*.5+.5; vec2 e=min(u,1.-u); float f=smoothstep(0.,.04,min(e.x,e.y)); return texture(uGS,clamp(u,0.,1.))*f; }`;
 
@@ -55,13 +58,18 @@ export function buildWorld(shared, opt = {}) {
   const mat = (o) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...o, uniforms: { ...S, ...(o.uniforms || {}) } });
 
   // ---------------------------------------------------------------- pitch
+  const bakeT = new THREE.WebGLRenderTarget(2048, 1616, { depthBuffer: false, type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4 });
+  W.bake = r => { const sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat({ vertexShader: 'out vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `precision highp float; in vec2 u; layout(location=0) out vec4 o; ${PITCH_GLSL} ${BAKE_GLSL} void main(){ o=bakeGrass((u-.5)*vec2(190.,150.)); }`, depthTest: false, depthWrite: false })); q.frustumCulled = false; sc.add(q); r.setRenderTarget(bakeT); r.setViewport(0, 0, 2048, 1616); r.render(sc, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); r.setRenderTarget(null); q.geometry.dispose(); q.material.dispose(); };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(190, 150), mat({
+    uniforms: { uBake: { value: bakeT.texture } },
     vertexShader: `out vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: /* glsl */`precision highp float; in vec3 w; layout(location=0) out vec4 o; uniform vec3 uL[4]; uniform vec3 uLC[4]; uniform vec3 uSky; uniform float uExpo, uCalm;
+    fragmentShader: /* glsl */`precision highp float; in vec3 w; layout(location=0) out vec4 o; uniform vec3 uL[4]; uniform vec3 uLC[4]; uniform vec3 uSky; uniform float uExpo, uCalm; uniform sampler2D uBake;
       ${PITCH_GLSL} ${HAZE_GLSL} ${GSH}
-      void main(){ vec3 V=cameraPosition-w; float d=length(V); V/=d; vec2 fw=fwidth(w.xz); float px=max(fw.x,fw.y); px=min(px,length(fw)); float paint; vec3 a=grass(w.xz,V,max(px,.004),paint);
+      void main(){ vec3 V=cameraPosition-w; float d=length(V); V/=d; vec2 fw=fwidth(w.xz); float px=max(fw.x,fw.y); px=max(min(px,length(fw)),.004); vec2 p=w.xz; vec4 B=texture(uBake,p/vec2(190.,150.)+.5); vec3 a=B.rgb*B.rgb*.25; float n3=.5, near=1.-smoothstep(.004,.03,px);
+        if(near>0.){ n3=texture(uNoise,p*.9).r; float fb=texture(uNoise,p*vec2(3.1,4.3)).g*.5+texture(uNoise,p*vec2(1.7,1.3)+.2).b*.5; a*=1.+((n3-.5)*.45+(fb-.5)*1.1)*near; }
+        float paint=0.; if(B.a>0.){ paint=lines(p,px)*(.80+.25*n3); a=mix(a,vec3(.60,.63,.60),paint); }
         vec4 sh=gsh(w.xz); vec3 e=uSky*.9; for(int i=0;i<4;i++) e+=uLC[i]*uL[i].y*(1.-sh[i]*.92)*.55;
-        float pool=.86+.22*texture(uNoise,w.xz*.006+.3).r; vec3 c=a*e*1.9*pool; float fr=pow(1.-max(V.y,0.),4.); c+=vec3(.05,.075,.06)*fr*e*.5*(1.-paint);
+        vec3 c=a*e*1.9; float fr=1.-max(V.y,0.); fr*=fr; fr*=fr; c+=vec3(.05,.075,.06)*fr*e*.5*(1.-paint);
         vec2 q=abs(w.xz)-vec2(57.,39.); float ap=smoothstep(0.,.3,max(q.x,q.y)); c=mix(c,vec3(.012,.016,.026)*e*1.4,ap);
         o=vec4(haze(c*uCalm,d)*uExpo,1.); }`,
   }));
