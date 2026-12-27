@@ -637,7 +637,64 @@ await sp.getByRole('region', {name: '特定福祉用具', exact: true}).getByRol
 for (const h of await sp.locator('section li > button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(h < 30, `名前が折り返している（高さ ${h}）`);
 await noOverflow(sp, 'スマホ 売上見込み');
 await sp.screenshot({path: path.join(outDir, 'sales-05-plan-390.png'), fullPage: true});
-log('スマホの幅（横にはみ出さない）OK');
+// 行の中に空いた段がない：金額と「施工済」が同じ段、仕入の欄とボタンが同じ段（ユーザーの指示「携帯でみたときに、空白をなくし上につめる」2026-12-27。
+// 前はボタンだけ下の段で、仕入の右が空いていた。仕入の欄も狭く、10万円台の末尾が切れた）。100万円をこえる行・見積もり待ちの行も
+{
+  const list = sp.getByRole('region', {name: '住宅改修', exact: true});
+  const cost = sp.getByRole('textbox', {name: '見本二様邸の仕入金額'});
+  await cost.fill('188888');
+  await cost.press('Enter');
+  await sp.getByLabel('見本二様邸の利益率').waitFor();
+  for (const width of [360, 375, 390, 412, 430, 480, 540, 600, 640, 700, 767]) {
+    await sp.setViewportSize({width, height: 844});
+    await sp.waitForTimeout(150);
+    for (const amount of ['税抜 185,673円/税込 204,240円', '税抜 1,086,400円/税込 1,195,040円']) {
+      const rows = await list.locator('li').evaluateAll((els, [ex, inc]) => els.map((li) => {
+        const price = [...li.querySelectorAll('span.whitespace-nowrap > span')];
+        const kept = price.map((e) => [e.textContent, e.className]);
+        // 100万円からの字の大きさは金額で決まるので、100万円の行と同じクラスにする
+        if (price.length === 2) {
+          price[0].textContent = ex;
+          price[1].textContent = inc;
+          if (inc.length > 11) {
+            price[0].className = price[0].className.replace('max-[389px]:text-xs', 'max-md:text-[11px]');
+            price[1].className = price[1].className.replace('max-[389px]:text-[15px]', 'max-[389px]:text-[13px]');
+          }
+        }
+        const box = (e) => e.getBoundingClientRect();
+        const over = (a, b) => Math.min(box(a).bottom, box(b).bottom) - Math.max(box(a).top, box(b).top); // 縦の重なり（同じ段なら正）
+        const [done, input, ops] = [li.querySelector('label:has([aria-label$="にする"])'), li.querySelector('input[aria-label$="の仕入金額"]'), li.querySelector('[role=group]')];
+        const waiting = !input;
+        const left = waiting ? [...li.querySelectorAll('span')].find((e) => e.textContent === '金額はまだありません') : input;
+        const out = {
+          name: li.querySelector('button').textContent,
+          price: waiting ? 1 : over(price[1], done),
+          ops: over(left, ops),
+          touch: box(ops).left - box(left).right,
+          cut: waiting ? 0 : input.scrollWidth - input.clientWidth,
+          right: Math.round(box(li).right - box(ops).right),
+          lines: [...ops.children].every((b) => Math.abs(box(b).top - box(ops.children[0]).top) < 2),
+          h: Math.round(box(li).height),
+        };
+        price.forEach((e, i) => ([e.textContent, e.className] = kept[i]));
+        return out;
+      }), amount.split('/'));
+      for (const r of rows) assert.ok(r.price > 0 && r.ops > 0 && r.touch >= 4 && r.cut <= 0 && r.right <= 14 && r.lines && r.h <= 130, `携帯の行に空いた段がある（${width}px・${amount}） ${JSON.stringify(r)}`);
+    }
+    await noOverflow(sp, `${width}px の売上見込み`);
+    if (width === 390) await list.screenshot({path: path.join(outDir, 'sales-05b-rows-390.png')});
+  }
+  // 拡大表示の iPhone（320px）は、施工済の右に仕入の欄（ボタンは次の段）。切れない・はみ出さない
+  await sp.setViewportSize({width: 320, height: 640});
+  await sp.waitForTimeout(150);
+  assert.ok(await cost.evaluate((el) => el.scrollWidth <= el.clientWidth), '320px で仕入金額が切れる');
+  await noOverflow(sp, '320px の売上見込み');
+  await cost.fill('');
+  await cost.press('Enter');
+  await sp.getByLabel('見本二様邸の利益率').waitFor({state: 'detached'});
+  await sp.setViewportSize({width: 390, height: 844});
+}
+log('スマホの幅（横にはみ出さない・行に空いた段がない・仕入金額が切れない）OK');
 
 // ---------------- 同じ月に住宅改修と特定福祉用具の両方がある人の印：住宅改修の行に「特福有」、特定福祉用具の行に「住改有」
 // （ユーザーの指示「特福有。住改有。の間違えでした」2026-12-09。前は「特福」「住改」）

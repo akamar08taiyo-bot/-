@@ -88,13 +88,13 @@ export function SalesPlanPage({
     const job = data.jobs.find((j) => j.id === r.jobId);
     if (!job) return null;
     return (
-      <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm" role="group" aria-label={`${r.name}の操作`}>
+      <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm max-[389px]:[&_button]:!px-1" role="group" aria-label={`${r.name}の操作`}>
         {/* 「📝 申請書」は置かない（名前を押すと開けるため。ユーザーの指示「申請書というのは、不要。クリックすると開けるため」2026-12-09） */}
         <Btn small color="softSky" onClick={() => onPrint({kind: 'estimate', jobId: job.id})}>
-          🖨 印刷
+          <RowLabel mark="🖨" text="印刷" />
         </Btn>
         <Btn small color="softGreen" onClick={() => saveEstimateExcel(job, data.settings, toast)}>
-          📗 Excel保存
+          <RowLabel mark="📗" text="Excel保存" />
         </Btn>
         <Btn
           small
@@ -132,9 +132,9 @@ export function SalesPlanPage({
     }
   };
   const tokuActions = (r: PlanRow): ReactNode => (
-    <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm" role="group" aria-label={`${r.name}の操作`}>
+    <span className="flex flex-wrap justify-end gap-1 [&_button]:!px-1.5 [&_button]:!text-sm max-[389px]:[&_button]:!px-1" role="group" aria-label={`${r.name}の操作`}>
       <Btn small color="softSky" onClick={() => setTokuPrint(r.id)}>
-        🖨 印刷
+        <RowLabel mark="🖨" text="印刷" />
       </Btn>
       <Btn
         small
@@ -152,7 +152,7 @@ export function SalesPlanPage({
           )
         }
       >
-        📗 Excel保存
+        <RowLabel mark="📗" text="Excel保存" />
       </Btn>
       {/* 複製は特定福祉用具のアプリの一覧の「複製」と同じ（日付・状態は空に、見積もり番号は新しく。様邸とのつながりは写さない）。開かずに、この一覧に足す
           （住宅改修の様邸につなぐと、その様邸の特定福祉用具のタブに出る案件が写しに替わるため）。写しの売上の月は作った日の月 */}
@@ -368,6 +368,16 @@ const TONES: Record<Tone, {card: string; badge: string; head: string; title: str
   all: {card: 'border-teal-300 border-l-8 border-l-[#0e6b64] bg-white', badge: 'bg-[#0e6b64] text-white', head: 'bg-teal-50 border-slate-200', title: 'text-[#115e59]'},
 };
 
+/** 行のボタンの字。携帯では頭の絵を出さない（仕入の欄と4つのボタンを同じ段に入れるため。2026-12-27） */
+function RowLabel({mark, text}: {mark: string; text: string}) {
+  return (
+    <>
+      <span className="max-md:hidden">{`${mark} ${text}`}</span>
+      <span className="md:hidden">{text}</span>
+    </>
+  );
+}
+
 /**
  * 仕入金額の欄（税込・任意。ユーザーの指示「仕入れ（税込）にする」2026-12-09。前は税抜）と利益率（税込の売上から）。欄から離れる・Enter で入れる。空にすると消える
  */
@@ -387,9 +397,10 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
   };
   const rate = profitRate(row.total, row.cost);
   return (
+    // 携帯は、右のボタンと同じ段の残りの幅いっぱい（前は 72px で、10万円台の末尾が切れた。2026-12-27）。
     // iPad の横（1000px ほど）でもボタンが次の行に落ちないように、xl 未満は「仕入（税込）」「円」の字を出さず（欄に薄い字で「仕入(税込)」）、利益率は欄の下に小さく
-    <div className="flex flex-col items-end whitespace-nowrap text-sm min-[1360px]:flex-row min-[1360px]:items-center min-[1360px]:gap-1.5">
-      <label className="flex items-center gap-1 text-slate-600">
+    <div className="flex flex-col items-end whitespace-nowrap text-sm max-md:min-w-[5.5rem] max-md:flex-1 min-[350px]:max-md:max-w-[10rem] min-[1360px]:flex-row min-[1360px]:items-center min-[1360px]:gap-1.5">
+      <label className="flex items-center gap-1 text-slate-600 max-md:w-full">
         <span className="hidden min-[1360px]:inline">仕入（税込）</span>
         <input
           type="text"
@@ -403,7 +414,7 @@ function CostInput({row, onCost}: {row: PlanRow; onCost: (r: PlanRow, cost: numb
           placeholder="仕入(税込)"
           title="仕入金額（税込・任意）。入れると利益率が出ます"
           aria-label={`${row.name}の仕入金額`}
-          className="h-7 w-[4.5rem] rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] md:max-[1099px]:w-[6.5rem] min-[1100px]:max-[1359px]:w-[7.75rem] min-[1360px]:w-[6.5rem] min-[1360px]:placeholder:text-transparent min-[1360px]:h-8"
+          className="h-7 w-full rounded-md border border-slate-300 px-1.5 text-right tabular-nums placeholder:text-left placeholder:text-[10px] md:max-[1099px]:w-[6.5rem] min-[1100px]:max-[1359px]:w-[7.75rem] min-[1360px]:w-[6.5rem] min-[1360px]:placeholder:text-transparent min-[1360px]:h-8"
         />
         <span className="hidden min-[1360px]:inline">円</span>
       </label>
@@ -487,10 +498,10 @@ function PlanList({
       ) : (
         <ul>
           {rows.map((r) => (
-            <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-2 lg:max-[1099px]:gap-x-1.5 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0 min-[1360px]:gap-x-2.5">
+            <li key={rowKey(r)} className="flex flex-wrap items-center gap-x-2 max-md:gap-x-1.5 lg:max-[1099px]:gap-x-1.5 gap-y-1 border-b border-slate-100 px-3 py-2.5 last:border-b-0 min-[1360px]:gap-x-2.5">
               <input type="checkbox" checked={checked.has(rowKey(r))} onChange={() => onToggle(r)} aria-label={`${r.name}を選ぶ`} className="h-5 w-5" />
-              {/* 名前は1行に（狭い画面では金額を次の行の右へ） */}
-              <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 hover:text-teal-800 hover:underline md:max-[1359px]:w-[12rem] md:flex-none min-[1360px]:max-2xl:w-[17rem] 2xl:w-[22rem]">
+              {/* 名前は1行に（狭い画面では金額を次の行の右へ。620px 未満は名前だけで1段＝「施工済」だけが次の段に落ちない） */}
+              <button type="button" onClick={() => onOpen(r)} className="min-w-[12rem] flex-1 text-left font-bold text-slate-800 max-[619px]:min-w-[calc(100%-2rem)] hover:text-teal-800 hover:underline md:max-[1359px]:w-[12rem] md:flex-none min-[1360px]:max-2xl:w-[17rem] 2xl:w-[22rem]">
                 {r.name}
                 {r.status && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-normal ${r.waiting ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>{r.status}</span>}
                 {/* 両方ある人：住宅改修の行には「特福有」（青）、特定福祉用具の行には「住改有」（だいだい）のアイコンのような印
@@ -508,26 +519,36 @@ function PlanList({
                 {/* 担当の名前は行に出さない（ユーザーの指示「ここの担当名は不要」2026-12-09。印刷は右上にだけ書く） */}
               </button>
               {/* 金額は名前のすぐ右（iPad の横・パソコンの幅。ユーザーの指示「金額を左にずらす」2026-12-09。前は右の端で、名前から遠かった）。折り返さない（前は 20万円台で「円」が次の行に落ちた）
-                  見積もり待ちは金額を出さない（合計にも入れない。2026-12-09） */}
-              {r.waiting ? (
-                <span className="ml-auto text-sm text-slate-500 md:ml-0 md:max-lg:w-[14rem] lg:max-[1099px]:w-[16.25rem] min-[1100px]:max-[1359px]:w-[17.75rem] md:text-right min-[1360px]:w-[19rem]">金額はまだありません</span>
-              ) : (
-                <span className="ml-auto flex items-baseline gap-2 whitespace-nowrap lg:max-[1099px]:gap-1 md:ml-0 md:max-lg:w-[14rem] lg:max-[1099px]:w-[16.25rem] min-[1100px]:max-[1359px]:w-[17.75rem] md:justify-end min-[1360px]:w-[19rem] min-[1360px]:gap-3">
-                  <span className="text-sm tabular-nums text-slate-600 lg:max-[1099px]:text-xs">税抜 {yen(r.amount)}円</span>
-                  <span className="min-w-[7.5rem] text-right font-bold tabular-nums text-slate-900 min-[1360px]:min-w-[9rem]">税込 {yen(r.total)}円</span>
+                  見積もり待ちは金額を出さない（合計にも入れない。2026-12-09）
+                  携帯は、金額と「施工済」が1段に入るように（落ちると右が空く）、100万円から・幅の狭い携帯では字を少し小さく（2026-12-27） */}
+              {!r.waiting && (
+                <span className="ml-auto flex items-baseline gap-2 whitespace-nowrap min-[390px]:max-md:gap-1.5 max-[389px]:gap-1 lg:max-[1099px]:gap-1 md:ml-0 md:max-lg:w-[14rem] lg:max-[1099px]:w-[16.25rem] min-[1100px]:max-[1359px]:w-[17.75rem] md:justify-end min-[1360px]:w-[19rem] min-[1360px]:gap-3">
+                  <span className={`text-sm tabular-nums text-slate-600 lg:max-[1099px]:text-xs ${r.total >= 1_000_000 ? 'max-md:text-[11px]' : 'max-[389px]:text-xs'}`}>税抜 {yen(r.amount)}円</span>
+                  <span className={`min-w-[7.5rem] text-right font-bold tabular-nums text-slate-900 min-[1360px]:min-w-[9rem] ${r.total >= 1_000_000 ? 'max-[389px]:text-[13px]' : 'max-[389px]:text-[15px]'}`}>税込 {yen(r.total)}円</span>
                 </span>
               )}
               {/* 施工済・納品済のチェック欄（見積もり待ちの行にはない）。入れると上の合計の「施工済／未施工」「納品済／未納品」が変わる */}
               {!r.waiting && (
-                <label className={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-sm font-bold ${r.done ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white text-slate-500'}`}>
+                <label className={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-sm font-bold max-md:px-1.5 ${r.done ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white text-slate-500'}`}>
                   <input type="checkbox" checked={!!r.done} onChange={(e) => onDone(r, e.target.checked)} aria-label={`${r.name}を${done}にする`} className="h-4 w-4" />
                   {done}
                 </label>
               )}
               {/* 仕入金額（住宅改修だけ・任意）と、入れたときだけ利益率（ユーザーの指示「住宅改修のみ、仕入金額を入力する欄をつくる（任意で）
                   仕入れ金額を入力したときのみ、仕入金額の横に利益率が表示されるようにする」2026-12-09）。画面だけ（印刷・見積書・請求書には出さない） */}
-              {onCost && !r.waiting && <CostInput row={r} onCost={onCost} />}
-              {actions && <span className="w-full md:ml-auto md:w-auto">{actions(r)}</span>}
+              {/* 携帯は、仕入の欄（見積もり待ちはその字）とボタンを同じ段に（ユーザーの指示「携帯でみたときに、空白をなくし上につめる」2026-12-27。前はボタンだけ下の段で、
+                  仕入の右が空いていた）。タブレット・パソコンは md:contents で、この囲みがないのと同じ並び。
+                  4つのボタンと並ばない幅（拡大表示の iPhone など 350px 未満）は、施工済の右に仕入の欄 */}
+              <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 max-[349px]:contents md:contents">
+                {r.waiting && (
+                  <span className="text-sm text-slate-500 max-md:min-w-[4.5rem] max-md:flex-1 max-md:text-xs max-md:leading-tight md:max-lg:w-[14rem] lg:max-[1099px]:w-[16.25rem] min-[1100px]:max-[1359px]:w-[17.75rem] md:text-right min-[1360px]:w-[19rem]">
+                    <span className="inline-block">金額はまだ</span>
+                    <span className="inline-block">ありません</span>
+                  </span>
+                )}
+                {onCost && !r.waiting && <CostInput row={r} onCost={onCost} />}
+                {actions && <span className="ml-auto">{actions(r)}</span>}
+              </div>
             </li>
           ))}
         </ul>
