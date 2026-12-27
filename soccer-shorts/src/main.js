@@ -2,7 +2,9 @@ import { Film, FPS, orbit } from './engine/film.js';
 import rostov from './scenes/rostov.js';
 import kamada from './scenes/kamada.js';
 import brazil from './scenes/brazil.js';
-const SC = { rostov, kamada, brazil };
+import doan from './scenes/doan.js';
+import _template from './scenes/_template.js';
+const SC = { rostov, kamada, brazil, doan, _template };
 const q = new URLSearchParams(location.search), W = +q.get('w') || 1080, H = +q.get('h') || 1920; const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 let film, hud, cv; const px = new Uint8Array(4);
 window.init = async () => { cv = mk(); hud = mk(); document.body.appendChild(hud); film = new Film(cv, hud, SC[q.get('scene')]); film.preview = q.get('preview') === '1'; if (q.get('gain')) film.gain = +q.get('gain'); // pose check: ?dbg=<player>&az=&el=&d=&z=&fov=  -> the times given to the render tool are play times, the camera circles that player (hide=a,b leaves players out)
