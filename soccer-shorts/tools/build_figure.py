@@ -354,11 +354,17 @@ def build(name, height_m, body, hair, hands=1.15, sleeves='short', beard=0.0, gl
         ce = (.74 - arm_t(P_, 'Arm', 'ForeArm')[0]) * La if sleeves == 'short' else (.95 - arm_t(P_, 'ForeArm', 'Hand')[0]) * Lf
         return np.c_[np.where(ia, BIG, P_[:, 1] - hem), np.where(ia, BIG, below_neck(P_) * tilt[i_]), np.where(ia, ce, BIG)]
     top = smoothstep(necky - 2.2 * u, necky - .5 * u, y)
-    d_t = .10 + .30 * (1 - smoothstep(hem, necky - 1.8 * u, y))
-    d_a = .09 + (.24 if sleeves == 'short' else .10) * smoothstep(.15, .75, tarm)
+    d_t = .10 + .22 * (1 - smoothstep(hem, necky - 1.8 * u, y))
+    # a sleeve hangs from the shoulder: tight over the top of the arm, loose under it
+    under = np.zeros(len(tp))
+    for k_, S_ in enumerate(('Left', 'Right')):
+        ax_ = J3[S_ + 'ForeArm'] - J3[S_ + 'Arm']; ax_ /= np.linalg.norm(ax_); uv_ = np.array([0, 1., 0]) - ax_ * ax_[1]; uv_ /= np.linalg.norm(uv_)
+        m_ = (tp[:, 0] >= 0) == (k_ == 0); under[m_] = .5 - .5 * (tn[m_] @ uv_)
+    d_a = (.06 + (.05 + .17 * under) * smoothstep(.10, .75, tarm)) if sleeves == 'short' else (.09 + .10 * smoothstep(.15, .75, tarm))
     d = np.where(isarm, d_a, d_t) * (1 - .45 * top) * u
     shoulder = np.exp(-((tarm - .12) / .22) ** 2) * (tn[:, 1] > .1)
     cap = (.95 - .87 * np.maximum(top * (tn[:, 1] > .2), np.where(np.abs(tp[:, 0]) > .8 * u, shoulder, 0))) * u
+    if sleeves == 'short': cap = np.where(isarm, np.minimum(cap, .10 * u), cap)
     def hang(q, i, A):
         """cloth between two humps does not follow the body: convex cross-sections that hang from the chest"""
         tor = ~isarm[i]; ys = np.arange(hem - .6 * u, necky - .9 * u, .12 * u); th = np.linspace(-np.pi, np.pi, 73)[:-1]; tb = np.zeros((len(ys), 72)); cz = np.zeros(len(ys))
@@ -429,7 +435,7 @@ def build(name, height_m, body, hair, hands=1.15, sleeves='short', beard=0.0, gl
     out = np.where(tp[:, 0] >= 0, 1, -1) * tn[:, 0]
     tl = np.clip(tleg, 0, 1.2)
     sh_end = .80
-    d = (.08 + (.40 + .14 * out) * smoothstep(.10, .80, tl)) * u
+    d = (.08 + (.29 + .10 * out) * smoothstep(.10, .80, tl)) * u
     def shorts_cut(P_, i_):
         t_ = along('UpLeg', 'Leg', P_)[0]
         return np.c_[np.where(isarm[i_], -BIG, np.where(tp[i_, 1] > crotch - .1 * u, BIG, (sh_end - t_) * Ll)), np.where(isarm[i_], -BIG, hipy + .9 * u - P_[:, 1]), np.full(len(P_), BIG)]
@@ -465,13 +471,13 @@ def build(name, height_m, body, hair, hands=1.15, sleeves='short', beard=0.0, gl
     by = bp[:, 1]; bisarm = (barm + bfore + bhand) > .5
     lim = (btarm > sleeve_end - .22) if sleeves == 'short' else (btfore > .80)
     kneezone = (~bisarm) & (by < hipy - .5 * u) & (btleg > sh_end - .25) & (btshin < .19)
-    bk = below_neck(bp); head = (~bisarm) & (bk < .035) & (np.abs(bp[:, 0]) < 1.6 * u)
+    bk = below_neck(bp); head = (~bisarm) & (bk < .10) & (np.abs(bp[:, 0]) < 2.1 * u)   # the skin runs on well below the neckline, so no gap shows inside the collar
     keep = np.where(bisarm, lim, kneezone | head)
     # tuck the skin under the cloth so that nothing pokes through
     shrink = np.zeros(len(bp))
     if sleeves == 'short': shrink += np.where(bisarm, .10 * (1 - smoothstep(sleeve_end - .16, sleeve_end - .02, btarm)), 0)
     shrink += np.where(kneezone, .10 * (1 - smoothstep(sh_end - .14, sh_end, btleg)) + .05 * smoothstep(.135, .17, btshin), 0)
-    shrink += np.where(head, .16 * smoothstep(-.004, .014, bk), 0)
+    shrink += np.where(head, .07 * smoothstep(-.002, .014, bk), 0)
     bq = bp - bn * (shrink * u)[:, None]
     f = bf[keep[bf].all(1)]
     # open mouth cavity / nostril interior are not needed: remove faces that look inward near the mouth
@@ -479,7 +485,7 @@ def build(name, height_m, body, hair, hands=1.15, sleeves='short', beard=0.0, gl
     fc = bp[f].mean(1); fnn = np.cross(bp[f[:, 2]] - bp[f[:, 0]], bp[f[:, 3]] - bp[f[:, 1]])
     fnn /= np.maximum(np.linalg.norm(fnn, axis=1, keepdims=True), 1e-12)
     ishead = fc[:, 1] > necky + .3 * u
-    inward = ishead & (np.einsum('ij,ij->i', fnn, fc - hc) < -.05 * u) & (fc[:, 1] < J3['Head'][1] + .45 * u) & (np.abs(fc[:, 0]) < .5 * u)
+    inward = ishead & (np.einsum('ij,ij->i', fnn, fc - hc) < -.05 * u) & (fc[:, 1] < J3['Head'][1] + .45 * u) & (np.abs(fc[:, 0]) < .5 * u) & (fc[:, 2] < P[np.unique(np.array(groups['helper-l-eye']))][:, 2].mean() + .12 * u)
     f = f[~inward]
     kp, kw, kf, kid = compact(bq, bw, f)
     part = SKIN
@@ -538,7 +544,7 @@ def build(name, height_m, body, hair, hands=1.15, sleeves='short', beard=0.0, gl
     off = 0
     for p, w, f, pt, ref, ct in parts:
         n = vnormals(p, f)
-        PP.append(p); NN.append(n); WW.append(w); FF.append(f + off); PT.append(np.full(len(p), pt)); RF.append(ref); CT.append(np.full((len(p), 3), BIG) if ct is None else np.clip(ct, -BIG, BIG)); off += len(p)
+        PP.append(p); NN.append(n); WW.append(w); FF.append(f + off); PT.append(np.full(len(p), pt)); RF.append(ref); CT.append(np.full((len(p), 3), BIG) if ct is None else ct if pt == HAIR else np.clip(ct, -.25, .25)); off += len(p)   # clipped: a steep step between two triangles shows as white specks at the seams
     PP, NN, WW, FF, PT, RF, CT = map(np.concatenate, (PP, NN, WW, FF, PT, RF, CT))
     # quads -> triangles along the shorter diagonal
     d1 = np.linalg.norm(PP[FF[:, 0]] - PP[FF[:, 2]], axis=1); d2 = np.linalg.norm(PP[FF[:, 1]] - PP[FF[:, 3]], axis=1)
@@ -555,7 +561,7 @@ def build(name, height_m, body, hair, hands=1.15, sleeves='short', beard=0.0, gl
     bx = (X - ex) / u; byy = (Y - ey) / u
     arch = .26 + .05 * np.cos(np.clip((bx - .05) / .32, -1.5, 1.5) * 1.3)
     brow = np.exp(-((byy - arch) / .042) ** 4) * smoothstep(-.27, -.18, bx) * (1 - smoothstep(.24, .36, bx))
-    paint[:, 0] = np.where(face, brow * .88, 0)
+    # (the eyebrows are drawn in the shader: the mesh is too coarse for them)
     if hair:
         tr_ = cKDTree(gp[c_h > .006]); dd_, _ = tr_.query(PP, distance_upper_bound=.012); paint[:, 0] = np.where(s & (dd_ < .012), np.maximum(paint[:, 0], 1), paint[:, 0])
     mouth = P[RIG['joints'][RIG['bones']['oris05']['head']]].mean(0) if 'oris05' in RIG['bones'] else np.array([0, ey - .75 * u, 0])

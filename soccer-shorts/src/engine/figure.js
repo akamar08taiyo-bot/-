@@ -143,9 +143,21 @@ in vec3 vW; in vec3 vN; in vec3 vB; in vec3 vBN; in vec4 vPaint; in vec3 vCut; f
 layout(location=0) out vec4 outColor;
 ${LIGHT_GLSL}
 uniform vec3 uSkin, uHairC, uShirt, uShirt2, uShorts, uSocks, uSocks2, uBoots, uNumC, uGlove; uniform float uBeard;
-uniform sampler2D uNum; uniform sampler2D uNoise; uniform float uHem, uCollar, uKnee, uUnit; uniform float uPattern;
+uniform sampler2D uNum; uniform sampler2D uNoise; uniform float uHem, uCollar, uKnee, uUnit; uniform vec3 uEye; uniform float uPattern;
 uniform vec4 uHaze; uniform float uCalm; uniform vec4 uGhost; // rgb + amount (hologram look)
 uniform float uDim; uniform float uHairLod; uniform vec3 uNumS; uniform vec3 uGlow; uniform float uAlpha; uniform float uTime; uniform vec4 uFlash;
+// folds of the cloth as a height field (metres), in the coordinates of the resting body
+float tx(vec2 p){ return texture(uNoise,p).r; }
+float folds(vec3 b,int part){
+  float g=clamp(b.x/.07,-1.,1.), ax=abs(b.x), a=atan(b.x,b.z+.02); // whole numbers of repeats around the body, so no seam shows
+  if(part==1){
+    float r=(b.y-uHem)/(uCollar-uHem); vec2 w=vec2(tx(b.xy*.9),tx(b.zy*.9+.4))-.5;
+    vec2 p=vec2(a*.31831+(b.y-uHem-.42)*.58*g,b.y*.42)+w*.16; float h=tx(p)*.62+tx(p*vec2(2.,1.7)+.31)*.38; h=smoothstep(.22,.80,h);
+    float k=exp(-pow((r-.24)/.17,2.)); h=mix(h,smoothstep(.25,.75,tx(vec2(a*.159155+b.y*.25*g,b.y*2.3)+w*.14)),.55*k); h*=mix(1.,.45,smoothstep(.55,.95,r));
+    float s=smoothstep(.165,.225,ax); vec2 q=vec2(b.z*1.5+(ax*.66-b.y*.75)*.9,(ax*.66-b.y*.75)*1.5+b.z*.5)+w*.12; return .0135*mix(h,.75*smoothstep(.25,.78,tx(q)),s); }
+  float a2=atan(ax-.12,b.z+.01); vec2 w=vec2(tx(b.xy*1.1+.2),tx(b.zy*1.1))-.5; vec2 p=vec2((a2*.159155+(b.y-uKnee)*.42)*(b.x<0.?-1.:1.),b.y*.55)+w*.15; return .0135*smoothstep(.22,.80,tx(p)*.65+tx(p*2.+.4)*.35);
+}
+vec3 bump(vec3 N,float h){ vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,N),r2=cross(N,dx); float d=dot(dx,r1); vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(d)*N-g); }
 float n3(vec3 p){ return (texture(uNoise,p.xy).r+texture(uNoise,p.yz+.37).r+texture(uNoise,p.zx+.71).r)/3.; }
 void main(){
   int part=int(vPart+.5); float hair=0., vHs=.5;
@@ -159,7 +171,10 @@ void main(){
   float ao=mix(1.,vPaint.a,.85);
   if(part==0){ // skin
     alb=uSkin; float m=n3(b*3.1); alb*=.93+.14*m;
-    vec3 brow=uHairC*.8; alb=mix(alb,brow,clamp(vPaint.r*.92,0.,1.));
+    alb=mix(alb,uHairC*.8,clamp(vPaint.r*.92,0.,1.));
+    if(b.z>uEye.z-.02){ vec2 e=vec2((abs(b.x)-uEye.x)/uUnit,(b.y-uEye.y)/uUnit); float ar=.205+.050*cos(clamp((e.x-.06)/.34,-1.5,1.5)*1.35),th=.058*(1.-.60*smoothstep(.0,.34,e.x)); // eyebrows: short strokes, thick inside, thin outside
+      float br=smoothstep(th,th*.25,abs(e.y-ar))*smoothstep(-.31,-.17,e.x)*(1.-smoothstep(.20,.37,e.x)); br*=.55+.85*tx(vec2(abs(b.x)*52.+b.y*30.,b.y*9.)); alb=mix(alb,uHairC*.75+vec3(.010,.006,.004),clamp(br*1.05,0.,.84));
+      float li=smoothstep(.030,.006,abs(e.y-.075-.02*cos(e.x*5.)))*(1.-smoothstep(.10,.17,abs(e.x))); alb*=1.-.45*li; } // the fold of the upper lid
     alb=mix(alb,alb*vec3(.86,.55,.52),vPaint.g*.75);
     alb=mix(alb,mix(alb,uHairC*.7+.02,.75),vPaint.b*uBeard*(.6+.6*n3(b*22.)));
     rough=.52; spec=.045; sss=1.; ao=mix(1.,vPaint.a,.62);
@@ -168,26 +183,22 @@ void main(){
     if(uPattern>.5&&uPattern<1.5){ float s=smoothstep(.42,.58,fract(b.x*7.2+.25*sin(b.y*9.))); alb=mix(uShirt,uShirt2,s*.35); }
     else if(uPattern>1.5){ float s=smoothstep(.46,.54,fract(b.y*9.)); alb=mix(uShirt,uShirt2,s*.25); }
     // collar and cuffs
-    alb=mix(alb,uShirt2,smoothstep(.0105,.0095,vCut.y)); alb=mix(alb,uShirt2,smoothstep(.0125,.0115,vCut.z));
+    alb=mix(alb,uShirt2,smoothstep(.0105,.0095,vCut.y)); alb=mix(alb,uShirt2,smoothstep(.0125,.0115,vCut.z)); if(back) alb=mix(alb,mix(uShirt2,uShirt,.2)*1.25,smoothstep(.05,.04,vCut.y)); // lining of the collar
     // numbers: large on the back, small on the chest
     vec3 bn=normalize(vBN);
-    if(bn.z<-.12&&abs(b.x)<.2){ vec2 uv=vec2(.5-b.x/.40,(b.y-(uCollar-.52))/.40); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,vec2(uv.x,uv.y)).r; alb=mix(alb,uNumC,a); } }
-    if(bn.z>.15&&abs(b.x)<.10){ vec2 uv=vec2(.5+b.x/.17,(b.y-(uCollar-.32))/.17); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,uv).r; alb=mix(alb,uNumC,a); } }
+    if(bn.z<-.12&&abs(b.x)<.2){ vec2 uv=vec2(.5-b.x/.40,(b.y-(uCollar-.52))/.40); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,vec2(uv.x,uv.y)).r; alb=mix(alb,uNumC*.80,a); } }
+    if(bn.z>.15&&abs(b.x)<.10){ vec2 uv=vec2(.5+b.x/.17,(b.y-(uCollar-.32))/.17); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,uv).r; alb=mix(alb,uNumC*.80,a); } }
     sheen=.35;
   } else if(part==2){ alb=uShorts; sheen=.3;
     vec3 bn=normalize(vBN); if(bn.z>.1&&b.x>.03){ vec2 uv=vec2(.5+(b.x-.125)/.12,(b.y-(uKnee+.13))/.12); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) alb=mix(alb,uNumS,texture(uNum,uv).r); }
   } else if(part==3){ alb=mix(uSocks,uSocks2,smoothstep(.010,.011,vCut.x)*smoothstep(.034,.033,vCut.x)); sheen=.2; }
   else if(part==4){ alb=uBoots; float so=smoothstep(.022,.014,b.y); alb=mix(alb,vec3(.85),so*.8); rough=.35; spec=.05; }
   else if(part==5){ alb=uHairC*(.40+.80*hair)*(.55+.9*vHs); rough=.5; spec=.035*hair*smoothstep(.45,.7,vHs); ao=.35+.65*hair; }
-  else if(part==6){ alb=mix(vec3(.62,.60,.58),vec3(.10,.055,.03),vPaint.r); alb=mix(alb,vec3(.005),vPaint.g); rough=.08; spec=.05; ao=.75; }
+  else if(part==6){ alb=mix(vec3(.60,.58,.56),vec3(.060,.032,.018),vPaint.r); alb=mix(alb,vec3(.004),vPaint.g); rough=.10; spec=.03; ao=.70; }
   else { alb=uGlove; rough=.7; }
-  // cloth folds
-  if(part==1||part==2){
-    vec3 q=b*vec3(8.,2.6,8.); float e=.35; float h0=n3(q*.32), hx=n3((q+vec3(e,0,0))*.32), hy=n3((q+vec3(0,e,0))*.32), hz=n3((q+vec3(0,0,e))*.32);
-    vec3 g=vec3(hx-h0,hy-h0,hz-h0)*1.7; g*=1./(1.+1.6*length(g)); g.y*=.45; N=normalize(N-(g-dot(g,N)*N)*(part==1?1.:.7)); /* folds run down the cloth; a fold that looks straight at the ground would turn black */
-    ao*=.93+.14*h0; float hm=min(vCut.x,vCut.z); alb*=1.-.22*smoothstep(.0016,.0,abs(hm-.012));
-  }
-  if(back){ alb*=.35; ao*=.5; }
+  // cloth folds: fade out where a fold gets smaller than a pixel
+  if(part==1||part==2){ float px=length(fwidth(vW)),k=1.-smoothstep(.007,.024,px),h=folds(b,part); N=bump(N,h*k); ao*=mix(1.,.76+.34*h/.0135,k); float hm=min(vCut.x,vCut.z); alb*=1.-.22*smoothstep(.0016,.0,abs(hm-.012)); }
+  if(back){ alb*=.62; ao*=.62; } // the inside of a sleeve is shaded cloth, not a black hole
   float sh=shadowAt(vW,normalize(vN),gl_FragCoord.xy);
   vec3 col=vec3(0.); float lit=0.;
   float w=sss>.5?.28:(part==1||part==2?.24:.16);
@@ -233,7 +244,7 @@ export class Figure {
     this.u = {
       ...shared, uBones: this.boneU, uSkin: c(kit.skin), uHairC: c(kit.hair), uShirt: c(kit.shirt), uShirt2: c(kit.shirt2 || kit.shirt), uShorts: c(kit.shorts), uSocks: c(kit.socks), uSocks2: c(kit.socks2 || kit.socks),
       uBoots: c(kit.boots || '#e8e8e8'), uNumC: c(kit.num || '#fff'), uNumS: c(kit.numS || kit.num || '#fff'), uHairLod: { value: 0 }, uGlove: c(kit.glove || '#eee'), uBeard: { value: kit.beard || 0 }, uNum: { value: numberTexture(kit.no ?? '') },
-      uHem: { value: m.meta.hem }, uCollar: { value: m.meta.collar }, uKnee: { value: m.rest.LeftLeg[1] }, uUnit: { value: m.unit }, uPattern: { value: kit.pattern || 0 },
+      uHem: { value: m.meta.hem }, uCollar: { value: m.meta.collar }, uKnee: { value: m.rest.LeftLeg[1] }, uUnit: { value: m.unit }, uEye: { value: new THREE.Vector3(...m.meta.eye) }, uPattern: { value: kit.pattern || 0 },
       uGhost: { value: new THREE.Vector4(0, 0, 0, 0) }, uDim: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) }, uAlpha: { value: 1 }, uFlash: { value: new THREE.Vector4(0, 0, 0, 0) },
     };
     this.mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, side: THREE.DoubleSide });

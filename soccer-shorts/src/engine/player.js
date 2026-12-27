@@ -1,6 +1,6 @@
 // A player on the pitch: measured track -> running, turning, looking, kicking.  Every pose is a pure function of play time.
 import * as THREE from 'three';
-import { NJ, Figure } from './figure.js';
+import { NJ, Figure, Rig } from './figure.js';
 import { clips, Pose, sample, JN } from './mocap.js';
 import { clamp, lerp, sstep } from './util.js';
 
@@ -44,17 +44,39 @@ export const POSES = {
 const TOUCH = [['Hips', .115], ['Spine1', .125], ['Head', .06], ['LeftLeg', .062], ['RightLeg', .062], ['LeftForeArm', .045], ['RightForeArm', .045], ['LeftHand', .04], ['RightHand', .04], ['LeftArm', .06], ['RightArm', .06]];
 
 const GAIT = [['walk', 1.27], ['jog', 2.78], ['run', 3.63], ['fast', 4.12], ['sprint', 4.7]];
-const STRIDE = [[0, .7], [.6, .95], [1.27, 1.43], [2.78, 2.24], [3.63, 2.69], [4.6, 3.05], [6, 3.55], [7.5, 4.0], [9, 4.4], [12, 4.8]];
+const STRIDE = [[0, .7], [.6, .95], [1.27, 1.43], [2.78, 2.24], [3.63, 2.69], [4.6, 3.05], [6, 3.42], [7.5, 3.75], [9, 4.08], [12, 4.6]];
 const strideAt = v => { let i = 0; while (i < STRIDE.length - 2 && v > STRIDE[i + 1][0]) i++; const [a, b] = [STRIDE[i], STRIDE[i + 1]]; return lerp(a[1], b[1], clamp((v - a[0]) / (b[0] - a[0]))); };
 const pA = new Pose(), pB = new Pose();
+// the clips were captured on a training run-up: too much bend at the hips and in the back for a man at match speed.  [pelvis, spine] = degrees taken out
+const UPRIGHT = { walk: [0, 2], jog: [4, 5], run: [0, 6], fast: [1, 3], sprint: [16, 12] };
+const qh = new Q(), AX = { Left: new V3(1, 0, 0), Right: new V3(-1, 0, 0) }, soft = (x, a, b) => (x <= a ? x : a + (b - a) * (1 - Math.exp(-(x - a) / (b - a)))); // runs straight up to a, then flattens out below b
+function carryArms(p, open = .12) {
+  for (const s of ['Left', 'Right']) {
+    const g = s === 'Left' ? 1 : -1, ax = AX[s];
+    v1.copy(ax).applyQuaternion(p.q[J(s + 'Arm')]); const a = Math.atan2(v1.z, -v1.y), b = a < 0 ? -soft(-a, .70, 1.12) : soft(a, .30, .62); // + in front of the trunk, - behind it
+    turn(p, s + 'Arm', a - b, 0, open * g); const k = b * -.24 * g; turn(p, s + 'Shoulder', 0, k, 0); turn(p, s + 'Arm', 0, -k, 0); // the shoulder blade goes back with the arm
+    const q = p.q[J(s + 'ForeArm')]; v2.copy(ax).applyQuaternion(q); const f = Math.acos(clamp(v2.dot(ax), -1, 1)), h = soft(f, 1.55, 2.02); if (f > h) { v3.crossVectors(ax, v2).normalize(); q.premultiply(q1.setFromAxisAngle(v3, h - f)); } // hands stay in front of the chest, not at the chin
+  }
+}
 export function gait(v, phase, legs, out, idleT = 0, stance = 'idle') {
   const stand = clips[stance]; if (v < .25) { sample(stand, (idleT * .6) % (stand.T * .5), out, legs); out.root.x = out.root.z = 0; return out; }
-  let i = 0; while (i < GAIT.length - 1 && v > GAIT[i + 1][1]) i++; sample(clips[GAIT[i][0]], phase, out, legs); let mk = GAIT[i][0];
-  if (i < GAIT.length - 1) { const k = clamp((v - GAIT[i][1]) / (GAIT[i + 1][1] - GAIT[i][1])); if (k > 0) { sample(clips[GAIT[i + 1][0]], phase, pB, legs); out.mix(pB, k); if (k > .5) mk = GAIT[i + 1][0]; } }
+  let i = 0; while (i < GAIT.length - 1 && v > GAIT[i + 1][1]) i++; sample(clips[GAIT[i][0]], phase, out, legs); let mk = GAIT[i][0], up = UPRIGHT[mk];
+  if (i < GAIT.length - 1) { const k = clamp((v - GAIT[i][1]) / (GAIT[i + 1][1] - GAIT[i][1])); if (k > 0) { sample(clips[GAIT[i + 1][0]], phase, pB, legs); out.mix(pB, k); const u2 = UPRIGHT[GAIT[i + 1][0]]; up = [lerp(up[0], u2[0], k), lerp(up[1], u2[1], k)]; if (k > .5) mk = GAIT[i + 1][0]; } }
   const over = sstep(4.2, 8.6, v); // the captured sprint is a training sprint: open the stride for match speed
-  if (over > 0) { const m = meanOf(clips[mk]), am = (n, k) => amplify(out.q[J(n)], m[J(n)], 1 + k * over); for (const s of ['Left', 'Right']) { am(s + 'UpLeg', .52); am(s + 'Leg', .38); am(s + 'Foot', .2); am(s + 'Arm', .55); am(s + 'ForeArm', .25); } am('Spine', .3); am('Spine1', .4); out.root.y += .012 * over; }
+  if (over > 0) { const m = meanOf(clips[mk]), am = (n, k) => amplify(out.q[J(n)], m[J(n)], 1 + k * over); for (const s of ['Left', 'Right']) { am(s + 'UpLeg', STR.leg); am(s + 'Leg', STR.knee); am(s + 'Foot', .2); am(s + 'Arm', .18); } am('Spine', .3); am('Spine1', .4); out.root.y += .012 * over; }
+  // straighten up: the pelvis comes back, the thighs keep their direction, the rest is taken out of the back
+  const a = up[0] * Math.PI / 180, b = up[1] * Math.PI / 180, H = out.q[0]; qh.copy(H).invert().multiply(q1.setFromAxisAngle(X, a)).multiply(H); H.premultiply(q1.setFromAxisAngle(X, -a)); out.q[J('LeftUpLeg')].premultiply(qh); out.q[J('RightUpLeg')].premultiply(qh); turn(out, 'LowerBack', -b * .4); turn(out, 'Spine', -b * .3); turn(out, 'Spine1', -b * .3);
+  carryArms(out, .12 * sstep(1, 4, v));
   if (v < 1.1) { sample(stand, (idleT * .6) % (stand.T * .5), pB, legs); pB.root.x = pB.root.z = 0; out.mix(pB, 1 - sstep(.25, 1.1, v)); }
   out.root.x = out.root.z = 0; return out;
+}
+const STR = { leg: .36, knee: .28 };
+// how far the lower boot stays above the grass (0 = standing on it), and the smallest value over a whole stride at this speed: without it a sprinter hovers
+const lowest = (rig, S) => Math.min(rig.joint('LeftToeBase').y, rig.joint('RightToeBase').y, rig.joint('LeftFoot').y - S.footY * .55, rig.joint('RightFoot').y - S.footY * .55) - S.toeY * .8;
+const RIDE = new WeakMap(), pC = new Pose(), ZERO = new V3();
+function rideHeight(S, scale, v) {
+  let M = RIDE.get(S); if (!M) RIDE.set(S, (M = { rig: new Rig(S), h: {} })); const at = k => { if (M.h[k] === undefined) { let m = 9; for (let i = 0; i < 32; i++) { gait(k / 2, i / 32, S.legLen, pC); m = Math.min(m, lowest(M.rig.solve(pC, ZERO, 0, scale), S)); } M.h[k] = m; } return M.h[k]; };
+  const u = v * 2, i = Math.floor(u); return lerp(at(i), at(i + 1), u - i);
 }
 
 // ------------------------------------------------------------------ actor
@@ -73,7 +95,7 @@ export class Actor {
       if (this.o.yaw) { const r = this.o.yaw(t); if (r && r[1] > 0) y = y + wrap(r[0] - y) * r[1]; }
       if (yaw === null) yaw = y; else { const rate = this.o.turn || 7; const d = wrap(y - yaw); yaw += clamp(d * (1 - Math.exp(-.01 * rate * 1.6)), -.01 * 9, .01 * 9); } this.dyaw[k] = yaw; const rel = v > .3 ? Math.cos(wrap(Math.atan2(vx[k], -vy[k]) - yaw)) : 1; W[k] = rel; ph += (rel < -.25 ? -1 : 1) * v / strideAt(v) / (this.legs / .93) * .01; this.dph[k] = ph;
     }
-    for (let k = 0; k < n; k++) { const a = Math.max(0, k - 14), b = Math.min(n - 1, k + 14), h = (b - a) / 100, acc = (this.ds[b] - this.ds[a]) / h, om = wrap(this.dyaw[b] - this.dyaw[a]) / h; const v = this.ds[k]; this.dlean[k] = clamp(.018 * v * sstep(2, 6, v) + acc * .030, -.22, .34) * (W[k] < 0 ? -.4 : 1); this.droll[k] = clamp(-om * v / 9.8 * .62, -.38, .38); }
+    for (let k = 0; k < n; k++) { const a = Math.max(0, k - 14), b = Math.min(n - 1, k + 14), h = (b - a) / 100, acc = (this.ds[b] - this.ds[a]) / h, om = wrap(this.dyaw[b] - this.dyaw[a]) / h; const v = this.ds[k]; this.dlean[k] = clamp(.008 * v * sstep(2, 6, v) + acc * .030, -.22, .30) * (W[k] < 0 ? -.4 : 1); this.droll[k] = clamp(-om * v / 9.8 * .62, -.38, .38); }
     return this;
   }
   s(a, t) { const u = clamp((t - this.t0) * 100, 0, this.n - 1.001), i = Math.floor(u), f = u - i; return a[i] * (1 - f) + a[i + 1] * f; }
@@ -92,7 +114,9 @@ export class Actor {
     // eyes on the ball
     const L = this.look ? this.look(t, this) : ball; if (L && (this.o.lookW ?? 1) > 0) { v1.copy(L).sub(rig.joint('Head')); q1.copy(rig.jointQ('Spine1')).invert(); v1.applyQuaternion(q1); const yw = clamp(Math.atan2(v1.x, v1.z), -1.15, 1.15), pt = clamp(-Math.atan2(v1.y, Math.hypot(v1.x, v1.z)), -.55, .75), k = (this.o.lookW ?? .85) * (Math.abs(Math.atan2(v1.x, v1.z)) > 2.4 ? .35 : 1); for (const [n, w] of [['Neck', .3], ['Neck1', .3], ['Head', .4]]) { const q = p.q[J(n)]; q.slerp(q2.identity(), .6 * k); turn(p, n, pt * w * k, yw * w * k); } go(); }
     // keep the boots on the grass
-    const low = Math.min(rig.joint('LeftToeBase').y, rig.joint('RightToeBase').y, rig.joint('LeftFoot').y - this.S.footY * .55, rig.joint('RightFoot').y - this.S.footY * .55) - this.S.toeY * .8; if (settle > 0) { let g = low; for (const [n, r] of TOUCH) { const y = rig.joint(n).y - r * this.f.scale; if (y < g) g = y; } this.pos.y -= g * settle - lift; go(); if (settle < 1) { const l2 = low - g * settle + lift; if (l2 < 0) { this.pos.y -= l2 * (1 - settle); go(); } } } else if (low < 0) { p.root.y -= low; go(); } else if (v < 3.2 && air < .01 && low > 0 && !noFloor) { p.root.y -= low * .9; go(); }
+    const low = lowest(rig, this.S);
+    if (settle > 0) { let g = low; for (const [n, r] of TOUCH) { const y = rig.joint(n).y - r * this.f.scale; if (y < g) g = y; } this.pos.y -= g * settle - lift; go(); if (settle < 1) { const l2 = low - g * settle + lift; if (l2 < 0) { this.pos.y -= l2 * (1 - settle); go(); } } }
+    else { let drop = low < 0 ? low : 0; if (low > 0 && air < .01) { const r = v > 2.2 ? Math.min(low, Math.max(0, rideHeight(this.S, this.f.scale, v))) : 0, run = r + (low - r) * .45, walk = low * .9, k = sstep(2.4, 3.8, v); drop = lerp(noFloor ? 0 : walk, run, k) * (1 - noFloor); } if (drop) { p.root.y -= drop; go(); } }
     if (this.ik) for (const k of this.ik) k(rig, t, this, ball);
     this.f.sync(); return this;
   }
