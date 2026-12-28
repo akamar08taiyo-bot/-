@@ -27,6 +27,8 @@ def auto(keys, dflt=0.):
 t_ = lambda d: np.arange(int(d * SR)) / SR
 def synth(name):
     if name == 'pop':  t = t_(.16); f = 620 + 500 * np.exp(-t * 60); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 38) * np.minimum(1, t * 900)
+    elif name == 'shutter':  # camera: mirror up, curtain back
+        t = t_(.30); w = rng.standard_normal(len(t)); hit = lambda d, a, k: a * np.exp(-np.maximum(0, t - d) * k) * (t >= d); x = filt((w * (hit(0, 1, 150) + hit(.012, .5, 90) + hit(.078, .8, 170) + hit(.092, .35, 60)))[:, None], 'bandpass', [1300, 8800])[:, 0]; x = 2.2 * x + .5 * np.sin(2 * np.pi * 190 * t) * hit(0, 1, 70) + .3 * np.sin(2 * np.pi * 2650 * t) * hit(.078, .5, 110)
     elif name == 'pop2': t = t_(.18); f = 420 + 300 * np.exp(-t * 60); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 32) * np.minimum(1, t * 900)
     elif name == 'gold': t = t_(1.8); x = sum(a * np.sin(2 * np.pi * f * t + p) * np.exp(-t * d) for f, a, d, p in [(587.3, .5, 3.2, 0), (880, .55, 3.0, 1), (1174.7, .35, 3.6, 2), (1760, .22, 5, .5), (2637, .10, 8, 2)]) * np.minimum(1, t * 250)
     elif name == 'net':

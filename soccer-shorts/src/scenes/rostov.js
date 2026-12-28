@@ -18,7 +18,7 @@ T = separate(T, Object.keys(T).filter(k => k !== 'BALL'), .72, { heavy: ['lukaku
 const bt = tracks.BALL; const rawBall = t => { const i = clamp((t - bt.t0) / bt.dt, 0, bt.x.length - 1) | 0; return [bt.x[i], bt.y[i]]; };
 const C = (key, fig, kit, team, label, o, x) => ({ key, fig, kit, team, label, o, ...x });
 // after the final whistle: Shoji on his knees, beating the turf.  Play time 100 = first picture of the film
-const Q0 = 100, BLOWS = [[Q0 + .26, 'R'], [Q0 + .98, 'R'], [Q0 + 1.72, 'B']]; const PD = pound(-3.2, 2.4, 2.05, BLOWS, Q0 + 6);
+const Q0 = 100, Q1 = Q0 + .16, BLOWS = [[Q0 + .26, 'R'], [Q0 + .98, 'R'], [Q0 + 1.72, 'B']]; const PD = pound(-3.2, 2.4, 2.05, BLOWS, Q0 + 6);
 const cast = [
   C('courtois', 'gk_eur', GK(1, '#b9d6c3', HAIR.db), 'B', 'クルトワ', { acts: [] }), C('debruyne', 'eur_std', BEL(7, HAIR.gi), 'B', 'デブライネ', { acts: [{ clip: 'kick2', c: 2.92, at: 9.3, before: .16, after: .2, in: .16, out: .24 }] }),
   C('meunier', 'eur_tall', BEL(15, HAIR.db, { beard: .6 }), 'B', 'ムニエ', { acts: [{ clip: 'kick2', c: 2.92, at: 11.65, before: .2, after: .25, in: .18, out: .3 }] }), C('lukaku', 'afr_big', BEL(9, HAIR.bk, { skin: sk.dk2, beard: .3 }), 'B', 'ルカク', {}),
@@ -51,7 +51,7 @@ function setup(film) {
 
 // ---------------------------------------------------------------- cuts and voice
 const { X, TL, shot } = plan([
-  ['open', 3.35, ['l00', .36]], ['who', 3.78, ['l01', .14]], ['card', 1.8, ['r01', .06]], ['corner', 1.9], ['keeper', 2.25, ['l04', .14]],
+  ['face', .87, ['l00', .36]], ['open', 2.48], ['who', 3.78, ['l01', .14]], ['card', 1.8, ['r01', .06]], ['corner', 1.9], ['keeper', 2.25, ['l04', .14]],
   ['five', 2.65, ['r02', .26]], ['hero', 2.0, ['r03', .36]], ['run', 2.45, ['r04', .06]], ['pull', 1.95, ['r05', .14]], ['free', 2.6, ['r06', .32]],
   ['gap', 3.1, ['r07', .02]], ['cross', 2.3, ['r08', .06]], ['blind', 2.0, ['r09', .14]], ['dummy', 1.6, ['l13', .18]],
   ['if1', 3.85, ['r10', .08]], ['if2', 2.55, ['r11', .06]], ['moved', 2.02, ['l15', .05]],
@@ -78,9 +78,10 @@ const FLY = [[11.7, { p: [-27.6, 2.6, 2.1], l: [-38.4, .6, 1.0], fov: 47, up: .0
 
 const shots = [
   // the first picture: after the whistle
-  shot('open', { mb: t => (BLOWS.some(([b]) => { const q = t + Q0 - b; return q > -.2 && q < .05; }) ? 15 : 5), shutter: .46, play: t => Q0 + t, look: c => { only(c, 'shoji0'); c.st.ball.visible = false; },
-    cam: c => { const k = BLOWS.reduce((m, [h]) => { const q = c.t + Q0 - h; return q > 0 ? m + Math.exp(-q * 9) * Math.sin(q * 62) : m; }, 0); const q = sstep(1.0, 2.6, c.t); return kneel(keys([[0, 3.0], [1.1, 2.76], [3.4, 2.62]], c.t), .30, k, { sx: .13 * sstep(.1, .9, c.t) + .10 * q, lz: lerp(.62, .50, q) }); },
-    fx: c => { kneelFx(c); for (const [h, w] of BLOWS) for (const q of w === 'B' ? ['R', 'L'] : [w]) c.fx.burst(...PD.fist(q), c.t + Q0 - h, { v: w === 'B' ? 1.1 : .9 }); } }),
+  shot('face', { play: () => Q1, cam: () => kneel(3.0, .30, 0), look: c => only(c, 'shoji0') }),      // a photo covers it
+  shot('open', { mb: t => (BLOWS.some(([b]) => { const q = t + Q1 - b; return q > -.2 && q < .05; }) ? 15 : 5), shutter: .46, play: t => Q1 + t, look: c => { only(c, 'shoji0'); c.st.ball.visible = false; },
+    cam: c => { const k = BLOWS.reduce((m, [h]) => { const q = c.tt + Q1 - h; return q > 0 ? m + Math.exp(-q * 9) * Math.sin(q * 62) : m; }, 0); const T = c.tt + Q1 - Q0, q = sstep(1.0, 2.6, T); return kneel(keys([[0, 3.0], [1.1, 2.76], [3.4, 2.62]], T), .30, k, { sx: .13 * sstep(.1, .9, T) + .10 * q, lz: lerp(.62, .50, q) }); },
+    fx: c => { kneelFx(c); for (const [h, w] of BLOWS) for (const q of w === 'B' ? ['R', 'L'] : [w]) c.fx.burst(...PD.fist(q), c.tt + Q1 - h, { v: w === 'B' ? 1.1 : .9 }); } }),
   // who?  a dark figure with a gold edge
   shot('who', { play: t => 12.50 + t * .022, look: c => { hide(c, 'yamaguchi', 'ref'); dim(c.film, .34, ['lukaku']); shade(c.A.lukaku, .93, '#05070d'); glow(c.A.lukaku, 1.0); }, cam: c => orbit([-41.2, .55, 1.12], lerp(84, 34, ease.io(c.u)), 7, 7.6, { fov: 40, up: .28, sh: 14 }),
     fx: c => { const [x, y] = c.A.lukaku.at(c.P); c.fx.ring(x, y, { r: .8, c: GOLD, a: 1, dash: 5 }); c.fx.pillar(x, y, { c: GOLD, h: 6, a: .55 }); ballFx(c, { len: .3 }); },
@@ -147,7 +148,7 @@ const shots = [
   shot('net', { mb: 6, shutter: .5, look: c => hide(c, 'ref', 'yamaguchi'), cam: (c, P) => ({ ...camPath(FLY, P), sh: 26 }), fx: (c, P) => { net(c, P); c.st.world.crowdU.uCheer.value.set(.05, sstep(13.7, 13.95, P)); ballFx(c, { len: .22, a: .7 }); },
     hud: (c, P) => { const g = P >= 13.7; c.hud.clock(Math.min(P, 13.7), { label: g ? 'ゴールまで' : SINCE, c: g ? GOLD : undefined }); c.hud.flash(.5 * Math.exp(-Math.max(0, P - 13.7) * 9) * (g ? 1 : 0)); } }),
   shot('last', { play: t => 14.3 + t * .35, look: c => { hide(c, 'ref', 'nagatomo'); dim(c.film, lerp(.5, .10, sstep(0, .7, c.tt)), ['lukaku']); c.A.lukaku.f.u.uDim.value = .9; glow(c.A.lukaku, .7); }, cam: (c, P) => { const [x, y] = c.A.lukaku.at(P); return orbit([x, y, 1.05], lerp(20, -6, c.u), 9, lerp(9.5, 8.2, ease.out(c.u)), { fov: 36, up: -.16, sh: 14 }); }, fx: (c, P) => { const [x, y] = c.A.lukaku.at(P); c.fx.ring(x, y, { r: .95, c: GOLD, dash: 5 }); c.fx.pillar(x, y, { c: GOLD, h: 7, a: .7 }); ballFx(c, { streak: 0 }); net(c, P); },
-    hud: c => { c.hud.title([['ボールの外側に', 98]], 480, { t: c.t - at('l16') + .05 }); c.hud.title([['もう一人の主役がいる', 98, GOLD]], 640, { t: c.t - ph('l16', 1) + .05 }); } }),
+    hud: c => { c.hud.title([['ボールの外側に', 98]], 1210, { t: c.t - at('l16') + .05 }); c.hud.title([['もう一人の主役がいる', 98, GOLD]], 1390, { t: c.t - ph('l16', 1) + .05 }); } }),
   // back to the first picture: he lifts his fist again
   shot('more', { mb: 3, play: t => Q0 - (X.end - X.more) + t, look: c => { only(c, 'shoji0'); c.st.ball.visible = false; }, cam: c => { const k = ease.io(c.u); return kneel(lerp(6.2, 3.0, k), lerp(.95, .30, k), 0, { up: lerp(-.10, -.16, k) }); }, fx: kneelFx,
     hud: c => { c.hud.title([['4つの分かれ道は', 84]], 330, { t: c.t - at('r13') + .05 }); c.hud.title([['本編で', 190, GOLD]], 530, { t: c.t - ph('r13', 1) + .05 }); } }),
@@ -163,17 +164,33 @@ const inv = clocks(shots, {
   [X.if1]: [[X.if1, 7.9], [X.if1 + 2.4, 9.62], [X.if2, 9.70]], [X.if2]: [[X.if2, 11.9], [X.if2 + 1.5, 12.46], [X.moved, 12.52]], [X.shoji]: [[X.shoji, 10.62], [X.slide, 12.92]], [X.slide]: [[X.slide, 13.05], [X.slide + .7, 13.118], [X.real, 13.14]], [X.real]: [[X.real, 9.27], [X.net, 11.72]], [X.net]: [[X.net, 11.78], [X.last, 13.93]],
 });
 
+// ---------------------------------------------------------------- real photographs of this very match (work/photo, sources in data/photos.json)
+const LUKA = [712, 78], BALL = [591, 490], name = ph('r03', 0) + .68;
+const PHOTOS = [
+  [0, X.open, 'shoji', { at: [560, 1010], k: 1.75, name: 0, shade: { luka: .70 }, dim: .40, sat: .5, tone: .72, push: .12, slam: .05, flash: 0, fade: { luka: 30 } }],
+  [X.card, X.card + .95, 'duel', { at: [560, 900], k: 1.05, dim: .8, blur: 2, hud: 1 }],
+  [ph('l04', 1), X.five, 'debruyne', { at: [700, 590], k: 1.2, nz: 186, ny: 250 }],
+  [name, X.run, 'shoji', { look: LUKA, face: LUKA, at: [850, 610], k: 1.5, name: 'ルカク', en: 'LUKAKU', c: GOLD, nz: 300, ny: 236, shade: { main: .80, ball: .72 }, fade: { luka: 34 }, dim: .36, front: 1 }],
+  [ph('r05', 0) - .02, ph('r05', 0) + .74, 'nagatomo', { at: [710, 660], k: 1.05, nz: 380 }],
+  [ph('r06', 0) + .42, ph('r06', 1), 'meunier', { at: [700, 800], k: 1.12, nz: 232, ny: 240 }],
+  [ph('r08', 1) - .02, ph('r08', 1) + .74, 'hasebe', { at: [400, 700], k: 1.12, hor: 1, nz: 230, nx: 690, ny: 420 }],
+  [ph('r12', 1) - .86, X.slide, 'shoji', { at: [700, 760], k: 1.22, nz: 330, ny: 240, shade: { luka: .66 }, fade: { luka: 34 } }],
+  [X.last, X.more, 'shoji', { face: LUKA, name: 0, push: .02, slam: .06, fade: { luka: 34 }, depth: { bg: .7, ball: 1.12, main: 1.03, luka: .97 }, dim: .34, hud: 1,
+    look: t => { const q = ease.io5((t - .75) / 1.35); return [lerp(BALL[0], LUKA[0], q), lerp(BALL[1], LUKA[1], q)]; }, at: t => { const q = ease.io5((t - .75) / 1.35); return [lerp(540, 830, q), lerp(800, 640, q)]; }, k: t => lerp(1.95, 1.62, ease.io5((t - .75) / 1.35)),
+    shade: t => { const q = ease.io((t - .85) / .9); return { luka: lerp(.86, 0, q), main: lerp(.62, .84, q), ball: lerp(0, .62, q) }; } }],
+];
 // ---------------------------------------------------------------- sound: every cue hangs on a shot, a spoken word or a moment of play
 // The music starts with the big title and strikes again every 5.055 s; its last strike is the goal.  Before the goal there is no music at all.
 const kick = inv(X.corner, 0), caught = inv(X.keeper, 1.86), thrown = inv(X.keeper, 3.92), crossed = inv(X.cross, 11.65), slow = inv(X.slide, 13.117), pass2 = inv(X.real, 9.30), cross2 = inv(X.real, 11.65), shotT = inv(X.net, 13.12), goalT = inv(X.net, 13.70);
 const n1 = ph('r02', 0), n2 = ph('r02', 1), quote = end('r12') + .06, free1 = ph('r10', 1), free2 = end('r11'), no1 = free1 + .82, no2 = free2 + .32, STRIKE = 50.65;
 const sound = {
   music: { f: 'v1a.mp3', at: goalT - STRIKE, duck: 7, g: [[0, -1.5], [X.who - .1, -1.5], [X.who + .2, -4], [X.card - .15, -4], [X.card + .1, -1], [X.hero - .05, -1], [X.hero + .2, -2.5], [X.slide, -2], [X.slide + .8, -6], [X.real - .5, -8], [X.real - .02, -60], [goalT - .03, -60], [goalT - .005, 2], [X.last, 1], [X.end, 1]] },
-  amb: [[0, 4], [X.who - .1, 3], [X.who + .15, -9], [X.card - .12, -9], [X.card + .2, 1], [X.five, 0], [X.hero - .05, -1], [X.hero + .1, -12], [X.run - .1, -12], [X.run + .15, -4], [X.free - .05, -4], [X.free + .12, -11], [X.gap - .1, -11], [X.gap + .12, -4], [X.cross, 0], [X.blind - .05, 1], [X.blind + .1, -13], [X.dummy - .1, -13], [X.dummy + .1, -5], [X.if1 - .05, -4], [X.if1 + .1, -17], [X.moved, -14], [X.shoji - .1, -14], [X.shoji + .1, -4], [X.slide - .05, -3], [X.slide + .15, -13], [X.real - .12, -13], [X.real + .02, 4], [goalT, 4], [goalT + .3, 6], [X.last - .1, 4], [X.last + .3, -11], [X.more - .1, -11], [X.more + .8, -2], [X.end, 4]],
-  mute: [[0, .15], [.98, .15], [1.15, .8], [X.who, .9], [X.card - .1, 1], [X.card + .1, 0], [X.hero - .02, 0], [X.hero + .1, 1], [X.run - .05, 1], [X.run + .1, .5], [X.free, .6], [X.free + .1, 1], [X.gap - .05, 1], [X.gap + .1, .3], [X.cross, 0], [X.blind - .02, 0], [X.blind + .08, 1], [X.shoji - .05, 1], [X.shoji + .1, .4], [X.slide, .5], [X.slide + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.last - .02, 0], [X.last + .2, 1], [X.more, 1], [X.end, .15]],
+  amb: [[0, -8], [X.open - .04, -8], [X.open + .04, 4], [X.who - .1, 3], [X.who + .15, -9], [X.card - .12, -9], [X.card + .2, 1], [X.five, 0], [X.hero - .05, -1], [X.hero + .1, -12], [X.run - .1, -12], [X.run + .15, -4], [X.free - .05, -4], [X.free + .12, -11], [X.gap - .1, -11], [X.gap + .12, -4], [X.cross, 0], [X.blind - .05, 1], [X.blind + .1, -13], [X.dummy - .1, -13], [X.dummy + .1, -5], [X.if1 - .05, -4], [X.if1 + .1, -17], [X.moved, -14], [X.shoji - .1, -14], [X.shoji + .1, -4], [X.slide - .05, -3], [X.slide + .15, -13], [X.real - .12, -13], [X.real + .02, 4], [goalT, 4], [goalT + .3, 6], [X.last - .1, 4], [X.last + .3, -11], [X.more - .1, -11], [X.more + .8, -2], [X.end, 4]],
+  mute: [[0, .9], [X.open - .02, .9], [X.open + .05, .15], [1.6, .2], [1.9, .8], [X.who, .9], [X.card - .1, 1], [X.card + .1, 0], [X.hero - .02, 0], [X.hero + .1, 1], [X.run - .05, 1], [X.run + .1, .5], [X.free, .6], [X.free + .1, 1], [X.gap - .05, 1], [X.gap + .1, .3], [X.cross, 0], [X.blind - .02, 0], [X.blind + .08, 1], [X.shoji - .05, 1], [X.shoji + .1, .4], [X.slide, .5], [X.slide + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.last - .02, 0], [X.last + .2, 1], [X.more, 1], [X.end, .15]],
   sfx: [
+    ...PHOTOS.slice(1, -1).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]),
     // three blows on the grass
-    ...BLOWS.flatMap(([b, w], i) => { const t = b - Q0, g = [0, 1, 3][i]; return [[t, 'tom', -5 + g, { rate: .72, wet: -9 }], [t, 'sub', -4 + g], [t + .01, 'sand', -6 + g, { rate: .75, len: .5 }], [Math.max(0, t - .16), 'cloth', -11, { rate: .75 }]]; }), [.2, 'groan1', -15, { fo: .6 }], [.96, 'reveal', -5], [1.72, 'gold', -13],
+    ...BLOWS.flatMap(([b, w], i) => { const t = X.open + b - Q1, g = [0, 1, 3][i]; return [[t, 'tom', -5 + g, { rate: .72, wet: -9 }], [t, 'sub', -4 + g], [t + .01, 'sand', -6 + g, { rate: .75, len: .5 }], [Math.max(0, t - .16), 'cloth', -11, { rate: .75 }]]; }), [.02, 'shutter', -4], [.03, 'sub', -9], [.12, 'heart2', -9, { len: .75, fo: .2, lp: 300 }], [.45, 'vacuum', -15, { len: .45, fo: .05 }], [X.open + .1, 'reveal', -5], [X.open + 1.56, 'gold', -13],
     // rewind, and the dark figure
     [X.who, 'swipe', -5, { peak: 1, rate: .85 }], [X.who - .12, 'tape1', -9, { len: .5, fo: .2 }], [X.who + .02, 'stop', -2], [X.who + .35, 'heart2', -9, { len: 2.7, fo: .5, lp: 300 }], [X.who + .25, 'gold', -12], [ph('l01', 1) + .02, 'tom', -6, { wet: -9 }], [ph('l01', 1) + .02, 'sub', -7],
     [X.card - .02, 'go', -12], [X.card + .12, 'pop2', -10], [X.card + .3, 'pop', -12],
@@ -200,5 +217,6 @@ const sound = {
 
 const WHIPS = [[X.who, 1, 1.3], [X.run, -1, .8], [X.free, 1, .9], [X.if1, 1, 1.1], [X.if2, -1, .8], [X.shoji, 1, 1]];
 export default { name: 'rostov', TL, sound, whips: WHIPS, tracks: T, cast, face: (t, a) => rawBall(t), ball: makeBall, setup, world: { home: ['#1c3f9e', '#23479f', '#e8ecf4'], away: ['#b0242c', '#caa02c', '#e8ecf4'] }, shots,
-  over: (c, P) => { const t = c.t, h = c.hud; if (t < X.who) { h.title([['日本中が、言葉を失った', 58, '#e6edfa', 3]], 214, { t: t - .02 }); h.title([['ロストフの', 124, '#ffffff', 8]], 366, { t: t - .24 }); h.title([['14秒', 270, GOLD]], 606, { t: t - .96 }); h.title([['なぜ、止められなかった？', 70]], 730, { t: t - 1.72 }); for (const [b] of BLOWS) h.flash(.16 * Math.exp(-Math.max(0, t + Q0 - b) * 14) * (t + Q0 >= b ? 1 : 0)); }
+photos: PHOTOS,
+  over: (c, P) => { const t = c.t, h = c.hud, q = t - X.open; if (t < X.who) { h.title([['日本中が、言葉を失った', 58, '#e6edfa', 3]], 214, { t: t + .3 }); h.title([['ロストフの', 124, '#ffffff', 8]], 366, { t: t - .14 }); h.title([['14秒', 270, GOLD]], 606, { t: q - .10 }); h.title([['なぜ、止められなかった？', 70]], 730, { t: q - 1.56 }); for (const [b] of BLOWS) h.flash(.16 * Math.exp(-Math.max(0, q + Q1 - b) * 14) * (q + Q1 >= b && q >= 0 ? 1 : 0)); }
     else if (t < X.last) h.bug(sstep(X.who, X.who + .3, t)); captions(c, TL, ['l00', 'l16', 'r13', 'r10#1']); } };
