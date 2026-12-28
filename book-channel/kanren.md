@@ -12,9 +12,9 @@
 | [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開ずみ） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **まだ**。本編は公開ずみなので、いますぐ付けられる（12-28 10:07 に確認、なし） |
 | [8VHwOZmQtSk](https://www.youtube.com/shorts/8VHwOZmQtSk)（12-29 10:00 公開予約） | 【世界1100万部】帰省がしんどい人へ。親のひと言、ぜんぶ受け取らなくていい。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | **まだ**。本編は公開ずみなので、いますぐ付けられる |
 | [Bu3TCgxyBwQ](https://www.youtube.com/shorts/Bu3TCgxyBwQ)（12-31 10:00 公開予約） | 【2026年 年間1位】来年の目標は、足すより「抜く」。｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | **まだ**。本編は公開ずみなので、いますぐ付けられる |
-| 1-1 10:00 の予定（予約のOK待ち） | 今年いちばん最初にさわったもの、スマホですよね？｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 予約のあとに付ける |
-| 1-2 10:00 の予定（予約のOK待ち） | 「みんな、もう結婚してるよ」。その「みんな」って、だれ？ | 1月1日 11:00 の本編（予約のOK待ち） | 『頭のいい人が話す前に考えていること』の本編 | 本編の公開のあとに付ける |
-| 1-3 10:00 の予定（予約のOK待ち） | ランキング：行きたくない夜の4冊 | 1月1日 11:00 の本編（予約のOK待ち） | 同上 | 本編の公開のあとに付ける |
+| 1-1 10:00 [DuD0hy5p1vk](https://www.youtube.com/watch?v=DuD0hy5p1vk)（予約ずみ） | 今年いちばん最初にさわったもの、スマホですよね？｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 予約のあとに付ける |
+| 1-2 10:00 [uV7OlHEUP4k](https://www.youtube.com/watch?v=uV7OlHEUP4k)（予約ずみ） | 「みんな、もう結婚してるよ」。その「みんな」って、だれ？ | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 11:00 の本編、予約ずみ） | 『頭のいい人が話す前に考えていること』の本編 | 本編の公開のあとに付ける |
+| 1-3 10:00 [XzcRsdRjKtE](https://www.youtube.com/watch?v=XzcRsdRjKtE)（予約ずみ） | ランキング：行きたくない夜の4冊 | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 11:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
 
 ## ショートの問い → 本編の答え（2026-12-28、本人「ショートの最も重要なことは本編でわかるようにする」）
 声を録る前に、必ずこの表を埋める。答えが本編の台本に無いショートは、録らない。
