@@ -1,4 +1,4 @@
-# 4・7. 声、音楽、効果音
+# 5・8. 声、音楽、効果音
 
 ## ナレーション
 
@@ -6,7 +6,8 @@
 - `vidiq_voiceover_generate` に `scriptLines`（1行=1ファイル）で渡す。1,000字ごとに28クレジット。返ってきた各行のリンクを `work/audio/vo/l31.wav` … に保存（mp3なら `ffmpeg -i in.mp3 -ar 48000 -ac 1 out.wav`）。
 - 名前の読み違いを防ぐため、原稿には読みにくい名前をかなで書く（「冨安」はそのままで正しく読めた。「碧」は「田中碧」でそのまま読めた）。
 - 録音のあと、必ず読みを確かめる：`vidiq_edit_media {op:"transcribe_media", sourceUrl:<全行をつないだ音のリンク>}`（1クレジット）→ `vidiq_job_poll`。固有名詞・数字・助詞を原稿と比べる。違う行だけ録り直す。
-- 間を詰める：`python3 tools/tighten_vo.py work/audio/vo work/audio/vt 1.06 .45`
+- 間を詰める：`python3 tools/tighten_vo.py work/audio/vo work/audio/vt 1.10 .30`（速さ1.10倍、行の中の間は0.30秒まで。いまの5本はこの値）
+- 締めの一言 `l16` は、録音し直さず毎回同じものを使う。
 - 字幕の時刻：`python3 tools/vo_timing.py work/audio/vt data/captions.json data/vo.json`
 
 ## 音楽
@@ -14,12 +15,14 @@
 - 1話に1曲、動画と同じ長さ。`vidiq_audio_generate` に「言葉（歌）なし、BPM、秒ごとの展開」を英語で書いて頼む。
   型：0〜3秒 低い一撃と空気 → 説明中は静かな刻み（低音と弦） → 時間停止の所で音を抜く → 等速の再生で盛り上げる → ゴールで一度止める → 余韻。
 - できた曲は `python3 tools/music.py 曲.mp3` で、1秒ごとの音量・低音の割合・明るさ・テンポ・大きな音の出る時刻を見る。盛り上がりが場面とずれていたら、場面の時間割を0.2〜0.5秒動かすか、`music.g`（音量の動き）で合わせる。
+- 場面の長さと合わないときは切り貼りする：`python3 tools/music.py 曲.mp3 --join 0.09-37.19@0 45.23-57.95@46.61 --to 新しい曲.wav`（曲の秒-秒@動画の秒。拍の頭で切る）。
+- 等速で最後まで見せる区間には曲を入れない。足音・球・客席だけにする。
 - 似せる曲名や作曲家名は頼み文に書かない。
 
 ## 効果音
 
 `work/audio/sfx/*.wav`。ほかに `tools/mix.py` がその場で作る音がある（ファイル不要）：
-`pop pop2 gold net stop go air steps sub`
+`pop pop2 gold net stop go air steps sub shutter scan`
 
 | 使いどころ | 音 |
 |---|---|
@@ -29,6 +32,8 @@
 | 名札・番号が出る | `pop`、`pop2` |
 | 強い言葉・大きな数字 | `tom`（`wet:-8`）＋`sub` |
 | 金色の強調 | `gold` |
+| 写真が出る | `shutter`＋小さく `sub`（人物の札だけ。客席や街の映像には付けない） |
+| 本物⇔3Dの光の線 | `scan`（線の出だしに置く。0.5秒で上がり、最後に光る音）＋終わりに `sub` か `stop` |
 | キック | `kick`、直後に小さく `sand` |
 | 走る足音 | `steps(開始,終了,歩数,音量)` |
 | 体・服のこすれ | `cloth`、倒れる時は `sand` の `rate:.7` |
@@ -59,7 +64,7 @@ const sound = {
 
 ```bash
 node tools/cues.mjs brazil                                   # 場面ファイル → data/brazil.cues.json
-python3 tools/mix.py brazil work/audio work/out/brazil_mix.wav   # 仕上がり −14 LUFS、最大 −1 dBTP
+python3 tools/mix.py brazil work/audio work/out/brazil_mix.wav   # 仕上がり −14 LUFS、最大 −1.8 dBTP（AACにすると少し上がるため）
 ffmpeg -hide_banner -i work/out/brazil_mix.wav -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | tail -12
 ```
 

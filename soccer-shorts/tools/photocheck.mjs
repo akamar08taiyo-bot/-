@@ -4,10 +4,11 @@
 // A picture that is sharp to the single pixel bears more: look at it at 100 % on the page and write the size it bears into data/photos.json as "bears": 1.9.
 // Clips move, so the eye forgives a little more: good up to 1.8, a fast cheering crowd up to 2.4 (measured against the piece that was cut out of the original); above that the footage looks old.   The program ends with code 1 when something is over the limit.
 import { execFileSync } from 'child_process'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), set = process.env.PHOTO || path.join(root, 'work/photo/set'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-')), W = 1080, H = 1920; let bad = 0;
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), set = process.env.PHOTO || path.join(root, 'work/photo/set'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-')); let W = 1080, H = 1920, bad = 0;
 const LIM = { ok: 1.35, look: 1.70, clipOk: 1.80, clip: 2.40 }, list = f => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')), PH = list('photos.json'), CL = list('clips.json');
 const cropW = c => (!c?.crop ? 0 : Array.isArray(c.crop[0]) ? Math.min(...c.crop.map(k => k[3])) : c.crop[2]);
 for (const scene of process.argv.slice(2)) {
+  [W, H] = scene.endsWith('_full') ? [1920, 1080] : [1080, 1920];   // long versions are wide
   fs.writeFileSync(`${dir}/in.js`, `import S from '${root}/src/scenes/${scene}.js'; export { S };`);
   execFileSync(path.join(root, 'node_modules/.bin/esbuild'), [`${dir}/in.js`, '--bundle', '--format=esm', '--platform=node', `--outfile=${dir}/${scene}.mjs`, '--log-level=error', '--loader:.json=json'], { cwd: root });
   const { S } = await import(`${dir}/${scene}.mjs`), val = (v, t, u) => (typeof v === 'function' ? v(t, u) : v); console.log(`\n${scene}   (film ${S.TL?.dur ?? S.shots[S.shots.length - 1].b} s)`);
