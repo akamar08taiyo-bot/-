@@ -171,7 +171,7 @@ const sound = {
   ],
 };
 const WHIPS = [[X.target, -1, .9], [X.if1, 1, 1.1], [X.stay, -1, .9], [X.real, 1, 1]];
-export { X, inv };
+export { X, inv, T, HEAD, BRUSH, LINE, FLY, SPOT, blades, net, jHead };
 export default { name: 'kamada', TL, sound, whips: WHIPS, photos: PHOTOS, tracks: T, cast, face: rawBall, ball: makeBall, setup, world: { home: ['#1f4fc4', '#2b5bd0', '#eef2fb'], away: ['#f26a1b', '#d95a12', '#f3e6da'] }, shots,
   over: (c, P) => { const t = c.t, h = c.hud, q = t - hHair; if (t < X.zero + .24) { // the whole title from the first picture on; at the goal the word strikes once more, and the line of the scan takes it away
       const a = 1 - sstep(X.zero + .06, X.zero + .22, t), g = h.g, z = q < 0 ? 1 : 1 + .30 * Math.exp(-q * 11); h.title([['後半43分の、同点ゴール', 58, '#e6edfa', 3]], 214, { t: 9, a }); h.title([['鎌田の', 124, '#ffffff', 8]], 366, { t: 9, a }); g.save(); g.translate(540, 520); g.scale(z, z); g.translate(-540, -520); h.title([['ヘッド', 250, GOLD]], 600, { t: 9, a }); g.restore(); h.title([['打っていないのに、なぜ入った？', 66]], 726, { t: 9, a }); h.flash(.20 * Math.exp(-Math.max(0, q) * 12) * (q >= 0 ? 1 : 0)); }

@@ -60,5 +60,11 @@ export const label = (c, s, x, y, k, o = {}) => k > 0 && c.hud.text(s, x, y, { f
 export const GREY = { sat: .05, gain: 1.62, vig: .52 };
 export const maybe = (c, t0 = 0, o = {}) => { const k = clamp((c.tt - t0) / .16); if (k > 0) c.hud.text('もし', o.x ?? c.hud.W / 2, o.y ?? 372, { font: `800 ${lerp(1.25, 1, ease.out(k)) * (o.size ?? 200)}px ${MIN}`, align: 'center', c: '#ffffff', a: k * .96, stroke: 18, shadow: 60 }); };
 
+// ---- the long wide films
+// where the picture was taken, at the top right
+export const place = (c, s, k = 1) => c.hud.text(s, 1850, 92, { font: `900 36px ${GO}`, align: 'right', a: clamp(k), stroke: 7, c: '#e6edfa', lv: 1 });
+// a part of the film: a huge number that shrinks into the heading at the left
+export const chap = (c, n, s, t0) => { const k = c.t - t0, q = ease.io5(clamp((k - .95) / .45)); if (k < 0) return; if (q < 1) { const a = clamp(k / .12) * (1 - q); c.hud.text(String(n), 960, 520, { font: `700 ${lerp(520, 420, ease.out(clamp(k / .3)))}px ${NUM}`, align: 'center', c: GOLD, a, stroke: 20, shadow: 60 }); c.hud.title([[s, 104]], 690, { t: k - .12, a: 1 - q }); } if (q > 0) c.hud.chapter(String(n), s, q, { x: 440, y: 104 }); };
+
 // ---- sound
 export const steps = (a, b, n, g = -12, o = {}) => count(n, i => [lerp(a, b, n > 1 ? i / (n - 1) : 0), 'steps', g + 3 * i / n, { rate: .9 + .1 * (i % 2), pan: i % 2 ? .18 : -.18, ...o }]);

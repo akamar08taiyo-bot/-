@@ -4,7 +4,7 @@ import { mixCam, orbit, fit } from '../engine/film.js';
 import { COL } from '../engine/hud.js';
 import { clamp, lerp, sstep, ease, keys } from '../engine/util.js';
 import { plan, timeline, captions, dim, glow, shade, pop, headOf, camKeys, camPath, ballFx, GOLD } from './common.js';
-import { all, hide, only, clearView, clocks, mid, metre, word, label, maybe, steps, GREY, MIN, GO, NUM, count, seg } from './helpers.js';
+import { all, hide, only, clearView, clocks, mid, metre, word, label, maybe, steps, GREY, MIN, GO, NUM, count, seg, place, chap } from './helpers.js';
 
 const RED = COL.red, JP = COL.jpn, S7 = ['honda', 'kagawa', 'inui', 'shoji', 'yoshida', 'sakai', 'osako'], B3 = ['hasebe', 'yamaguchi', 'nagatomo'];
 const { X, TL, shot } = plan([
@@ -28,10 +28,6 @@ const noRef = c => hide(c, 'ref');
 const tagOf = (c, k, s, o = {}) => c.hud.tag(headOf(c.A[k]), s, c.cam, { size: 40, ...o });
 const N = { courtois: 'クルトワ', debruyne: 'デブライネ', meunier: 'ムニエ', lukaku: 'ルカク', chadli: 'シャドリ', nagatomo: '長友', yamaguchi: '山口', hasebe: '長谷部', shoji: '昌子', kawashima: '川島', honda: '本田' };
 const SINCE = 'コーナーキックから', STOP = { label: '時間を止めて見る', c: '#b9c8e6' };
-// where the picture was taken, at the top right
-const place = (c, s, k = 1) => c.hud.text(s, 1850, 92, { font: `900 36px ${GO}`, align: 'right', a: clamp(k), stroke: 7, c: '#e6edfa', lv: 1 });
-// a part of the film: a huge number that shrinks into the heading at the left
-const chap = (c, n, s, t0) => { const k = c.t - t0, q = ease.io5(clamp((k - .95) / .45)); if (k < 0) return; if (q < 1) { const a = clamp(k / .12) * (1 - q); c.hud.text(String(n), 960, 520, { font: `700 ${lerp(520, 420, ease.out(clamp(k / .3)))}px ${NUM}`, align: 'center', c: GOLD, a, stroke: 20, shadow: 60 }); c.hud.title([[s, 104]], 690, { t: k - .12, a: 1 - q }); } if (q > 0) c.hud.chapter(String(n), s, q, { x: 440, y: 104 }); };
 const PARTS = [['c1', 1, 'クルトワの2秒', 'c2'], ['c2', 2, 'デブライネと山口', 'c3'], ['c3', 3, 'ルカクの斜めの走り', 'c4'], ['c4', 4, '触らないという選択', 'gen']];
 const EV = [[0, 'コーナー'], [1.86, 'キャッチ'], [3.92, '投げる'], [9.3, 'パス'], [11.65, 'クロス'], [12.6, '通す'], [13.7, 'ゴール']];
 const DIST = (() => { const S = T.debruyne, D = [[4.86, 0]]; let d = 0; for (let t = 4.86; t < 9.3; t += S.dt) { const i = Math.round((t - S.t0) / S.dt); d += Math.hypot(S.x[i + 1] - S.x[i], S.y[i + 1] - S.y[i]); D.push([t + S.dt, d]); } return P => keys(D, P); })();
