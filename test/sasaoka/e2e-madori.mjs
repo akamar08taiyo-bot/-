@@ -1233,6 +1233,14 @@ log('スマホの幅で横にはみ出さない・方眼の上の 🗑 で消す
     await finger('touchStart', p);
     await finger('touchEnd', p);
   };
+  // 上で画面の幅を変えたので、図が新しい幅に合わせ直るのを待つ（待たずに指の位置を測ると、部屋が別の所に描かれて、時々落ちた）
+  let seenBox = '';
+  await until(async () => {
+    const box = await tcanvas.evaluate((s) => `${s.getAttribute('viewBox')} ${s.getBoundingClientRect().width}`);
+    const same = box === seenBox;
+    seenBox = box;
+    return same;
+  }, '図の大きさが落ち着く');
   // 洋室（はじめから選んである道具）を指で描く → Esc で道具をやめる → 部屋の隅を指で押して選ぶ
   await fingerDrag([0, 0], [3 * M, 3 * M]);
   await until(async () => /洋室/.test(await tart()), '指で洋室を描く');

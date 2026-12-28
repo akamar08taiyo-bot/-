@@ -15,13 +15,14 @@ import type {AppData, Job} from '../types.ts';
 import type {Update} from '../useStore.ts';
 import {DOOR_TYPES, FIX_TYPES, ROOM_ROWS, ROOM_SHORT, ROOM_TYPES, STAIR_TYPES, STEP_TYPES, STRAIGHT_STAIRS, WINDOW_TYPES} from './catalog.ts';
 import {isScribble} from '../photoMarks.ts';
-import {canSpin, canVertexEdit, copied, DRAG_TOOLS, FILL_COLORS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, turnedItem} from './edit.ts';
+import {canSpin, canVertexEdit, copied, DRAG_TOOLS, FILL_COLORS, eraseHits, fixInRoom, handlesOf, hitTest, isCornerHandle, makeItem, moved, nudged, railFrom, resized, scribbleHits, SHAPE_COLORS, spunTo, textBox, turnedItem} from './edit.ts';
 import {bboxOf, closedShape, nearOrthoNext, pointRemoved, roomPts, shapeOf, snapPt} from './poly.ts';
 import {isLineShapeType, shapeDef, shapeIcon, SHAPES_SHOWN, shapeToPts} from './shapes.ts';
 import type {Handle, P, Tool} from './edit.ts';
 import {MadoriPrint} from './MadoriPrint.tsx';
 import {bounds, circled, emptyMadori, NUM_SIZE, hasMadori, joLabel, lineLength, mid, normRot, numberItems, railPts, railSegs, roomAreaOf, snapStep, withFloor} from './model.ts';
 import type {Madori, MFloor, MItem} from './model.ts';
+import {readFollow, saveFollow, useDown} from './turn.ts';
 import {floorSvg, patternDefs, ROOM_NAME_SIZE, roomLabelBox, thumbSvg, viewOf} from './render.ts';
 import {linkPlan, placeLookup, planLinked, sheetTitle} from './sheet.ts';
 
@@ -99,6 +100,7 @@ function readPins(): Pins {
 
 /** 番号の道具で置ける番号（ユーザーの指示「番号1番から自動で2.3.4.5、15まで」2026-11-10） */
 const NUM_MAX = 15;
+const TURNING_MS = 4000; // タブレットを逆さにしている途中とみなす時間（横→縦→逆さの横）
 const NUDGE = 10; // 矢印キー・微調整のボタンで1回に動かす長さ（mm）
 const MOVE_SNAP_PX = 6; // ドラッグで動かすとき、そろえたい所に吸い付く幅（画面の px）
 
@@ -238,7 +240,19 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   const s = data.settings;
   const toast = useToast();
   // 部屋の名前をドラッグで動かせるのは、マウスのパソコンだけ（タブレット・スマホは右の欄の矢印で。2026-12-16）
-  const nameDrag = !useTouchUi();
+  const touch = useTouchUi();
+  const nameDrag = !touch;
+  // タブレットを逆さにしたとき（turn.ts。ユーザーの指示 2026-12-28）：初めは「図を固定」＝方眼を画面の中で 180° 回して、図は端末の上の同じ向きのまま、
+  // 文字だけ読める向きに。「図も回す」は今までどおり図も起き直る。flip＝いま方眼を回して見せている（見え方だけ。図の中身・印刷・Excel は同じ）
+  const turn = useDown(job.id);
+  const canTurnView = touch && turn.can;
+  const [follow, setFollow] = useState(readFollow);
+  const pickFollow = (on: boolean) => {
+    setFollow(on);
+    saveFollow(on);
+  };
+  const flip = canTurnView && turn.down && !follow;
+  const sgn = flip ? -1 : 1; // 画面の右・下が、図の右・下（1）か左・上（−1）か
   const setJob = (fn: (j: Job) => Job) => update('jobs', (list) => list.map((j) => (j.id === job.id ? {...fn(j), updatedAt: Date.now()} : j)));
   const blank = useMemo(() => emptyMadori(), [job.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const base = job.madori ?? blank;
@@ -387,10 +401,26 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     setView({k, x: v.x - (sz.w / k - v.w) / 2, y: v.y - (sz.h / k - v.h) / 2});
   };
   // 開いたとき・階を替えたとき・画面の大きさが変わったとき（スマホを横にした・窓を広げた）は、描いてあるもの全体が見えるように
+  // 図を固定しているときは、逆さにする途中で画面がいったん縦に並べ直されても（横→縦→逆さの横）、すぐ同じ大きさに戻ったら前に見ていた所のまま
+  const shownAt = useRef<{floor: string; size: string; past: Record<string, {view: View; t: number}>}>({floor: '', size: '', past: {}});
   useEffect(() => {
-    fitTo(items); // 白紙のときは方眼の初めの見え方
+    const at = shownAt.current;
+    const now = `${size.w}x${size.h}`;
+    if (at.floor !== floor.id) at.past = {};
+    else if (view && at.size !== now) at.past[at.size] = {view, t: Date.now()};
+    const back = at.past[now];
+    at.floor = floor.id;
+    at.size = now;
+    if (canTurnView && !follow && back && Date.now() - back.t < TURNING_MS) setView(back.view);
+    else fitTo(items); // 白紙のときは方眼の初めの見え方
   }, [floor.id, size.w, size.h]); // eslint-disable-line react-hooks/exhaustive-deps
   const v = view ?? {x: 0, y: 0, k: 0.08};
+  /** 画面の押した所（逆さに見せているときは、方眼のまん中で 180° 回した所。下の計算はみな、回していないときと同じになる） */
+  const at = (e: {clientX: number; clientY: number}) => {
+    if (!flip) return {x: e.clientX, y: e.clientY};
+    const r = svgRef.current!.getBoundingClientRect();
+    return {x: r.left + r.right - e.clientX, y: r.top + r.bottom - e.clientY};
+  };
   // 画面で番号を 22px より小さくしない（携帯で図全体を見たとき。2026-11-11 に 28px →「番号はもう少し小さくする」で 22px）
   const numMin = Math.round(22 / v.k);
   const zoomAt = (factor: number, cx = size.w / 2, cy = size.h / 2) =>
@@ -414,12 +444,13 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1; // 行・ページ単位で来るマウスもある
       const dx = e.deltaX * unit;
       const dy = e.deltaY * unit;
+      const c = at(e);
       if (e.shiftKey || (!e.ctrlKey && !e.metaKey && Math.abs(dx) > Math.abs(dy))) {
         const d = e.shiftKey && !dx ? dy : dx;
-        setView((cur) => (cur ? {...cur, x: cur.x + d / cur.k} : cur));
+        setView((cur) => (cur ? {...cur, x: cur.x + (sgn * d) / cur.k} : cur));
         return;
       }
-      zoomAt(Math.exp(-dy * (e.ctrlKey || e.metaKey ? 0.0025 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+      zoomAt(Math.exp(-dy * (e.ctrlKey || e.metaKey ? 0.0025 : 0.0015)), c.x - r.left, c.y - r.top);
     };
     el.addEventListener('wheel', onWheel, {passive: false});
     return () => el.removeEventListener('wheel', onWheel);
@@ -445,6 +476,16 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     setEditing({id: it.id, value: value ?? (it.kind === 'room' ? it.label?.trim() || it.type || '' : (it.label ?? '')), fresh});
     editRef.current?.focus(); // 打ったキーの字（日本語入力も）がこの入力欄に入るように、その場で移る
   };
+  /** 逆さに見せているときに字を打ちかえても、画面で見た字の左上（図の中では右下＝end）が動かないように置く所をずらす */
+  const typed = (it: MItem, patch: Partial<MItem>, end = textEnd(it)): Partial<MItem> => {
+    if (!flip) return patch;
+    const b = textBox({...it, ...patch});
+    return {...patch, x: Math.round(end.x - b.w), y: Math.round(end.y - b.h)};
+  };
+  const textEnd = (it: MItem): P => {
+    const b = textBox(it);
+    return {x: b.x + b.w, y: b.y + b.h};
+  };
   const commitEdit = () => {
     const e = editingRef.current;
     if (!e) return;
@@ -452,7 +493,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     const text = e.value.replace(/[ \t\n\r\u3000]+$/, '');
     if (e.fresh) {
       if (!text.trim()) return; // 何も打たなければ置かない
-      editItems((list) => [...list, {...e.fresh!, label: text}]);
+      editItems((list) => [...list, {...e.fresh!, ...typed(e.fresh!, {label: text}, e.fresh!)}]);
       setSel(e.fresh.id);
       return;
     }
@@ -463,7 +504,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       const label = !name || name === it.type ? undefined : name;
       if (label !== it.label) setItem(it.id, {label});
     } else if (!text.trim()) remove(it.id);
-    else if (text !== it.label) setItem(it.id, {label: text});
+    else if (text !== it.label) setItem(it.id, typed(it, {label: text}));
   };
   useEffect(() => {
     if (!editing) return;
@@ -477,7 +518,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   const canTurn = (it: MItem | null): it is MItem => !!it && it.kind !== 'num' && it.kind !== 'text' && it.kind !== 'vrail';
   const turnHandle = (it: MItem) => {
     const b = bounds(it);
-    return {x: b.x + b.w / 2, y: b.y - 28 / v.k};
+    return {x: b.x + b.w / 2, y: flip ? b.y + b.h + 28 / v.k : b.y - 28 / v.k}; // いつも画面の上の側
   };
 
   // ---------------------------------------------------------------- 部屋の描き方（描く道具の段の左の「部屋の描き方」。ユーザーの指示「通常は、和室、洋室などを選んだら枠が込みでつくっていく。
@@ -545,9 +586,10 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   };
   const ctx = {items, module: m.module, step, tol: 12 / v.k}; // tol：なぞった道を間引く幅（画面の 12px）
   const onDown = (e: RPointerEvent<SVGSVGElement>) => {
+    const c = at(e);
     if (e.button !== 0 && e.button !== 1 && e.pointerType === 'mouse') return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    pointers.current.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    pointers.current.set(e.pointerId, {x: c.x, y: c.y});
     if (pointers.current.size === 2) {
       // 2本の指：つまんで拡大・縮小、ずらして動かす（作りかけ・動かしかけはやめる）
       const [a, b] = [...pointers.current.values()];
@@ -558,12 +600,12 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       drag.current = {mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), c0: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, v0: v};
       return;
     }
-    const p = toMm(e.clientX, e.clientY);
+    const p = toMm(c.x, c.y);
     if (e.button === 1) {
-      drag.current = {mode: 'pan', sx: e.clientX, sy: e.clientY, v0: v};
+      drag.current = {mode: 'pan', sx: c.x, sy: c.y, v0: v};
       return;
     }
-    const sp: SP[] = [{x: e.clientX, y: e.clientY, t: e.timeStamp}];
+    const sp: SP[] = [{x: c.x, y: c.y, t: e.timeStamp}];
     // 消すモード：押した所から消す道を書き始める（置き場の部品・下絵は消さない）
     if (delMode) {
       drag.current = {mode: 'erase', sp, v0: v, all: true};
@@ -577,7 +619,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       return;
     }
     if (tool.t !== 'select') {
-      drag.current = {mode: 'create', a: p, sx: e.clientX, sy: e.clientY, path: [p], sp};
+      drag.current = {mode: 'create', a: p, sx: c.x, sy: c.y, path: [p], sp};
       // 部屋（枠込み）は押した所から大きさが広がる（決まった大きさの部屋を初めから出さない）。頂点で描くは角だけ
       if (tool.t === 'room') {
         if (!polyMode) setPreview(makeItem(tool, p, p, false, ctx));
@@ -591,7 +633,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         // 住設・家具・段差・階段は、つまみをドラッグすると好きな角度に回る（押すだけなら 90°。離したときに決める）
         if (canSpin(selItem)) {
           const b = bounds(selItem);
-          drag.current = {mode: 'rotate', orig: selItem, before: base, c: {x: b.x + b.w / 2, y: b.y + b.h / 2}, a: p, sx: e.clientX, sy: e.clientY, moved: false};
+          drag.current = {mode: 'rotate', orig: selItem, before: base, c: {x: b.x + b.w / 2, y: b.y + b.h / 2}, a: p, sx: c.x, sy: c.y, moved: false};
           return;
         }
         setItem(selItem.id, (it) => turnedItem(it, step));
@@ -615,21 +657,22 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     if (nameDrag && e.pointerType === 'mouse' && selItem?.kind === 'room' && !vtx && (!hit || hit.kind === 'room')) {
       const lb = roomLabelBox(items, selItem.id, m.module, m.showArea);
       if (lb && p.x >= lb.x && p.x <= lb.x + lb.w && p.y >= lb.y && p.y <= lb.y + lb.h) {
-        drag.current = {mode: 'label', orig: selItem, a: p, sx: e.clientX, sy: e.clientY, before: base, moved: false};
+        drag.current = {mode: 'label', orig: selItem, a: p, sx: c.x, sy: c.y, before: base, moved: false};
         return;
       }
     }
     if (hit) {
       setSel(hit.id);
-      drag.current = {mode: 'move', orig: hit, a: p, sx: e.clientX, sy: e.clientY, before: base, moved: false, sp};
+      drag.current = {mode: 'move', orig: hit, a: p, sx: c.x, sy: c.y, before: base, moved: false, sp};
       return;
     }
     setSel(null);
     if (underMove && floor.underlay) drag.current = {mode: 'under', a: p, before: base, u0: {x: floor.underlay.x, y: floor.underlay.y}};
-    else drag.current = {mode: 'pan', sx: e.clientX, sy: e.clientY, v0: v, sp};
+    else drag.current = {mode: 'pan', sx: c.x, sy: c.y, v0: v, sp};
   };
   const onMove = (e: RPointerEvent<SVGSVGElement>) => {
-    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const c = at(e);
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, {x: c.x, y: c.y});
     const d = drag.current;
     if (d?.mode === 'pinch') {
       const [a, b] = [...pointers.current.values()];
@@ -646,7 +689,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     // ぐしゃぐしゃに書いた（線・図形を消すしぐさ。写真の書き込みのペンと同じ）：描く道具では書き始めから、選ぶ・動かすでは
     // 動かしているあいだの直近 1.5 秒（ゆっくり位置を直すのを消すしぐさとまちがえないように）。作りかけ・動かしかけ・ずらした図はやめて、消す道を見せる
     if (d?.mode === 'erase') {
-      d.sp.push({x: e.clientX, y: e.clientY, t: e.timeStamp});
+      d.sp.push({x: c.x, y: c.y, t: e.timeStamp});
       const path = d.sp.map((q) => toMmAt(q.x, q.y, d.v0));
       setTrail({pts: path, erase: true});
       setEraseIds((d.all ? eraseHits : scribbleHits)(items, path, 12 / d.v0.k));
@@ -654,7 +697,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     }
     if (d && (d.mode === 'create' || d.mode === 'move' || (d.mode === 'pan' && d.sp))) {
       const sp = d.sp!;
-      sp.push({x: e.clientX, y: e.clientY, t: e.timeStamp});
+      sp.push({x: c.x, y: c.y, t: e.timeStamp});
       if (isScribble(d.mode === 'create' ? sp : sp.filter((q) => q.t >= e.timeStamp - 1500))) {
         const v0 = d.mode === 'pan' ? d.v0 : v;
         if (d.mode === 'pan') setView(d.v0);
@@ -667,7 +710,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         return;
       }
     }
-    const p = toMm(e.clientX, e.clientY);
+    const p = toMm(c.x, c.y);
     if (!d && delMode) {
       // 消すモードでマウスを動かしている：押すと消える部品を赤く見せる
       if (e.pointerType === 'mouse') setEraseIds(eraseHits(items, [p], 12 / v.k));
@@ -688,18 +731,18 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       return;
     }
     if (d.mode === 'create') {
-      const click = Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6;
+      const click = Math.hypot(c.x - d.sx, c.y - d.sy) < 6;
       d.path.push(p);
       setPreview(lineTool && lineStart ? makeItem(tool, lineStart, p, false, ctx) : makeItem(tool, d.a, p, tool.t === 'room' ? false : DRAG_TOOLS.includes(tool.t) ? click : true, {...ctx, path: d.path}));
       if (tool.t === 'rail' && !click) setTrail({pts: [...d.path], erase: false}); // なぞった道を薄く（曲げた所が分かるように）
     } else if (d.mode === 'move') {
-      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+      if (!d.moved && Math.hypot(c.x - d.sx, c.y - d.sy) < 4) return;
       d.moved = true;
       // 吸い付くのは、そろえたい所（方眼の線・ほかの部屋の辺・壁の面）から画面で 6px 以内のときだけ。Alt を押しながらは吸い付かない（Excel と同じ）
       const next = moved(d.orig, {x: p.x - d.a.x, y: p.y - d.a.y}, items, step, {tol: MOVE_SNAP_PX / v.k, free: e.altKey});
       setDraft(withFloor(d.before, floor.id, (list) => list.map((it) => (it.id === d.orig.id ? next : it))));
     } else if (d.mode === 'label') {
-      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+      if (!d.moved && Math.hypot(c.x - d.sx, c.y - d.sy) < 4) return;
       d.moved = true;
       // 10mm 刻み（Alt を押しながらは 1mm）。名前のまん中は部屋の囲む四角の外に出ない（render.ts の roomLabelLayout）
       const g = e.altKey ? 1 : 10;
@@ -708,7 +751,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       const next = {...d.orig, labelDx: dx || undefined, labelDy: dy || undefined};
       setDraft(withFloor(d.before, floor.id, (list) => list.map((it) => (it.id === d.orig.id ? next : it))));
     } else if (d.mode === 'rotate') {
-      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+      if (!d.moved && Math.hypot(c.x - d.sx, c.y - d.sy) < 4) return;
       d.moved = true;
       // 0・90・180・270° の近くは吸い付き・Shift は 15° ずつ・Alt は 1° ずつ（edit.ts の spunTo）
       const next = spunTo(d.orig, d.c, d.a, p, {shift: e.shiftKey, free: e.altKey});
@@ -719,7 +762,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       const next = resized(d.orig, d.h, p, step, d.vtx, {tol: MOVE_SNAP_PX / v.k, free: e.altKey}, items);
       setDraft(withFloor(d.before, floor.id, (list) => list.map((it) => (it.id === d.orig.id ? next : it))));
     } else if (d.mode === 'pan') {
-      setView({...d.v0, x: d.v0.x - (e.clientX - d.sx) / d.v0.k, y: d.v0.y - (e.clientY - d.sy) / d.v0.k});
+      setView({...d.v0, x: d.v0.x - (c.x - d.sx) / d.v0.k, y: d.v0.y - (c.y - d.sy) / d.v0.k});
     } else if (d.mode === 'under' && floor.underlay) {
       const u = floor.underlay;
       const x = Math.round(d.u0.x + p.x - d.a.x);
@@ -728,6 +771,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
     }
   };
   const onUp = (e: RPointerEvent<SVGSVGElement>) => {
+    const c = at(e);
     pointers.current.delete(e.pointerId);
     const d = drag.current;
     if (d?.mode === 'pinch') {
@@ -749,8 +793,8 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       return;
     }
     if (d.mode === 'create') {
-      const p = toMm(e.clientX, e.clientY);
-      const click = Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6;
+      const p = toMm(c.x, c.y);
+      const click = Math.hypot(c.x - d.sx, c.y - d.sy) < 6;
       if (tool.t === 'room' && polyMode && (click || poly)) {
         // 頂点で描く：押しただけ（ドラッグでない）は、角を1つ置く
         setPreview(null);
@@ -864,7 +908,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
       } else if (e.key.startsWith('Arrow')) {
         // 矢印キーは 10mm ずつ（微調節）、Shift を押しながらは半マスずつ
         e.preventDefault();
-        const a = e.shiftKey ? step : NUDGE;
+        const a = (e.shiftKey ? step : NUDGE) * sgn;
         const dx = e.key === 'ArrowLeft' ? -a : e.key === 'ArrowRight' ? a : 0;
         const dy = e.key === 'ArrowUp' ? -a : e.key === 'ArrowDown' ? a : 0;
         setItem(selItem.id, (it) => nudged(it, dx, dy));
@@ -951,8 +995,8 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   // ---------------------------------------------------------------- 絵
   const shown = preview && drag.current?.mode !== 'move' ? [...items, preview] : items;
   // 番号は、引いて見ても画面の 24px ほどより小さくしない（ユーザーの指示「番号があまりにも小さすぎる」2026-11-11。印刷・Excel は NUM_SIZE のまま）
-  const art = useMemo(() => floorSvg(shown, {module: m.module, showArea: m.showArea, showDims: m.showDims, nums, pid: 'ed', numMin}), [shown, m.module, m.showArea, m.showDims, nums, numMin]);
-  const lowerArt = useMemo(() => (lower ? floorSvg(lower.items, {module: m.module, showArea: false, showDims: false, nums: new Map(), pid: 'ed'}) : ''), [lower, m.module]);
+  const art = useMemo(() => floorSvg(shown, {module: m.module, showArea: m.showArea, showDims: m.showDims, nums, pid: 'ed', numMin, turn: flip}), [shown, m.module, m.showArea, m.showDims, nums, numMin, flip]);
+  const lowerArt = useMemo(() => (lower ? floorSvg(lower.items, {module: m.module, showArea: false, showDims: false, nums: new Map(), pid: 'ed', turn: flip}) : ''), [lower, m.module, flip]);
   const vw = size.w / v.k;
   const vh = size.h / v.k;
   const minor = step * v.k >= 7 ? step : m.module;
@@ -1319,7 +1363,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
                   type="button"
                   aria-label={label}
                   title={label}
-                  onClick={() => setItem(it.id, (r) => ({...r, labelDx: (r.labelDx ?? 0) + dx || undefined, labelDy: (r.labelDy ?? 0) + dy || undefined}))}
+                  onClick={() => setItem(it.id, (r) => ({...r, labelDx: (r.labelDx ?? 0) + dx * sgn || undefined, labelDy: (r.labelDy ?? 0) + dy * sgn || undefined}))}
                   className="h-9 w-9 rounded-md border border-slate-300 bg-white text-base hover:bg-slate-50"
                 >
                   {mark}
@@ -1530,13 +1574,13 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             <span className="text-slate-600">文字</span>
             <textarea
               value={it.label ?? ''}
-              onChange={(e) => setItem(it.id, {label: e.target.value})}
+              onChange={(e) => setItem(it.id, typed(it, {label: e.target.value}))}
               rows={2}
               className="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               aria-label="文字"
             />
           </label>
-          <MmInput label="大きさ" value={it.size ?? 220} onChange={(size) => setItem(it.id, {size})} min={60} />
+          <MmInput label="大きさ" value={it.size ?? 220} onChange={(size) => setItem(it.id, typed(it, {size}))} min={60} />
         </>
       )}
       {it.kind === 'num' && <MmInput label="大きさ" value={it.size ?? NUM_SIZE} onChange={(size) => setItem(it.id, {size})} min={60} />}
@@ -1578,7 +1622,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         )
           .filter(([, x, y]) => nudged(it, x, y) !== it)
           .map(([icon, x, y, name]) => (
-            <Btn key={icon} color="white" small className="!min-w-9 !px-2" onClick={() => setItem(it.id, (o) => nudged(o, x * NUDGE, y * NUDGE))} title={`${name} ${NUDGE}mm（矢印キー）`} aria-label={`${name} ${NUDGE}mm 動かす`}>
+            <Btn key={icon} color="white" small className="!min-w-9 !px-2" onClick={() => setItem(it.id, (o) => nudged(o, x * NUDGE * sgn, y * NUDGE * sgn))} title={`${name} ${NUDGE}mm（矢印キー）`} aria-label={`${name} ${NUDGE}mm 動かす`}>
               {icon}
             </Btn>
           ))}
@@ -1788,8 +1832,40 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
   );
   // 右の端から少し左へ（広い画面だけ。ユーザーの指示「少しだけ左によせる」2026-12-02＝段の右の端の方眼・寸法・広さ・−・＋・全体を、左向きの矢印で少し左へ。
   // 1700px より狭い画面は、寄せるとまん中の戻す・削除などが2行に折れるので、今のまま右の端）
+  // タブレットを逆さにしたときの図の向きを選ぶ（ユーザーの指示「固定かそのままひっくり返すか選べるように」2026-12-28。turn.ts）。
+  // マウスのパソコンには出さない。どの幅でも空いている所に置き、段の数・高さは変えない：縦の画面は部屋の描き方の右、横の画面は方眼・寸法の左（small）、
+  // 2行目が1行に収まる 1360px からは1行目の右の端（13インチは狭いので「逆さのとき」の字は出さない）
+  const turnPick = (className: string, small = false) =>
+    canTurnView && (
+      <div className={`flex items-center gap-1 ${className}`} data-turn-mode>
+        <span className="text-xs text-slate-500 min-[1360px]:max-2xl:hidden" aria-hidden>
+          逆さのとき
+        </span>
+        <div role="radiogroup" aria-label="逆さのとき" className={`flex items-center gap-0.5 rounded-lg bg-slate-100 ring-1 ring-slate-300 ${small ? '' : 'p-0.5'}`}>
+          {(
+            [
+              [false, '図を固定', 'タブレットを逆さにしても、図はその向きのまま。文字だけ読める向きになる'],
+              [true, '図も回す', 'タブレットを逆さにすると、図も起き直る'],
+            ] as const
+          ).map(([on, label, title]) => (
+            <button
+              key={label}
+              type="button"
+              role="radio"
+              aria-checked={follow === on}
+              onClick={() => pickFollow(on)}
+              title={title}
+              className={`${small ? 'h-[30px]' : 'h-8'} rounded-md border px-2 text-sm ${follow === on ? 'border-emerald-600 bg-white font-bold text-emerald-800 shadow-sm' : 'border-transparent text-slate-600 hover:bg-white/70'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
   const viewGroup = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-[1700px]:mr-36" data-view-group>
+      {turnPick('max-lg:hidden min-[1360px]:hidden', true)}
       {/* 方眼（尺）：編集の画面のマス目を出すか（初めは出す。外したら false を覚える。そろえる幅は同じ） */}
       <label className="flex items-center gap-1">
         <input type="checkbox" checked={m.showGrid !== false} onChange={(e) => change((mm) => ({...mm, showGrid: e.target.checked, updatedAt: Date.now()}))} className="h-4 w-4" />
@@ -1928,6 +2004,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
         >
           ↶ 戻す
         </button>
+        {turnPick('ml-auto max-[1359px]:hidden')}
       </div>
       {/* 2行目：左に「部屋の描き方」と住設 ▼・いつも出す住設、まん中に戻す・進む・削除・全て削除・頂点の編集、右に方眼・寸法・広さ・拡大縮小
           （前は上に別の段があった。ユーザーの指示「ボタンの位置を移動して、なるべく、入力スペースをなるべく広く取る」2026-11-17）。
@@ -1965,6 +2042,7 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             </button>
           ))}
           </div>
+          {turnPick('ml-3 max-sm:hidden lg:hidden')}
         </div>
         <div className="flex flex-wrap items-center justify-center gap-1">
         {/* 住設 ▼：左の一覧と同じ住設・家具・福祉用具を選ぶ。☆ で段にいつも出す */}
@@ -2100,22 +2178,24 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
               setEraseIds([]);
             }}
             onDoubleClick={(e) => {
+              const c = at(e);
               if (poly) {
                 finishPoly();
                 return;
               }
               if (vtx && selItem) {
                 // 頂点の編集：頂点をダブルクリック（ダブルタップ）すると消す
-                const q = toMm(e.clientX, e.clientY);
+                const q = toMm(c.x, c.y);
                 const hd = handlesOf(selItem, true).find((hh) => hh.h[0] === 'v' && Math.hypot(hh.x - q.x, hh.y - q.y) <= 10 / v.k);
                 if (hd) removeVertex(Number(hd.h.slice(1)));
                 return;
               }
-              const hit = hitTest(items, toMm(e.clientX, e.clientY), 10 / v.k);
+              const hit = hitTest(items, toMm(c.x, c.y), 10 / v.k);
               if (canType(hit)) startEdit(hit);
             }}
-            style={{touchAction: 'none', cursor}}
+            style={{touchAction: 'none', cursor, transform: flip ? 'rotate(180deg)' : undefined}}
             className="block select-none"
+            data-flip={flip || undefined}
             aria-label="平面図"
             role="img"
           >
@@ -2209,19 +2289,35 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
                     data-handle={hd.h}
                   />
                 ))}
-                {canTurn(it) && !editing && (
-                  <g data-turn-handle>
-                    <line x1={selBox.x + selBox.w / 2} y1={selBox.y} x2={selBox.x + selBox.w / 2} y2={selBox.y - 20 / v.k} stroke="#2563eb" strokeWidth={1.5 / v.k} />
-                    <circle cx={selBox.x + selBox.w / 2} cy={selBox.y - 28 / v.k} r={10 / v.k} fill="#fff" stroke="#2563eb" strokeWidth={1.5 / v.k} />
-                    <text x={selBox.x + selBox.w / 2} y={selBox.y - 28 / v.k + 5 / v.k} fontSize={14 / v.k} textAnchor="middle" fill="#2563eb">
-                      ↻
-                    </text>
-                  </g>
-                )}
+                {canTurn(it) && !editing && (() => {
+                  const x = selBox.x + selBox.w / 2;
+                  const edge = flip ? selBox.y + selBox.h : selBox.y;
+                  const y = edge - (sgn * 28) / v.k;
+                  return (
+                    <g data-turn-handle>
+                      <line x1={x} y1={edge} x2={x} y2={edge - (sgn * 20) / v.k} stroke="#2563eb" strokeWidth={1.5 / v.k} />
+                      <circle cx={x} cy={y} r={10 / v.k} fill="#fff" stroke="#2563eb" strokeWidth={1.5 / v.k} />
+                      <text x={x} y={y + 5 / v.k} fontSize={14 / v.k} textAnchor="middle" fill="#2563eb" transform={flip ? `rotate(180 ${x} ${y})` : undefined}>
+                        ↻
+                      </text>
+                    </g>
+                  );
+                })()}
               </g>
             )}
           </svg>
-          <ScrollBars view={v} vw={vw} vh={vh} range={scrollRange} onMove={(x, y) => setView({...v, x, y})} />
+          {flip ? (
+            // 逆さに見せているとき：画面の右・下が図の左・上なので、向きを入れかえて渡す
+            <ScrollBars
+              view={{k: v.k, x: -(v.x + vw), y: -(v.y + vh)}}
+              vw={vw}
+              vh={vh}
+              range={{x: -(scrollRange.x + scrollRange.w), y: -(scrollRange.y + scrollRange.h), w: scrollRange.w, h: scrollRange.h}}
+              onMove={(x, y) => setView({...v, x: -x - vw, y: -y - vh})}
+            />
+          ) : (
+            <ScrollBars view={v} vw={vw} vh={vh} range={scrollRange} onMove={(x, y) => setView({...v, x, y})} />
+          )}
           {/* 右下：左へすべらせると戻す・右へすべらせると進む（ユーザーの指示「右下に、左にスラッシュすると戻る、右にスラッシュすると進む機能をつける」2026-11-10）。
               1回すべらせると1つ。ここでの指・マウスの動きは方眼に描かない */}
           <div
@@ -2259,14 +2355,17 @@ export function MadoriEditor({job, data, update, onBack, docs, embed}: {job: Job
             const target = editItem ?? selItem;
             if (!target) return null;
             const room = target.kind === 'room';
-            const size = room ? ROOM_NAME_SIZE : (target.size ?? 220);
-            const fs = Math.max(14, size * v.k);
+            const fs = Math.max(14, (room ? ROOM_NAME_SIZE : (target.size ?? 220)) * v.k);
             const value = editing ? editing.value : '';
             const lines = value.split('\n');
             const longest = Math.max(1, ...lines.map((l) => [...l].reduce((a, c) => a + (c.charCodeAt(0) < 0x2000 ? 0.6 : 1), 0)));
             const width = room ? Math.max(120, target.w * v.k) : Math.max(140, (longest + 2) * fs);
-            const left = room ? (target.x - v.x) * v.k : (target.x - v.x) * v.k - 4;
-            const top = room ? (target.y + target.h / 2 - v.y) * v.k - fs * 0.8 : (target.y - v.y) * v.k - 4;
+            // 画面での左上（px）。逆さに見せているときは、図の中の右下（新しく置く文字は、押した所）
+            const end = flip ? (room ? {x: target.x + target.w, y: target.y + target.h} : editing?.fresh ? target : textEnd(target)) : null;
+            const sx = end ? size.w - (end.x - v.x) * v.k : (target.x - v.x) * v.k;
+            const sy = end ? size.h - (end.y - v.y) * v.k : (target.y - v.y) * v.k;
+            const left = room ? sx : sx - 4;
+            const top = room ? sy + (target.h / 2) * v.k - fs * 0.8 : sy - 4;
             return (
               <textarea
                 ref={editRef}

@@ -3,6 +3,7 @@
 // 手すり＝赤い線と両端の点・①②、ドア＝開く向きの弧、窓＝細い3本線
 
 import {FINISH, roomColor, roomFinish, TONE} from './catalog.ts';
+import {textBox} from './edit.ts';
 import {bounds, circled, joLabel, lineLength, railBend, railPts, roomAreaOf, NUM_SIZE} from './model.ts';
 import {labelSpot, polyArea, polyPath, roomPts, smoothPath} from './poly.ts';
 import {shapeDef, shapeLine} from './shapes.ts';
@@ -20,6 +21,12 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 /** 文字の幅（mm）の見積もり：全角 1、半角 0.6 文字ぶん */
 export const textWidth = (s: string, size: number) => [...s].reduce((a, c) => a + (c.charCodeAt(0) < 0x2000 ? 0.6 : 1), 0) * size;
+
+/**
+ * 逆さの図の文字だけを読める向きに（x,y を中心に 180° 回す）。タブレットを逆さにしても図をその向きのままにする編集の画面だけで使う
+ * （RenderOpts.turn。印刷・画像・Excel は turn なし＝今までと同じ文字列。2026-12-28）
+ */
+const turnText = (svg: string, x: number, y: number) => `<g transform="rotate(180 ${r1(x)} ${r1(y)})">${svg}</g>`;
 
 const FONT = "font-family=\"'BIZ UDPGothic','Meiryo','Hiragino Sans','Noto Sans JP',sans-serif\"";
 
@@ -114,14 +121,16 @@ function roomLabelLayout(it: MItem, module: Module, showArea: boolean, inner: MI
 }
 
 /** 部屋の名前と広さ（部屋の大きさに入るように字を小さくする） */
-function roomLabel(it: MItem, module: Module, showArea: boolean, inner: MItem[] = []): string {
+function roomLabel(it: MItem, module: Module, showArea: boolean, inner: MItem[] = [], turn = false): string {
   const l = roomLabelLayout(it, module, showArea, inner);
   if (!l) return '';
   const {name, areaText, cx, cy, ns, as, both} = l;
   const rows: string[] = [];
   if (name) rows.push(`<text x="${r1(cx)}" y="${r1(both ? cy - as * 0.35 : cy + ns * 0.35)}" font-size="${r1(ns)}" text-anchor="middle" fill="#1f2937">${esc(name)}</text>`);
   if (areaText && (both || !name)) rows.push(`<text x="${r1(cx)}" y="${r1(both ? cy + ns * 0.55 + as * 0.3 : cy + as * 0.35)}" font-size="${r1(as)}" text-anchor="middle" fill="#475569">${esc(areaText)}</text>`);
-  return rows.join('');
+  if (!turn) return rows.join('');
+  const b = labelBox(l);
+  return turnText(rows.join(''), cx, b.y + b.h / 2);
 }
 
 /** 部屋の大きさの順（大きい部屋から先に塗る）と、部屋の中に（囲む四角ごと）入っているほかの部屋（floorSvg・roomLabelBox で同じ） */
@@ -139,7 +148,9 @@ export function roomLabelBox(items: MItem[], id: string, module: Module, showAre
   const it = rooms.find((r) => r.id === id);
   if (!it) return null;
   const l = roomLabelLayout(it, module, showArea, innerRooms(rooms, it));
-  if (!l) return null;
+  return l && labelBox(l);
+}
+function labelBox(l: RoomLabelLayout): {x: number; y: number; w: number; h: number} {
   const nameOn = Boolean(l.name);
   const areaOn = Boolean(l.areaText) && (l.both || !l.name);
   const w = Math.max(nameOn ? textWidth(l.name, l.ns) : 0, areaOn ? textWidth(l.areaText, l.as) : 0) + 80;
@@ -217,10 +228,13 @@ function opening(it: MItem): string {
 }
 
 /** 設備・家具の記号（左上 0,0・幅 w・奥行 h。上の辺が壁側） */
-export function fixtureSymbol(type: string, w: number, h: number): string {
+export function fixtureSymbol(type: string, w: number, h: number, turn = false): string {
   const st = `stroke="${WALL}" stroke-width="14" fill="#ffffff"`;
   const thin = `stroke="${WALL}" stroke-width="10" fill="none"`;
-  const lab = (s: string, size = Math.min(w, h) * 0.32) => `<text x="${w / 2}" y="${h / 2 + size * 0.35}" font-size="${r1(size)}" text-anchor="middle" fill="${WALL}">${esc(s)}</text>`;
+  const lab = (s: string, size = Math.min(w, h) * 0.32) => {
+    const t = `<text x="${w / 2}" y="${h / 2 + size * 0.35}" font-size="${r1(size)}" text-anchor="middle" fill="${WALL}">${esc(s)}</text>`;
+    return turn ? turnText(t, w / 2, h / 2) : t;
+  };
   switch (type) {
     case '洋式便器':
       return `<rect x="${w * 0.05}" y="0" width="${w * 0.9}" height="${h * 0.26}" rx="30" ${st}/><ellipse cx="${w / 2}" cy="${h * 0.62}" rx="${w * 0.42}" ry="${h * 0.36}" ${st}/><ellipse cx="${w / 2}" cy="${h * 0.64}" rx="${w * 0.24}" ry="${h * 0.22}" ${thin}/>`;
@@ -452,10 +466,12 @@ function step(it: MItem): string {
 }
 
 /** 番号（赤い①。点の近くに置く。大きさは NUM_SIZE＝model.ts） */
-const numText = (n: number, x: number, y: number, size = NUM_SIZE) =>
-  `<text x="${r1(x)}" y="${r1(y + size * 0.36)}" font-size="${size}" text-anchor="middle" fill="${RED}">${circled(n)}</text>`;
+const numText = (n: number, x: number, y: number, size = NUM_SIZE, turn = false) => {
+  const t = `<text x="${r1(x)}" y="${r1(y + size * 0.36)}" font-size="${size}" text-anchor="middle" fill="${RED}">${circled(n)}</text>`;
+  return turn ? turnText(t, x, y) : t;
+};
 
-function dimLine(x1: number, y1: number, x2: number, y2: number, label: string, size = 170): string {
+function dimLine(x1: number, y1: number, x2: number, y2: number, label: string, size = 170, turn = false): string {
   const len = Math.hypot(x2 - x1, y2 - y1) || 1;
   const ux = (x2 - x1) / len;
   const uy = (y2 - y1) / len;
@@ -467,12 +483,12 @@ function dimLine(x1: number, y1: number, x2: number, y2: number, label: string, 
   const up = ang > 90 || ang <= -90 ? ang + 180 : ang;
   return (
     `<path d="M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}M${r1(x1 - tx)} ${r1(y1 - ty)}L${r1(x1 + tx)} ${r1(y1 + ty)}M${r1(x2 - tx)} ${r1(y2 - ty)}L${r1(x2 + tx)} ${r1(y2 + ty)}" stroke="#475569" stroke-width="8"/>` +
-    `<text x="${r1(mx)}" y="${r1(my)}" font-size="${size}" text-anchor="middle" fill="#334155" transform="rotate(${r1(up)} ${r1(mx)} ${r1(my)}) translate(0 ${-size * 0.35})">${esc(label)}</text>`
+    `<text x="${r1(mx)}" y="${r1(my)}" font-size="${size}" text-anchor="middle" fill="#334155" transform="rotate(${r1(up)} ${r1(mx)} ${r1(my)}) translate(0 ${-size * 0.35})${turn ? ` rotate(180 ${r1(mx)} ${r1(my - size * 0.36)})` : ''}">${esc(label)}</text>`
   );
 }
 
 /** 部屋の外まわりの寸法線（上と左。部屋の端で区切った連続寸法と、全体の長さ） */
-function autoDims(items: MItem[]): string {
+function autoDims(items: MItem[], turn = false): string {
   const rooms = items.filter((it) => it.kind === 'room');
   if (!rooms.length) return '';
   const xs = [...new Set(rooms.flatMap((r) => [Math.round(r.x), Math.round(r.x + r.w)]))].sort((a, b) => a - b);
@@ -480,10 +496,10 @@ function autoDims(items: MItem[]): string {
   const top = ys[0] - 420;
   const left = xs[0] - 420;
   const out: string[] = [];
-  for (let i = 0; i + 1 < xs.length; i++) if (xs[i + 1] - xs[i] >= 200) out.push(dimLine(xs[i], top, xs[i + 1], top, String(xs[i + 1] - xs[i]), 150));
-  for (let i = 0; i + 1 < ys.length; i++) if (ys[i + 1] - ys[i] >= 200) out.push(dimLine(left, ys[i + 1], left, ys[i], String(ys[i + 1] - ys[i]), 150));
-  if (xs.length > 2) out.push(dimLine(xs[0], top - 260, xs[xs.length - 1], top - 260, String(xs[xs.length - 1] - xs[0]), 170));
-  if (ys.length > 2) out.push(dimLine(left - 260, ys[ys.length - 1], left - 260, ys[0], String(ys[ys.length - 1] - ys[0]), 170));
+  for (let i = 0; i + 1 < xs.length; i++) if (xs[i + 1] - xs[i] >= 200) out.push(dimLine(xs[i], top, xs[i + 1], top, String(xs[i + 1] - xs[i]), 150, turn));
+  for (let i = 0; i + 1 < ys.length; i++) if (ys[i + 1] - ys[i] >= 200) out.push(dimLine(left, ys[i + 1], left, ys[i], String(ys[i + 1] - ys[i]), 150, turn));
+  if (xs.length > 2) out.push(dimLine(xs[0], top - 260, xs[xs.length - 1], top - 260, String(xs[xs.length - 1] - xs[0]), 170, turn));
+  if (ys.length > 2) out.push(dimLine(left - 260, ys[ys.length - 1], left - 260, ys[0], String(ys[ys.length - 1] - ys[0]), 170, turn));
   return out.join('');
 }
 
@@ -510,6 +526,7 @@ export type RenderOpts = {
   nums: Map<string, number>; // 番号（numberItems）
   pid?: string; // 柄の id の頭
   numMin?: number; // 番号の字の小さいほうの大きさ（mm）。編集の画面で、引いて見ても番号が小さくなりすぎないように（画面の 22px ほど）
+  turn?: boolean; // 図を逆さに見せる編集の画面で、文字だけ読める向きに（turnText。2026-12-28）
 };
 
 /**
@@ -518,6 +535,7 @@ export type RenderOpts = {
  */
 export function floorSvg(items: MItem[], o: RenderOpts): string {
   const pid = o.pid ?? 'md';
+  const turn = !!o.turn;
   // 大きい部屋から先に塗る（廊下を大きく描いて、中に部屋を置けるように。描いた順は問わない）
   const rooms = items.filter((it) => it.kind === 'room').sort((a, b) => roomSize(b) - roomSize(a));
   // 部屋の中に（囲む四角ごと）入っているほかの部屋
@@ -531,17 +549,20 @@ export function floorSvg(items: MItem[], o: RenderOpts): string {
         : `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="${WALL}" stroke-width="${WALL_W}" stroke-linejoin="miter"/>`,
     );
   for (const it of items) {
-    if (it.kind === 'fix') out.push(placed(it, fixtureSymbol(it.type ?? '', it.w, it.h)));
-    else if (it.kind === 'stair') out.push(stair(it, o.module));
+    if (it.kind === 'fix') {
+      // 180° 回して置いた設備の字は、図を逆さに見せると起きているので、そのまま
+      const rot = it.rot ?? 0;
+      out.push(placed(it, fixtureSymbol(it.type ?? '', it.w, it.h, turn && !(rot > 90 && rot < 270))));
+    } else if (it.kind === 'stair') out.push(stair(it, o.module));
   }
   // 部屋の名前は設備の上に（浴槽・ベッドに隠れないように）。字のまわりを白くふちどって読みやすく
-  out.push(`<g paint-order="stroke" stroke="#ffffff" stroke-width="40" stroke-linejoin="round">${rooms.map((r) => roomLabel(r, o.module, o.showArea, innerOf(r))).join('')}</g>`);
+  out.push(`<g paint-order="stroke" stroke="#ffffff" stroke-width="40" stroke-linejoin="round">${rooms.map((r) => roomLabel(r, o.module, o.showArea, innerOf(r), turn)).join('')}</g>`);
   for (const it of items) if (it.kind === 'step') out.push(step(it));
   for (const it of items) if (it.kind === 'door' || it.kind === 'window') out.push(opening(it));
-  if (o.showDims) out.push(autoDims(items));
+  if (o.showDims) out.push(autoDims(items, turn));
   for (const it of items) {
     if (it.kind === 'line') out.push(`<path d="M${r1(it.x)} ${r1(it.y)}l${r1(it.w)} ${r1(it.h)}" stroke="${WALL}" stroke-width="${it.type === '細線' ? 14 : WALL_W}" stroke-linecap="square"/>`);
-    else if (it.kind === 'dim') out.push(dimLine(it.x, it.y, it.x + it.w, it.y + it.h, String(lineLength(it))));
+    else if (it.kind === 'dim') out.push(dimLine(it.x, it.y, it.x + it.w, it.y + it.h, String(lineLength(it)), undefined, turn));
     else if (it.kind === 'shape') out.push(shapeSvg(it));
   }
   for (const it of items) {
@@ -569,10 +590,12 @@ export function floorSvg(items: MItem[], o: RenderOpts): string {
   // 番号は「① 番号」の道具で置いたものだけ。手すり（棒）・丸・横四角には番号を付けない（ユーザーの指示「番号はセットにしなくても良い。棒は棒、丸は丸のみ」2026-11-12）
   for (const it of items) {
     const n = o.nums.get(it.id);
-    if (it.kind === 'num' && n) out.push(numText(n, it.x, it.y, Math.max(it.size ?? NUM_SIZE, o.numMin ?? 0)));
+    if (it.kind === 'num' && n) out.push(numText(n, it.x, it.y, Math.max(it.size ?? NUM_SIZE, o.numMin ?? 0), turn));
     else if (it.kind === 'text' && it.label) {
       const size = it.size ?? 220;
-      it.label.split('\n').forEach((line, i) => out.push(`<text x="${r1(it.x)}" y="${r1(it.y + size * (i + 0.85))}" font-size="${size}" fill="#111827">${esc(line)}</text>`));
+      const lines = it.label.split('\n').map((line, i) => `<text x="${r1(it.x)}" y="${r1(it.y + size * (i + 0.85))}" font-size="${size}" fill="#111827">${esc(line)}</text>`);
+      const b = turn ? textBox(it) : null;
+      out.push(b ? turnText(lines.join(''), b.x + b.w / 2, b.y + b.h / 2) : lines.join(''));
     }
   }
   return `<g ${FONT}>${out.join('')}</g>`;
