@@ -9,7 +9,7 @@ import { COL } from './hud.js';
 import { EN } from './en.js';
 const P = {}, cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = () => no(new Error('no photo ' + src)); i.src = src; });
-export async function loadPhotos(ids) { await Promise.all(ids.map(async id => { if (P[id]) return; const r = await fetch(`/photo/${id}.json`); if (!r.ok) throw new Error(`photo ${id} is missing: run tools/photo.py`); const m = await r.json(); m.bg = await img(`/photo/${id}_bg.jpg`); for (const l of m.layers) l.i = await img(`/photo/${id}_${l.n}.webp`); P[id] = m; })); }
+export async function loadPhotos(ids) { await Promise.all(ids.map(async id => { if (P[id]) return; const r = await fetch(`/photo/${id}.json`); if (!r.ok) throw new Error(`photo ${id} is missing: run tools/photo.py`); const m = await r.json(); if (m.clip) { m.f = await Promise.all([...Array(m.n)].map((_, i) => img(`/photo/${id}_${String(i + 1).padStart(3, '0')}.jpg`))); P[id] = m; return; } m.bg = await img(`/photo/${id}_bg.jpg`); for (const l of m.layers) l.i = await img(`/photo/${id}_${l.n}.webp`); P[id] = m; })); }
 export const photosAt = (L, t) => (L || []).filter(q => t >= q[0] - 1e-4 && t < q[1] - 1e-4);
 let grain = null, tmp = null, acc = null, one = null;
 const noise = () => { if (grain) return grain; grain = cv(256, 256); const g = grain.getContext('2d'), d = g.createImageData(256, 256); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = 128 + ((s / 2147483647) - .5) * 190; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return grain; };
@@ -20,7 +20,16 @@ const count = s => [...s].reduce((n, c) => n + (c === '・' ? .52 : SMALL.includ
 
 // options that may change with time are functions of (seconds since the start, 0..1)
 const val = (v, t, u) => (typeof v === 'function' ? v(t, u) : v);
+// a real moving picture (tools/clip.py).  box [x, y, w, h] = its place on the page (behind it the same picture, large, dark and out of focus),  look [x, y] = the point of the picture that keeps its place while it grows,  k = size (1 = fills the box),  speed, skip = seconds,  gain, sat, push, slam as for photos,  edge = px over which it melts into the page at the top
+function moving(g, W, H, m, t, d, o) {
+  const u = clamp(t / d), im = m.f[Math.round(clamp((t * (o.speed ?? 1) + (o.skip ?? 0)) * m.fps - .5, 0, m.n - 1))], [x, y, w, h] = o.box || [0, 0, W, H], z = (1 + (o.slam ?? .10) * Math.exp(-t * 17)) * (1 + (o.push ?? .04) * u) * (val(o.k, t, u) ?? 1), s = Math.max(w / m.w, h / m.h) * z, [lx, ly] = val(o.look, t, u) || [m.w / 2, m.h / 2], fx = Math.max(0, m.w - w / s), fy = Math.max(0, m.h - h / s), sx = clamp(lx / m.w) * fx, sy = clamp(ly / m.h) * fy;
+  if (o.box) { const S = Math.max(W / m.w, H / m.h) * 1.12; g.filter = 'blur(38px) brightness(.34) saturate(.8)'; g.drawImage(im, (W - m.w * S) / 2, (H - m.h * S) / 2, m.w * S, m.h * S); g.filter = 'none'; }
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.filter = `brightness(${val(o.gain, t, u) ?? .92}) saturate(${o.sat ?? .92}) contrast(1.08)`; g.drawImage(im, x - sx * s, y - sy * s, m.w * s, m.h * s); g.filter = 'none';
+  const e = o.edge ?? (y > 0 ? 90 : 0); if (e) { const G = g.createLinearGradient(0, y, 0, y + e); G.addColorStop(0, 'rgba(5,10,24,.92)'); G.addColorStop(1, 'rgba(5,10,24,0)'); g.fillStyle = G; g.fillRect(x, y, w, e); }
+  const G = g.createLinearGradient(0, H * .62, 0, H); G.addColorStop(0, 'rgba(4,8,22,0)'); G.addColorStop(1, 'rgba(4,8,22,.62)'); g.fillStyle = G; g.fillRect(x, y, w, h); g.restore();
+}
 function card(g, W, H, id, t, d, o) {
+  if (P[id].clip) return moving(g, W, H, P[id], t, d, o);
   const m = P[id], u = clamp(t / d), px = p => [(p[0] + (m.pad ? m.pad[0] : 0)) * m.k, (p[1] + (m.pad ? m.pad[1] : 0)) * m.k], F0 = o.face ? px(o.face) : m.face, f = o.look ? px(val(o.look, t, u)) : F0, at = val(o.at, t, u) || [W / 2, H * .34], k = val(o.k, t, u) ?? 1.2, push = o.push ?? .055, slam = o.slam ?? .15, z = q => (1 + slam * q * Math.exp(-t * 17)) * (1 + push * q * u), pan = o.pan || [16, 0];
   const D = { bg: .8, ...(o.depth || {}) }, dep = n => D[n] ?? (n === 'ball' ? 1.05 : 1), pos = (q, zq) => [at[0] + (F0[0] - f[0]) * k * q - F0[0] * k * zq + pan[0] * q * (u - .5), at[1] + (F0[1] - f[1]) * k * q - F0[1] * k * zq + pan[1] * q * (u - .5)]; // page position of the photo's corner for a layer at depth q
   g.save(); if (o.clip) { g.beginPath(); o.clip.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.clip(); }

@@ -13,13 +13,14 @@ data/photos.json holds, for every photo, the file, who took it, the licence, the
   erase [[x,y,r],...]   spots of background that the cut-out took for a part of the man
   denoise e             picture noise is taken out before enlarging (guided filter, .0005 gentle to .004 strong); edges stay
   soft {name: px}       his light runs softly into his neighbours (px of the original) instead of ending at the polygon; the others keep their place under him
+  trim px               takes a thin rim off the cut-out (px of the original): the light line that a camera's sharpening leaves around dark hair before bright grass
   add / cut [polygon,...]   parts of the man that the cut-out missed (dark hair before a dark crowd) / things that do not belong to him
 Writes <id>_bg.jpg, <id>_<part>.webp (with transparency) and <id>.json.  Nothing about a face or a body is changed: only cropping, light, colour and the blur of the background.
 The cut-out model is ISNet (MIT licence); references/photos.md of the skill says where it comes from."""
 import argparse, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter, uniform_filter, binary_dilation, zoom
+from scipy.ndimage import gaussian_filter, grey_erosion, uniform_filter, binary_dilation, zoom
 
 
 def matte(im, model):
@@ -83,6 +84,7 @@ def main():
             for x, y, r_ in o['erase']: mt = mt * np.clip((np.hypot(xx - x, yy - y) - r_) / 3, 0, 1)
         size = (round(im.width * k), round(im.height * k)); up_ = lambda v: np.asarray(Image.fromarray((np.clip(v, 0, 1) * 255).astype('uint8')).resize(size, Image.BICUBIC), np.float32) / 255
         m = None if mt is None else up_(mt)
+        if m is not None and o.get('trim'): r = max(1, round(o['trim'] * k)); yy, xx = np.mgrid[-r:r + 1, -r:r + 1]; m = gaussian_filter(grey_erosion(m, footprint=np.hypot(xx, yy) <= r + .2), .9)
         if o.get('denoise'): im = denoise(im, o['denoise'])
         big = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); rgb = np.asarray(big, np.float32) / 255; H, W = rgb.shape[:2]
         # clearer skin, cloth and grass without touching shapes: a little local contrast, then sharpening of what enlarging made soft
