@@ -4,12 +4,12 @@
 
 | ショート | 題名 | 相手の本編 | 本編の題名 | 状態（確かめた日時） |
 |---|---|---|---|---|
-| [5-3pshB2I98](https://www.youtube.com/shorts/5-3pshB2I98) | 【世界1100万部】他人のことは、放っておけ。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | 付いている（12-27 22:05） |
-| [UDrBfdlOGqo](https://www.youtube.com/shorts/UDrBfdlOGqo) | ランキング：これだけは読んでほしい本 ベスト10【2026年】 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 同上（1位の本） | 付いている（12-27 22:05） |
-| [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（12-27 22:05） |
-| [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I) | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 付いている（12-27 22:05） |
+| [5-3pshB2I98](https://www.youtube.com/shorts/5-3pshB2I98) | 【世界1100万部】他人のことは、放っておけ。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | 付いている（12-28 10:07） |
+| [UDrBfdlOGqo](https://www.youtube.com/shorts/UDrBfdlOGqo) | ランキング：これだけは読んでほしい本 ベスト10【2026年】 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 同上（1位の本） | 付いている（12-28 10:07） |
+| [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（12-28 10:07） |
+| [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I) | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 付いている（12-28 10:07） |
 | [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開予約） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 11:00 公開予約） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **まだ**。本編の公開のあとに本人が付ける |
-| [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開予約） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **まだ**。本編は公開ずみなので、いますぐ付けられる |
+| [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開ずみ） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **まだ**。本編は公開ずみなので、いますぐ付けられる（12-28 10:07 に確認、なし） |
 | [8VHwOZmQtSk](https://www.youtube.com/shorts/8VHwOZmQtSk)（12-29 10:00 公開予約） | 【世界1100万部】帰省がしんどい人へ。親のひと言、ぜんぶ受け取らなくていい。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | **まだ**。本編は公開ずみなので、いますぐ付けられる |
 | [Bu3TCgxyBwQ](https://www.youtube.com/shorts/Bu3TCgxyBwQ)（12-31 10:00 公開予約） | 【2026年 年間1位】来年の目標は、足すより「抜く」。｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | **まだ**。本編は公開ずみなので、いますぐ付けられる |
 | 1-1 10:00 の予定（予約のOK待ち） | 今年いちばん最初にさわったもの、スマホですよね？｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 予約のあとに付ける |
