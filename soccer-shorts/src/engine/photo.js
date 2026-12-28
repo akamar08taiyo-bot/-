@@ -2,8 +2,8 @@
 // The layers come from tools/photo.py (folder work/photo/set or PHOTO=...).  Only framing, light and colour change, never a face or a body.
 //   scene.photos = [[film time in, out, id, options], ...]     two entries with the same times and a clip each = split picture
 //   options:  at [x, y] = where the face (or `look`) stands on the page,  k = size (page pixels per layer pixel; layers are 1900 high),  look [x, y] = point of the photo the camera looks at;  at, k, look, light, shade may be functions of (t, u)
-//             name / en / c / side 'l'|'r' / nx, ny, nz = the name (name: 0 = none; front: 1 = before the man; hor: 1 = in one line),  shade {part: 0..1} = that person stands in the dark,  fade {part: px} = his upper edge melts into the background (head cut by the photo)
-//             light [x, y, r, dark] = pool of light in pixels of the original photo,  dim = how bright the background is,  tone 0..1 = colour drained,  flash = strength of the white picture at the start,  push, pan = movement,  depth {part: q},  clip = [[x, y], ...] part of the page,  hud: 1 = the graphics of the shot stay on top
+//             name / en / c / side 'l'|'r' / nx, ny, nz = the name (name: 0 = none; front: 1 = before the man; mid: 'main' = between that layer and the next; hor: 1 = in one line),  shade {part: 0..1} = that person stands in the dark,  fade {part: px} = his upper edge melts into the background (head cut by the photo)
+//             light [x, y, r, dark] = pool of light in pixels of the original photo,  dim = how bright the background is,  gain = exposure of the people,  lift 0..1 = opens the shadows of the people without burning the bright parts,  without [parts] = left out,  tone 0..1 = colour drained,  flash = strength of the white picture at the start,  push, pan = movement,  depth {part: q},  clip = [[x, y], ...] part of the page,  hud: 1 = the graphics of the shot stay on top
 import { clamp, ease, lerp, sstep } from './util.js';
 import { COL } from './hud.js';
 import { EN } from './en.js';
@@ -36,7 +36,7 @@ function card(g, W, H, id, t, d, o) {
     const n = count(name), nz = o.nz ?? Math.min(430, 1000 / n), left = (o.side || 'l') === 'l', q = zoom, nx = (o.nx ?? (left ? nz * .56 : W - nz * .56)) + pan[0] * .62 * (u - .5), ny = o.ny ?? 250;
     g.save(); g.globalAlpha = a; g.translate(nx, ny); g.scale(q, q); g.textAlign = 'center'; g.font = `800 ${nz}px "Shippori Mincho B1"`; g.fillStyle = o.c || COL.white; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 40; vertical(g, name, 0, 0, nz); g.restore();
     if (enOn) { g.save(); g.globalAlpha = a * .92; const ez = o.ez ?? 78; g.font = `700 ${ez}px "Barlow Condensed"`; g.letterSpacing = ez * .06 + 'px'; g.fillStyle = gold ? '#ffe3ae' : COL.en; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 20; g.translate(left ? nx + nz * .5 + ez * .30 : nx - nz * .5 - ez * .30, ny + nz * .10); g.rotate(Math.PI / 2); g.textAlign = 'left'; g.fillText(en, 0, left ? 0 : ez * .72); g.restore(); } };
-  if (!o.front) title();
+  if (!o.front && !o.mid) title();
   // the people, then the ball in front of them
   const sh = val(o.shade, t, u) || {}, fade = o.fade || {};
   for (const l of m.layers) { const q = dep(l.n), zq = z(q === 1 ? 1 : 1 + (q - 1) * 3), [x0, y0] = pos(q, zq), s = k * zq, x = x0 + l.x * s, y = y0 + l.y * s, w = l.w * s, h = l.h * s; if (o.without && o.without.includes(l.n)) continue;
@@ -46,7 +46,7 @@ function card(g, W, H, id, t, d, o) {
       if (o.light) { const [lx, ly, r, dark = .72] = val(o.light, t, u), [X, Y] = px([lx, ly]), R = r * m.k, G = e.createRadialGradient(X - l.x, Y - l.y, R * .35, X - l.x, Y - l.y, R); G.addColorStop(0, 'rgba(4,8,22,0)'); G.addColorStop(1, `rgba(4,8,22,${dark})`); e.fillStyle = G; e.fillRect(0, 0, l.w, l.h); }
       if (fd) { const y1 = px([0, fd])[1] - l.y, y2 = px([0, 0])[1] - l.y, G = e.createLinearGradient(0, y2, 0, y1); G.addColorStop(0, 'rgba(0,0,0,1)'); G.addColorStop(1, 'rgba(0,0,0,0)'); e.globalCompositeOperation = 'destination-out'; e.fillStyle = G; e.fillRect(0, 0, l.w, y1); }
       e.globalCompositeOperation = 'source-over'; im = c; }
-    g.save(); g.shadowColor = 'rgba(1,3,10,.72)'; g.shadowBlur = o.shadow ?? 46; g.shadowOffsetX = o.sx ?? 0; g.shadowOffsetY = 8; g.drawImage(im, x, y, w, h); g.restore(); }
+    g.save(); g.shadowColor = 'rgba(1,3,10,.72)'; g.shadowBlur = o.shadow ?? 46; g.shadowOffsetX = o.sx ?? 0; g.shadowOffsetY = 8; if (o.gain) g.filter = `brightness(${val(o.gain, t, u)}) contrast(1.06)`; g.drawImage(im, x, y, w, h); if (o.lift) { g.shadowColor = 'transparent'; g.globalCompositeOperation = 'screen'; g.globalAlpha = val(o.lift, t, u); g.drawImage(im, x, y, w, h); } g.restore(); if (o.mid === l.n) title(); }
   if (o.tone) { g.save(); g.globalCompositeOperation = 'saturation'; g.globalAlpha = val(o.tone, t, u); g.fillStyle = '#808080'; g.fillRect(bx[0], bx[1], bx[2] - bx[0], bx[3] - bx[1]); g.restore(); }
   if (o.front) title(); g.restore();
 }

@@ -1,148 +1,109 @@
 {
- "s": {
-  "ゴールの外側": "BEYOND THE GOAL",
-  "ロストフの14秒": "14 SECONDS IN ROSTOV",
-  "もう一人の主役がいる": "AWAY FROM THE BALL, THERE IS ANOTHER HERO",
-  "日本": "JAPAN",
-  "ベルギー": "BELGIUM",
-  "2018年7月2日　ロストフ・ナ・ドヌー": "2 JULY 2018 · ROSTOV-ON-DON",
-  "後半ロスタイム": "STOPPAGE TIME",
-  "ルカク": "LUKAKU",
-  "ベルギーのFW": "BELGIUM FORWARD",
-  "デブライネ": "DE BRUYNE",
-  "ムニエ": "MEUNIER",
-  "シャドリ": "CHADLI",
-  "クルトワ": "COURTOIS",
-  "本田": "HONDA",
-  "長友": "NAGATOMO",
-  "長谷部": "HASEBE",
-  "昌子": "SHOJI",
-  "山口": "YAMAGUCHI",
-  "川島": "KAWASHIMA",
-  "長友の目線": "THROUGH NAGATOMO'S EYES",
-  "長谷部の視界": "WHAT HASEBE CAN SEE",
-  "2対1": "2 AGAINST 1",
-  "コーナーキックから": "SINCE THE CORNER",
-  "ゴールまで": "TO THE GOAL",
-  "時間を止めて見る": "TIME STOPPED",
-  "同じ場面を もう一度": "THE SAME MOMENT AGAIN",
-  "ボールタッチ": [
-   "TOUCHES OF THE BALL",
-   1
-  ],
-  "真ん中": "MIDDLE",
-  "空く": "OPEN",
-  "秒": "SEC",
-  "なぜ、止められなかった？": "14 SECONDS IN ROSTOV: WHY COULDN'T JAPAN STOP IT?",
-  "もし": "WHAT IF",
-  "ルカクが、空く": "LUKAKU IS FREE",
-  "やっぱり、空く": "LUKAKU IS FREE AGAIN",
-  "昌子が 戻った距離": "SHOJI'S RUN BACK",
-  "届かなかった」": "\"I SLID IN, BUT I COULDN'T REACH IT\"",
-  "昌子 源": [
-   "GEN SHOJI",
-   2
-  ],
-  "本編で": "FOUR TURNING POINTS: IN THE FULL VIDEO"
- },
- "v": {
-  "l00": [
-   "All of Japan was speechless:|*14 seconds*"
-  ],
-  "l01": [
-   "But the *key man* of this goal|*never touched the ball*"
-  ],
-  "l02": [
-   "2018: for a place in the *last 8*,|against Belgium",
-   "*2–2*, second-half stoppage time"
-  ],
-  "l03": [
-   "A *corner* for Japan",
-   "*14 seconds* from now,|Japan's World Cup is over"
-  ],
-  "l04": [
-   "The keeper *catches* it|and finds *De Bruyne* at once"
-  ],
-  "l05": [
-   "Straight up the pitch. In front of goal:",
-   "*5* attackers against *3* defenders"
-  ],
-  "l06": [
-   "Don't follow the ball.|Follow *Lukaku*"
-  ],
-  "l07": [
-   "He starts on the right,|then runs across to the *middle*"
-  ],
-  "l08": [
-   "His marker, *Nagatomo*,|gets *pulled inside*"
-  ],
-  "l09": [
-   "So *Meunier*, out wide,|is *all alone*"
-  ],
-  "l10": [
-   "*Nagatomo* rushes back out",
-   "And now|the *middle* is one man short"
-  ],
-  "l11": [
-   "The cross.|*Hasebe* goes to stop Lukaku"
-  ],
-  "l12": [
-   "But behind his *back*:|*one more man*"
-  ],
-  "l13": [
-   "Lukaku *does not touch* it"
-  ],
-  "l14": [
-   "The ball runs through|to *Chadli*, unmarked"
-  ],
-  "l15": [
-   "Without a touch,|he moved *two men*"
-  ],
-  "l16": [
-   "Away from the ball,|there is *another hero*"
-  ],
-  "r01": [
-   "*2–2*, second-half stoppage time",
-   "A *corner* for Japan"
-  ],
-  "r02": [
-   "*5* attackers|*3* defenders"
-  ],
-  "r03": [
-   "Watch *Lukaku*"
-  ],
-  "r04": [
-   "From the right, diagonally|into the *middle*"
-  ],
-  "r05": [
-   "*Nagatomo* gets pulled inside"
-  ],
-  "r06": [
-   "*Meunier*, out wide,|is *all alone*"
-  ],
-  "r07": [
-   "*Nagatomo* goes back out",
-   "and the *middle* is short of men"
-  ],
-  "r08": [
-   "The *cross*|Hasebe goes to *Lukaku*"
-  ],
-  "r09": [
-   "Behind his *back*|*one more man*"
-  ],
-  "r10": [
-   "What if Nagatomo had not followed?",
-   "*Lukaku* is free"
-  ],
-  "r11": [
-   "And if Hasebe had left him?"
-  ],
-  "r12": [
-   "Shoji ran back *80 metres*",
-   "*2.5 metres* short"
-  ],
-  "r13": [
-   "*Four turning points*|in the full video"
-  ]
- }
+"s": {
+ "ゴールの外側": "BEYOND THE GOAL",
+ "ロストフの14秒": "14 SECONDS IN ROSTOV",
+ "もう一人の主役がいる": "AWAY FROM THE BALL, THERE IS ANOTHER HERO",
+ "日本": "JAPAN",
+ "ベルギー": "BELGIUM",
+ "2018年7月2日　ロストフ・ナ・ドヌー": "2 JULY 2018 · ROSTOV-ON-DON",
+ "後半ロスタイム": "STOPPAGE TIME",
+ "ルカク": "LUKAKU",
+ "ベルギーのFW": "BELGIUM FORWARD",
+ "デブライネ": "DE BRUYNE",
+ "ムニエ": "MEUNIER",
+ "シャドリ": "CHADLI",
+ "クルトワ": "COURTOIS",
+ "本田": "HONDA",
+ "長友": "NAGATOMO",
+ "長谷部": "HASEBE",
+ "昌子": "SHOJI",
+ "山口": "YAMAGUCHI",
+ "川島": "KAWASHIMA",
+ "長友の目線": "THROUGH NAGATOMO'S EYES",
+ "長谷部の視界": "WHAT HASEBE CAN SEE",
+ "2対1": "2 AGAINST 1",
+ "コーナーキックから": "SINCE THE CORNER",
+ "ゴールまで": "TO THE GOAL",
+ "時間を止めて見る": "TIME STOPPED",
+ "同じ場面を もう一度": "THE SAME MOMENT AGAIN",
+ "ボールタッチ": ["TOUCHES OF THE BALL", 1],
+ "真ん中": "MIDDLE",
+ "空く": "OPEN",
+ "秒": "SEC",
+ "なぜ、止められなかった？": "14 SECONDS IN ROSTOV: WHY COULDN'T JAPAN STOP IT?",
+ "もし": "WHAT IF",
+ "ルカクが、空く": "LUKAKU IS FREE",
+ "やっぱり、空く": "LUKAKU IS FREE AGAIN",
+ "昌子が 戻った距離": "SHOJI'S RUN BACK",
+ "届かなかった」": "\"I SLID IN, BUT I COULDN'T REACH IT\"",
+ "昌子 源": ["GEN SHOJI", 2],
+ "本編で": "FOUR TURNING POINTS: IN THE FULL VIDEO",
+ "オランダ": "NETHERLANDS",
+ "伊東": "ITO",
+ "鎌田": "KAMADA",
+ "小川": "OGAWA",
+ "ファン・ダイク": "VAN DIJK",
+ "2026年6月14日　ダラス": "14 JUNE 2026 · DALLAS",
+ "後半43分": "88TH MINUTE",
+ "打っていないのに、なぜ入った？": "HE NEVER TOOK A SHOT. HOW DID IT GO IN?",
+ "シュート": ["SHOTS", 1],
+ "この男": "THIS MAN",
+ "ボール": "THE BALL",
+ "190cm超": "OVER 190 CM",
+ "ボールが来る場所": "WHERE THE BALL WILL ARRIVE",
+ "先に、はね返す": "CLEARED FIRST",
+ "キーパーの目線": "THROUGH THE KEEPER'S EYES",
+ "もない": "NOT EVEN 0.4 SECONDS",
+ "壁": "WALL",
+ "触": "TOUCH",
+ "決": "GOAL",
+ "二度追いついた90分は": "TWO COMEBACKS IN 90 MINUTES",
+ "本編で。": "IN THE FULL VIDEO"
+},
+"v": {
+ "l00": ["All of Japan was speechless:|*14 seconds*"],
+ "l01": ["But the *key man* of this goal|*never touched the ball*"],
+ "l02": ["2018: for a place in the *last 8*,|against Belgium", "*2–2*, second-half stoppage time"],
+ "l03": ["A *corner* for Japan", "*14 seconds* from now,|Japan's World Cup is over"],
+ "l04": ["The keeper *catches* it|and finds *De Bruyne* at once"],
+ "l05": ["Straight up the pitch. In front of goal:", "*5* attackers against *3* defenders"],
+ "l06": ["Don't follow the ball.|Follow *Lukaku*"],
+ "l07": ["He starts on the right,|then runs across to the *middle*"],
+ "l08": ["His marker, *Nagatomo*,|gets *pulled inside*"],
+ "l09": ["So *Meunier*, out wide,|is *all alone*"],
+ "l10": ["*Nagatomo* rushes back out", "And now|the *middle* is one man short"],
+ "l11": ["The cross.|*Hasebe* goes to stop Lukaku"],
+ "l12": ["But behind his *back*:|*one more man*"],
+ "l13": ["Lukaku *does not touch* it"],
+ "l14": ["The ball runs through|to *Chadli*, unmarked"],
+ "l15": ["Without a touch,|he moved *two men*"],
+ "l16": ["Away from the ball,|there is *another hero*"],
+ "r01": ["*2–2*, second-half stoppage time", "A *corner* for Japan"],
+ "r02": ["*5* attackers|*3* defenders"],
+ "r03": ["Watch *Lukaku*"],
+ "r04": ["From the right, diagonally|into the *middle*"],
+ "r05": ["*Nagatomo* gets pulled inside"],
+ "r06": ["*Meunier*, out wide,|is *all alone*"],
+ "r07": ["*Nagatomo* goes back out", "and the *middle* is short of men"],
+ "r08": ["The *cross*|Hasebe goes to *Lukaku*"],
+ "r09": ["Behind his *back*|*one more man*"],
+ "r10": ["What if Nagatomo had not followed?", "*Lukaku* is free"],
+ "r11": ["And if Hasebe had left him?"],
+ "r12": ["Shoji ran back *80 metres*", "*2.5 metres* short"],
+ "r13": ["*Four turning points*|in the full video"],
+ "l17": ["This equalizer|was scored by *Kamada*"],
+ "l18": ["But Kamada|*never took a shot*"],
+ "k01": ["*1–2*, 88th minute", "Ito takes the *corner*"],
+ "l21": ["Kamada isn't going for the ball.|He is going for *this man*"],
+ "k02": ["*Van Dijk*", "Over 190 cm tall:|a *wall in the air*"],
+ "l23": ["Kamada puts his body in|and *blocks the way*"],
+ "l24": ["From behind him|*Ogawa* flies in"],
+ "l25": ["If Kamada hadn't been there,", "the first to touch it|might have been *Van Dijk*"],
+ "l26": ["But his job|*isn't over yet*"],
+ "l27": ["Kamada moves at once|*towards the goal*"],
+ "l28": ["Ogawa's header|*grazes* Kamada's head"],
+ "l29b": ["The *time left* for the keeper:"],
+ "l30": ["He was the wall,|and had the *last touch*"],
+ "k03": ["*Two comebacks* in 90 minutes:|in the full video"]
+}
 }

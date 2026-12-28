@@ -1,19 +1,23 @@
 """Find the beats and the quiet places of a piece of music, and cut it so that it falls on the picture.
 look:   python3 tools/music.py work/audio/bgm/v4a.mp3
 cut out python3 tools/music.py in.mp3 --drop 39.30 4 --to out.wav        (from 39.30 s, four beats less; the join is faded)
+twice:  python3 tools/music.py in.mp3 --repeat 25.47 12 --to out.wav     (at 25.47 s it goes back twelve beats: the later lift comes later)
 piece:  python3 tools/music.py in.mp3 --piece 41.78 45.40 --to out.wav   (for an opening, or played backwards while the film rewinds)"""
 import argparse, subprocess, numpy as np
-a = argparse.ArgumentParser(); a.add_argument('f'); a.add_argument('--drop', nargs=2, type=float); a.add_argument('--piece', nargs=2, type=float); a.add_argument('--to'); o = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('f'); a.add_argument('--drop', nargs=2, type=float); a.add_argument('--piece', nargs=2, type=float); a.add_argument('--repeat', nargs=2, type=float); a.add_argument('--to'); o = a.parse_args()
 load = lambda sr, ch: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', o.f, '-ac', str(ch), '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, ch).astype(float)
 x = load(16000, 1)[:, 0]; h = 160
 lev = 20 * np.log10(np.sqrt(np.convolve(x ** 2, np.ones(1600) / 1600, 'same')[::h]) + 1e-6)
 W = np.lib.stride_tricks.sliding_window_view(x, 1024)[::h] * np.hanning(1024); fl = np.maximum(0, np.diff(np.log1p(20 * np.abs(np.fft.rfft(W, axis=1))), axis=0)).sum(1); t = np.arange(len(fl)) * h / 16000 + .032
 d = fl - fl.mean(); ac = np.correlate(d, d, 'full')[len(d) - 1:]; bpm = np.arange(60, 181, .5); score = [ac[int(round(6000 / b))] + .5 * ac[min(len(ac) - 1, int(round(12000 / b)))] for b in bpm]; B = bpm[int(np.argmax(score))]; beat = 60 / B
-if o.drop or o.piece:
+if o.drop or o.piece or o.repeat:
     SR = 48000; y = load(SR, 2)
     if o.drop:
         s, n = o.drop; i, j, k = int(s * SR), int((s + n * beat) * SR), int(.12 * SR); r = np.sqrt(np.linspace(0, 1, k))[:, None]
         y = np.concatenate([y[:i], y[i:i + k] * r[::-1] + y[j:j + k] * r, y[j + k:]])
+    elif o.repeat:
+        s, n = o.repeat; i, j, k = int(s * SR), int((s - n * beat) * SR), int(.05 * SR); r = np.sqrt(np.linspace(0, 1, k))[:, None]
+        y = np.concatenate([y[:i], y[i:i + k] * r[::-1] + y[j:j + k] * r, y[j + k:]]); print(f'everything after {s:.2f} s comes {n * beat:.3f} s later')
     else: y = y[int(o.piece[0] * SR):int(o.piece[1] * SR)].copy(); k = int(.09 * SR); y[-k:] *= np.linspace(1, 0, k)[:, None]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', o.to], input=y.astype(np.float32).tobytes(), check=True); print(o.to, round(len(y) / SR, 2), 's'); raise SystemExit
 print(f'length {len(x) / 16000:.2f} s   about {B:g} beats a minute, one beat = {beat:.3f} s (drop whole beats only)')

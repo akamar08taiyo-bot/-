@@ -11,13 +11,15 @@ data/photos.json holds, for every photo, the file, who took it, the licence, the
   ball [x,y,r]          a ball that gets a layer of its own
   pad [l,t,r,b]         room added around the photo (blurred background only), for heads that touch the edge
   erase [[x,y,r],...]   spots of background that the cut-out took for a part of the man
+  denoise e             picture noise is taken out before enlarging (guided filter, .0005 gentle to .004 strong); edges stay
+  soft {name: px}       his light runs softly into his neighbours (px of the original) instead of ending at the polygon; the others keep their place under him
   add / cut [polygon,...]   parts of the man that the cut-out missed (dark hair before a dark crowd) / things that do not belong to him
 Writes <id>_bg.jpg, <id>_<part>.webp (with transparency) and <id>.json.  Nothing about a face or a body is changed: only cropping, light, colour and the blur of the background.
 The cut-out model is ISNet (MIT licence); references/photos.md of the skill says where it comes from."""
 import argparse, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter, binary_dilation, zoom
+from scipy.ndimage import gaussian_filter, uniform_filter, binary_dilation, zoom
 
 
 def matte(im, model):
@@ -27,6 +29,15 @@ def matte(im, model):
     o = s.run([s.get_outputs()[0].name], {s.get_inputs()[0].name: a.transpose(2, 0, 1)[None]})[0][0, 0]
     m = np.asarray(Image.fromarray((np.clip(o, 0, 1) * 255).astype('uint8')).resize(im.size, Image.BICUBIC), np.float32) / 255
     return np.clip((m - .10) / .80, 0, 1)
+
+
+def denoise(im, eps, r=4):
+    """guided filter on brightness, twice as wide on colour: noise goes, edges stay"""
+    c = np.asarray(im.convert('YCbCr'), np.float32) / 255; g = c[..., 0]
+    def run(x, r, e):
+        u = lambda v: uniform_filter(v, 2 * r + 1); mg, mx = u(g), u(x); a = (u(g * x) - mg * mx) / (u(g * g) - mg * mg + e); return u(a) * g + u(mx - a * mg)
+    out = np.stack([run(g, r, eps), run(c[..., 1], 3 * r, eps * 2), run(c[..., 2], 3 * r, eps * 2)], -1)
+    return Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('uint8'), 'YCbCr').convert('RGB')
 
 
 def fill(rgb, hole):
@@ -72,6 +83,7 @@ def main():
             for x, y, r_ in o['erase']: mt = mt * np.clip((np.hypot(xx - x, yy - y) - r_) / 3, 0, 1)
         size = (round(im.width * k), round(im.height * k)); up_ = lambda v: np.asarray(Image.fromarray((np.clip(v, 0, 1) * 255).astype('uint8')).resize(size, Image.BICUBIC), np.float32) / 255
         m = None if mt is None else up_(mt)
+        if o.get('denoise'): im = denoise(im, o['denoise'])
         big = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); rgb = np.asarray(big, np.float32) / 255; H, W = rgb.shape[:2]
         # clearer skin, cloth and grass without touching shapes: a little local contrast, then sharpening of what enlarging made soft
         det = rgb - np.stack([gaussian_filter(rgb[..., i], 26) for i in range(3)], -1); fine = rgb - np.stack([gaussian_filter(rgb[..., i], 1.5 * k ** .5) for i in range(3)], -1)
@@ -92,6 +104,8 @@ def main():
                 M = Image.new('L', (W, H), 0); ImageDraw.Draw(M).polygon([(x * k, y * k) for x, y in poly], fill=255); pm = np.asarray(M, np.float32) / 255
                 if n in o.get('claim', {}):                                        # slivers of his shirt colour just outside the line belong to him as well
                     c0 = np.asarray(o['claim'][n], np.float32) / 255; near = binary_dilation(pm > .5, iterations=int(13 * k)) & (pm < .5); v = rgb / np.maximum(rgb.max(-1, keepdims=True), .05); pm = np.maximum(pm, near & (np.abs(v - c0 / c0.max()).max(-1) < .34) & (rgb.max(-1) > .22))
+                if n in o.get('soft', {}):                                         # no line between him and the others: the outline comes from the cut-out alone, the border inside the group is a gradient
+                    w_ = o['soft'][n] * k; out_ = binary_dilation(pm > .5, iterations=int(3 * w_)) & (m < .12); pm = gaussian_filter(((pm > .5) | out_).astype(np.float32), w_ / 2); layers[n] = m * pm; continue
                 pm = gaussian_filter(pm.astype(np.float32), 1.0); rest = rest * (1 - pm)
                 if n in o.get('behind', []):                                       # goes on for a hand's breadth under the man in front
                     own = (pm > .5) & (m > .5); q = 2; sm = np.stack([zoom(fg[..., i], 1 / q, order=1) for i in range(3)], -1); hs = zoom((~own).astype(np.float32), 1 / q, order=1) > .5; hs = hs[:sm.shape[0], :sm.shape[1]]; f = fill(sm, hs); f = np.asarray(Image.fromarray((np.clip(f, 0, 1) * 255).astype('uint8')).resize((W, H), Image.BICUBIC), np.float32) / 255
