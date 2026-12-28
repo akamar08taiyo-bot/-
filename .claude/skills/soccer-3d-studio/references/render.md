@@ -49,7 +49,7 @@ for i in 0 1 2 3; do ffmpeg -v error -y -ss $((i*17)) -t 17 -i work/out/draft.mp
 ## 本番
 
 ```bash
-nohup env PAR=4 CHUNK=60 CRF=17 PRESET=medium RESUME=1 node tools/render.cjs brazil video work/out/full.mp4 > work/out/full.log 2>&1 &
+setsid nohup env Q="en=1" PAR=4 CHUNK=60 CRF=17 PRESET=medium RESUME=1 node tools/render.cjs brazil video work/out/full.mp4 > work/out/full.log 2>&1 < /dev/null &
 tail -2 work/out/full.log          # part 12/34 …
 ```
 
@@ -67,6 +67,10 @@ ffmpeg -v error -y -i short.mp4 -c:v libx264 -preset fast -crf 21 -maxrate 7M -b
 ```
 
 原本（約130MB）は投稿用、スマホ用（約45MB）は確認用。
+
+合成 → つなぎ → 検査 → スマホ用 → 一覧、をまとめたのが `tools/finish.sh <場面> <書き出した動画> <原本の名前> <スマホ用の名前> [一覧の1枚の大きさ] [列x行]`。終わると `done` と出る。`done` が出る前のスマホ用ファイルは途中なので、送らない。
+
+作業場所が作り直されると、裏の書き出しも止まる。同じコマンド（`RESUME=1`）で続きから始まる。
 
 ## 検査（全部通ってから渡す）
 

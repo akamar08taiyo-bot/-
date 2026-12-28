@@ -46,7 +46,7 @@ const shots = [
   under('g2', c => goal(c, '1 – 1', { a: clamp((c.t - ph('m104', 3)) / .14), top: '後半12分　中村敬斗' })),
   under('g3', c => goal(c, '2 – 1', { a: clamp((c.t - ph('m105', 1)) / .14), top: '後半19分　サマーフィル' })),
   under('late', c => c.hud.title([['後半43分', 130, GOLD]], 330, { x: 520, t: c.tt - .15 })),
-  under('once', c => { const s = c.tt - ONCE; c.hud.clock(clamp(s, 0, LINE), { label: s < LINE ? SINCE : 'ゴールまで', c: s >= LINE ? GOLD : undefined, a: sstep(-.3, -.05, s) }); }),
+  under('once', c => { const s = LINE - (GOAL1 - c.tt) * .5; c.hud.clock(Math.min(s, LINE), { label: s < LINE ? SINCE : 'ゴールまで', c: s >= LINE ? GOLD : undefined }); }),
   // the way of the ball, drawn on the grass and through the air
   shot('path', { mb: 2, play: 0, look: c => dim(c.film, .55, ['ito', 'ogawa', 'kamada']), cam: c => mixCam({ p: [36, -34, 22], l: [48, -13, 0], fov: 42, up: 0, sh: 40 }, { p: [35, -25, 16], l: [48, -9, 0], fov: 42, up: 0, sh: 40 }, ease.io(c.u)),
     fx: (c, P) => { const B = c.film.ball; c.fx.path(run.map(t => B.pos(t)).map(p => [p[0], p[1]]), { c: GOLD, a: .7, w: .14, dash: 1.2, flow: 1, grow: clamp(P / LINE) }); ballFx(c, { len: 1.2, from: 0, px: 26 }); ['ogawa', 'kamada'].forEach((k, i) => c.fx.ring(...c.A[k].at(P), { r: .85, c: i ? GOLD : JP })); net(c, P); },
@@ -113,43 +113,44 @@ const inv = clocks(shots, {
 });
 
 // ---------------------------------------------------------------- the real pictures: this very match, filmed by a supporter in the Japanese end
-const ONCE = .62; // the corner kick in the clip "k_goal" (the ball crosses the line 1.79 s later)
+const SLAM = 1.72;  // the cover: his goal close to, then the whole stand jumps up
+const GOAL1 = 1.72; // the real goal at half speed: the clip "k_gz" starts .86 s before the ball crosses the line (the kick itself was not filmed)
 const V = { push: .03, slam: .03, flash: .35, hud: 1 }, face = { hor: 1, flash: .5 };
 const PHOTOS = [
-  [0, X.where, 'k_goal', { ...V, flash: 0, slam: 0, time: t => 1.55 + (t < 1.7 ? t * .5 : t - .85), gain: .8, top: .72, topTo: .62 }],
+  [0, SLAM, 'k_gzc', { ...V, flash: 0, slam: 0, time: t => t * .5, gain: .98, top: .72, topTo: .62 }], [SLAM, X.where, 'k_goal', { ...V, flash: 0, slam: .05, skip: 2.42, gain: .8, top: .72, topTo: .62 }],
   [X.where, X.where + 4.1, 'k_walk', V], [X.where + 4.1, X.opp, 'k_gate', V],
   [X.opp, ph('m101', 2) - .05, 'ned_team', { ...V, gain: .9, push: .05 }], [ph('m101', 2) - .05, ph('m101', 3) - .1, 'k_in', { ...V, time: t => Math.min(t, 1.13) }], [ph('m101', 3) - .1, X.press, 'k_blue', V],
   [X.press, X.half, 'k_ply', V], [X.half, ph('m102', 1) - .05, 'k_ply', { ...V, skip: 5.6, slam: 0, flash: 0, push: 0, gain: .8 }],
   [X.g1, ph('m103', 1), 'k_ned', V], [ph('m103', 1), ph('m103', 2) + .05, 'vandijk_w', { ...V, push: .08, gain: 1.05 }], [ph('m103', 2) + .05, X.g2, 'k_ned', { ...V, skip: 1.4, gain: .8 }],
-  [X.g2, X.g2 + 1.75, 'k_eq', V], [X.g2 + 1.75, X.g3, 'k_eq2', { ...V, gain: .85 }], [X.g3, X.late, 'k_dull', { ...V, sat: .75, gain: .75 }],
+  [X.g2, X.g2 + 2.48, 'k_nkz', { ...V, push: .05 }], [X.g2 + 2.48, X.g2 + 3.5, 'k_eq', { ...V, slam: 0, flash: 0 }], [X.g2 + 3.5, X.g3, 'k_eq2', { ...V, gain: .85, slam: 0, flash: 0 }], [X.g3, X.late, 'k_dull', { ...V, sat: .75, gain: .75 }],
   [X.late, ph('m106', 2) - .1, 'k_sit', { ...V, gain: .75 }], [ph('m106', 2) - .1, X.once, 'k_crn', { ...V, gain: .9 }],
-  [X.once, X.path, 'k_goal', { ...V, push: .02 }],
+  [X.once, X.once + GOAL1 + .5, 'k_gz', { ...V, push: .05, time: t => Math.min(t, GOAL1) * .5 + Math.max(0, t - GOAL1) }], [X.once + GOAL1 + .5, X.path, 'k_goal', { ...V, skip: 2.7, push: 0, slam: .05, flash: 0 }],
   [ph('m107', 1) - .05, ph('m107', 2) - .05, 'kamada', { ...face, at: [1240, 520], k: .80, nz: 190, nx: 520, ny: 560, c: GOLD, gain: 1.12, lift: 1, light: [1240, 700, 760, .45] }],
   [ph('m124', 1) - .1, ph('m124', 1) + 1.0, 'ito_b', { ...face, at: [1240, 420], k: .72, nz: 200, nx: 520, ny: 560, gain: 1.10, colour: .30, con: 1.08 }],
   [X.wall, X.wall + 1.25, 'vandijk_w', { ...V, push: .08, gain: 1.05 }],
-  [X.boom, X.boom + .55, 'k_goal', { ...V, skip: 2.42, push: 0, slam: .05 }], [X.boom + .55, X.boom + 1.85, 'k_joy', { ...V, slam: 0, flash: 0, gain: .85 }], [X.boom + 1.85, X.oga, 'k_eq2', { ...V, gain: .8 }],
+  [X.boom, X.boom + .9, 'k_gz', { ...V, skip: .62, push: 0, slam: .05 }], [X.boom + .9, X.boom + 1.85, 'k_joy', { ...V, slam: 0, flash: 0, gain: .85 }], [X.boom + 1.85, X.oga, 'k_eq2', { ...V, gain: .8 }],
   [X.oga, X.oga + 2.5, 'k_sit', { ...V, skip: 4.0, gain: .62 }], [X.oga + 2.5, X.oga2, 'k_aft', { ...V, gain: .62 }],
   [X.joke2, X.joke2 + 1.75, 'k_eq', { ...V, gain: .6 }], [X.joke2 + 1.75, X.kam, 'k_eq2', { ...V, gain: .6 }],
   [X.kam, ph('m128', 2) - .1, 'kamada', { ...face, at: [1240, 520], k: .80, nz: 190, nx: 520, ny: 560, c: GOLD, gain: 1.12, lift: 1, light: [1240, 700, 760, .45] }], [ph('m128', 2) - .1, X.res, 'k_dull', { ...V, skip: .9, gain: .6 }],
   [X.res, X.res + 2.7, 'k_gate', { ...V, gain: .55, time: t => Math.min(t * .82, 2.2) }], [X.res + 2.7, X.grp, 'k_crn', { ...V, gain: .5 }],
   [X.grp, X.bra, 'k_flag', { ...V, gain: .62 }],
   [ph('m132', 1) - .1, X.twice, 'brazil_team', { ...V, push: .06, gain: .95 }],
-  [X.twice, X.last, 'k_crn', { ...V, gain: .5, time: t => Math.min(t, 3.75) }],
+  [X.twice, ph('m121', 1) - .05, 'k_nkz', { ...V, gain: .6, skip: .5 }], [ph('m121', 1) - .05, X.last, 'k_gz', { ...V, gain: .6 }],
   [X.outro, X.outro + 3.8, 'k_aft', { ...V, gain: .6 }], [X.outro + 3.8, X.end + .1, 'k_flag', { ...V, gain: .55 }],
 ];
 
 // ---------------------------------------------------------------- sound
-const kick1 = X.once + ONCE, kick2 = inv(X.flight, 0), kick3 = inv(X.again, 0);
+const T1 = P => X.once + GOAL1 - (LINE - P) * 2, kick2 = inv(X.flight, 0), kick3 = inv(X.again, 0);
 const play = (k, real) => [[k - .5, 'steps', -11], [k - .25, 'steps', -10], [k, 'kick', real ? -4 : 1, { wet: -7 }], [k + .75, 'gasp', -10], [k + HEAD, 'tom', -2, { rate: 1.25, wet: -7 }], [k + HEAD, 'kick', -7, { rate: .72 }], [k + BRUSH, 'cloth', -7, { rate: 1.6 }], [k + LINE + .09, 'net', real ? -8 : 1, { wet: -7 }], [k + LINE, 'sub2', -4, { fo: .8 }], [k + LINE + .03, 'cheer_l', 1, { fo: .8, len: real ? 2.4 : 3.2, hp: 160 }]];
 const sound = {
   music: { f: 'v2L.wav', at: 0, duck: 6, g: [[0, -1], [X.where, -3], [X.once - .4, -8], [X.once, -60], [X.path - .05, -60], [X.path, -6], [X.flight - .3, -9], [X.flight, -60], [X.why - .03, -60], [X.why, -3], [X.again - .4, -8], [X.again, -60], [X.boom - .03, -60], [X.boom, 1], [X.oga, -5], [X.twice, -4], [X.last, -1], [X.end - .3, 0], [X.end, -10]] },
-  amb: [[0, 0], [X.where, -6], [X.press, -1], [X.half, -8], [X.g1, 0], [X.late, -3], [X.once - .1, -2], [X.once, 4], [kick1 + LINE + .2, 6], [X.path - .05, 4], [X.path + .1, -14], [X.flight - .05, -14], [X.flight, 4], [X.why - .1, 5], [X.why + .1, -15], [X.corner, -8], [X.before, -14], [X.leap, -9], [X.if1, -18], [X.c3, -14], [X.again - .05, -14], [X.again, 4], [X.oga - .1, 6], [X.oga + .3, -11], [X.outro, -8], [X.end, -14]],
+  amb: [[0, 0], [X.where, -6], [X.press, -1], [X.half, -8], [X.g1, 0], [X.late, -3], [X.once - .1, -2], [X.once, 4], [X.once + GOAL1 + .2, 6], [X.path - .05, 4], [X.path + .1, -14], [X.flight - .05, -14], [X.flight, 4], [X.why - .1, 5], [X.why + .1, -15], [X.corner, -8], [X.before, -14], [X.leap, -9], [X.if1, -18], [X.c3, -14], [X.again - .05, -14], [X.again, 4], [X.oga - .1, 6], [X.oga + .3, -11], [X.outro, -8], [X.end, -14]],
   mute: [[0, .1], [X.where, .4], [X.once, 0], [X.path, .1], [X.path + .1, 1], [X.flight, .9], [X.flight + .05, 0], [X.why, .1], [X.why + .1, 1], [X.again - .05, 1], [X.again, 0], [X.oga, .1], [X.oga + .3, .8], [X.end, .8]],
   sfx: [
     [.02, 'sub', -7], [.3, 'vacuum', -14, { len: .8, fo: .1 }], [1.7, 'reveal', -5], [1.7, 'gold', -5], [1.75, 'cheer_l', 1, { len: 2, fo: .5 }],
     ...[X.where, X.where + 4.1, X.opp, X.press, X.half, X.g1, X.g2, X.g3, X.late, X.kam, X.res, X.grp, X.twice, X.outro].map(t => [t - .04, 'swipe', -13, { peak: 1, rate: .9 }]),
     [X.half + .15, 'pop2', -9], [ph('m103', 2) + .1, 'pop2', -8], [X.g1 + .1, 'groan1', -12], [ph('m104', 3), 'gold', -8], [ph('m104', 3), 'sub', -8], [X.g2 + .1, 'cheer_m', -8, { len: 3.6, fo: .8 }], [ph('m105', 1), 'pop2', -8], [ph('m105', 1), 'groan2', -12], [X.late + .1, 'heart2', -10, { len: 4, fo: .5, lp: 300 }],
-    ...play(kick1, 1), ...play(kick2), ...play(kick3), [X.path, 'stop', -4], [inv(X.path, .1), 'air', -10, { peak: .5 }], [ph('m123', 3), 'tom', -5, { wet: -8 }], [ph('m123', 3), 'gold', -9],
+    [T1(HEAD), 'tom', -3, { rate: 1.25, wet: -7 }], [T1(BRUSH), 'cloth', -8, { rate: 1.5 }], [X.once + GOAL1 + .05, 'net', -8, { wet: -7 }], [X.once + GOAL1, 'sub2', -4, { fo: .8 }], [X.once + GOAL1 + .03, 'cheer_l', 1, { fo: .8, len: 2.6, hp: 160 }], ...play(kick2), ...play(kick3), [X.path, 'stop', -4], [inv(X.path, .1), 'air', -10, { peak: .5 }], [ph('m123', 3), 'tom', -5, { wet: -8 }], [ph('m123', 3), 'gold', -9],
     [ph('m107', 3), 'tom', -5, { wet: -8 }], [ph('m107', 3), 'sub', -6], ...count(3, i => [ph('m108', 2) + i * .42, 'pop2', -6, { rate: 1 + i * .1 }]), [K0, 'kick', -1, { wet: -7 }], [K0 + .05, 'air', -11, { peak: .4 }], [K0 + HEAD, 'pop2', -7],
     ...['c1', 'c2', 'c3'].flatMap(k => [[X[k], 'tom', -3, { rate: .8, wet: -8 }], [X[k], 'sub', -5], [X[k] + .95, 'air', -12, { peak: 1 }]]),
     ...steps(X.before + .5, X.c1 - .1, 6, -11), [ph('m109', 3), 'pop2', -7], [ph('m109', 3), 'sub', -6], [ph('m110', 1), 'arena', -8, { peak: 1, wet: -10 }], [ph('m110', 1), 'tom', -6, { wet: -8 }], ...steps(X.block + .1, X.close - .1, 5, -11), [X.block + .6, 'cloth', -9, { rate: .7 }], [ph('m111', 1), 'gold', -9], [ph('m111', 1), 'sub', -6], ...steps(X.close + .1, ph('m126', 2), 7, -12), [ph('m126', 2), 'tom', -6, { wet: -8 }],
@@ -163,5 +164,5 @@ const sound = {
 };
 
 export default { ...base, name: 'kamada_full', TL, sound, whips: [[X.c2, -1, .8], [X.if1, 1, 1], [X.c3, 1, .8]], shots, photos: PHOTOS,
-  over: c => { const t = c.t, h = c.hud, q = t - 1.72, z = q < 0 ? 1 : 1 + .25 * Math.exp(-q * 11), g = h.g; if (t < X.where) { h.title([['後半43分の、同点ゴール', 60, '#e6edfa', 3]], 210, { t: 9 }); g.save(); g.translate(960, 420); g.scale(z, z); g.translate(-960, -420); h.title([['鎌田のヘッド', 250, GOLD]], 500, { t: 9 }); g.restore(); h.title([['打っていないのに、なぜ入った？', 84]], 700, { t: 9 }); h.flash(.2 * Math.exp(-Math.max(0, q) * 12) * (q >= 0 ? 1 : 0)); } h.bug(1);
+  over: c => { const t = c.t, h = c.hud, q = t - 1.72, z = q < 0 ? 1 : 1 + .25 * Math.exp(-q * 11), g = h.g; if (t < X.where) { h.title([['後半43分の、同点ゴール', 54, '#e6edfa', 3]], 130, { t: 9 }); g.save(); g.translate(960, 280); g.scale(z, z); g.translate(-960, -280); h.title([['鎌田のヘッド', 210, GOLD]], 335, { t: 9 }); g.restore(); h.title([['打っていないのに、なぜ入った？', 72]], 500, { t: 9 }); h.flash(.2 * Math.exp(-Math.max(0, q) * 12) * (q >= 0 ? 1 : 0)); } h.bug(1);
     for (const [k, n, s, e] of PARTS) if (t >= X[k] && t < X[e]) chap(c, n, s, X[k]); captions(c, TL, ['l16', 'm118#1', 'm118#2', 'm119', 'm120#1', 'm128#1', 'm130', 'm132#1']); } };

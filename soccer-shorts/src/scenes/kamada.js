@@ -140,12 +140,14 @@ const inv = clocks(shots, {
 // ---------------------------------------------------------------- real photographs (credits: data/photos.json).  Kamada is seen from behind, as in the official replay of the goal
 const GOALT = X.real + 1.22 + LINE; // the ball crosses the line in the run at real speed
 const R = { gain: .86, push: .04, slam: .04, flash: .4, top: .6, hud: 1 };
+const OUT = 1.76; // close to the goal until the ball is in, then the whole stand
 const PHOTOS = [
   // the goal itself, filmed by a supporter behind the other goal: slow until the ball is in, then the whole stand jumps up
-  [0, X.zero + SCAN, 'dal_goal', { scan: SCAN, box: [0, 0, 1080, 1642], time: t => (t < 1.74 ? t * .5 : t - .87), k: t => 1 + .045 * ease.io(clamp(t / 1.74)) - .045 * ease.out(clamp((t - 1.78) / .34)), look: [560, 1190], push: 0, slam: 0, flash: 0, gain: .94, sat: 1, top: .80, topTo: .50 }],
+  [0, OUT, 't_gz', { box: [0, 0, 1080, 1642], time: t => t * .5, look: [560, 1000], push: .05, slam: 0, flash: 0, gain: .94, sat: 1, top: .80, topTo: .62 }],
+  [OUT, X.zero + SCAN, 'dal_goal', { scan: SCAN, box: [0, 0, 1080, 1642], skip: OUT - .87, k: t => 1.10 - .10 * ease.out(clamp(t / .40)), look: [560, 1190], push: 0, slam: 0, flash: 0, gain: .94, sat: 1, top: .80, topTo: .50 }],
   [X.where, X.where + 3.15, 't_walk', R], [X.where + 3.15, ph('m100', 2) + 1.1, 't_gate', { ...R, time: t => Math.min(t, 2.2) }], [ph('m100', 2) + 1.1, X.g1, 't_dull', { ...R, skip: 3.6 }],
   [X.g1, ph('m103', 1) - .02, 't_ned', R], [ph('m103', 1) - .02, ph('m103', 2) + .1, 'vandijk', { at: [720, 760], k: 1.16, mid: 'main', nz: 156, ny: 240, nx: 140, c: RED, shade: { main: .74 }, gain: 1.12, dim: .42 }], [ph('m103', 2) + .1, X.g2, 't_ned', { ...R, skip: 1.7, time: t => Math.min(1.7 + t, 3.15) }],
-  [X.g2, X.g2 + 1.1, 't_eq', R], [X.g2 + 1.1, X.g3, 't_eq2', R], [X.g3, X.card, 't_dull', { ...R, gain: .74 }],
+  [X.g2, X.g2 + 2.48, 't_nkz', { ...R, gain: .95 }], [X.g2 + 2.48, X.g3, 't_eq2', { ...R, slam: 0, flash: 0 }], [X.g3, X.card, 't_dull', { ...R, gain: .74 }],
   [X.card, X.corner, 'dal_card', { gain: .80, sat: .95, push: .05, slam: .05, top: .55, hud: 1 }],
   [X.corner, X.corner + .74, 'ito_b', { at: [735, 720], k: .88, nz: 360, dim: .5, gain: 1.10, colour: .30, con: 1.08 }],
   [X.wall, VD1, 'vandijk', { at: [720, 760], k: 1.16, mid: 'main', nz: 156, ny: 240, nx: 140, c: RED, shade: { main: .74 }, gain: 1.12, dim: .42 }],
