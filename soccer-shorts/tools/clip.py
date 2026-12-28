@@ -8,6 +8,7 @@ data/clips.json holds, for every clip:
   crop                  [x, y, w, h] in pixels of the video (black bars and burnt-in subtitles off), or a camera move: [[second of the video, x, y, w, h], ...] (eased between the keys, all with the same shape)
   steady                0..1: takes the shaking of the hand out (the frame then follows what stands still, measured inside track [x0, y0, x1, y1], pixels of the video; default the whole picture)
   width 1080, fps 30, denoise 0..3, sharp 0..1.5
+  slow 2                real slow motion: the pictures in between are worked out from the movement (about 20 s of computing for one second); look at them, hands and faces can tear
   and who made it: name, en, day, by, licence, page, source.  Only framing, light and colour change.
 Writes <id>_001.jpg ... and <id>.json.  In the scene:  photos: [[from, to, 'endrick', { box: [0, 505, 1080, 1415], look: [x, y], push: .05 }], ...]"""
 import argparse, json, os, re, subprocess, sys
@@ -33,8 +34,8 @@ def main():
         keys = c.get('crop') or [0, 0, W, H]; keys = keys if isinstance(keys[0], list) else [[c['from'], *keys]]; ch = keys[0][4]; h = 2 * round(w * ch / keys[0][3] / 2)
         for n in os.listdir(o.out):
             if re.fullmatch(re.escape(k) + r'_\d{3}\.jpg', n): os.remove(os.path.join(o.out, n))
-        dn = c.get('denoise', 1.5); r = subprocess.run(['ffmpeg', '-v', 'error', '-threads', '2', '-ss', str(c['from']), '-t', f"{c['to'] - c['from']:.3f}", '-i', f, '-an', '-vf', f'fps={fps}' + (f',hqdn3d={dn}:{dn * .75:.2f}:{dn * 2}:{dn * 2}' if dn else ''), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
-        F = np.frombuffer(r, np.uint8).reshape(-1, H, W, 3); n = len(F); D = np.zeros((n, 2))
+        dn = c.get('denoise', 1.5); sl = c.get('slow', 1); r = subprocess.run(['ffmpeg', '-v', 'error', '-threads', '2', '-ss', str(c['from']), '-t', f"{c['to'] - c['from'] + (.14 if sl > 1 else 0):.3f}", '-i', f, '-an', '-vf', (f'minterpolate=fps={fps * sl:g}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,setpts={sl}*PTS,' if sl > 1 else '') + f'fps={fps}' + (f',hqdn3d={dn}:{dn * .75:.2f}:{dn * 2}:{dn * 2}' if dn else ''), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+        F = np.frombuffer(r, np.uint8).reshape(-1, H, W, 3); F = F[:round((c['to'] - c['from']) * sl * fps)] if sl > 1 else F; n = len(F); D = np.zeros((n, 2))
         if c.get('steady'):
             x0, y0, x1, y1 = c.get('track') or [0, 0, W, H]; q = 3; g = [np.asarray(Image.fromarray(i[y0:y1, x0:x1]).convert('L').resize(((x1 - x0) // q, (y1 - y0) // q), Image.BOX), np.float32) for i in F]
             for i in range(1, n): d = shift(g[i - 1], g[i]); D[i] = D[i - 1] + np.array(d) * q
@@ -47,7 +48,7 @@ def main():
             return a[1:]
         lost = 0
         for i in range(n):
-            x, y, cw, ch_ = frame(c['from'] + i / fps); x += D[i, 0]; y += D[i, 1]; X, Y = np.clip(x, 0, W - cw), np.clip(y, 0, H - ch_); lost = max(lost, abs(X - x), abs(Y - y)); im = Image.fromarray(F[i]).resize((w, h), Image.LANCZOS, box=(X, Y, X + cw, Y + ch_)); sh = c.get('sharp', .6)
+            x, y, cw, ch_ = frame(c['from'] + i / fps / sl); x += D[i, 0]; y += D[i, 1]; X, Y = np.clip(x, 0, W - cw), np.clip(y, 0, H - ch_); lost = max(lost, abs(X - x), abs(Y - y)); im = Image.fromarray(F[i]).resize((w, h), Image.LANCZOS, box=(X, Y, X + cw, Y + ch_)); sh = c.get('sharp', .6)
             if sh:
                 from PIL import ImageFilter
                 im = im.filter(ImageFilter.UnsharpMask(radius=2.2, percent=int(sh * 100), threshold=1))

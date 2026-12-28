@@ -14,13 +14,15 @@ data/photos.json holds, for every photo, the file, who took it, the licence, the
   denoise e             picture noise is taken out before enlarging (guided filter, .0005 gentle to .004 strong); edges stay
   soft {name: px}       his light runs softly into his neighbours (px of the original) instead of ending at the polygon; the others keep their place under him
   trim px               takes a thin rim off the cut-out (px of the original): the light line that a camera's sharpening leaves around dark hair before bright grass
+  hair [polygon,...]    round dark hair before a brighter background: between the locks the cut-out is worked out again from the brightness (hair = dark), so that no coloured scraps of the old background shine there; the skin must stay outside the polygons;  hairband px = how deep from the outline (70)
+  spill [polygon,...]   a strongly coloured background that shines through gaps between hair and skin (red stand beside the temple): what has its colour becomes transparent, its tint on dark hair goes; skin and hair may lie inside the polygons
   add / cut [polygon,...]   parts of the man that the cut-out missed (dark hair before a dark crowd) / things that do not belong to him
 Writes <id>_bg.jpg, <id>_<part>.webp (with transparency) and <id>.json.  Nothing about a face or a body is changed: only cropping, light, colour and the blur of the background.
 The cut-out model is ISNet (MIT licence); references/photos.md of the skill says where it comes from."""
 import argparse, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter, grey_erosion, uniform_filter, binary_dilation, zoom
+from scipy.ndimage import gaussian_filter, grey_erosion, uniform_filter, binary_dilation, distance_transform_edt, label, zoom
 
 
 def matte(im, model):
@@ -48,6 +50,33 @@ def fill(rgb, hole):
         k = gaussian_filter(known, s); c = np.stack([gaussian_filter(rgb[..., i] * known, s) for i in range(3)], -1) / np.maximum(k, 1e-4)[..., None]
         g = np.clip(k * 6, 0, 1) * (1 - w); out += c * g[..., None]; w += g
     return np.where(hole[..., None], out / np.maximum(w, 1e-4)[..., None], rgb)
+
+
+def zone(im, mt, polys, g=260):
+    """a piece of the picture around the polygons: its box, colours, cut-out, the background colour filled in behind the man, and the polygons as a soft mask"""
+    W, H = im.size; xs = [x for p in polys for x, _ in p]; ys = [y for p in polys for _, y in p]; x0, y0, x1, y1 = int(max(0, min(xs) - g)), int(max(0, min(ys) - g)), int(min(W, max(xs) + g)), int(min(H, max(ys) + g))
+    c = np.asarray(im.crop((x0, y0, x1, y1)), np.float32) / 255; m = mt[y0:y1, x0:x1].copy(); q = 2; hole = binary_dilation(m > .03, iterations=10)
+    sm = np.stack([zoom(c[..., i], 1 / q, order=1) for i in range(3)], -1); hs = zoom(hole.astype(np.float32), 1 / q, order=1)[:sm.shape[0], :sm.shape[1]] > .02; b = fill(sm, hs); b = np.stack([gaussian_filter(b[..., i], 6) for i in range(3)], -1); b = np.asarray(Image.fromarray((np.clip(b, 0, 1) * 255).astype('uint8')).resize((x1 - x0, y1 - y0), Image.BICUBIC), np.float32) / 255
+    M = Image.new('L', (x1 - x0, y1 - y0), 0); d = ImageDraw.Draw(M); [d.polygon([(x - x0, y - y0) for x, y in p], fill=255) for p in polys]; return (x0, y0, x1, y1), c, m, b, gaussian_filter(np.asarray(M, np.float32) / 255, 8)
+
+
+def lum(v): return (v * [.30, .59, .11]).sum(-1)
+
+
+def hairkey(im, mt, polys, band):
+    """difference matte along the outline of dark hair: how far is a pixel from the background colour towards black"""
+    (x0, y0, x1, y1), c, m, b, z = zone(im, mt, polys); B, C, F = lum(b), lum(c), .055; key = np.clip((B - C) / np.maximum(B - F, .05), 0, 1)
+    key = np.clip((key - .22) / .50, 0, 1); key = np.where(B < .16, 1, key); deep = distance_transform_edt(m > .5); keep = np.clip((deep - band * .45) / (band * .55), 0, 1); a = m * (keep + (1 - keep) * key)
+    a = m * (1 - z) + a * z; lab, n = label(a > .10); size = np.bincount(lab.ravel()); size[0] = 0; loose = (size < size.max() * .02) & (size > 0)       # crumbs that hang in the air beside the head
+    a = np.where(gaussian_filter(binary_dilation(loose[lab], iterations=5).astype(np.float32), 1.2) * (z > .4) > .5, 0, a); mt = mt.copy(); mt[y0:y1, x0:x1] = a
+    w = z * (1 - keep) * (1 - np.clip((C - .34) / .16, 0, 1)); g_ = C[..., None]; c = g_ + (c - g_) * (1 - .82 * w)[..., None]; im = im.copy(); im.paste(Image.fromarray((np.clip(c, 0, 1) * 255).round().astype('uint8')), (x0, y0)); return im, mt      # single dark hairs take on the colour of the old background: made neutral
+
+
+def spillkey(im, mt, polys, lo=.42, hi=.78):
+    """a strongly coloured background seen through gaps between hair and skin: how much of ITS colour is in a pixel?  Much = transparent; a tint on dark hair is taken out"""
+    (x0, y0, x1, y1), c, m, b, z = zone(im, mt, polys); cb, cc = b - lum(b)[..., None], c - lum(c)[..., None]; q = gaussian_filter((cc * cb).sum(-1) / np.maximum((cb * cb).sum(-1), 2e-3), .8); t = np.clip((q - lo) / (hi - lo), 0, 1); a = m * (1 - t * t * (3 - 2 * t))
+    dark = 1 - np.clip((lum(c) - .26) / .24, 0, 1); c2 = np.clip(c - cb * (np.clip(q, 0, 1) * dark * z)[..., None], 0, 1)
+    mt = mt.copy(); mt[y0:y1, x0:x1] = m * (1 - z) + a * z; im = im.copy(); im.paste(Image.fromarray((c2 * 255).round().astype('uint8')), (x0, y0)); return im, mt
 
 
 def sat(c, k):
@@ -79,6 +108,8 @@ def main():
             for poly in o.get(key, []):
                 dx, dy = o.get('pad', [0, 0])[:2]; M = Image.new('L', (mt.shape[1] * 2, mt.shape[0] * 2), 0); ImageDraw.Draw(M).polygon([((x + dx) * 2, (y + dy) * 2) for x, y in poly], fill=255); pm = gaussian_filter(np.asarray(M.resize((mt.shape[1], mt.shape[0]), Image.BOX), np.float32) / 255, 1.1)
                 mt = np.maximum(mt, pm) if key == 'add' else mt * (1 - pm)
+        if o.get('hair'): im, mt = hairkey(im, mt, o['hair'], o.get('hairband', 70))
+        if o.get('spill'): im, mt = spillkey(im, mt, o['spill'])
         if o.get('erase'):
             yy, xx = np.mgrid[0:mt.shape[0], 0:mt.shape[1]]
             for x, y, r_ in o['erase']: mt = mt * np.clip((np.hypot(xx - x, yy - y) - r_) / 3, 0, 1)
