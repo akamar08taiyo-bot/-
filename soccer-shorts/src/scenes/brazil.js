@@ -78,7 +78,7 @@ const PLAN = el => fit([[-54, -8, 0], [-54, 21, 0], [-30.5, 21, 0], [-30.5, -8, 
 const HIT = 3.15; // the ball meets the post in the opening
 // where the photographer of the Houston picture sat: worked out from the lines of the pitch and the goal in the photo (work/build/fit_houston.py), so that the drawn goal and the real one lie on each other
 const HOUSTON = { p: [-84.74, -27.88, 14.74], l: [-55.74, -20.41, 13.03], fov: 37.68, roll: .0044, side: 2.3433, up: .4104, near: 24, sh: 40 };
-const PH2 = ph('l47', 1) - .06, NOV2 = ph('b11', 2) - .04, B3D = X.bruno + .84, M3D = X.mart + .80, CLIP = X.two + .58;
+const SAO = X.card + 1.16, PH2 = ph('l47', 1) - .06, NOV2 = ph('b11', 2) - .04, B3D = X.bruno + .84, M3D = X.mart + .80, CLIP = X.two + .58;
 // one flight with the ball, from Tanaka round behind Bruno to Martinelli's shoulder and into the goal
 const FLY = [[1.30, { p: [-27.6, 23.6, 2.5], l: [-34.0, 17.0, 1.0], fov: 46, up: .04 }], [2.0, { p: [-27.8, 24.0, 3.0], l: [-35.4, 18.4, 1.0], fov: 47, up: .04 }], [2.7, { p: [-27.0, 21.0, 3.6], l: [-38.0, 18.4, 1.0], fov: 50, up: .02 }], [3.25, { p: [-25.4, 16.6, 4.0], l: [-38.4, 16.0, 1.0], fov: 52, up: .02 }], [4.0, { p: [-24.8, 10.4, 3.9], l: [-35.4, 6.4, 1.0], fov: 53, up: .02 }], [4.9, { p: [-26.8, 8.2, 3.6], l: [-35.8, 3.6, 1.0], fov: 54, up: .02 }], [5.8, { p: [-29.8, 5.2, 3.2], l: [-37.6, -1.4, 1.0], fov: 56, up: .02 }], [6.45, { p: [-34.0, -2.8, 2.8], l: [-43.6, -5.0, 1.1], fov: 55, up: .02 }], [6.95, { p: [-37.0, -6.6, 2.6], l: [-47.4, -2.4, 1.1], fov: 53, up: .02 }], [7.48, { p: [-39.2, -6.8, 2.4], l: [-50.6, .2, 1.1], fov: 50, up: .02 }], [7.9, { p: [-40.6, -6.4, 2.3], l: [-52.2, 1.6, 1.0], fov: 47, up: .02 }], [8.8, { p: [-41.8, -5.8, 2.2], l: [-52.4, 1.8, .9], fov: 44, up: .02 }]];
 const shots = [
@@ -148,7 +148,8 @@ const inv = clocks(shots, {
 const FULL = 1080 / 1206;
 const PHOTOS = [
   [0, X.open1, 'tanaka', { at: [600, 900], k: 1.40, name: 0, shade: { main: .80 }, gain: 1.10, lift: .35, dim: .50, blur: 6, sat: .7, push: .10, slam: .05, flash: 0 }],
-  [X.card, X.won, 'manacar', { at: (t, u) => [lerp(443, 540, ease.io(u)), lerp(1104, 1010, ease.io(u))], k: (t, u) => lerp(.625, 1.12, ease.io(u)), dim: .98, top: .72, push: 0, slam: .06, pan: [0, 0], hud: 1 }],
+  [X.card, SAO, 'sao_goal', { time: t => .22 + t * .95, k: t => lerp(1.14, 1.0, ease.out(t / 1.1)), push: 0, slam: .06, gain: .90, sat: 1.04, top: .80, topTo: .50, hud: 1 }],   // Sao Paulo at the very moment of the 1-1
+  [SAO, X.won, 'manacar', { at: (t, u) => [lerp(443, 540, ease.io(u)), lerp(1104, 1010, ease.io(u))], k: (t, u) => lerp(.625, 1.12, ease.io(u)), dim: .98, top: .72, push: 0, slam: .06, pan: [0, 0], hud: 1 }],
   [CLIP, X.two2, 'endrick', { box: [0, 505, 1080, 1415], look: [540, 300], push: .05, slam: .06, gain: .90, sat: .95, hud: 1 }],
   [X.bruno, B3D, 'bruno', { at: [690, 760], k: 1.02, c: RED, nz: 236, ny: 250, nx: 150, dim: .55, gain: 1.04 }],
   [X.mart, M3D, 'martinelli', { at: [710, 740], k: 1.10, c: RED, nz: 150, ny: 236, nx: 120, dim: .55, gain: 1.04 }],
@@ -162,7 +163,7 @@ const sound = {
   amb: [[0, -8], [X.open1 - .04, -8], [X.open1 + .04, 2], [X.open2, 3], [X.miss - .06, 3], [X.miss + .15, -11], [X.card - .1, -11], [X.card + .15, 2], [X.won, 0], [X.two - .05, -2], [X.two + .2, -11], [X.nine, -6], [X.drift, -5], [X.side - .05, -6], [X.side + .2, -13], [X.bruno - .05, -13], [B3D + .1, -4], [X.count - .05, -4], [X.count + .2, -13], [X.gap - .05, -13], [X.gap + .2, -6], [X.mart, -3], [X.if1 - .05, -2], [X.if1 + .1, -17], [X.real - .1, -17], [X.real + .03, 3], [goalT, 4], [goalT + .25, 7], [X.alone - .06, 5], [X.alone + .15, -9], [X.w4, -8], [X.last, -9], [PH2 - .03, -9], [PH2 + .1, 0], [X.nov - .1, -2], [X.nov + .3, -5], [w11 - .05, -5], [w11 + .2, 3], [NOV2, 1], [X.more, -6], [X.end, -8]],
   mute: [[0, .9], [X.open1 - .02, .9], [X.open1 + .05, .1], [X.miss - .04, .1], [X.miss + .08, 1], [X.card - .05, 1], [X.card + .05, 0], [X.two - .05, .1], [X.two + .1, 1], [X.nine, .7], [X.side - .05, .7], [X.side + .1, 1], [B3D, .5], [X.count - .05, .5], [X.count + .1, 1], [X.gap + .1, .6], [X.mart, .3], [X.if1 - .02, .3], [X.if1 + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.alone - .05, 0], [X.alone + .1, .9], [PH2 - .03, .9], [PH2 + .08, .1], [X.nov, .3], [w11, .1], [X.more, .5], [X.end, .9]],
   sfx: [
-    ...PHOTOS.slice(1).filter(p => p[0] !== NOV2).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]),
+    ...PHOTOS.slice(1).filter(p => p[0] !== NOV2 && p[2] !== 'sao_goal').flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]), [X.card, 'sub', -6], [X.card, 'cheer_m', -7, { len: 1.3, fi: .02, fo: .3 }],
     // his face, the tackle, the ball against the post
     [.02, 'shutter', -4], [.03, 'sub', -8], [.12, 'heart2', -9, { len: .75, fo: .2, lp: 300 }], [.48, 'vacuum', -15, { len: .45, fo: .05 }], [X.open1, 'swipe', -10, { peak: 1, rate: 1.1 }],
     [hLost, 'kick', -6, { rate: .8 }], [hLost, 'cloth', -5], [hLost, 'tom', -4, { wet: -7 }], [hLost, 'gold', -4], [hLost + .34, 'sand', -6, { rate: .7 }], [X.open2, 'metal', -10, { peak: 1 }], [hHand, 'cloth', -5, { rate: 1.5 }], [HIT, 'metal2', -5, { rate: 1.3, len: 1.2, fo: .8, wet: -8 }], [HIT, 'tom', -4, { rate: 1.5 }], [HIT, 'sub', -5], [hNet, 'net', -1, { wet: -8 }], [hNet - .04, 'cheer_l', -4, { len: .9, fo: .3, hp: 160 }],

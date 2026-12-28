@@ -168,7 +168,7 @@ const inv = clocks(shots, {
 const LUKA = [712, 78], BALL = [591, 490], name = ph('r03', 0) + .68;
 const PHOTOS = [
   [0, X.open, 'shoji', { at: [560, 1010], k: 1.75, name: 0, shade: { luka: .70 }, dim: .40, sat: .5, tone: .72, push: .12, slam: .05, flash: 0, fade: { luka: 30 } }],
-  [X.card, X.card + .95, 'duel', { at: [560, 900], k: 1.05, dim: .8, blur: 2, hud: 1 }],
+  [X.card, X.corner, 'ros_arena', { box: [0, 770, 1080, 640], k: 1.06, look: [560, 300], skip: .62, push: .03, slam: .05, gain: .98, sat: 1.05, hud: 1 }],   // the arena on the evening of the match, filmed by a passer-by
   [ph('l04', 1), X.five, 'debruyne', { at: [700, 590], k: 1.2, nz: 186, ny: 250 }],
   [name, X.run, 'shoji', { look: LUKA, face: LUKA, at: [850, 610], k: 1.5, name: 'ルカク', en: 'LUKAKU', c: GOLD, nz: 300, ny: 236, shade: { main: .80, ball: .72 }, fade: { luka: 34 }, dim: .36, front: 1 }],
   [ph('r05', 0) - .02, ph('r05', 0) + .74, 'nagatomo', { at: [710, 660], k: 1.05, nz: 380 }],
@@ -178,6 +178,7 @@ const PHOTOS = [
   [X.last, X.more, 'shoji', { face: LUKA, name: 0, push: .02, slam: .06, fade: { luka: 34 }, depth: { bg: .7, ball: 1.12, main: 1.03, luka: .97 }, dim: .34, hud: 1,
     look: t => { const q = ease.io5((t - .75) / 1.35); return [lerp(BALL[0], LUKA[0], q), lerp(BALL[1], LUKA[1], q)]; }, at: t => { const q = ease.io5((t - .75) / 1.35); return [lerp(540, 830, q), lerp(800, 640, q)]; }, k: t => lerp(1.95, 1.62, ease.io5((t - .75) / 1.35)),
     shade: t => { const q = ease.io((t - .85) / .9); return { luka: lerp(.86, 0, q), main: lerp(.62, .84, q), ball: lerp(0, .62, q) }; } }],
+  [X.more, X.end, 'ros_flag', { box: [0, 660, 1080, 972], time: t => .08 + t * .47, k: t => lerp(1.10, 1.02, ease.out(t / 2.3)), push: 0, slam: .05, gain: .98, sat: 1.08, hud: 1 }],   // the flag over the Shibuya crossing, June 2018
 ];
 // ---------------------------------------------------------------- sound: every cue hangs on a shot, a spoken word or a moment of play
 // The music starts with the big title and strikes again every 5.055 s; its last strike is the goal.  Before the goal there is no music at all.
@@ -188,7 +189,7 @@ const sound = {
   amb: [[0, -8], [X.open - .04, -8], [X.open + .04, 4], [X.who - .1, 3], [X.who + .15, -9], [X.card - .12, -9], [X.card + .2, 1], [X.five, 0], [X.hero - .05, -1], [X.hero + .1, -12], [X.run - .1, -12], [X.run + .15, -4], [X.free - .05, -4], [X.free + .12, -11], [X.gap - .1, -11], [X.gap + .12, -4], [X.cross, 0], [X.blind - .05, 1], [X.blind + .1, -13], [X.dummy - .1, -13], [X.dummy + .1, -5], [X.if1 - .05, -4], [X.if1 + .1, -17], [X.moved, -14], [X.shoji - .1, -14], [X.shoji + .1, -4], [X.slide - .05, -3], [X.slide + .15, -13], [X.real - .12, -13], [X.real + .02, 4], [goalT, 4], [goalT + .3, 6], [X.last - .1, 4], [X.last + .3, -11], [X.more - .1, -11], [X.more + .8, -2], [X.end, 4]],
   mute: [[0, .9], [X.open - .02, .9], [X.open + .05, .15], [1.6, .2], [1.9, .8], [X.who, .9], [X.card - .1, 1], [X.card + .1, 0], [X.hero - .02, 0], [X.hero + .1, 1], [X.run - .05, 1], [X.run + .1, .5], [X.free, .6], [X.free + .1, 1], [X.gap - .05, 1], [X.gap + .1, .3], [X.cross, 0], [X.blind - .02, 0], [X.blind + .08, 1], [X.shoji - .05, 1], [X.shoji + .1, .4], [X.slide, .5], [X.slide + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.last - .02, 0], [X.last + .2, 1], [X.more, 1], [X.end, .15]],
   sfx: [
-    ...PHOTOS.slice(1, -1).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]),
+    ...PHOTOS.slice(1).filter(p => p[0] !== X.last && !p[2].startsWith('ros_')).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]), [X.card, 'sub', -9],
     // three blows on the grass
     ...BLOWS.flatMap(([b, w], i) => { const t = X.open + b - Q1, g = [0, 1, 3][i]; return [[t, 'tom', -5 + g, { rate: .72, wet: -9 }], [t, 'sub', -4 + g], [t + .01, 'sand', -6 + g, { rate: .75, len: .5 }], [Math.max(0, t - .16), 'cloth', -11, { rate: .75 }]]; }), [.02, 'shutter', -4], [.03, 'sub', -9], [.12, 'heart2', -9, { len: .75, fo: .2, lp: 300 }], [.45, 'vacuum', -15, { len: .45, fo: .05 }], [X.open + .1, 'reveal', -5], [X.open + 1.56, 'gold', -13],
     // rewind, and the dark figure
@@ -211,7 +212,7 @@ const sound = {
     // real speed: only the stadium and the ball
     [X.real - .1, 'swipe', -8, { peak: 1 }], [pass2 + .02, 'kick', -3, { wet: -8, rate: .95 }], [cross2, 'kick', -2, { wet: -7 }], [cross2 + .1, 'gasp', -10], ...steps(X.net + .15, shotT - .1, 6, -8), [shotT - .32, 'sand', -6, { rate: .8 }], [shotT, 'kick', 3, { wet: -5 }], [shotT + .04, 'sand', -11], [goalT + .09, 'net', 1, { wet: -7 }], [goalT, 'sub2', -4, { fo: .8 }], [goalT + .05, 'cheer_l', 0, { fo: .6, len: 3.2, hp: 160 }], [goalT + .25, 'groan1', -8], [goalT + .4, 'cheer_m', -8, { len: 3, fo: .8 }],
     [X.last, 'stop', -4], [X.last + .3, 'air', -12, { peak: 1 }], [ph('l16', 1), 'gold', -4], [ph('l16', 1), 'sub', -8],
-    [X.more, 'air', -12, { peak: 1 }], [ph('r13', 1), 'tom', -7, { wet: -8 }], [ph('r13', 1), 'gold', -9], [X.end - .5, 'cloth', -9, { rate: .6 }],
+    [X.more, 'air', -12, { peak: 1 }], [ph('r13', 1), 'tom', -7, { wet: -8 }], [ph('r13', 1), 'gold', -9], [X.more + .05, 'cloth', -3, { rate: .5 }], [X.more + .85, 'cloth', -4, { rate: .45 }], [X.more + 1.6, 'cloth', -5, { rate: .5 }], [X.more + .1, 'cheer_m', -14, { len: 2.1, fi: .3, fo: .5, lp: 2600 }],
   ],
 };
 
