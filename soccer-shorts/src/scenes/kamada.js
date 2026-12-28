@@ -124,25 +124,28 @@ const inv = clocks(shots, {
   [X.togoal]: [[X.togoal, 1.10], [X.brush, 1.40]], [X.brush]: [[X.brush, 1.215], [X.brush + .79, HEAD], [BR, BRUSH], [X.keeper, 1.446]], [X.keeper]: [[X.keeper, 1.425], [NUM4, 1.52], [X.real - .30, 1.675], [X.real, 1.72]], [X.real]: [[X.real, -1.22], [X.w1, 3.62]],
 });
 // ---------------------------------------------------------------- real photographs (credits: data/photos.json).  Kamada is seen from behind, as in the official replay of the goal
+const GOALT = X.real + 1.22 + LINE; // the ball crosses the line in the run at real speed
 const PHOTOS = [
-  [0, X.open1, 'kamada', { at: [590, 760], k: 1.46, name: 0, gain: 1.12, lift: 1, dim: .62, blur: 4, sat: .7, push: .12, slam: .05, flash: 0, light: [500, 700, 760, .5] }],
-  [X.card, X.corner, 'dallas', { at: [540, 900], k: 1.0, dim: .92, push: .12, top: .5, hud: 1 }],
+  // the goal itself, filmed by a supporter behind the other goal: slow until the ball is in, then the whole stand jumps up
+  [0, X.zero, 'dal_goal', { box: [0, 0, 1080, 1642], time: t => (t < 1.74 ? t * .5 : t - .87), k: t => 1.18 + .20 * ease.io(clamp(t / 1.74)) - .38 * ease.out(clamp((t - 1.78) / .34)), look: [560, 1190], push: 0, slam: 0, flash: 0, gain: .94, sat: 1, top: .80, topTo: .50 }],
+  [X.card, X.corner, 'dal_card', { gain: .80, sat: .95, push: .05, slam: .05, top: .55, hud: 1 }],
   [X.corner, X.corner + .74, 'ito', { at: [740, 850], k: 1.2, without: ['main'], nz: 360, dim: .5, gain: 1.08 }],
   [X.wall, VD1, 'vandijk', { at: [700, 760], k: 1.42, mid: 'main', nz: 156, ny: 240, nx: 140, c: RED, shade: { main: .74 }, gain: 1.12, dim: .42 }],
+  [GOALT, X.w1, 'dal_goal', { box: [0, 0, 1080, 1642], skip: .84, k: t => 1.30 - .30 * ease.out(clamp((t - .10) / .40)), look: [560, 1190], push: 0, slam: .05, gain: .96, sat: 1, top: .35, hud: 1 }],   // the 3D ball crosses the line, the real stand explodes
   [PH2, X.more, 'kamada', { at: [560, 520], k: 1.0, name: 0, gain: 1.12, lift: 1, dim: .5, blur: 7, sat: .7, push: .07, slam: .10, light: [500, 700, 760, .45], hud: 1 }],
-  [X.more, X.end, 'dallas', { at: [540, 980], k: 1.0, dim: .88, push: .16, hud: 1 }],
+  [X.more, X.end, 'dal_joy', { gain: .84, sat: .95, push: .05, slam: .05, top: .72, topTo: .5, hud: 1 }],
 ];
 // ---------------------------------------------------------------- sound: every cue hangs on a shot, a spoken word or a moment of play
-const hHead = X.open1 + .45, hHair = X.open1 + .93, hNet = X.open2 + (1.89 - 1.50) / .66, kick = inv(X.corner, 0), jump = inv(X.leap, .88), v25 = inv(X.if2, 1.255), hd = inv(X.brush, HEAD), R0 = X.real + 1.22, goalT = R0 + LINE, n21 = ph('l21', 1), h23 = ph('l23', 1);
+const hHead = 1.36, hHair = 1.80, hNet = 1.75, kick = inv(X.corner, 0), jump = inv(X.leap, .88), v25 = inv(X.if2, 1.255), hd = inv(X.brush, HEAD), R0 = X.real + 1.22, goalT = R0 + LINE, n21 = ph('l21', 1), h23 = ph('l23', 1);
 const sound = {
   music: { f: 'v2r.wav', at: 0, from: .06, duck: 7, g: [[0, -2], [X.open1 - .05, -2], [X.open1, 0], [X.zero - .1, 0], [X.zero + .15, -4], [X.card - .1, -3], [X.card, 0], [X.leap, -1], [X.if1 - .05, -2], [X.if1 + .15, -8], [X.stay - .1, -8], [X.stay, 0], [X.brush, 0], [BR, 0], [BR + .5, -4], [X.keeper, -5], [X.real - .5, -9], [X.real - .02, -60], [goalT - .03, -60], [goalT - .005, 2], [X.last, 1], [X.end - .25, 1], [X.end, -14]] },
   amb: [[0, -8], [X.open1 - .04, -8], [X.open1 + .04, 3], [X.zero - .06, 3], [X.zero + .15, -10], [X.card - .1, -10], [X.card + .15, 3], [X.corner, 1], [X.target - .05, 1], [X.target + .3, -10], [X.wall, -11], [X.block - .05, -12], [X.block + .2, -5], [X.leap, -4], [X.if1 - .05, -3], [X.if1 + .1, -17], [X.stay - .1, -15], [X.stay + .2, -9], [X.togoal, -6], [X.brush - .05, -6], [X.brush + .3, -12], [X.keeper, -14], [X.real - .12, -14], [X.real + .02, 4], [goalT, 4], [goalT + .25, 7], [X.w1 - .1, 5], [X.w1 + .2, -5], [X.last, -7], [X.last + .4, -12], [X.more - .05, -11], [X.more + .4, 0], [X.end, 3]],
   mute: [[0, .9], [X.open1 - .02, .9], [X.open1 + .05, .1], [X.zero - .04, .1], [X.zero + .08, 1], [X.card - .05, 1], [X.card + .05, 0], [X.target - .04, 0], [X.target + .1, 1], [X.block - .05, 1], [X.block + .15, .4], [X.leap, .2], [X.if1 - .02, .3], [X.if1 + .1, 1], [X.stay, .9], [X.togoal, .5], [X.brush - .03, .5], [X.brush + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.w1 - .05, 0], [X.w1 + .1, .7], [X.last + .2, 1], [X.more - .05, 1], [X.more + .1, .1], [X.end, .1]],
   sfx: [
-    ...PHOTOS.slice(1).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]),
+    ...PHOTOS.slice(1).filter(([, , id]) => !id.startsWith('dal_')).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]),
     // the photo, then the header and the brush of hair in slow motion
     [.02, 'shutter', -4], [.03, 'sub', -8], [.12, 'heart2', -9, { len: .75, fo: .2, lp: 300 }], [.45, 'vacuum', -15, { len: .45, fo: .05 }], [X.open1, 'swipe', -10, { peak: 1, rate: 1.1 }],
-    [hHead, 'tom', -5, { rate: 1.2, wet: -7 }], [hHead, 'kick', -9, { rate: .72 }], [hHair - .06, 'air', -9, { peak: 1, rate: .7 }], [hHair, 'cloth', -5, { rate: 1.5 }], [hHair, 'reveal', -5], [hHair, 'gold', -3], [hHair, 'sub', -3], [hNet, 'net', -2, { wet: -8 }], [hNet + .02, 'cheer_l', -5, { len: .8, fo: .25 }],
+    [hHead, 'tom', -5, { rate: 1.2, wet: -7 }], [hHead, 'kick', -9, { rate: .72 }], [hHair - .06, 'air', -9, { peak: 1, rate: .7 }], [hHair, 'cloth', -5, { rate: 1.5 }], [hHair, 'reveal', -5], [hHair, 'gold', -3], [hHair, 'sub', -3], [hNet, 'net', -3, { wet: -8 }], [hNet + .05, 'cheer_l', 1, { len: 1.15, fo: .2 }], [hNet + .12, 'cheer_m', -5, { len: 1.05, fo: .2 }],
     [X.zero, 'swipe', -5, { peak: 1, rate: .85 }], [X.zero + .02, 'stop', 0], [X.zero + .3, 'heart2', -10, { len: 2.1, fo: .5, lp: 300 }], [ph('l18', 1) + .02, 'tom', -6, { wet: -9 }], [ph('l18', 1) + .02, 'sub', -6],
     [X.card - .02, 'go', -12], [X.card + .12, 'pop2', -10], [X.card + .3, 'pop', -12],
     [kick - .52, 'steps', -11], [kick - .26, 'steps', -10], [kick, 'kick', 0, { wet: -7 }], [kick + .05, 'sand', -14, { rate: .8 }], [kick + .08, 'air', -13, { peak: .3 }],
@@ -166,6 +169,6 @@ const sound = {
 const WHIPS = [[X.zero, 1, 1.2], [X.target, -1, .9], [X.if1, 1, 1.1], [X.stay, -1, .9], [X.real, 1, 1]];
 export { X, inv };
 export default { name: 'kamada', TL, sound, whips: WHIPS, photos: PHOTOS, tracks: T, cast, face: rawBall, ball: makeBall, setup, world: { home: ['#1f4fc4', '#2b5bd0', '#eef2fb'], away: ['#f26a1b', '#d95a12', '#f3e6da'] }, shots,
-  over: (c, P) => { const t = c.t, h = c.hud, q = t - hHair; if (t < X.zero) { h.title([['後半43分の、同点ゴール', 58, '#e6edfa', 3]], 214, { t: t + .3 }); h.title([['鎌田の', 124, '#ffffff', 8]], 366, { t: t - .14 }); h.title([['ヘッド', 250, GOLD]], 600, { t: q + .02 }); h.title([['打っていないのに、なぜ入った？', 66]], 726, { t: q - .42 }); h.flash(.20 * Math.exp(-Math.max(0, q) * 12) * (q >= 0 ? 1 : 0)); }
+  over: (c, P) => { const t = c.t, h = c.hud, q = t - hHair; if (t < X.zero) { h.title([['後半43分の、同点ゴール', 58, '#e6edfa', 3]], 214, { t: t + .3 }); h.title([['鎌田の', 124, '#ffffff', 8]], 366, { t: t + .3 }); h.title([['ヘッド', 250, GOLD]], 600, { t: q + .02 }); h.title([['打っていないのに、なぜ入った？', 66]], 726, { t: q - .42 }); h.flash(.20 * Math.exp(-Math.max(0, q) * 12) * (q >= 0 ? 1 : 0)); }
     else if (t < X.last) h.bug(sstep(X.zero, X.zero + .3, t)); captions(c, TL, ['l17', 'l16', 'k03']); } };
 function rawBall(t) { const u = clamp(t / HEAD); return t < 0 ? [52.4, -34] : t < HEAD ? [lerp(52.4, 43.6, u), lerp(-34, -3, u)] : [lerp(43.6, 52.5, clamp((t - HEAD) / .5)), lerp(-3, .8, clamp((t - HEAD) / .5))]; }
