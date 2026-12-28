@@ -1,0 +1,2456 @@
+{
+ "schema": "video-analysis-brief/1",
+ "made": "2026-12-28T00:13:26+00:00",
+ "tools": {
+  "scenedetect-headless": "0.7.4",
+  "opencv-python-headless": "5.1.0.95",
+  "av": "19.1.0",
+  "numpy": "2.5.5",
+  "onnxruntime": "1.32.0",
+  "silero-vad": "6.3"
+ },
+ "source": {
+  "file": "sample.mp4",
+  "id": "2e0a56f5330cf67b",
+  "bytes": 132789190,
+  "start": 0.0,
+  "end": null
+ },
+ "video": {
+  "seconds": 51.0,
+  "fps": 30.0,
+  "variable_fps": false,
+  "frames": 1530,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "rotation": 0,
+  "codec": "h264"
+ },
+ "cuts": [
+  {
+   "n": 1,
+   "t": 0.933,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 51.7,
+   "adaptive_ratio": 5.9,
+   "link": 0.07,
+   "span": null
+  },
+  {
+   "n": 2,
+   "t": 1.933,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 46.5,
+   "adaptive_ratio": 5.3,
+   "link": 0.06,
+   "span": null
+  },
+  {
+   "n": 3,
+   "t": 2.667,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 51.0,
+   "adaptive_ratio": 8.1,
+   "link": 0.03,
+   "span": null
+  },
+  {
+   "n": 4,
+   "t": 5.4,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 42.7,
+   "adaptive_ratio": 20.3,
+   "link": 0.05,
+   "span": null
+  },
+  {
+   "n": 5,
+   "t": 9.9,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 41.0,
+   "adaptive_ratio": 9.9,
+   "link": 0.04,
+   "span": null
+  },
+  {
+   "n": 6,
+   "t": 11.933,
+   "kind": "cut",
+   "by": [
+    "adaptive"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 25.6,
+   "adaptive_ratio": 5.0,
+   "link": 0.08,
+   "span": null
+  },
+  {
+   "n": 7,
+   "t": 15.233,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 29.9,
+   "adaptive_ratio": 15.4,
+   "link": 0.06,
+   "span": null
+  },
+  {
+   "n": 8,
+   "t": 20.933,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 43.6,
+   "adaptive_ratio": 11.6,
+   "link": 0.06,
+   "span": null
+  },
+  {
+   "n": 9,
+   "t": 23.8,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 39.1,
+   "adaptive_ratio": 3.6,
+   "link": 0.1,
+   "span": null
+  },
+  {
+   "n": 10,
+   "t": 26.233,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 49.7,
+   "adaptive_ratio": 6.9,
+   "link": 0.05,
+   "span": null
+  },
+  {
+   "n": 11,
+   "t": 30.867,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 43.7,
+   "adaptive_ratio": 15.3,
+   "link": 0.08,
+   "span": null
+  },
+  {
+   "n": 12,
+   "t": 33.2,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 50.1,
+   "adaptive_ratio": 15.3,
+   "link": 0.13,
+   "span": null
+  },
+  {
+   "n": 13,
+   "t": 35.333,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 36.5,
+   "adaptive_ratio": 11.5,
+   "link": 0.06,
+   "span": null
+  },
+  {
+   "n": 14,
+   "t": 38.633,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 56.3,
+   "adaptive_ratio": 10.1,
+   "link": 0.04,
+   "span": null
+  },
+  {
+   "n": 15,
+   "t": 42.467,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 45.5,
+   "adaptive_ratio": 4.6,
+   "link": 0.12,
+   "span": null
+  },
+  {
+   "n": 16,
+   "t": 44.0,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 53.9,
+   "adaptive_ratio": 7.2,
+   "link": 0.05,
+   "span": null
+  },
+  {
+   "n": 17,
+   "t": 44.6,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 45.9,
+   "adaptive_ratio": 6.6,
+   "link": 0.15,
+   "span": null
+  },
+  {
+   "n": 18,
+   "t": 45.5,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 52.7,
+   "adaptive_ratio": 10.6,
+   "link": 0.02,
+   "span": null
+  },
+  {
+   "n": 19,
+   "t": 46.9,
+   "kind": "cut",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "conf": "high",
+   "state": "auto",
+   "content_val": 46.5,
+   "adaptive_ratio": 8.2,
+   "link": 0.03,
+   "span": null
+  }
+ ],
+ "effects": [
+  {
+   "t": 37.667,
+   "kind": "flash",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "link": 0.99,
+   "content_val": 38.3
+  },
+  {
+   "t": 43.233,
+   "kind": "flash",
+   "by": [
+    "adaptive",
+    "content"
+   ],
+   "link": 0.81,
+   "content_val": 55.1
+  }
+ ],
+ "fades": {
+  "end": [
+   50.8,
+   50.97
+  ]
+ },
+ "rhythm": {
+  "shots": 20,
+  "mean": 2.55,
+  "median": 2.38,
+  "shortest": 0.6,
+  "longest": 5.7,
+  "per_quarter": [
+   1.99,
+   3.58,
+   3.1,
+   2.06
+  ],
+  "per_10s": 3.7
+ },
+ "opening": {
+  "cuts_0_3": 3,
+  "first_cut": 0.93,
+  "light": 30.3,
+  "change": 2.11
+ },
+ "loop": {
+  "likeness": 0.01,
+  "label": "最初と最後の絵は違う",
+  "conf": "mid"
+ },
+ "colours": [
+  {
+   "hex": "#1d1f26",
+   "share": 0.35
+  },
+  {
+   "hex": "#3a4137",
+   "share": 0.3
+  },
+  {
+   "hex": "#616851",
+   "share": 0.24
+  },
+  {
+   "hex": "#b1a08b",
+   "share": 0.08
+  },
+  {
+   "hex": "#495398",
+   "share": 0.03
+  }
+ ],
+ "sound": {
+  "present": true,
+  "format": {
+   "codec": "aac",
+   "rate": 48000,
+   "channels": 2,
+   "streams": 1,
+   "begin": 0.0,
+   "end": 51.0
+  },
+  "lufs": -13.9,
+  "range": 4.5,
+  "true_peak": -1.2,
+  "loudest": {
+   "t": 44.3,
+   "lufs": -10.2
+  },
+  "opening": {
+   "lufs_0_3": -13.3,
+   "first_hit": 0.07
+  },
+  "silences": [
+   [
+    50.6,
+    51.0
+   ]
+  ],
+  "drops": [
+   {
+    "t": 30.5,
+    "len": 0.3,
+    "by": 12.2
+   },
+   {
+    "t": 49.4,
+    "len": 1.5,
+    "by": 36.3
+   }
+  ],
+  "bands": {
+   "low": 0.67,
+   "mid": 0.31,
+   "high": 0.03
+  },
+  "side": 0.106,
+  "hits": {
+   "count": 245,
+   "per_s": 4.8,
+   "strong": [
+    0.65,
+    1.38,
+    1.45,
+    1.55,
+    2.02,
+    2.27,
+    2.46,
+    2.85,
+    3.17,
+    3.38,
+    3.51,
+    3.73,
+    3.85,
+    4.14,
+    4.4,
+    4.55,
+    4.73,
+    5.61,
+    5.8,
+    5.87,
+    5.98,
+    6.82,
+    6.93,
+    7.12,
+    7.75,
+    7.87,
+    8.02,
+    8.57,
+    9.2,
+    10.4,
+    10.88,
+    11.05,
+    11.2,
+    11.32,
+    12.02,
+    12.26,
+    12.38,
+    12.59,
+    12.78,
+    13.41,
+    13.63,
+    13.72,
+    13.94,
+    14.41,
+    14.59,
+    14.8,
+    14.92,
+    15.34,
+    15.58,
+    15.7,
+    15.94,
+    16.03,
+    16.39,
+    16.71,
+    17.08,
+    17.15,
+    17.35,
+    17.52,
+    17.99,
+    18.23,
+    18.41,
+    18.63,
+    18.78,
+    19.0,
+    19.22,
+    19.67,
+    20.08,
+    20.21,
+    20.34,
+    20.42,
+    21.13,
+    21.37,
+    21.81,
+    21.93,
+    22.03,
+    22.35,
+    22.47,
+    22.73,
+    22.92,
+    23.78,
+    24.09,
+    24.35,
+    24.6,
+    24.71,
+    25.13,
+    25.37,
+    25.49,
+    25.7,
+    26.49,
+    26.61,
+    26.85,
+    27.11,
+    27.48,
+    27.58,
+    27.7,
+    28.13,
+    28.24,
+    28.49,
+    28.74,
+    29.25,
+    29.32,
+    29.49,
+    29.77,
+    29.96,
+    30.21,
+    30.36,
+    30.87,
+    31.04,
+    31.65,
+    32.38,
+    33.33,
+    33.58,
+    33.78,
+    34.24,
+    34.69,
+    35.16,
+    35.6,
+    35.84,
+    35.95,
+    36.06,
+    36.35,
+    36.67,
+    36.97,
+    37.42,
+    37.67,
+    38.33,
+    39.07,
+    39.5,
+    39.61,
+    40.61,
+    41.31,
+    41.88,
+    41.98,
+    42.9,
+    43.35,
+    45.16,
+    45.51,
+    46.26,
+    46.46,
+    47.09,
+    47.47,
+    47.62,
+    47.75,
+    48.27,
+    48.51,
+    48.63,
+    48.91,
+    49.2,
+    49.33
+   ]
+  },
+  "voice": {
+   "share": 0.87,
+   "seconds": 44.2,
+   "first": 0.21,
+   "segments": [
+    [
+     0.21,
+     1.11
+    ],
+    [
+     1.34,
+     2.46
+    ],
+    [
+     2.62,
+     5.07
+    ],
+    [
+     5.56,
+     9.89
+    ],
+    [
+     10.27,
+     11.63
+    ],
+    [
+     11.89,
+     14.19
+    ],
+    [
+     14.46,
+     16.92
+    ],
+    [
+     17.12,
+     17.68
+    ],
+    [
+     17.93,
+     20.77
+    ],
+    [
+     21.11,
+     25.96
+    ],
+    [
+     26.18,
+     30.6
+    ],
+    [
+     31.01,
+     35.06
+    ],
+    [
+     35.23,
+     38.4
+    ],
+    [
+     38.84,
+     43.08
+    ],
+    [
+     43.76,
+     45.75
+    ],
+    [
+     46.24,
+     46.7
+    ],
+    [
+     47.07,
+     49.73
+    ]
+   ],
+   "conf": "mid",
+   "with_voice": -13.9,
+   "without_voice": -15.5
+  },
+  "tempo": {
+   "bpm": null,
+   "clear": 0.17,
+   "alternatives": [],
+   "conf": "low"
+  },
+  "sync": {
+   "share": 0.16,
+   "chance": 0.37,
+   "window": 0.07,
+   "n": 19,
+   "label": "音に合わせているとは言えない",
+   "conf": "low"
+  }
+ },
+ "transcript": null,
+ "shots": [
+  {
+   "n": 1,
+   "a": 0.0,
+   "b": 0.933,
+   "len": 0.93,
+   "still": "frames/S001.jpg",
+   "still_t": 0.6,
+   "start": null,
+   "light": 23.2,
+   "contrast": 18.2,
+   "saturation": 40.5,
+   "change": 1.34,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#1e1e2b",
+     "share": 0.51
+    },
+    {
+     "hex": "#494a41",
+     "share": 0.33
+    },
+    {
+     "hex": "#828183",
+     "share": 0.13
+    },
+    {
+     "hex": "#344fc0",
+     "share": 0.04
+    }
+   ],
+   "one_hue": 0.38,
+   "camera": {
+    "measured": {
+     "x": 0.1,
+     "y": 0.1,
+     "zoom": 0.1,
+     "roll": 0.1,
+     "shake": 0.1,
+     "agree": 0.76,
+     "valid": 1.0,
+     "rest": 5.3,
+     "reach": 0.71,
+     "peak": 0.3
+    },
+    "label": "固定",
+    "codes": [
+     "static"
+    ],
+    "conf": "high",
+    "parts": [
+     {
+      "a": 0.0,
+      "b": 0.87,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": 0.1,
+      "y": 0.1,
+      "zoom": 0.1,
+      "roll": 0.1,
+      "pace": "",
+      "doubt": 0
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -12.2,
+    "hits": 5,
+    "voice": 0.77
+   }
+  },
+  {
+   "n": 2,
+   "a": 0.933,
+   "b": 1.933,
+   "len": 1.0,
+   "still": "frames/S002.jpg",
+   "still_t": 1.6,
+   "start": "cut",
+   "light": 30.5,
+   "contrast": 18.8,
+   "saturation": 40.3,
+   "change": 2.65,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#5a5f52",
+     "share": 0.33
+    },
+    {
+     "hex": "#383d5d",
+     "share": 0.32
+    },
+    {
+     "hex": "#161a2e",
+     "share": 0.19
+    },
+    {
+     "hex": "#9f918f",
+     "share": 0.16
+    }
+   ],
+   "one_hue": 0.32,
+   "camera": {
+    "measured": {
+     "x": 0.4,
+     "y": -0.6,
+     "zoom": 0.0,
+     "roll": -3.9,
+     "shake": null,
+     "agree": 0.38,
+     "valid": 1.0,
+     "rest": 50.8,
+     "reach": 0.14,
+     "peak": 5.0
+    },
+    "label": "画面が左回り",
+    "codes": [
+     "roll_ccw"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 0.93,
+      "b": 1.87,
+      "codes": [
+       "roll_ccw"
+      ],
+      "slow": false,
+      "x": 0.4,
+      "y": -0.6,
+      "zoom": 0.0,
+      "roll": -3.9,
+      "pace": "だんだん遅く",
+      "doubt": 2
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -15.2,
+    "hits": 4,
+    "voice": 0.77
+   }
+  },
+  {
+   "n": 3,
+   "a": 1.933,
+   "b": 2.667,
+   "len": 0.73,
+   "still": "frames/S003.jpg",
+   "still_t": 2.4,
+   "start": "cut",
+   "light": 38.4,
+   "contrast": 20.4,
+   "saturation": 31.9,
+   "change": 1.39,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#5d705d",
+     "share": 0.42
+    },
+    {
+     "hex": "#4a5065",
+     "share": 0.29
+    },
+    {
+     "hex": "#949e8c",
+     "share": 0.18
+    },
+    {
+     "hex": "#13192c",
+     "share": 0.1
+    }
+   ],
+   "one_hue": 0.4,
+   "camera": {
+    "measured": {
+     "x": 0.0,
+     "y": 0.0,
+     "zoom": 0.0,
+     "roll": 0.0,
+     "shake": 0.1,
+     "agree": 0.95,
+     "valid": 1.0,
+     "rest": 0.3,
+     "reach": 0.79,
+     "peak": 3.1
+    },
+    "label": "固定",
+    "codes": [
+     "static"
+    ],
+    "conf": "high",
+    "parts": [
+     {
+      "a": 1.93,
+      "b": 2.6,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": 0.0,
+      "y": 0.0,
+      "zoom": 0.0,
+      "roll": 0.0,
+      "pace": "",
+      "doubt": 0
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -15.2,
+    "hits": 4,
+    "voice": 0.78
+   }
+  },
+  {
+   "n": 4,
+   "a": 2.667,
+   "b": 5.4,
+   "len": 2.73,
+   "still": "frames/S004.jpg",
+   "still_t": 4.93,
+   "start": "cut",
+   "light": 31.8,
+   "contrast": 17.0,
+   "saturation": 39.7,
+   "change": 1.45,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#5a4f35",
+     "share": 0.44
+    },
+    {
+     "hex": "#2a2a31",
+     "share": 0.31
+    },
+    {
+     "hex": "#9e876f",
+     "share": 0.2
+    },
+    {
+     "hex": "#5f68b3",
+     "share": 0.06
+    }
+   ],
+   "one_hue": 0.47,
+   "camera": {
+    "measured": {
+     "x": 2.0,
+     "y": 0.0,
+     "zoom": -0.4,
+     "roll": -0.5,
+     "shake": null,
+     "agree": 0.48,
+     "valid": 1.0,
+     "rest": 18.4,
+     "reach": 0.57,
+     "peak": 10.1
+    },
+    "label": "右へパン → 固定 → 右へパン",
+    "codes": [
+     "pan_right",
+     "static"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 2.67,
+      "b": 3.93,
+      "codes": [
+       "pan_right"
+      ],
+      "slow": false,
+      "x": 2.1,
+      "y": -0.1,
+      "zoom": -0.8,
+      "roll": -0.6,
+      "pace": "だんだん遅く",
+      "doubt": 2
+     },
+     {
+      "a": 3.93,
+      "b": 4.6,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": -0.4,
+      "y": 0.0,
+      "zoom": -0.3,
+      "roll": 0.2,
+      "pace": "",
+      "doubt": 1
+     },
+     {
+      "a": 4.6,
+      "b": 5.33,
+      "codes": [
+       "pan_right"
+      ],
+      "slow": false,
+      "x": 3.3,
+      "y": 0.0,
+      "zoom": -0.1,
+      "roll": -0.6,
+      "pace": "一定",
+      "doubt": 2
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -14.7,
+    "hits": 14,
+    "voice": 0.88
+   }
+  },
+  {
+   "n": 5,
+   "a": 5.4,
+   "b": 9.9,
+   "len": 4.5,
+   "still": "frames/S005.jpg",
+   "still_t": 6.17,
+   "start": "cut",
+   "light": 27.5,
+   "contrast": 15.9,
+   "saturation": 37.9,
+   "change": 2.12,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#221f2b",
+     "share": 0.35
+    },
+    {
+     "hex": "#456749",
+     "share": 0.28
+    },
+    {
+     "hex": "#36403a",
+     "share": 0.21
+    },
+    {
+     "hex": "#6a9065",
+     "share": 0.16
+    }
+   ],
+   "one_hue": 0.52,
+   "camera": {
+    "measured": {
+     "x": 5.9,
+     "y": -2.1,
+     "zoom": 4.3,
+     "roll": 0.8,
+     "shake": 0.9,
+     "agree": 0.43,
+     "valid": 1.0,
+     "rest": 27.9,
+     "reach": 0.29,
+     "peak": 33.1
+    },
+    "label": "右へパン＋寄る → 固定",
+    "codes": [
+     "pan_right",
+     "zoom_in",
+     "static"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 5.4,
+      "b": 7.4,
+      "codes": [
+       "pan_right",
+       "zoom_in"
+      ],
+      "slow": false,
+      "x": 10.6,
+      "y": -2.8,
+      "zoom": 6.3,
+      "roll": 2.3,
+      "pace": "だんだん速く",
+      "doubt": 0
+     },
+     {
+      "a": 7.4,
+      "b": 9.13,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": 0.2,
+      "y": -0.2,
+      "zoom": -0.1,
+      "roll": 0.0,
+      "pace": "",
+      "doubt": 1
+     },
+     {
+      "a": 9.13,
+      "b": 9.87,
+      "codes": [
+       "pan_right",
+       "tilt_down"
+      ],
+      "slow": false,
+      "x": 24.4,
+      "y": -11.2,
+      "zoom": 11.9,
+      "roll": 10.4,
+      "pace": "一定",
+      "doubt": 2
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -14.6,
+    "hits": 22,
+    "voice": 0.96
+   }
+  },
+  {
+   "n": 6,
+   "a": 9.9,
+   "b": 11.933,
+   "len": 2.03,
+   "still": "frames/S006.jpg",
+   "still_t": 11.53,
+   "start": "cut",
+   "light": 34.4,
+   "contrast": 16.9,
+   "saturation": 37.4,
+   "change": 3.24,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#517754",
+     "share": 0.29
+    },
+    {
+     "hex": "#2b232c",
+     "share": 0.28
+    },
+    {
+     "hex": "#759a72",
+     "share": 0.22
+    },
+    {
+     "hex": "#3f543e",
+     "share": 0.21
+    }
+   ],
+   "one_hue": 0.65,
+   "camera": {
+    "measured": {
+     "x": 1.9,
+     "y": 16.1,
+     "zoom": 0.8,
+     "roll": -2.6,
+     "shake": 1.9,
+     "agree": 0.5,
+     "valid": 1.0,
+     "rest": 17.0,
+     "reach": 0.43,
+     "peak": 50.2
+    },
+    "label": "上へティルト（手持ち風の揺れ）",
+    "codes": [
+     "tilt_up",
+     "shake"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 9.93,
+      "b": 11.87,
+      "codes": [
+       "tilt_up"
+      ],
+      "slow": false,
+      "x": 1.9,
+      "y": 16.1,
+      "zoom": 0.8,
+      "roll": -2.6,
+      "pace": "一定",
+      "doubt": 0
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -15.3,
+    "hits": 8,
+    "voice": 0.69
+   }
+  },
+  {
+   "n": 7,
+   "a": 11.933,
+   "b": 15.233,
+   "len": 3.3,
+   "still": "frames/S007.jpg",
+   "still_t": 13.93,
+   "start": "cut",
+   "light": 27.5,
+   "contrast": 14.4,
+   "saturation": 38.1,
+   "change": 0.98,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#2b4632",
+     "share": 0.41
+    },
+    {
+     "hex": "#4d674c",
+     "share": 0.3
+    },
+    {
+     "hex": "#1e2528",
+     "share": 0.22
+    },
+    {
+     "hex": "#9e986a",
+     "share": 0.07
+    }
+   ],
+   "one_hue": 0.68,
+   "camera": {
+    "measured": {
+     "x": -0.4,
+     "y": 0.3,
+     "zoom": 0.4,
+     "roll": 0.1,
+     "shake": 0.3,
+     "agree": 0.72,
+     "valid": 1.0,
+     "rest": 6.0,
+     "reach": 0.5,
+     "peak": 48.8
+    },
+    "label": "固定",
+    "codes": [
+     "static"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 11.93,
+      "b": 13.8,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": 0.0,
+      "y": -0.1,
+      "zoom": -0.5,
+      "roll": 0.1,
+      "pace": "",
+      "doubt": 0
+     },
+     {
+      "a": 13.8,
+      "b": 14.53,
+      "codes": [
+       "zoom_in",
+       "pan_left"
+      ],
+      "slow": false,
+      "x": -23.6,
+      "y": 5.0,
+      "zoom": 58.8,
+      "roll": 6.0,
+      "pace": "だんだん遅く",
+      "doubt": 2
+     },
+     {
+      "a": 14.53,
+      "b": 15.2,
+      "codes": [
+       "pan_left",
+       "tilt_up"
+      ],
+      "slow": false,
+      "x": -1.5,
+      "y": 1.0,
+      "zoom": 0.7,
+      "roll": 0.0,
+      "pace": "だんだん速く",
+      "doubt": 2
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -15.3,
+    "hits": 19,
+    "voice": 0.92
+   }
+  },
+  {
+   "n": 8,
+   "a": 15.233,
+   "b": 20.933,
+   "len": 5.7,
+   "still": "frames/S008.jpg",
+   "still_t": 19.0,
+   "start": "cut",
+   "light": 25.8,
+   "contrast": 17.7,
+   "saturation": 43.9,
+   "change": 1.78,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#2b3b2c",
+     "share": 0.38
+    },
+    {
+     "hex": "#1e1c2a",
+     "share": 0.28
+    },
+    {
+     "hex": "#755744",
+     "share": 0.2
+    },
+    {
+     "hex": "#c37f52",
+     "share": 0.14
+    }
+   ],
+   "one_hue": 0.55,
+   "camera": {
+    "measured": {
+     "x": 1.0,
+     "y": 1.0,
+     "zoom": -0.7,
+     "roll": 0.2,
+     "shake": 0.2,
+     "agree": 0.59,
+     "valid": 1.0,
+     "rest": 24.6,
+     "reach": 0.25,
+     "peak": 32.9
+    },
+    "label": "被写体を追う＋右へパン",
+    "codes": [
+     "follow",
+     "pan_right"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 15.27,
+      "b": 16.2,
+      "codes": [
+       "tilt_up",
+       "zoom_in"
+      ],
+      "slow": false,
+      "x": 0.3,
+      "y": 1.6,
+      "zoom": 2.4,
+      "roll": -0.1,
+      "pace": "だんだん遅く",
+      "doubt": 2
+     },
+     {
+      "a": 16.2,
+      "b": 18.73,
+      "codes": [
+       "follow",
+       "pan_right"
+      ],
+      "slow": false,
+      "x": 9.8,
+      "y": 1.2,
+      "zoom": -0.9,
+      "roll": -0.1,
+      "pace": "一定",
+      "doubt": 1
+     },
+     {
+      "a": 18.73,
+      "b": 20.07,
+      "codes": [
+       "roll_cw",
+       "tilt_up"
+      ],
+      "slow": false,
+      "x": 0.5,
+      "y": 0.9,
+      "zoom": -0.9,
+      "roll": 1.1,
+      "pace": "一定",
+      "doubt": 2
+     },
+     {
+      "a": 20.07,
+      "b": 20.87,
+      "codes": [
+       "pan_right"
+      ],
+      "slow": false,
+      "x": 1.4,
+      "y": 0.4,
+      "zoom": -0.8,
+      "roll": -0.2,
+      "pace": "一定",
+      "doubt": 2
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -14.6,
+    "hits": 31,
+    "voice": 0.89
+   }
+  },
+  {
+   "n": 9,
+   "a": 20.933,
+   "b": 23.8,
+   "len": 2.87,
+   "still": "frames/S009.jpg",
+   "still_t": 23.1,
+   "start": "cut",
+   "light": 27.2,
+   "contrast": 19.3,
+   "saturation": 41.3,
+   "change": 2.1,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#1b2822",
+     "share": 0.44
+    },
+    {
+     "hex": "#57694d",
+     "share": 0.28
+    },
+    {
+     "hex": "#364939",
+     "share": 0.2
+    },
+    {
+     "hex": "#c9b18c",
+     "share": 0.08
+    }
+   ],
+   "one_hue": 0.55,
+   "camera": {
+    "measured": {
+     "x": -10.2,
+     "y": -0.6,
+     "zoom": 6.9,
+     "roll": 4.1,
+     "shake": null,
+     "agree": 0.46,
+     "valid": 1.0,
+     "rest": 13.3,
+     "reach": 0.39,
+     "peak": 14.5
+    },
+    "label": "左へパン＋寄る → 画面が右回り＋左へパン",
+    "codes": [
+     "pan_left",
+     "zoom_in",
+     "roll_cw"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 20.93,
+      "b": 23.07,
+      "codes": [
+       "pan_left",
+       "zoom_in"
+      ],
+      "slow": false,
+      "x": -11.0,
+      "y": -0.6,
+      "zoom": 7.0,
+      "roll": 3.2,
+      "pace": "一定",
+      "doubt": 1
+     },
+     {
+      "a": 23.07,
+      "b": 23.73,
+      "codes": [
+       "roll_cw",
+       "pan_left"
+      ],
+      "slow": false,
+      "x": -5.4,
+      "y": -0.7,
+      "zoom": 4.0,
+      "roll": 6.5,
+      "pace": "一定",
+      "doubt": 1
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -15.0,
+    "hits": 15,
+    "voice": 0.94
+   }
+  },
+  {
+   "n": 10,
+   "a": 23.8,
+   "b": 26.233,
+   "len": 2.43,
+   "still": "frames/S010.jpg",
+   "still_t": 24.3,
+   "start": "cut",
+   "light": 26.2,
+   "contrast": 18.5,
+   "saturation": 40.1,
+   "change": 4.92,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#25202b",
+     "share": 0.43
+    },
+    {
+     "hex": "#404439",
+     "share": 0.29
+    },
+    {
+     "hex": "#6f6770",
+     "share": 0.2
+    },
+    {
+     "hex": "#b4958b",
+     "share": 0.08
+    }
+   ],
+   "one_hue": 0.11,
+   "camera": {
+    "measured": {
+     "x": 22.0,
+     "y": 15.9,
+     "zoom": -6.6,
+     "roll": -2.3,
+     "shake": null,
+     "agree": 0.4,
+     "valid": 1.0,
+     "rest": 34.5,
+     "reach": 0.46,
+     "peak": 59.9
+    },
+    "label": "右へパン＋上へティルト → 上へティルト＋右へパン",
+    "codes": [
+     "pan_right",
+     "tilt_up"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 23.8,
+      "b": 24.93,
+      "codes": [
+       "pan_right",
+       "tilt_up"
+      ],
+      "slow": false,
+      "x": 38.7,
+      "y": 12.0,
+      "zoom": -8.4,
+      "roll": -3.0,
+      "pace": "一定",
+      "doubt": 0
+     },
+     {
+      "a": 24.93,
+      "b": 26.2,
+      "codes": [
+       "tilt_up",
+       "pan_right"
+      ],
+      "slow": false,
+      "x": 14.5,
+      "y": 19.9,
+      "zoom": -4.2,
+      "roll": -0.5,
+      "pace": "だんだん遅く",
+      "doubt": 1
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -14.6,
+    "hits": 13,
+    "voice": 0.91
+   }
+  },
+  {
+   "n": 11,
+   "a": 26.233,
+   "b": 30.867,
+   "len": 4.63,
+   "still": "frames/S011.jpg",
+   "still_t": 29.07,
+   "start": "cut",
+   "light": 26.3,
+   "contrast": 17.5,
+   "saturation": 24.5,
+   "change": 1.38,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#313936",
+     "share": 0.4
+    },
+    {
+     "hex": "#5c5b54",
+     "share": 0.24
+    },
+    {
+     "hex": "#1a1922",
+     "share": 0.24
+    },
+    {
+     "hex": "#a1897c",
+     "share": 0.12
+    }
+   ],
+   "one_hue": 0.2,
+   "camera": {
+    "measured": {
+     "x": -5.4,
+     "y": 0.8,
+     "zoom": -0.7,
+     "roll": 0.3,
+     "shake": 0.5,
+     "agree": 0.58,
+     "valid": 1.0,
+     "rest": 22.3,
+     "reach": 0.36,
+     "peak": 33.6
+    },
+    "label": "左へパン → 固定",
+    "codes": [
+     "pan_left",
+     "static"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 26.27,
+      "b": 29.13,
+      "codes": [
+       "pan_left"
+      ],
+      "slow": false,
+      "x": -7.1,
+      "y": 1.1,
+      "zoom": -0.6,
+      "roll": 0.8,
+      "pace": "だんだん速く",
+      "doubt": 1
+     },
+     {
+      "a": 29.13,
+      "b": 30.8,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": 0.4,
+      "y": 0.0,
+      "zoom": -0.7,
+      "roll": -0.3,
+      "pace": "",
+      "doubt": 0
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -15.3,
+    "hits": 26,
+    "voice": 0.94
+   }
+  },
+  {
+   "n": 12,
+   "a": 30.867,
+   "b": 33.2,
+   "len": 2.33,
+   "still": "frames/S012.jpg",
+   "still_t": 32.53,
+   "start": "cut",
+   "light": 33.0,
+   "contrast": 18.8,
+   "saturation": 42.0,
+   "change": 1.51,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#2c322f",
+     "share": 0.46
+    },
+    {
+     "hex": "#72623e",
+     "share": 0.33
+    },
+    {
+     "hex": "#bb936f",
+     "share": 0.15
+    },
+    {
+     "hex": "#6469b1",
+     "share": 0.05
+    }
+   ],
+   "one_hue": 0.57,
+   "camera": {
+    "measured": {
+     "x": 5.0,
+     "y": -0.3,
+     "zoom": 3.4,
+     "roll": -2.7,
+     "shake": null,
+     "agree": 0.5,
+     "valid": 1.0,
+     "rest": 18.6,
+     "reach": 0.3,
+     "peak": 11.1
+    },
+    "label": "右へパン＋画面が左回り",
+    "codes": [
+     "pan_right",
+     "roll_ccw"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 30.87,
+      "b": 32.0,
+      "codes": [
+       "roll_ccw",
+       "pan_right",
+       "zoom_in"
+      ],
+      "slow": false,
+      "x": 3.8,
+      "y": -0.2,
+      "zoom": 4.1,
+      "roll": -4.0,
+      "pace": "だんだん速く",
+      "doubt": 2
+     },
+     {
+      "a": 32.0,
+      "b": 33.13,
+      "codes": [
+       "pan_right",
+       "roll_ccw"
+      ],
+      "slow": false,
+      "x": 7.5,
+      "y": -0.3,
+      "zoom": 3.0,
+      "roll": -1.9,
+      "pace": "だんだん遅く",
+      "doubt": 1
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -13.5,
+    "hits": 11,
+    "voice": 0.94
+   }
+  },
+  {
+   "n": 13,
+   "a": 33.2,
+   "b": 35.333,
+   "len": 2.13,
+   "still": "frames/S013.jpg",
+   "still_t": 34.97,
+   "start": "cut",
+   "light": 23.0,
+   "contrast": 15.2,
+   "saturation": 40.1,
+   "change": 1.47,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#374f3a",
+     "share": 0.32
+    },
+    {
+     "hex": "#1d2e26",
+     "share": 0.28
+    },
+    {
+     "hex": "#221a22",
+     "share": 0.23
+    },
+    {
+     "hex": "#70755e",
+     "share": 0.16
+    }
+   ],
+   "one_hue": 0.47,
+   "camera": {
+    "measured": {
+     "x": -0.1,
+     "y": 0.0,
+     "zoom": 3.6,
+     "roll": 5.8,
+     "shake": 0.7,
+     "agree": 0.53,
+     "valid": 1.0,
+     "rest": 11.7,
+     "reach": 0.43,
+     "peak": 4.2
+    },
+    "label": "画面が右回り＋寄る",
+    "codes": [
+     "roll_cw",
+     "zoom_in"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 33.2,
+      "b": 35.27,
+      "codes": [
+       "roll_cw",
+       "zoom_in"
+      ],
+      "slow": false,
+      "x": -0.1,
+      "y": 0.0,
+      "zoom": 3.6,
+      "roll": 5.8,
+      "pace": "一定",
+      "doubt": 1
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -13.9,
+    "hits": 9,
+    "voice": 0.92
+   }
+  },
+  {
+   "n": 14,
+   "a": 35.333,
+   "b": 38.633,
+   "len": 3.3,
+   "still": "frames/S014.jpg",
+   "still_t": 37.0,
+   "start": "cut",
+   "light": 30.6,
+   "contrast": 19.2,
+   "saturation": 38.1,
+   "change": 1.95,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#242a35",
+     "share": 0.46
+    },
+    {
+     "hex": "#605b53",
+     "share": 0.26
+    },
+    {
+     "hex": "#b4a5a3",
+     "share": 0.15
+    },
+    {
+     "hex": "#424e96",
+     "share": 0.12
+    }
+   ],
+   "one_hue": 0.35,
+   "camera": {
+    "measured": {
+     "x": -0.4,
+     "y": -3.3,
+     "zoom": 5.1,
+     "roll": -2.8,
+     "shake": 0.8,
+     "agree": 0.35,
+     "valid": 1.0,
+     "rest": 23.8,
+     "reach": 0.18,
+     "peak": 28.6
+    },
+    "label": "画面が左回り＋右へパン → 左へパン＋下へティルト → 右へパン＋画面が右回り",
+    "codes": [
+     "roll_ccw",
+     "pan_right",
+     "pan_left",
+     "tilt_down",
+     "roll_cw"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 35.33,
+      "b": 36.07,
+      "codes": [
+       "roll_ccw",
+       "pan_right"
+      ],
+      "slow": false,
+      "x": 3.6,
+      "y": 1.1,
+      "zoom": -1.2,
+      "roll": -7.4,
+      "pace": "一定",
+      "doubt": 1
+     },
+     {
+      "a": 36.07,
+      "b": 37.6,
+      "codes": [
+       "pan_left",
+       "tilt_down"
+      ],
+      "slow": false,
+      "x": -15.8,
+      "y": -9.2,
+      "zoom": 10.0,
+      "roll": -3.9,
+      "pace": "一定",
+      "doubt": 2
+     },
+     {
+      "a": 37.6,
+      "b": 38.6,
+      "codes": [
+       "pan_right",
+       "roll_cw"
+      ],
+      "slow": false,
+      "x": 11.6,
+      "y": -0.6,
+      "zoom": -3.2,
+      "roll": 4.2,
+      "pace": "一定",
+      "doubt": 2
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -13.3,
+    "hits": 17,
+    "voice": 0.93
+   }
+  },
+  {
+   "n": 15,
+   "a": 38.633,
+   "b": 42.467,
+   "len": 3.83,
+   "still": "frames/S015.jpg",
+   "still_t": 40.97,
+   "start": "cut",
+   "light": 22.2,
+   "contrast": 17.8,
+   "saturation": 45.2,
+   "change": 1.42,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#263045",
+     "share": 0.35
+    },
+    {
+     "hex": "#0a141c",
+     "share": 0.29
+    },
+    {
+     "hex": "#455344",
+     "share": 0.23
+    },
+    {
+     "hex": "#95817f",
+     "share": 0.13
+    }
+   ],
+   "one_hue": 0.38,
+   "camera": {
+    "measured": {
+     "x": 10.1,
+     "y": -0.1,
+     "zoom": -5.2,
+     "roll": 0.5,
+     "shake": 0.2,
+     "agree": 0.86,
+     "valid": 1.0,
+     "rest": 4.4,
+     "reach": 0.32,
+     "peak": 24.0
+    },
+    "label": "右へパン＋引く",
+    "codes": [
+     "pan_right",
+     "zoom_out"
+    ],
+    "conf": "high",
+    "parts": [
+     {
+      "a": 38.67,
+      "b": 42.4,
+      "codes": [
+       "pan_right",
+       "zoom_out"
+      ],
+      "slow": false,
+      "x": 10.1,
+      "y": -0.1,
+      "zoom": -5.2,
+      "roll": 0.5,
+      "pace": "だんだん速く",
+      "doubt": 0
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -13.7,
+    "hits": 18,
+    "voice": 0.95
+   }
+  },
+  {
+   "n": 16,
+   "a": 42.467,
+   "b": 44.0,
+   "len": 1.53,
+   "still": "frames/S016.jpg",
+   "still_t": 42.67,
+   "start": "cut",
+   "light": 36.0,
+   "contrast": 16.6,
+   "saturation": 35.6,
+   "change": 6.13,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#56614e",
+     "share": 0.39
+    },
+    {
+     "hex": "#443034",
+     "share": 0.33
+    },
+    {
+     "hex": "#879587",
+     "share": 0.24
+    },
+    {
+     "hex": "#3e54a2",
+     "share": 0.04
+    }
+   ],
+   "one_hue": 0.15,
+   "camera": {
+    "measured": {
+     "x": -2.2,
+     "y": 2.0,
+     "zoom": 20.4,
+     "roll": -0.1,
+     "shake": 1.5,
+     "agree": 0.72,
+     "valid": 0.95,
+     "rest": 11.8,
+     "reach": 0.54,
+     "peak": 15.8
+    },
+    "label": "寄る＋左へパン（手持ち風の揺れ）",
+    "codes": [
+     "zoom_in",
+     "pan_left",
+     "shake"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 42.47,
+      "b": 43.93,
+      "codes": [
+       "zoom_in",
+       "pan_left"
+      ],
+      "slow": false,
+      "x": -2.2,
+      "y": 2.0,
+      "zoom": 20.4,
+      "roll": -0.1,
+      "pace": "一定",
+      "doubt": 0
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -10.7,
+    "hits": 3,
+    "voice": 0.56
+   }
+  },
+  {
+   "n": 17,
+   "a": 44.0,
+   "b": 44.6,
+   "len": 0.6,
+   "still": "frames/S017.jpg",
+   "still_t": 44.43,
+   "start": "cut",
+   "light": 23.7,
+   "contrast": 17.7,
+   "saturation": 42.7,
+   "change": 1.71,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#201e27",
+     "share": 0.47
+    },
+    {
+     "hex": "#404531",
+     "share": 0.32
+    },
+    {
+     "hex": "#9a7148",
+     "share": 0.14
+    },
+    {
+     "hex": "#7977ac",
+     "share": 0.06
+    }
+   ],
+   "one_hue": 0.34,
+   "camera": {
+    "measured": {
+     "x": -11.6,
+     "y": 0.0,
+     "zoom": -0.1,
+     "roll": 1.7,
+     "shake": null,
+     "agree": 0.48,
+     "valid": 1.0,
+     "rest": 13.5,
+     "reach": 0.57,
+     "peak": 13.0
+    },
+    "label": "左へパン",
+    "codes": [
+     "pan_left"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 44.0,
+      "b": 44.53,
+      "codes": [
+       "pan_left"
+      ],
+      "slow": false,
+      "x": -11.6,
+      "y": 0.0,
+      "zoom": -0.1,
+      "roll": 1.7,
+      "pace": "",
+      "doubt": 1
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -9.2,
+    "hits": 1,
+    "voice": 1.0
+   }
+  },
+  {
+   "n": 18,
+   "a": 44.6,
+   "b": 45.5,
+   "len": 0.9,
+   "still": "frames/S018.jpg",
+   "still_t": 44.8,
+   "start": "cut",
+   "light": 30.3,
+   "contrast": 20.9,
+   "saturation": 42.1,
+   "change": 1.61,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#20272e",
+     "share": 0.4
+    },
+    {
+     "hex": "#4d5744",
+     "share": 0.23
+    },
+    {
+     "hex": "#444d8a",
+     "share": 0.19
+    },
+    {
+     "hex": "#ae9a8e",
+     "share": 0.18
+    }
+   ],
+   "one_hue": 0.26,
+   "camera": {
+    "measured": {
+     "x": 4.0,
+     "y": -0.3,
+     "zoom": -1.0,
+     "roll": -1.3,
+     "shake": null,
+     "agree": 0.34,
+     "valid": 1.0,
+     "rest": 32.6,
+     "reach": 0.29,
+     "peak": 19.5
+    },
+    "label": "右へパン＋画面が左回り",
+    "codes": [
+     "pan_right",
+     "roll_ccw"
+    ],
+    "conf": "low",
+    "parts": [
+     {
+      "a": 44.6,
+      "b": 45.47,
+      "codes": [
+       "pan_right",
+       "roll_ccw"
+      ],
+      "slow": false,
+      "x": 4.0,
+      "y": -0.3,
+      "zoom": -1.0,
+      "roll": -1.3,
+      "pace": "だんだん遅く",
+      "doubt": 2
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -10.7,
+    "hits": 3,
+    "voice": 1.0
+   }
+  },
+  {
+   "n": 19,
+   "a": 45.5,
+   "b": 46.9,
+   "len": 1.4,
+   "still": "frames/S019.jpg",
+   "still_t": 46.67,
+   "start": "cut",
+   "light": 34.4,
+   "contrast": 19.6,
+   "saturation": 32.5,
+   "change": 0.48,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#516750",
+     "share": 0.37
+    },
+    {
+     "hex": "#484e5c",
+     "share": 0.3
+    },
+    {
+     "hex": "#2b3141",
+     "share": 0.19
+    },
+    {
+     "hex": "#879f88",
+     "share": 0.14
+    }
+   ],
+   "one_hue": 0.47,
+   "camera": {
+    "measured": {
+     "x": 0.0,
+     "y": 0.0,
+     "zoom": 0.0,
+     "roll": 0.0,
+     "shake": 0.0,
+     "agree": 0.99,
+     "valid": 1.0,
+     "rest": 0.3,
+     "reach": 1.0,
+     "peak": 0.2
+    },
+    "label": "固定",
+    "codes": [
+     "static"
+    ],
+    "conf": "high",
+    "parts": [
+     {
+      "a": 45.53,
+      "b": 46.87,
+      "codes": [
+       "static"
+      ],
+      "slow": false,
+      "x": 0.0,
+      "y": 0.0,
+      "zoom": 0.0,
+      "roll": 0.0,
+      "pace": "",
+      "doubt": 0
+     }
+    ],
+    "depth": null
+   },
+   "again": null,
+   "sound": {
+    "lufs": -13.0,
+    "hits": 5,
+    "voice": 0.51
+   }
+  },
+  {
+   "n": 20,
+   "a": 46.9,
+   "b": 51.0,
+   "len": 4.1,
+   "still": "frames/S020.jpg",
+   "still_t": 50.27,
+   "start": "cut",
+   "light": 19.8,
+   "contrast": 16.5,
+   "saturation": 44.7,
+   "change": 0.86,
+   "unchanged": 0.0,
+   "colours": [
+    {
+     "hex": "#131517",
+     "share": 0.49
+    },
+    {
+     "hex": "#3e362a",
+     "share": 0.25
+    },
+    {
+     "hex": "#745e3b",
+     "share": 0.22
+    },
+    {
+     "hex": "#8684af",
+     "share": 0.04
+    }
+   ],
+   "one_hue": 0.56,
+   "camera": {
+    "measured": {
+     "x": 7.3,
+     "y": 0.7,
+     "zoom": 2.7,
+     "roll": -4.8,
+     "shake": 1.7,
+     "agree": 0.46,
+     "valid": 0.98,
+     "rest": 15.3,
+     "reach": 0.39,
+     "peak": 18.1
+    },
+    "label": "右へパン＋画面が左回り（手持ち風の揺れ）",
+    "codes": [
+     "pan_right",
+     "roll_ccw",
+     "shake"
+    ],
+    "conf": "mid",
+    "parts": [
+     {
+      "a": 46.93,
+      "b": 50.93,
+      "codes": [
+       "pan_right",
+       "roll_ccw"
+      ],
+      "slow": false,
+      "x": 7.3,
+      "y": 0.7,
+      "zoom": 2.7,
+      "roll": -4.8,
+      "pace": "だんだん遅く",
+      "doubt": 1
+     }
+    ],
+    "depth": "some"
+   },
+   "again": null,
+   "sound": {
+    "lufs": -16.1,
+    "hits": 17,
+    "voice": 0.65
+   }
+  }
+ ],
+ "pictures": {
+  "opening": [
+   "opening_01.jpg"
+  ],
+  "shots": [
+   "shots_01.jpg",
+   "shots_02.jpg",
+   "shots_03.jpg"
+  ],
+  "check": [
+   "check_01.jpg"
+  ],
+  "timeline": [
+   "timeline.png"
+  ]
+ }
+}
