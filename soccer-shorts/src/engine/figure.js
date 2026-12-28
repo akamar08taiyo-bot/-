@@ -122,8 +122,11 @@ void skin(out vec3 wp, out vec3 wn){
 
 const VERT = /* glsl */`
 ${SKIN_VERT}
-out vec3 vW; out vec3 vN; out vec3 vB; out vec3 vBN; out vec4 vPaint; out vec3 vCut; flat out float vPart; 
-void main(){ vec3 wp,wn; skin(wp,wn); vW=wp; vN=wn; vB=aRef; vBN=normal; vPaint=aPaint; vCut=aCut; vPart=aPart;
+out vec3 vW; out vec3 vN; out vec3 vB; out vec3 vBN; out vec4 vPaint; out vec3 vCut; flat out float vPart;
+uniform vec3 uWrist, uWristD; uniform float uGloveOn;
+void main(){ vec3 wp,wn; skin(wp,wn);
+  if(uGloveOn>.5&&aPart<.5){ vec3 q=vec3(abs(aRef.x),aRef.yz)-uWrist; if(length(q)<.28){ float d=dot(q,uWristD); wp+=wn*(.0065*smoothstep(-.060,-.048,d)+.0035*smoothstep(-.02,-.05,d)*step(-.058,d)); } } // a goalkeeper's glove: thicker than the hand, with a wide cuff
+  vW=wp; vN=wn; vB=aRef; vBN=normal; vPaint=aPaint; vCut=aCut; vPart=aPart;
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`;
 
 export const LIGHT_GLSL = /* glsl */`
@@ -142,7 +145,7 @@ precision highp float; precision highp int;
 in vec3 vW; in vec3 vN; in vec3 vB; in vec3 vBN; in vec4 vPaint; in vec3 vCut; flat in float vPart;
 layout(location=0) out vec4 outColor;
 ${LIGHT_GLSL}
-uniform vec3 uSkin, uHairC, uShirt, uShirt2, uShorts, uSocks, uSocks2, uBoots, uNumC, uGlove; uniform float uBeard;
+uniform vec3 uSkin, uHairC, uShirt, uShirt2, uShorts, uSocks, uSocks2, uBoots, uNumC, uGlove; uniform float uBeard; uniform vec3 uWrist, uWristD; uniform float uGloveOn;
 uniform sampler2D uNum; uniform sampler2D uNoise; uniform float uHem, uCollar, uKnee, uUnit; uniform vec3 uEye; uniform float uPattern;
 uniform vec4 uHaze; uniform float uCalm; uniform vec4 uGhost; // rgb + amount (hologram look)
 uniform float uDim; uniform float uHairLod; uniform vec3 uNumS; uniform vec3 uGlow; uniform float uAlpha; uniform float uTime; uniform vec4 uFlash;
@@ -178,6 +181,8 @@ void main(){
     alb=mix(alb,alb*vec3(.86,.55,.52),vPaint.g*.75);
     alb=mix(alb,mix(alb,uHairC*.7+.02,.75),vPaint.b*uBeard*(.6+.6*n3(b*22.)));
     rough=.52; spec=.045; sss=1.; ao=mix(1.,vPaint.a,.62);
+    if(uGloveOn>.5){ vec3 q=vec3(abs(b.x),b.yz)-uWrist; float d=dot(q,uWristD),g=length(q)<.28?smoothstep(-.058,-.056,d):0.; if(g>0.){ // glove: pale foam, a dark strap round the wrist, seams
+      float st=smoothstep(-.036,-.034,d)*smoothstep(-.004,-.006,d),se=smoothstep(.0016,.0004,abs(d-.052))*.45; vec3 gc=uGlove*(.86+.20*n3(b*9.))*(1.-se); gc=mix(gc,uShirt2*.9+.01,st); alb=mix(alb,gc,g); rough=mix(rough,.8,g); spec=mix(spec,.015,g); sss*=1.-g; } }
   } else if(part==1){ // shirt
     alb=uShirt;
     if(uPattern>.5&&uPattern<1.5){ float s=smoothstep(.42,.58,fract(b.x*7.2+.25*sin(b.y*9.))); alb=mix(uShirt,uShirt2,s*.35); }
@@ -243,7 +248,7 @@ export class Figure {
     const c = (h) => ({ value: new THREE.Color(h) }), m = fig.meta;
     this.u = {
       ...shared, uBones: this.boneU, uSkin: c(kit.skin), uHairC: c(kit.hair), uShirt: c(kit.shirt), uShirt2: c(kit.shirt2 || kit.shirt), uShorts: c(kit.shorts), uSocks: c(kit.socks), uSocks2: c(kit.socks2 || kit.socks),
-      uBoots: c(kit.boots || '#e8e8e8'), uNumC: c(kit.num || '#fff'), uNumS: c(kit.numS || kit.num || '#fff'), uHairLod: { value: 0 }, uGlove: c(kit.glove || '#eee'), uBeard: { value: kit.beard || 0 }, uNum: { value: numberTexture(kit.no ?? '') },
+      uBoots: c(kit.boots || '#e8e8e8'), uNumC: c(kit.num || '#fff'), uNumS: c(kit.numS || kit.num || '#fff'), uHairLod: { value: 0 }, uGlove: c(kit.glove || '#eee'), uGloveOn: { value: kit.glove ? 1 : 0 }, uWrist: { value: new THREE.Vector3(...m.rest.LeftHand) }, uWristD: { value: new THREE.Vector3(...m.rest.LeftHand.map((v, i) => v - m.rest.LeftForeArm[i])).normalize() }, uBeard: { value: kit.beard || 0 }, uNum: { value: numberTexture(kit.no ?? '') },
       uHem: { value: m.meta.hem }, uCollar: { value: m.meta.collar }, uKnee: { value: m.rest.LeftLeg[1] }, uUnit: { value: m.unit }, uEye: { value: new THREE.Vector3(...m.meta.eye) }, uPattern: { value: kit.pattern || 0 },
       uGhost: { value: new THREE.Vector4(0, 0, 0, 0) }, uDim: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) }, uAlpha: { value: 1 }, uFlash: { value: new THREE.Vector4(0, 0, 0, 0) },
     };

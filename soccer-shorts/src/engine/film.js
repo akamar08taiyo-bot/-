@@ -6,7 +6,7 @@ import { Hud, FONTS } from './hud.js';
 import { loadFigure } from './figure.js';
 import { loadMocap } from './mocap.js';
 import { Actor, W3 } from './player.js';
-import { loadPhotos, photosAt, drawPhotos } from './photo.js';
+import { loadPhotos, photosAt, drawPhotos, scanOver } from './photo.js';
 import { clamp, lerp, ease } from './util.js';
 
 export const FPS = 30;
@@ -41,12 +41,12 @@ export class Film {
   pose(P, ctx) { const st = this.st, b = this.ball.at(P, this); st.ball.position.copy(b.p); if (b.q) st.ball.quaternion.copy(b.q); ctx.ball = b.p; ctx.P = P; for (const a of this.list) if (a.f.mesh.visible || a.always) a.update(P, b.p); if (this.ball.late) { const l = this.ball.late(P, this); if (l) { st.ball.position.copy(l); ctx.ball = l; } } }
   draw(t) {
     const sc = this.scene, st = this.st, S = st.S, hud = this.hud, fx = this.fx; let k = sc.shots.findIndex(s => t < s.b); if (k < 0) k = sc.shots.length - 1; const s = this.dbg || sc.shots[k]; const tt = t - s.a, u = clamp(tt / (s.b - s.a)); const ctx = { t, tt, u, s, film: this, A: this.A, fx, hud, cam: this.cam, st };
-    const ph = this.dbg || this.noHud ? [] : photosAt(sc.photos, t); if (ph.length) { hud.clear(); ctx.P = s.play(tt, u, ctx); drawPhotos(hud, ph, t); if (s.hud && ph.some(q => q[3] && q[3].hud)) s.hud(ctx, ctx.P); if (sc.over) sc.over(ctx, ctx.P); return ctx; }
+    const ph = this.dbg || this.noHud ? [] : photosAt(sc.photos, t), scan = ph.length > 0 && ph.every(q => (q[3]?.scan && t > q[1] - q[3].scan) || (q[3]?.into && t < q[0] + q[3].into)); if (ph.length && !scan) { hud.clear(); ctx.P = s.play(tt, u, ctx); drawPhotos(hud, ph, t); if (s.hud && ph.some(q => q[3] && q[3].hud)) s.hud(ctx, ctx.P); if (sc.over) sc.over(ctx, ctx.P); return ctx; }
     hud.clear(); const reset = () => { fx.reset(); S.uCalm.value = 1; S.uExpo.value = 1; st.world.blades.visible = false; st.world.crowdU.uCheer.value.set(.12, .12); st.world.nets.forEach(n => (n.mat.uniforms.uAmp.value = 0)); st.ball.mat.uniforms.uGlowB.value = 0; st.ball.visible = true; st.keyR = 14; for (const a of this.list) { a.visible = !a.ghost && !a.off; a.f.u.uDim.value = 1; a.f.u.uGlow.value.setRGB(0, 0, 0); a.f.u.uFlash.value.set(0, 0, 0, 0); a.f.u.uGhost.value.set(0, 0, 0, 0); a.f.u.uAlpha.value = 1; if (a.f.pre) a.f.pre.visible = false; } };
     const out = { bloom: .11, vig: .36, grain: .020, sat: 1.0, gain: this.gain ?? 1.75 }; const n = this.preview ? 1 : Math.min(this.mbMax || 99, (typeof s.mb === 'function' ? s.mb(tt) : s.mb) || 1), sh = s.shutter ?? .55;
     if (n > 1) st.begin(); let views;
     for (let j = 0; j < n; j++) { const t2 = t + (n > 1 ? ((j + .5) / n - .5) * sh / FPS : 0); ctx.t = t2; ctx.tt = clamp(t2 - s.a, 0, s.b - s.a); ctx.u = clamp(ctx.tt / (s.b - s.a)); S.uTime.value = t2; reset(); const P = s.play(ctx.tt, ctx.u, ctx); if (s.look) s.look(ctx, P); this.pose(P, ctx); let cam = s.cam(ctx, P); const wp = this.dbg ? null : whip(sc.whips, t2); if (wp) { const c = Math.cos(wp.turn), i = Math.sin(wp.turn), x = cam.l[0] - cam.p[0], y = cam.l[1] - cam.p[1]; cam = { ...cam, l: [cam.p[0] + x * c - y * i, cam.p[1] + x * i + y * c, cam.l[2]] }; } this.setCam(this.cam, cam); this.spec = cam; if (s.fx) s.fx(ctx, P); for (const a of this.list) if (a.f.pre) { a.f.pre.visible = a.visible; a.f.pre.geometry = a.f.mesh.geometry; } const F = cam.focus ? W3(...cam.focus) : W3(cam.l[0], cam.l[1], 0); st.shadows(F, (cam.sh ?? 32) * VIEW.sh); views = s.views ? s.views(ctx, P) : [{ cam: this.cam }]; st.scenePass(views); if (n > 1) st.accumulate(1 / n, this.cam, cam.dof); }
     ctx.t = t; ctx.tt = tt; ctx.u = u; const c = this.spec; st.finish({ cam: this.cam, t, dof: c.dof && !this.preview ? c.dof : null, ...out, ...(s.grade ? s.grade(ctx) : {}), ...(n > 1 ? { src: st.acc.texture } : {}) });
-    if (!this.noHud) { hud.under(this.cv); const wp = this.dbg ? null : whip(sc.whips, t); if (wp) hud.smear(this.cv, wp.px); if (!this.dbg) { hud.shade(this.shade ?? .7); if (s.hud) s.hud(ctx, ctx.P); if (sc.over) sc.over(ctx, ctx.P); if (sc.photos) for (const q of sc.photos) if (t >= q[1] - 1e-4 && t < q[1] + .2) hud.flash(.55 * Math.exp(-(t - q[1]) * 24)); } } return ctx;
+    if (!this.noHud) { hud.under(this.cv); const wp = this.dbg ? null : whip(sc.whips, t); if (wp) hud.smear(this.cv, wp.px); if (!this.dbg) { hud.shade(this.shade ?? .7); if (scan) scanOver(hud, this.hud2 ||= new Hud(Object.assign(document.createElement('canvas'), { width: hud.c.width, height: hud.c.height })), ph, t); if (s.hud) s.hud(ctx, ctx.P); if (sc.over) sc.over(ctx, ctx.P); if (sc.photos) for (const q of sc.photos) if (!q[3]?.scan && t >= q[1] - 1e-4 && t < q[1] + .2) hud.flash(.55 * Math.exp(-(t - q[1]) * 24)); } } return ctx;
   }
 }

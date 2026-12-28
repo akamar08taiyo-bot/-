@@ -58,6 +58,7 @@ const { X, TL, shot } = plan([
   ['shoji', 2.2, ['r12', .1]], ['slide', 2.8], ['real', 2.45], ['net', 2.20], ['joy', 1.12], ['last', 2.75, ['l16', .1]], ['more', 2.3, ['r13', .1]],
 ]);
 const { at, end, ph } = timeline(TL);
+const COU = X.keeper - .18, CSKIP = .16, HOLD = .72, HANDS = COU + .64 - CSKIP, TURN = X.keeper + .76, CSCAN = .38;   // the real Courtois (training, filmed by his club): the ball comes, HANDS = both hands on it, the picture stops at HOLD s of the clip, a line of light, the 3D keeper in the same pose
 
 // ---------------------------------------------------------------- shots
 const RED = COL.red, JP = COL.jpn, ATT = ['debruyne', 'lukaku', 'meunier', 'chadli', 'hazard'], DEF = ['nagatomo', 'yamaguchi', 'hasebe'];
@@ -76,6 +77,7 @@ const kneelFx = c => blades(c, K0[0] + KF[0] * 1.6, K0[1] + KF[1] * 1.6, 9);
 // the last two seconds in one flight: behind the runners, past the man who lets it go, behind Shoji, into the net
 const FLY = [[11.7, { p: [-27.6, 2.6, 2.1], l: [-38.4, .6, 1.0], fov: 47, up: .06 }], [12.3, { p: [-31.0, 1.9, 1.95], l: [-41.2, -.4, .95], fov: 46, up: .07 }], [12.7, { p: [-33.4, .8, 1.8], l: [-43.2, -1.6, .95], fov: 46, up: .08 }], [13.12, { p: [-36.0, -.5, 1.65], l: [-44.9, -3.0, .95], fov: 46, up: .08 }], [13.95, { p: [-40.6, -2.6, 1.6], l: [-52.6, -2.0, 1.05], fov: 46, up: .08 }]];
 
+const CY = -.22, CZ = 1.27;
 const shots = [
   // the first picture: after the whistle
   shot('face', { play: () => Q1, cam: () => kneel(3.0, .30, 0), look: c => only(c, 'shoji0') }),      // a photo covers it
@@ -90,8 +92,8 @@ const shots = [
     hud: c => c.hud.score({ a: clamp((c.tt - .08) / .2) * (1 - sstep(X.corner - .12, X.corner, c.t)), y: 520, top: '2018年7月2日　ロストフ・ナ・ドヌー', l: 'ベルギー', r: '日本', s: '2 – 2', lc: '#c22630', rc: '#3f63d8', sub: '後半ロスタイム' }) }),
   shot('corner', { cam: (c, P) => ({ ...camKeys([[-1.0, { p: [55.7, 38.3, .95], l: [52.05, 36.15, 1.14], fov: 42, up: .16 }], [-.05, { p: [55.5, 37.9, 1.05], l: [52.25, 34.05, 1.02], fov: 43, up: .18 }], [.55, { p: [55.2, 38.2, 1.45], l: [49.7, 22, 2.2], fov: 48, up: .16 }, ease.io], [1.78, { p: [54.6, 38.3, 2.3], l: [48.4, 10, 2.1], fov: 46, up: .14 }]], P, mixCam), sh: 26 }),
     fx: (c, P) => { blades(c, 52.6, 36.2); ballFx(c, { len: .5, from: 0 }); }, hud: (c, P) => { c.hud.clock(P, { a: sstep(-.30, -.05, P), label: SINCE }); if (P < .1) c.hud.tag(headOf(c.A.honda), '本田', c.cam, { c: JP, size: 46, t: c.tt - .2, a: 1 - sstep(-.1, .1, P) }); } }),
-  shot('keeper', { cam: (c, P) => { const [x, y] = c.A.courtois.at(Math.min(P, 3.9)), k = ease.io(clamp((P - 3.72) / .62)), b = c.A.debruyne.at(P); return { p: [x - lerp(7.8, 8.8, c.u), y - 5.4, lerp(1.9, 2.4, c.u)], l: [lerp(x, b[0], k * .92), lerp(y, b[1], k * .92), lerp(1.35, 1.0, k)], fov: 42, up: .14, sh: 24 }; },
-    fx: (c, P) => ballFx(c, { len: .35, from: P > 3.9 ? 3.9 : 0 }), hud: (c, P) => { c.hud.clock(P, { label: SINCE }); if (P > 3.9) c.hud.tag(headOf(c.A.debruyne), 'デブライネ', c.cam, { c: RED, t: (P - 3.9) / 1.2, size: 38 }); } }),
+  shot('keeper', { look: c => hide(c, ...(c.t < TURN + .1 ? ['ref', 'yoshida', 'kompany'] : ['ref'])), cam: (c, P) => { const [x, y] = c.A.courtois.at(Math.min(P, 3.9)), k = ease.io(clamp((c.t - TURN + .06) / .8)); return mixCam({ p: [x - 6.2, y + CY, .95], l: [x, y + CY, CZ], fov: 29.9, up: 0, sh: 16 }, { p: [x - 7.6, y - 3.4, 2.1], l: [x, y, 1.25], fov: 42, up: .10, sh: 24 }, k); },
+    fx: (c, P) => ballFx(c, { len: .35, from: P > 3.9 ? 3.9 : 0 }), hud: (c, P) => { c.hud.clock(P, { label: SINCE, a: sstep(TURN - .02, TURN + .14, c.t) }); if (P > 3.9) c.hud.tag(headOf(c.A.debruyne), 'デブライネ', c.cam, { c: RED, t: (P - 3.9) / 1.2, size: 38 }); } }),
   // five against three
   shot('five', { cam: (c, P) => { const w = WIDE(c.A, P), k = 1.16 - .16 * ease.out(c.u); return { ...w, p: w.p.map((v, i) => w.l[i] + (v - w.l[i]) * k) }; }, look: c => { noRef(c); dim(c.film, .55, [...ATT, ...DEF], sstep(0, .3, c.tt)); },
     fx: (c, P) => { ballFx(c, { len: .4, px: 13 }); ATT.forEach((k, i) => { const q = pop(c.t, ph('r02', 0) + .10 + i * .12); if (q) c.fx.ring(...c.A[k].at(P), { r: 1.3 * ease.back(q), c: RED, a: q, w: .12, fill: .4 }); }); DEF.forEach((k, i) => { const q = pop(c.t, ph('r02', 1) + .10 + i * .15); if (q) c.fx.ring(...c.A[k].at(P), { r: 1.3 * ease.back(q), c: JP, a: q, w: .12, fill: .4 }); }); },
@@ -160,7 +162,7 @@ function blindCam(t, d) { return mixCam({ p: [-43.6, 6.6, 1.5], l: [-40.4, .1, 1
 
 // ---------------------------------------------------------------- play clock of the moving shots
 const inv = clocks(shots, {
-  [X.corner]: [[X.corner, -1.0], [X.corner + 1.15, 0], [X.keeper, .85]], [X.keeper]: [[X.keeper, 1.72], [X.five, 4.34]], [X.five]: [[X.five, 5.7], [X.hero, 7.58]], [X.run]: [[X.run, 7.66], [X.pull, 9.5]], [X.pull]: [[X.pull, 7.95], [X.free, 9.66]],
+  [X.corner]: [[X.corner, -1.0], [X.corner + 1.15, 0], [X.keeper, .85]], [X.keeper]: [[X.keeper, 1.72], [TURN - CSCAN, 1.885], [TURN, 1.935], [ph('l04', 1), 2.42], [X.five, 4.34]], [X.five]: [[X.five, 5.7], [X.hero, 7.58]], [X.run]: [[X.run, 7.66], [X.pull, 9.5]], [X.pull]: [[X.pull, 7.95], [X.free, 9.66]],
   [X.gap]: [[X.gap, 9.8], [X.gap + 1.9, 11.15], [X.cross, 11.30]], [X.cross]: [[X.cross, 11.36], [X.cross + .34, 11.66], [X.blind, 12.27]], [X.dummy]: [[X.dummy, 12.38], [X.if1, 12.80]],
   [X.if1]: [[X.if1, 7.9], [X.if1 + 2.4, 9.62], [X.if2, 9.70]], [X.if2]: [[X.if2, 11.9], [X.if2 + 1.5, 12.46], [X.moved, 12.52]], [X.shoji]: [[X.shoji, 10.62], [X.slide, 12.92]], [X.slide]: [[X.slide, 13.05], [X.slide + .7, 13.118], [X.real, 13.14]], [X.real]: [[X.real, 9.27], [X.net, 11.72]], [X.net]: [[X.net, 11.78], [X.joy, 13.98]],
 });
@@ -170,6 +172,7 @@ const LUKA = [712, 78], BALL = [591, 490], name = ph('r03', 0) + .68;
 const PHOTOS = [   // k: a photo stays sharp up to about 1.9 of its own size (tools/photocheck.mjs)
   [0, X.open, 'shoji', { at: [520, 1090], k: 1.04, name: 0, shade: { luka: .62 }, dim: .40, sat: .55, tone: .62, push: .07, slam: .03, flash: 0, fade: { luka: 52 }, top: .80 }],
   [X.card, X.corner, 'ros_arena', { box: [0, 700, 1080, 980], k: 1.11, look: [1080, 420], skip: .62, push: .03, slam: .05, gain: .98, sat: 1.05, hud: 1 }],   // the arena on the evening of the match, filmed by a passer-by
+  [COU, TURN, 'cou_catch', { scan: CSCAN, time: t => Math.floor(Math.min(t + CSKIP, HOLD) * 25 + .01) / 25, nz: 165, ny: 250, nx: 104, push: 0, slam: .05, flash: .35, gain: .90, sat: .74, con: 1.12, top: .50, topTo: .40 }],
   [ph('l04', 1), X.five, 'debruyne', { at: [700, 590], k: 1.12, nz: 186, ny: 250, flash: .6 }],
   [name, X.run, 'shoji', { look: LUKA, face: LUKA, at: [900, 640], k: 1.06, name: 'ルカク', en: 'LUKAKU', c: GOLD, nz: 330, ny: 260, shade: { main: .80, ball: .72 }, fade: { luka: 58 }, dim: .36, front: 1, push: .03, slam: .05, flash: .6 }],
   [ph('r05', 0) - .02, ph('r05', 0) + .74, 'nagatomo', { at: [710, 660], k: 1.05, nz: 380, flash: .6 }],
@@ -184,20 +187,20 @@ const PHOTOS = [   // k: a photo stays sharp up to about 1.9 of its own size (to
 ];
 // ---------------------------------------------------------------- sound: every cue hangs on a shot, a spoken word or a moment of play
 // The music starts with the big title and strikes again every 5.055 s; its last strike is the goal.  Before the goal there is no music at all.
-const kick = inv(X.corner, 0), caught = inv(X.keeper, 1.86), thrown = inv(X.keeper, 3.92), crossed = inv(X.cross, 11.65), slow = inv(X.slide, 13.117), pass2 = inv(X.real, 9.30), cross2 = inv(X.real, 11.65), shotT = inv(X.net, 13.12), goalT = inv(X.net, 13.70);
+const kick = inv(X.corner, 0), thrown = inv(X.keeper, 3.92), crossed = inv(X.cross, 11.65), slow = inv(X.slide, 13.117), pass2 = inv(X.real, 9.30), cross2 = inv(X.real, 11.65), shotT = inv(X.net, 13.12), goalT = inv(X.net, 13.70);
 const n1 = ph('r02', 0), n2 = ph('r02', 1), quote = end('r12') + .06, free1 = ph('r10', 1), free2 = end('r11'), no1 = free1 + .82, no2 = free2 + .32, STRIKE = 50.65;
 const sound = {
   music: { f: 'v1a.mp3', at: goalT - STRIKE, duck: 7, g: [[0, -1.5], [X.who - .1, -1.5], [X.who + .2, -4], [X.card - .15, -4], [X.card + .1, -1], [X.hero - .05, -1], [X.hero + .2, -2.5], [X.slide, -2], [X.slide + .8, -6], [X.real - .5, -8], [X.real - .02, -60], [goalT - .03, -60], [goalT - .005, 2], [X.last, 1], [X.end, 1]] },
   amb: [[0, -8], [X.open - .04, -8], [X.open + .04, 4], [X.who - .1, 3], [X.who + .15, -9], [X.card - .12, -9], [X.card + .2, 1], [X.five, 0], [X.hero - .05, -1], [X.hero + .1, -12], [X.run - .1, -12], [X.run + .15, -4], [X.free - .05, -4], [X.free + .12, -11], [X.gap - .1, -11], [X.gap + .12, -4], [X.cross, 0], [X.blind - .05, 1], [X.blind + .1, -13], [X.dummy - .1, -13], [X.dummy + .1, -5], [X.if1 - .05, -4], [X.if1 + .1, -17], [X.moved, -14], [X.shoji - .1, -14], [X.shoji + .1, -4], [X.slide - .05, -3], [X.slide + .15, -13], [X.real - .12, -13], [X.real + .02, 4], [goalT, 4], [goalT + .3, 6], [X.last - .1, 4], [X.last + .3, -11], [X.more - .1, -11], [X.more + .8, -2], [X.end, 4]],
   mute: [[0, .9], [X.open - .02, .9], [X.open + .05, .15], [1.6, .2], [1.9, .8], [X.who, .9], [X.card - .1, 1], [X.card + .1, 0], [X.hero - .02, 0], [X.hero + .1, 1], [X.run - .05, 1], [X.run + .1, .5], [X.free, .6], [X.free + .1, 1], [X.gap - .05, 1], [X.gap + .1, .3], [X.cross, 0], [X.blind - .02, 0], [X.blind + .08, 1], [X.shoji - .05, 1], [X.shoji + .1, .4], [X.slide, .5], [X.slide + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.last - .02, 0], [X.last + .2, 1], [X.more, 1], [X.end, .15]],
   sfx: [
-    ...PHOTOS.slice(1).filter(p => p[0] !== X.last && !p[2].startsWith('ros_') && !p[2].startsWith('bru_')).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]), [X.card, 'sub', -9],
+    ...PHOTOS.slice(1).filter(p => p[0] !== X.last && !/^(ros|bru|cou)_/.test(p[2])).flatMap(([t]) => [[t - .02, 'shutter', -3], [t, 'sub', -9]]), [X.card, 'sub', -9],
     // three blows on the grass
     ...BLOWS.flatMap(([b, w], i) => { const t = X.open + b - Q1, g = [0, 1, 3][i]; return [[t, 'tom', -5 + g, { rate: .72, wet: -9 }], [t, 'sub', -4 + g], [t + .01, 'sand', -6 + g, { rate: .75, len: .5 }], [Math.max(0, t - .16), 'cloth', -11, { rate: .75 }]]; }), [.02, 'shutter', -4], [.03, 'sub', -9], [.12, 'heart2', -9, { len: .75, fo: .2, lp: 300 }], [.45, 'vacuum', -15, { len: .45, fo: .05 }], [X.open + .1, 'reveal', -5], [X.open + 1.56, 'gold', -13],
     // rewind, and the dark figure
     [X.who, 'swipe', -5, { peak: 1, rate: .85 }], [X.who - .12, 'tape1', -9, { len: .5, fo: .2 }], [X.who + .02, 'stop', -2], [X.who + .35, 'heart2', -9, { len: 2.7, fo: .5, lp: 300 }], [X.who + .25, 'gold', -12], [ph('l01', 1) + .02, 'tom', -6, { wet: -9 }], [ph('l01', 1) + .02, 'sub', -7],
     [X.card - .02, 'go', -12], [X.card + .12, 'pop2', -10], [X.card + .3, 'pop', -12],
-    [kick - .62, 'steps', -12], [kick - .3, 'steps', -10], [kick, 'kick', 0, { wet: -7 }], [kick + .06, 'sand', -15, { rate: .8 }], [caught, 'tom', -7, { rate: .85, lp: 900 }], [caught + .05, 'gasp', -14], [thrown, 'cloth', -7, { rate: .8 }], [thrown + .06, 'kick', -17, { rate: .7 }],
+    [kick - .62, 'steps', -12], [kick - .3, 'steps', -10], [kick, 'kick', 0, { wet: -7 }], [kick + .06, 'sand', -15, { rate: .8 }], [COU - .02, 'swipe', -9, { peak: 1, rate: 1.05 }], [HANDS, 'tom', -4, { rate: .95, lp: 1400 }], [HANDS, 'sub', -9], [HANDS + .02, 'cloth', -8], [HANDS + .06, 'gasp', -14], [TURN - CSCAN - .01, 'scan', -4], [thrown, 'cloth', -7, { rate: .8 }], [thrown + .06, 'kick', -17, { rate: .7 }],
     [X.five, 'swipe', -10, { peak: 1, rate: .8 }], ...[0, 1, 2, 3, 4].map(i => [n1 + .10 + i * .12, 'pop', -8, { rate: 1 + i * .06, pan: (i - 2) * .15 }]), ...[0, 1, 2].map(i => [n2 + .10 + i * .15, 'pop2', -7, { rate: .9 - i * .05, pan: (1 - i) * .2 }]),
     [X.hero - .02, 'stop', 0], [X.hero + .85, 'air', -10, { peak: 1 }], [ph('r03', 0) + .68, 'gold', -5], [ph('r03', 0) + .68, 'sub', -5],
     [X.run, 'swipe', -6, { peak: 1 }], [X.run - .1, 'go', -14], ...steps(X.run + .15, X.pull - .1, 6, -10), [ph('r04', 1), 'tom', -10], [X.pull, 'swipe', -13, { peak: 1 }], ...steps(X.pull + .15, X.free - .1, 6, -8, { rate: .85 }), [at('r05') + .75, 'pop2', -9],

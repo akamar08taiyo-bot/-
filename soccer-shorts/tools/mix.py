@@ -39,6 +39,9 @@ def synth(name):
         t = t_(.7); x = .8 * filt(rng.standard_normal(len(t)), 'band', [300, 3800]) * (t / .7) ** 2.6
     elif name == 'air':  # long camera move
         t = t_(1.6); e = np.sin(np.pi * np.minimum(1, t / 1.6)) ** 2.2; n = rng.standard_normal(len(t)); x = e * (.8 * filt(n, 'band', [180, 900]) + .35 * filt(n, 'band', [900, 3200]) * e)
+    elif name == 'scan':  # the line of light that turns the real picture into 3D: a rising shimmer that ends in a small bright click
+        t = t_(.95); u = np.minimum(1, t / .48); f = 420 * 2 ** (2.1 * u); on = np.minimum(1, t * 30) * np.where(t < .48, .35 + .65 * u, np.exp(-(t - .48) * 16)); n = filt(rng.standard_normal(len(t)), 'band', [2400, 9000])
+        x = on * (.34 * np.sin(2 * np.pi * np.cumsum(f) / SR) + .20 * np.sin(2 * np.pi * np.cumsum(f * 1.5) / SR) + .55 * n * (.55 + .45 * np.sin(2 * np.pi * 46 * t))) + (t >= .48) * np.exp(-np.maximum(0, t - .48) * 7) * (.42 * np.sin(2 * np.pi * 1760 * t) + .26 * np.sin(2 * np.pi * 2637 * t))
     elif name == 'steps': # running on grass
         t = t_(.12); x = filt(rng.standard_normal(len(t)), 'band', [120, 1400]) * np.exp(-t * 45) + .7 * np.sin(2 * np.pi * 75 * t) * np.exp(-t * 40)
     elif name == 'sub':  t = t_(1.5); x = np.sin(2 * np.pi * np.cumsum(34 + 40 * np.exp(-t * 9)) / SR) * np.exp(-t * 2.6) * np.minimum(1, t * 300)

@@ -9,6 +9,8 @@ export const J26W = (no, hair = HAIR.bk, o = {}) => ({ skin: sk.jp, hair, shirt:
 export const BRA = (no, hair = HAIR.bk, o = {}) => ({ skin: sk.br, hair, shirt: '#f2cf1d', shirt2: '#1c8a4b', shorts: '#2356b8', socks: '#eef0f4', socks2: '#1c8a4b', boots: '#e84b8a', num: '#176b3a', numS: '#eef0f4', beard: .15, no, ...o });
 export const J22 = (no, hair = HAIR.bk, o = {}) => ({ skin: sk.jp, hair, shirt: '#1d3f9c', shirt2: '#e8edf7', shorts: '#eef0f4', socks: '#1d3f9c', socks2: '#e8edf7', boots: '#ee4a5e', num: '#f4d64a', numS: '#1d3f9c', beard: .06, no, ...o });
 export const ESP = (no, hair = HAIR.db, o = {}) => ({ skin: sk.eu2, hair, shirt: '#c2202b', shirt2: '#1b2446', shorts: '#8e1722', socks: '#b01c27', socks2: '#1b2446', boots: '#e9e9ea', num: '#f3cf3e', numS: '#f3cf3e', beard: .2, no, ...o });
+export const J13 = (no, hair = HAIR.bk, o = {}) => ({ skin: sk.jp, hair, shirt: '#17358c', shirt2: '#ee6a8c', shorts: '#17358c', socks: '#17358c', socks2: '#ee6a8c', boots: '#ee4a62', num: '#ffffff', beard: .06, no, ...o });
+export const N13 = (no, hair = HAIR.br, o = {}) => ({ skin: sk.eu, hair, shirt: '#f0621a', shirt2: '#c9470c', shorts: '#f0621a', socks: '#f0621a', socks2: '#c9470c', boots: '#d9e04a', num: '#17181d', numS: '#17181d', beard: .2, no, ...o });
 export const REF = c => ({ skin: sk.eu2, hair: HAIR.db, shirt: c, shirt2: '#14161c', shorts: '#14161c', socks: '#14161c', socks2: c, boots: '#111', num: c, no: '', beard: .1 });
 export const GK = (no, c, hair, o = {}) => ({ skin: sk.eu, hair, shirt: c, shirt2: '#15181f', shorts: c, socks: c, socks2: '#15181f', boots: '#e8e8e8', num: '#15181f', glove: '#eef2f6', beard: .15, no, ...o });
 export { sk };

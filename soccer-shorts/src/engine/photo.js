@@ -20,6 +20,14 @@ const count = s => [...s].reduce((n, c) => n + (c === '・' ? .52 : SMALL.includ
 
 // options that may change with time are functions of (seconds since the start, 0..1)
 const val = (v, t, u) => (typeof v === 'function' ? v(t, u) : v);
+// the name beside a man, upright or across: the same for a photo and for a moving clip
+function names(g, W, m, t, u, o, pan = [0, 0]) { const name = o.name ?? m.name, en = o.en ?? m.en; if (!name) return;
+    const a = ease.out((t - (o.nt ?? 0)) / .10); if (a <= 0) return; const zoom = 1 + .10 * Math.exp(-Math.max(0, t - .03) * 13), gold = o.c && o.c !== COL.white, enOn = en && EN.mode;
+    if (o.hor) { const hz = o.nz ?? 200, hx = (o.nx ?? W / 2) + pan[0] * .62 * (u - .5), hy = o.ny ?? 420; g.save(); g.globalAlpha = a; g.translate(hx, hy); g.scale(zoom, zoom); g.textAlign = 'center'; g.font = `800 ${hz}px "Shippori Mincho B1"`; g.fillStyle = o.c || COL.white; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 40; g.fillText(name, 0, 0); if (enOn) { const ez = o.ez ?? 70; g.font = `700 ${ez}px "Barlow Condensed"`; g.letterSpacing = ez * .08 + 'px'; g.fillStyle = gold ? '#ffe3ae' : COL.en; g.fillText(en, 0, Math.max(ez * 1.12, hz * .14 + ez * .84)); } g.restore(); return; }
+    const n = count(name), nz = o.nz ?? Math.min(430, 1000 / n), left = (o.side || 'l') === 'l', q = zoom, nx = (o.nx ?? (left ? nz * .56 : W - nz * .56)) + pan[0] * .62 * (u - .5), ny = o.ny ?? 250;
+    g.save(); g.globalAlpha = a; g.translate(nx, ny); g.scale(q, q); g.textAlign = 'center'; g.font = `800 ${nz}px "Shippori Mincho B1"`; g.fillStyle = o.c || COL.white; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 40; vertical(g, name, 0, 0, nz); g.restore();
+    if (enOn) { g.save(); g.globalAlpha = a * .92; const ez = o.ez ?? 78; g.font = `700 ${ez}px "Barlow Condensed"`; g.letterSpacing = ez * .06 + 'px'; g.fillStyle = gold ? '#ffe3ae' : COL.en; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 20; g.translate(left ? nx + nz * .5 + ez * .30 : nx - nz * .5 - ez * .30, ny + nz * .10); g.rotate(Math.PI / 2); g.textAlign = 'left'; g.fillText(en, 0, left ? 0 : ez * .72); g.restore(); }
+}
 // a real moving picture (tools/clip.py).  box [x, y, w, h] = its place on the page (behind it the same picture, large, dark and out of focus),  look [x, y] = the point of the picture that keeps its place while it grows,  k = size (1 = fills the box),  speed, skip = seconds,  time = t => second of the clip (slow motion: two pictures are blended),  top = darkness of the upper part (under a title), topTo = where it ends (0..1 of the page),  gain, sat, push, slam as for photos,  edge = px over which it melts into its own dark copy at the top (220),  bare: 1 = nothing behind the box (two boxes at once = split picture),  wall: 1 = behind the box only the edge rows of the picture go on, so that a flag or a screen is not seen twice (back = their brightness, .5),  foot = the same at the lower edge (200, 0 = none),  con = contrast
 function moving(g, W, H, m, t, d, o) {
   const u = clamp(t / d), q = clamp((o.time ? o.time(t) : t * (o.speed ?? 1) + (o.skip ?? 0)) * m.fps + .001, 0, m.n - 1), i0 = Math.floor(q), im = m.f[i0], im2 = o.time && q - i0 > .02 ? m.f[Math.min(m.n - 1, i0 + 1)] : null, [x, y, w, h] = o.box || [0, 0, W, H], z = (1 + (o.slam ?? .10) * Math.exp(-t * 17)) * (1 + (o.push ?? .04) * u) * (val(o.k, t, u) ?? 1), s = Math.max(w / m.w, h / m.h) * z, [lx, ly] = val(o.look, t, u) || [m.w / 2, m.h / 2], fx = Math.max(0, m.w - w / s), fy = Math.max(0, m.h - h / s), sx = clamp(lx / m.w) * fx, sy = clamp(ly / m.h) * fy;
@@ -34,7 +42,7 @@ function moving(g, W, H, m, t, d, o) {
   const [bx, by, bw, bh] = box && !o.bare ? [0, 0, W, H] : [x, y, w, h];   // the darkness for the words lies over the whole page, else the box shows as a line
   g.save(); g.beginPath(); g.rect(bx, by, bw, bh); g.clip();
   if (o.top) { const T = g.createLinearGradient(0, 0, 0, H * (o.topTo ?? .46)); T.addColorStop(0, `rgba(4,8,22,${o.top})`); T.addColorStop(.62, `rgba(4,8,22,${o.top * .72})`); T.addColorStop(1, 'rgba(4,8,22,0)'); g.fillStyle = T; g.fillRect(bx, by, bw, bh); }
-  const G = g.createLinearGradient(0, H * .62, 0, H); G.addColorStop(0, 'rgba(4,8,22,0)'); G.addColorStop(1, 'rgba(4,8,22,.62)'); g.fillStyle = G; g.fillRect(bx, by, bw, bh); g.restore();
+  const G = g.createLinearGradient(0, H * .62, 0, H); G.addColorStop(0, 'rgba(4,8,22,0)'); G.addColorStop(1, 'rgba(4,8,22,.62)'); g.fillStyle = G; g.fillRect(bx, by, bw, bh); g.restore(); names(g, W, m, t, u, o);
 }
 function card(g, W, H, id, t, d, o) {
   if (P[id].clip) return moving(g, W, H, P[id], t, d, o);
@@ -47,12 +55,7 @@ function card(g, W, H, id, t, d, o) {
     const lit = o.dim ?? (m.layers.length ? .60 : .85), blur = o.blur ?? (m.layers.length ? 5 : 0); g.filter = `brightness(${lit}) saturate(${o.sat ?? .82}) contrast(1.06)${blur ? ` blur(${blur}px)` : ''}`; g.drawImage(m.bg, x, y, m.w * s, m.h * s); g.filter = 'none';
     const G = g.createLinearGradient(0, bx[1], 0, bx[3]); G.addColorStop(0, `rgba(5,11,30,${o.top ?? .62})`); G.addColorStop(.42, 'rgba(6,14,38,.16)'); G.addColorStop(1, 'rgba(4,8,22,.55)'); g.fillStyle = G; g.fillRect(bx[0], bx[1], bx[2] - bx[0], bx[3] - bx[1]); }
   // the name stands behind the man (front: 1 = before him)
-  const name = o.name ?? m.name, en = o.en ?? m.en, title = () => { if (!name) return;
-    const a = ease.out((t - (o.nt ?? 0)) / .10); if (a <= 0) return; const zoom = 1 + .10 * Math.exp(-Math.max(0, t - .03) * 13), gold = o.c && o.c !== COL.white, enOn = en && EN.mode;
-    if (o.hor) { const hz = o.nz ?? 200, hx = (o.nx ?? W / 2) + pan[0] * .62 * (u - .5), hy = o.ny ?? 420; g.save(); g.globalAlpha = a; g.translate(hx, hy); g.scale(zoom, zoom); g.textAlign = 'center'; g.font = `800 ${hz}px "Shippori Mincho B1"`; g.fillStyle = o.c || COL.white; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 40; g.fillText(name, 0, 0); if (enOn) { const ez = o.ez ?? 70; g.font = `700 ${ez}px "Barlow Condensed"`; g.letterSpacing = ez * .08 + 'px'; g.fillStyle = gold ? '#ffe3ae' : COL.en; g.fillText(en, 0, Math.max(ez * 1.12, hz * .14 + ez * .84)); } g.restore(); return; }
-    const n = count(name), nz = o.nz ?? Math.min(430, 1000 / n), left = (o.side || 'l') === 'l', q = zoom, nx = (o.nx ?? (left ? nz * .56 : W - nz * .56)) + pan[0] * .62 * (u - .5), ny = o.ny ?? 250;
-    g.save(); g.globalAlpha = a; g.translate(nx, ny); g.scale(q, q); g.textAlign = 'center'; g.font = `800 ${nz}px "Shippori Mincho B1"`; g.fillStyle = o.c || COL.white; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 40; vertical(g, name, 0, 0, nz); g.restore();
-    if (enOn) { g.save(); g.globalAlpha = a * .92; const ez = o.ez ?? 78; g.font = `700 ${ez}px "Barlow Condensed"`; g.letterSpacing = ez * .06 + 'px'; g.fillStyle = gold ? '#ffe3ae' : COL.en; g.shadowColor = 'rgba(2,5,14,.6)'; g.shadowBlur = 20; g.translate(left ? nx + nz * .5 + ez * .30 : nx - nz * .5 - ez * .30, ny + nz * .10); g.rotate(Math.PI / 2); g.textAlign = 'left'; g.fillText(en, 0, left ? 0 : ez * .72); g.restore(); } };
+  const title = () => names(g, W, m, t, u, o, pan);
   if (!o.front && !o.mid) title();
   // the people, then the ball in front of them
   const sh = val(o.shade, t, u) || {}, fade = o.fade || {};
@@ -80,4 +83,14 @@ export function drawPhotos(hud, L, t) {
   { const q = g.createRadialGradient(W / 2, H * .42, Math.min(W, H) * .52, W / 2, H * .45, Math.max(W, H) * .66); q.addColorStop(0, 'rgba(2,4,12,0)'); q.addColorStop(1, 'rgba(2,4,12,.62)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
   { const N = noise(), f = Math.round(t * 30), ox = (f * 97) % 256, oy = (f * 61) % 256; g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .13; g.fillStyle = g.createPattern(N, 'repeat'); g.translate(-ox, -oy); g.fillRect(0, 0, W + 256, H + 256); g.restore(); }
   g.restore(); hud.shade(1); hud.flash((L[0][3]?.flash ?? .95) * Math.exp(-T * 26));
+}
+// the real picture turns into the 3D one: in the last `scan` seconds of a photo or a clip a line of light runs over the page; behind it stands the 3D shot that is on at that moment (let the photo reach `scan` seconds into it and
+// frame the 3D man or the 3D stadium like the real one).  scan = seconds,  dir = 'down' | 'up' | 'right' | 'left'
+export function scanOver(hud, h2, L, t) {
+  const o = L[0][3], inn = o.into && t < L[0][0] + o.into, d = inn ? o.into : o.scan, v = clamp((t - (inn ? L[0][0] : L[0][1] - d)) / d), e = v < .5 ? 2 * v * v : 1 - 2 * (1 - v) * (1 - v), { W, H } = hud, g = hud.g, up = o.dir === 'up' || o.dir === 'left', side = o.dir === 'left' || o.dir === 'right', N = side ? W : H, M = side ? H : W, y = lerp(-30, N + 30, up ? 1 - e : e), S = up ? -1 : 1, R = (a, b) => { const p = Math.min(a, b), q = Math.abs(b - a); return side ? [p, 0, q, M] : [0, p, M, q]; };
+  h2.clear(); drawPhotos(h2, L, t); g.save(); g.beginPath(); g.rect(...R(y, up !== !!inn ? -40 : N + 40)); g.clip(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(h2.c, 0, 0); g.restore();
+  g.save(); g.globalCompositeOperation = 'screen'; const line = (a, b, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); if (side) { g.moveTo(a[1], a[0]); g.lineTo(b[1], b[0]); } else { g.moveTo(...a); g.lineTo(...b); } g.stroke(); }, G = (a, b, st) => { const q = side ? g.createLinearGradient(a, 0, b, 0) : g.createLinearGradient(0, a, 0, b); st.forEach(([k, c]) => q.addColorStop(k, c)); return q; };
+  const D = 420, z = 54, back = y - S * D, grid = G(y, back, [[0, 'rgba(255,205,110,.55)'], [.35, 'rgba(120,175,255,.26)'], [1, 'rgba(120,175,255,0)']]);   // the measuring grid that stays behind the line for a moment
+  for (let x = z / 2; x < M; x += z) line([x, y], [x, back], grid, 1.6); for (let i = Math.ceil(Math.min(y, back) / z); i * z < Math.max(y, back); i++) { const k = 1 - Math.abs(i * z - y) / D; if (k > 0) line([0, i * z], [M, i * z], `rgba(${k > .65 ? '255,205,110' : '120,175,255'},${.42 * k * k})`, 1.6); }
+  g.fillStyle = G(y - 170, y + 170, [[0, 'rgba(255,193,69,0)'], [.5, 'rgba(255,205,110,.50)'], [1, 'rgba(255,193,69,0)']]); g.fillRect(...R(y - 170, y + 170)); g.shadowColor = 'rgba(255,193,69,.95)'; g.shadowBlur = 46 * hud.k; line([0, y], [M, y], 'rgba(255,214,130,.95)', 15); g.shadowBlur = 16 * hud.k; line([0, y], [M, y], '#fffaf0', 6); g.restore();
 }
