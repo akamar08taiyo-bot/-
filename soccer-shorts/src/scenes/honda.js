@@ -55,11 +55,11 @@ function setup(film) {
 
 // ---------------------------------------------------------------- cuts and voice
 const { X, TL, shot } = plan([
-  ['cov', .64, ['h01', .08]], ['turn', .88], ['strike', .80], ['net', .95], ['two', 3.00, ['h02', .04]], ['card', 2.72, ['h03', .05]], ['game', 1.14],
+  ['cov', .64, ['h01', .08]], ['turn', .88], ['strike', .80], ['net', .95], ['two', 3.00, ['h02', .04]], ['town', 6.70, ['y02', .06]], ['dutch', 4.67, ['y03', .06]], ['champ', 4.40, ['y04', .07]], ['card', 2.72, ['h03', .05]], ['game', 1.14],
   ['endoP', .98, ['h04', .04]], ['long', 1.98], ['uchi', .98, ['h05', .04]], ['uchiP', .98], ['one', 2.10, ['h06', .05]],
   ['stop', 1.86, ['h08', .04]], ['mark', 3.12, ['h09', .03]], ['carry', 2.40, ['h10', .03]], ['men2', 1.95, ['h11', .03]],
   ['gap', 2.36, ['h13', .03]], ['space', 2.58, ['h12', .03]], ['osaP', .72, ['h14', .03]], ['osa', .78], ['if1', 4.12, ['h15', .05]],
-  ['real', 9.80], ['after', 2.70], ['miss', 3.26, ['h16', .04]], ['last', 2.72, ['l16', .04]], ['more', 2.42, ['h17', .04]],
+  ['real', 9.80], ['after', 2.70], ['back', 3.88, ['y14', .05]], ['quote', 9.85], ['miss', 3.26, ['h16', .04]], ['last', 2.72, ['l16', .04]], ['more', 2.42, ['h17', .04]],
 ]);
 const { at, end, ph } = timeline(TL);
 const KICK = X.strike + .42, HIT = X.net + .38, TWO = ph('h02', 1) - .05, TW2 = TWO + .92, FAST = X.real + 2.05, goalT = FAST + GOAL - 4.25, FLAGS = X.after + 1.32, CARD2 = ph('h03', 1) - .06, NEAR = ph('h09', 1) - .06;
@@ -88,6 +88,9 @@ const GAME = { p: [-72.96, -18.2, 6.33], l: [-42.97, -19.05, 6.69], fov: 33.9, u
 // the pass that he did not play: a ball of light on its way from Uchida to Honda (drawn over the grey picture)
 const pass = (c, P, f, a) => { if (f <= 0 || a <= 0) return; const g = c.hud.g, U = c.A.uchida.at(P), H = c.A.honda.at(P), e = f * f * (3 - 2 * f) * .84; for (let i = 7; i >= 0; i--) { const k = Math.max(.06, e - i * .022), m = c.hud.proj([lerp(U[0], H[0], k), lerp(U[1], H[1], k), .12], c.cam); g.save(); g.globalAlpha = a * (i ? .32 * (1 - i / 8) : 1); g.fillStyle = i ? GOLD : '#fff6df'; g.shadowColor = GOLD; g.shadowBlur = i ? 0 : 46; g.beginPath(); g.arc(m.x, m.y, 21 - i * 1.6, 0, 7); g.fill(); g.restore(); } };
 
+// his own words, five and a half years later, about the title he had won in this country: [seconds after the start, text, colour]
+export const SAID = [[.15, '「力だけじゃない」', WHITE], [3.75, '「タイミングも」', WHITE], [7.45, '「すべてが 良くて」', WHITE], [8.85, '「かみ合った」', GOLD]];
+export const said = (c, k, L, o = {}) => { const i = L.filter(q => k >= q[0]).length - 1; if (i < 0) return; c.hud.title([[L[i][1], o.size ?? 118, L[i][2]]], o.y ?? 400, { x: o.x, t: k - L[i][0] + .05 }); };
 const shots = [
   shot('cov', { play: () => 11 }),                                  // the photo covers it
   // ---- the real man turns into the 3D one: same size, same place on the page, seen from behind a moment before the shot
@@ -99,6 +102,10 @@ const shots = [
   shot('two', { play: 0, mb: t => (t > TW2 - X.two ? 14 : 7), look: c => { if (c.t < TW2) hide(c, 'ref', 'n15', 'okazaki', 'lens'); else hide(c, 'ref', 'n8', 'uchida', 'n6'); dim(c.film, .62, ['honda']); glow(c.A.honda, .06); },
     cam: c => c.t < TW2 ? { p: [40.7 - .25 * (c.t - TWO), -21.0, .55], l: [35.3, -19.45, .95], fov: 44, up: -.10, sh: 16 } : { p: [39.2 + .3 * (c.t - TW2), -2.5, .55], l: [39.9, -8.5, .95], fov: 44, up: -.10, sh: 16 },
     fx: (c, P) => { const a = c.t < TW2, p = a ? c.film.ball.h1 : c.film.ball.s0, T1 = a ? HON : SHOT; ballFx(c, { len: .22 }); spark(c, [p[0], p[1], .15], (P - T1) / .12); blast(c, P, T1, p); }, hud: c => { word(c, '1回目', TWO + .03, { y: 480, size: 210, c: GOLD, a: c.t < TW2 ? 1 : 0 }); word(c, '2回目', TW2 + .03, { y: 480, size: 210, c: GOLD }); } }),
+  // ---- the same stadium today, and the man in the country where he had grown up as a player
+  shot('town', { play: () => -3, hud: c => place(c, 'ゲンク（ベルギー）　2026年の映像', clamp((c.tt - .1) / .2)) }),
+  shot('dutch', { play: () => -3, hud: c => { const k = c.t - ph('y03', 2); place(c, 'オランダの 古巣で　2019年の映像', 1); if (k > 0) c.hud.num('21', '歳', 540, 1000, { size: 330, align: 'center', c: GOLD, a: clamp(k / .14) }); } }),
+  shot('champ', { play: () => -3, hud: c => { place(c, '本田圭佑　2019年の映像', 1); const a = c.t < ph('y04', 1), k = c.t - (a ? at('y04') + 1.0 : ph('y04', 1) + .9); c.hud.title([[a ? '2部 降格' : '優勝', a ? 150 : 230, a ? WHITE : GOLD]], 1060, { t: k }); } }),
   // ---- match card: the real stadium
   shot('card', { play: () => -2, hud: c => { const k = clamp((c.tt - .08) / .25); score(c, k, '2 – 1', '後半15分'); place(c, 'ゲンク（ベルギー）　クリスタル・アレナ', k); } }),
   shot('game', { mb: 2, play: t => -1.9 + t, look: c => { hide(c, 'ref'); dim(c.film, .9, []); }, cam: c => { const e = 5 * ease.in(clamp((c.tt - .45) / .7)); return { ...GAME, p: [GAME.p[0] + e, GAME.p[1], GAME.p[2]] }; }, hud: c => { score(c, 1, '2 – 1', '後半15分'); place(c, 'ゲンク（ベルギー）　クリスタル・アレナ', 1); } }),
@@ -130,28 +137,33 @@ const shots = [
   shot('real', { play: 0, mb: t => (t > FAST - X.real + 6.6 ? 9 : 6), shutter: .5, look: (c, P) => { hide(c, 'ref'); const q = P ?? c.P, p = camPath(FLY, q).p; for (const a of c.film.list) if (a.visible && !['uchida', 'honda', 'osako', 'okazaki', 'gk', 'endo'].includes(a.key)) { const [x, y] = a.at(q); if (Math.hypot(x - p[0], y - p[1]) < 2.6) a.visible = false; } }, cam: (c, P) => ({ ...camPath(FLY, P), sh: 30 }), fx: (c, P) => { const B = c.film.ball; net(c, P); cheer(c, .1 + .9 * sstep(GOAL, GOAL + .15, P)); ballFx(c, P > SHOT - .02 ? { len: .42, px: 26, r: .62, from: SHOT } : P < UCH ? { len: .9, px: 26, r: .6 } : { len: .3, px: 14 }); }, hud: (c, P) => { const N = [ENDO, UCH2, OKA, HON, SLIP, OSA], n = N.filter(q => P >= q).length, k = n ? P - N[n - 1] : 0; if (n) { c.hud.text('パス', 400, 312, { font: '900 58px "Zen Kaku Gothic New"', align: 'right', c: '#ffe9bd', a: 1 - sstep(GOAL, GOAL + .1, P), stroke: 9 }); c.hud.num(String(n), '', 540, 352, { size: 260 * (1 + .25 * Math.exp(-k * 9)), align: 'center', c: GOLD, a: 1 - sstep(GOAL, GOAL + .1, P) }); } c.hud.flash(.38 * Math.exp(-Math.max(0, P - GOAL) * 11) * (P >= GOAL ? 1 : 0)); } }),
   // ---- the same two countries, the same score, thirteen years later: the real stand answers the goal
   shot('after', { play: () => 12.4, hud: c => { const k = clamp((c.tt - .02) / .10); if (c.t < FLAGS) c.hud.score({ a: k, y: 540, top: '13年後　2026年ワールドカップ', l: 'オランダ', r: '日本', s: '2 – 2', lc: '#f0621a', rc: '#3f55d8' }); else { c.hud.title([['13年後も', 104]], 380, { t: c.t - FLAGS + .1, ez: 40 }); c.hud.title([['2対2', 230, GOLD]], 620, { t: c.t - FLAGS - .05 }); } place(c, 'ダラス　2026年6月', k); } }),
+  shot('back', { play: () => 12.4, hud: c => place(c, '本田圭佑　2019年の映像', 1) }),
+  shot('quote', { play: () => 12.4, hud: c => { c.hud.text('本田圭佑　オランダでの優勝を語る', 540, 250, { font: '900 46px "Zen Kaku Gothic New"', align: 'center', c: '#ffe9bd', a: clamp(c.tt / .2), stroke: 8, lv: 1 }); said(c, c.tt, SAID, { y: 1330, size: 108 }); } }),
   shot('miss', { play: () => 12.4, hud: c => { const a = clamp((c.tt - .10) / .2) * (1 - sstep(1.55, 1.75, c.tt)); if (a > 0) score(c, a, '1 – 0', '前半12分', { y: 430 }); } }),
   shot('last', { play: () => 12.4 }),
   shot('more', { play: () => -2, hud: c => { c.hud.title([['2点差からの物語は', 100]], 330, { t: c.t - at('h17') + .05 }); c.hud.title([['本編で', 190, GOLD]], 560, { t: c.t - ph('h17', 1) + .05, key: '2点差の本編で' }); } }),
 ];
 const inv = clocks(shots, {
-  [X.two]: [[X.two, 6.86], [TWO, 6.86], [TW2 - .001, 7.27], [TW2, 10.80], [X.card, 11.26]],
+  [X.two]: [[X.two, 6.86], [TWO, 6.86], [TW2 - .001, 7.27], [TW2, 10.80], [X.town, 11.26]],
   [X.carry]: [[X.carry, 7.45], [X.men2, 9.0]],
   [X.gap]: [[X.gap, 8.78], [X.gap + .5, 9.05], [X.gap + 1.5, 9.62], [X.space, 10.5]],
   [X.real]: [[X.real, -.15], [FAST, 4.25], [X.after, 4.25 + X.after - FAST]],
 });
 // ---------------------------------------------------------------- real footage and photographs (credits: data/clips.json, data/photos.json)
 const MEN = { colour: .27, dim: .40, blur: 5, con: 1.10 };
+const LIVE = { push: .03, slam: .04, flash: .35, hud: 1, top: .35, topTo: .4, gain: 1.0, sat: 1.0 };
 const PHOTOS = [
   [0, X.turn + .46, 'honda4', { scan: .46, ...MEN, colour: .62, at: [560, 930], k: .82, name: 0, blur: 14, dim: .55, push: .08, slam: 0, flash: 0, gain: 1.32 }],
   [X.two, TWO, 'honda', { ...MEN, at: [520, 900], k: .92, hor: 1, name: '本田', c: WHITE, nz: 300, nx: 540, ny: 508, ez: 80, blur: 12, push: .06 }],
+  [X.town, ph('y02', 2) - .06, 'gt_open', { ...LIVE }], [ph('y02', 2) - .06, X.dutch, 'gt_stand', LIVE], [X.dutch, X.champ, 'ht_walk', { ...LIVE, speed: .86 }], [X.champ, X.card, 'ht_run', LIVE],
+  [X.back, X.quote, 'ht_run2', LIVE], [X.quote, X.miss, 'ht_quote', { ...LIVE, push: 0 }],
   [X.card, CARD2, 'genk2', { at: [540, 1130], look: (t, u) => [lerp(540, 1130, ease.io(u)), 1230], k: 1.28, dim: 1.0, sat: .95, top: .60, push: .02, slam: .05, flash: .5, pan: [0, 0], hud: 1 }],
   [CARD2, X.game + .52, 'genk', { scan: .52, at: [540, 700], look: (t, u) => [lerp(860, 515, ease.io(clamp(u * 1.25))), 660], k: 1.03, dim: 1.22, sat: 1.0, top: .55, push: .02, slam: .05, flash: .25, pan: [0, 0], hud: 1 }],
   [X.endoP, X.long, 'endo', { ...MEN, at: [540, 660], k: .66, name: '遠藤', c: JP, nz: 300, nx: 168, ny: 250, push: .06 }],
   [X.uchiP, X.one, 'uchida', { ...MEN, at: [552, 1060], k: .80, hor: 1, name: '内田', c: GOLD, nz: 300, nx: 540, ny: 508, ez: 80, push: .06 }],
   [X.osaP, X.osa, 'osako', { ...MEN, at: [600, 760], k: .84, name: '大迫', c: JP, nz: 320, nx: 176, ny: 250, push: .06 }],
   [X.after, FLAGS, 'dal_arms', { k: t => lerp(1.06, 1.0, ease.out(t / .8)), push: 0, slam: .06, flash: .4, gain: .92, sat: 1.0, top: .74, topTo: .52, hud: 1 }],
-  [FLAGS, X.miss, 'dal_flags', { box: [0, 720, 1080, 1166], edge: 300, k: t => lerp(1.10, 1.0, ease.out(t / 1.4)), push: 0, slam: .05, flash: .3, gain: .95, sat: 1.0, top: .60, topTo: .5, hud: 1 }],
+  [FLAGS, X.back, 'dal_flags', { box: [0, 720, 1080, 1166], edge: 300, k: t => lerp(1.10, 1.0, ease.out(t / 1.4)), push: 0, slam: .05, flash: .3, gain: .95, sat: 1.0, top: .60, topTo: .5, hud: 1 }],
   [X.miss, X.last, 'uchida', { ...MEN, colour: .12, at: (t, u) => [lerp(552, 640, ease.io(clamp((t - 1.6) / .5))), lerp(1080, 960, ease.io(clamp((t - 1.6) / .5)))], k: (t, u) => lerp(.80, 1.02, ease.io(clamp((t - 1.6) / .5))), name: 0, dim: .30, gain: .86, push: .05, slam: .05, hud: 1 }],
   [X.last, X.more, 'pair', { ...MEN, colour: .12, at: [712, 900], k: .98, name: 0, blur: 12, dim: .34, push: .04, slam: .04, shade: t => ({ main: lerp(.05, .80, ease.io(clamp((t - .95) / .5))), uchida: lerp(.80, 0, ease.io(clamp((t - .95) / .5))) }), hud: 1 }],
   [X.more, X.end, 'honda4', { ...MEN, colour: .62, at: [560, 930], k: (t, u) => .82 * lerp(1.12, 1, ease.out(u)), name: 0, blur: 14, dim: .55, push: 0, slam: 0, flash: .5, gain: 1.32, hud: 1 }],   // ends exactly like the cover begins: the film runs in a circle
@@ -160,14 +172,15 @@ const R = p => inv(X.real, p), L = p => X.long + (p + .22) / 1.52, O = p => X.on
 const hit = (t, g = -4, o = {}) => [[t, 'tom', g, { wet: -8, ...o }], [t, 'sub', g - 3]];
 const sound = {
 // v5d.wav = the piece up to the grey part, silence, then its lift exactly at the goal (tools/music.py --join)
-  music: { f: 'v5d.wav', at: 0, from: 0, duck: 7, g: [[0, 1], [X.two - .05, 1], [X.two + .1, -1], [X.card, 1], [X.stop - .02, 1], [X.stop + .1, -14], [X.mark - .2, -11], [oneM, -1], [X.carry, 0], [X.if1 - .05, 1], [X.if1 + .15, -8], [X.real - .4, -11], [X.real - .02, -60], [goalT - .03, -60], [goalT - .005, 2], [X.after, 1], [X.miss, -1], [X.last, 0], [X.end - .35, 1], [X.end, -10]] },
-  amb: [[0, 6], [X.strike - .05, 5], [X.strike + .05, 0], [HIT - .05, 2], [HIT + .1, 7], [X.two - .05, 4], [X.two + .15, -11], [TWO, -9], [X.card - .15, -10], [X.card + .15, -5], [X.game, -5], [X.game + .5, 3], [X.endoP - .05, 1], [X.endoP + .1, -9], [X.long, -4], [X.uchi, -6], [X.uchiP, -10], [X.one - .05, -9], [X.one + .1, -3], [X.stop - .02, -2], [X.stop + .1, -19], [X.carry - .1, -18], [X.carry + .1, -6], [X.men2, -9], [X.gap, -5], [X.space, -12], [X.osaP, -11], [X.osa, -6], [X.if1 - .05, -5], [X.if1 + .1, -17], [X.real - .1, -17], [X.real + .03, 1], [R(9), 3], [goalT, 5], [goalT + .25, 8], [X.after - .05, 6], [X.after + .1, 3], [FLAGS, -1], [X.miss - .05, -4], [X.miss + .15, -11], [X.last, -12], [X.more - .1, -10], [X.more + .15, 4], [X.end, -4]],
-  mute: [[0, 0], [X.two - .02, 0], [X.two + .1, .9], [X.card - .05, .8], [X.card + .15, .45], [X.game + .1, .45], [X.game + .5, .1], [X.endoP, .3], [X.endoP + .1, .9], [X.long, .4], [X.uchi, .6], [X.uchiP, .9], [X.one, .3], [X.stop - .02, .2], [X.stop + .08, 1], [X.carry - .05, 1], [X.carry + .1, .4], [X.men2, .7], [X.gap, .3], [X.space, .8], [X.osa, .4], [X.if1 - .02, .3], [X.if1 + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.after, 0], [FLAGS, .3], [X.miss - .05, .4], [X.miss + .1, .9], [X.last, 1], [X.more - .05, .9], [X.more + .1, 0], [X.end, .1]],
+  music: { f: 'v5s.wav', at: 0, from: 0, duck: 7, g: [[0, 1], [X.two - .05, 1], [X.two + .1, -1], [X.town, 0], [X.card, 1], [X.stop - .02, 1], [X.stop + .1, -14], [X.mark - .2, -11], [oneM, -1], [X.carry, 0], [X.if1 - .05, 1], [X.if1 + .15, -8], [X.real - .4, -11], [X.real - .02, -60], [goalT - .03, -60], [goalT - .005, 2], [X.after, 1], [X.back, -3], [X.quote - .1, -20], [X.miss - .02, -20], [X.miss + .02, -1], [X.last, 0], [X.end - .35, 1], [X.end, -10]] },
+  amb: [[0, 6], [X.strike - .05, 5], [X.strike + .05, 0], [HIT - .05, 2], [HIT + .1, 7], [X.two - .05, 4], [X.two + .15, -11], [TWO, -9], [X.town - .05, -9], [X.town + .1, -1], [X.dutch, -9], [X.card - .15, -10], [X.card + .15, -5], [X.game, -5], [X.game + .5, 3], [X.endoP - .05, 1], [X.endoP + .1, -9], [X.long, -4], [X.uchi, -6], [X.uchiP, -10], [X.one - .05, -9], [X.one + .1, -3], [X.stop - .02, -2], [X.stop + .1, -19], [X.carry - .1, -18], [X.carry + .1, -6], [X.men2, -9], [X.gap, -5], [X.space, -12], [X.osaP, -11], [X.osa, -6], [X.if1 - .05, -5], [X.if1 + .1, -17], [X.real - .1, -17], [X.real + .03, 1], [R(9), 3], [goalT, 5], [goalT + .25, 8], [X.after - .05, 6], [X.after + .1, 3], [FLAGS, -1], [X.back, -9], [X.quote, -16], [X.miss - .05, -14], [X.miss + .15, -11], [X.last, -12], [X.more - .1, -10], [X.more + .15, 4], [X.end, -4]],
+  mute: [[0, 0], [X.two - .02, 0], [X.two + .1, .9], [X.town, .3], [X.dutch, .6], [X.card - .05, .8], [X.card + .15, .45], [X.game + .1, .45], [X.game + .5, .1], [X.endoP, .3], [X.endoP + .1, .9], [X.long, .4], [X.uchi, .6], [X.uchiP, .9], [X.one, .3], [X.stop - .02, .2], [X.stop + .08, 1], [X.carry - .05, 1], [X.carry + .1, .4], [X.men2, .7], [X.gap, .3], [X.space, .8], [X.osa, .4], [X.if1 - .02, .3], [X.if1 + .1, 1], [X.real - .05, 1], [X.real + .02, 0], [X.after, 0], [FLAGS, .3], [X.miss - .05, .4], [X.miss + .1, .9], [X.last, 1], [X.more - .05, .9], [X.more + .1, 0], [X.end, .1]],
   sfx: [
     // the roar of the stadium, the shot, the net
     [0, 'cheer_l', -4, { len: 1.4, fi: .01, fo: .3, hp: 160 }], [.02, 'sub', -7], [X.turn - .01, 'scan', -6], [X.turn + .45, 'heart2', -9, { len: .5, fo: .2, lp: 280 }], [X.strike - .02, 'swipe', -8, { peak: 1 }], [KICK, 'kick', 0, { wet: -6 }], [KICK, 'tom', -5, { wet: -7 }], [KICK, 'gold', -6], [KICK + .03, 'sand', -13], [KICK, 'sub', -6], [X.net, 'metal', -10, { peak: 1 }], [HIT - .16, 'cloth', -4, { rate: 1.5 }], [HIT, 'sub2', -5, { len: 1.0, fo: .5 }], [HIT, 'tom', -4, { rate: .85, wet: -7 }], [HIT + .06, 'net', -1, { wet: -8 }], [HIT, 'cheer_l', -3, { len: 1.1, fo: .4, hp: 160 }],
     // two touches
     [X.two - .02, 'shutter', -3], [X.two, 'sub', -7], [X.two + .05, 'heart2', -11, { len: .8, fo: .2, lp: 280 }], [TWO - .02, 'swipe', -8, { peak: 1 }], [tA, 'kick', -3, { rate: 1.15, wet: -7 }], ...hit(TWO + .05, -5), [tA, 'gold', -9], [TW2 - .02, 'swipe', -8, { peak: 1 }], [tB, 'kick', 0, { wet: -6 }], ...hit(TW2 + .05, -3), [tB, 'gold', -7],
+    ...[X.town, ph('y02', 2) - .06, X.dutch, X.champ, X.back, X.quote].map(t => [t - .04, 'swipe', -12, { peak: 1, rate: .9 }]), ...hit(X.town, -4), [X.town + .1, 'cheer_m', -8, { len: 3, fi: .2, fo: 1 }], ...hit(ph('y03', 2), -3), [ph('y03', 2), 'gold', -7], ...hit(ph('y04', 1) + .9, -2), [ph('y04', 1) + .9, 'gold', -5], [X.quote + .1, 'honda_q', 2], [X.quote + 8.85, 'gold', -10],
     [X.card, 'go', -12], [X.card, 'air', -9, { peak: .3 }], [X.card + .12, 'pop2', -10], [at('h03') + 2.01, 'tom', -9, { wet: -9 }], [X.game - .01, 'scan', -7], [X.game + .47, 'cheer_m', -9, { len: 1.1, fi: .15, fo: .5, hp: 160 }], [X.game + .47, 'sub', -9],
     // Endo, 45 metres, Uchida
     [X.endoP - .02, 'shutter', -2], ...hit(X.endoP, -3), [X.endoP, 'gold', -10], [X.long - .02, 'swipe', -9, { peak: 1 }], [L(ENDO), 'kick', 0, { wet: -6 }], [L(ENDO), 'sub', -6], [L(ENDO) + .06, 'air', -6, { peak: .2, rate: 1.2 }], ...count(7, i => [L(ENDO) + .16 + i * .2, 'tick1', -10, { rate: 1 + i * .05 }]), ...hit(L(2.35), -4), [L(2.35), 'gold', -9],
@@ -191,7 +204,8 @@ const sound = {
   ],
 };
 const WHIPS = [[X.strike, 1, 1.1], [X.men2, 1, .8], [X.if1, 1, 1.1], [X.real, 1, 1]];
-export { X, inv, goalT };
+export const SH = Object.fromEntries(Object.keys(X).filter(k => k !== 'end').map(k => [k, shots.find(s => s.a === X[k])]));
+export { X, inv, goalT, ENDO, DROP, UCH, UCH2, OKA, HON, GET, SLIP, OSA, SHOT, GOAL, NET, T, FLY, ONE, TOP, orb, M0, hero, ring, net, blast, pass, M2, SP, IF, DUO };
 export default { name: 'honda', TL, sound, whips: WHIPS, photos: PHOTOS, tracks: T, cast, face: t => { const b = [[-2, -12, 12], [0, -10, 10], [1.4, 6, -8], [2.9, 21, -23], [4.5, 29, -32], [6, 35, -25], [7.05, 35.5, -20], [8.5, 33, -14], [9.05, 33, -12], [10.57, 42, -7.4], [11, 39.6, -8], [11.8, 53, -2.3]]; let i = 0; while (i < b.length - 2 && t > b[i + 1][0]) i++; const u = clamp((t - b[i][0]) / (b[i + 1][0] - b[i][0])); return [lerp(b[i][1], b[i + 1][1], u), lerp(b[i][2], b[i + 1][2], u)]; }, ball: makeBall, setup, world: { home: ['#f0621a', '#f7b98c', '#c9470c'], away: ['#232a7c', '#e9edf7', '#1a2060'] }, shots,
   over: (c, P) => { const t = c.t, h = c.hud;
     if (t < X.two) { const q = t - KICK, r = t - HIT, g = h.g, beat = (x, y, f) => { const k = x >= 0 ? .13 * Math.exp(-x * 8) : 0; g.save(); g.translate(540, y); g.scale(1 + k, 1 + k); g.translate(-540, -y); f(); g.restore(); };   // complete on the first picture; the kick and the goal strike their line once more
