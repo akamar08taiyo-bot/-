@@ -8,9 +8,10 @@ import honda from './scenes/honda.js';
 import rostov_full from './scenes/rostov_full.js';
 import kamada_full from './scenes/kamada_full.js';
 import brazil_full from './scenes/brazil_full.js';
+import doan_full from './scenes/doan_full.js';
 import _brand from './scenes/_brand.js';
 import _template from './scenes/_template.js';
-const SC = { rostov, kamada, brazil, doan, honda, rostov_full, kamada_full, brazil_full, _brand, _template };
+const SC = { rostov, kamada, brazil, doan, honda, rostov_full, kamada_full, brazil_full, doan_full, _brand, _template };
 const q = new URLSearchParams(location.search), W = +q.get('w') || 1080, H = +q.get('h') || 1920; const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 let film, hud, cv; const px = new Uint8Array(4);
 window.init = async () => { cv = mk(); hud = mk(); document.body.appendChild(hud); film = new Film(cv, hud, SC[q.get('scene')]); film.preview = q.get('preview') === '1'; if (q.get('mb')) film.mbMax = +q.get('mb'); if (q.get('gain')) film.gain = +q.get('gain'); if (q.get('en')) EN.mode = +q.get('en'); // pose check: ?dbg=<player>&az=&el=&d=&z=&fov=  -> the times given to the render tool are play times, the camera circles that player (hide=a,b leaves players out)

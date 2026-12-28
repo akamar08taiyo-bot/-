@@ -61,7 +61,7 @@ function makeBall(A) {
   const chest = [-30.28, 26.72, 1.32], head = [-28.62, 25.95, 2.28], foot = [-35.0, 19.72, .22], k0 = [...q.end.slice(0, 2), .13], s0 = [-34.35, 12.95, .11], hand = [-50.75, 3.92, 1.30];
   S.push(fly(LONG, CHEST, k0, chest, { g: .86, k: .16, spin: 3 }), fly(CHEST, HEAD, chest, head, { k: 0, spin: 2 }), fly(HEAD, TOUCH, head, foot, { k: .10, spin: 2 }));
   S.push(roll(TOUCH, 18.52, foot, [-35.3, 19.05, .11], 0), roll(18.52, 19.14, [-35.3, 19.05], [-34.85, 15.35], .55), roll(19.14, SHOT, [-34.85, 15.35], s0, .30));
-  S.push(fly(SHOT, HAND, s0, hand, { k: .05, spin: 4 }), fly(HAND, HAND + .15, hand, NET, { k: 0, spin: 9, g: .4 }), free(HAND + .15, 60, t => { const s = t - HAND - .15, u = 1 - Math.exp(-s * 2.2); return [NET[0] - .35 * u, NET[1] + .35 * u, .11 + Math.max(0, NET[2] - .11 - 3.4 * s * s) + .16 * Math.exp(-s * 3) * Math.abs(Math.sin(s * 7)) * (s > .7 ? 1 : 0)]; }), free(38, 60, () => [0, 0, .11]));
+  S.push(fly(SHOT, HAND, s0, hand, { k: .05, spin: 4 }), fly(HAND, HAND + .15, hand, NET, { k: 0, spin: 9, g: .4 }), free(HAND + .15, 60, t => { const s = t - HAND - .15, u = 1 - Math.exp(-s * 2.2); return [NET[0] - .35 * u, NET[1] + .35 * u, .11 + Math.max(0, NET[2] - .11 - 3.4 * s * s) + .16 * Math.exp(-s * 3) * Math.abs(Math.sin(s * 7)) * (s > .7 ? 1 : 0)]; }), free(38, 60, () => [0, 0, .11]), free(60.01, 80, () => [-52.662, -7.4, .11]));
   const B = new Ball(S.sort((x, y) => x.t0 - y.t0)); Object.assign(B, { chest, head, foot, s0, hand, k0 }); return B;
 }
 function setup(film) {
@@ -226,7 +226,8 @@ const sound = {
   ],
 };
 const WHIPS = [[X.strike, 1, 1.1], [X.cb, 1, .8], [X.mit, -1, .8], [X.second, 1, .9], [X.duel, -1, .7], [X.if1, 1, 1.1], [X.real, 1, 1]];
-export { X, inv, goalT };
+export { X, inv, goalT, BACK, GK1, OUT, ROD, WIDE, CAR, INSIDE, ROD2, BACK2, GK2, LONG, CHEST, HEAD, TOUCH, SHOT, HAND, GOAL, FLY, NET, door, hero, net };
+export const SH = Object.fromEntries(Object.keys(X).filter(k => k !== 'end').map(k => [k, shots.find(s => s.a === X[k])]));
 export default { name: 'doan', TL, sound, whips: WHIPS, photos: PHOTOS, tracks: T, cast, face: t => { const b = [[-2, -8, 2], [0, -13, 5], [3, -38, -5], [6, -39, -22], [8, -33, -32], [10, -45, -24], [12.5, -49, -5], [16, -30, 27], [18.5, -35, 19], [19.8, -34, 13], [20.6, -53, 3]]; let i = 0; while (i < b.length - 2 && t > b[i + 1][0]) i++; const u = clamp((t - b[i][0]) / (b[i + 1][0] - b[i][0])); return [lerp(b[i][1], b[i + 1][1], u), lerp(b[i][2], b[i + 1][2], u)]; }, ball: makeBall, setup, world: { home: ['#1f49b5', '#eef1f7', '#173a94'], away: ['#c4212c', '#f0c53a', '#a81a25'] }, shots,
   over: (c, P) => { const t = c.t, h = c.hud;
     if (t < X.rew) { const q = t - KICK, r = t - HIT, g = h.g, beat = (x, y, f) => { const k = x >= 0 ? .13 * Math.exp(-x * 8) : 0; g.save(); g.translate(540, y); g.scale(1 + k, 1 + k); g.translate(-540, -y); f(); g.restore(); };   // complete on the first picture; the kick and the goal strike their line once more
