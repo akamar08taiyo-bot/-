@@ -8,7 +8,7 @@ const MIN = '"Shippori Mincho B1"', GO = '"Zen Kaku Gothic New"', NUM = '"Barlow
 export const FONTS = [`800 80px ${MIN}`, `900 60px ${GO}`, `700 60px ${NUM}`];
 
 // cap: baseline of the last line, size, greatest width, gap, join = phrases share one line when they fit;  tag / clock / bug / pov: where they may stand
-export const TALL = { W: 1080, H: 1920, cap: { y: 1452, s: 68, w: 940, gap: 26, join: 0, en: 46 }, tag: [36, 1044, 60, 1900], clock: [64, 388, 128, 370, 408], bug: [77, 155, 1], score: 560, note: 1560, big: 560, word: 690, pov: [70, 420, 1010, 1230, 350, 860], shade: [1080, 420] };
+export const TALL = { W: 1080, H: 1920, cap: { y: 1440, s: 84, k: 1.16, w: 968, gap: 26, one: 1, en: 48 }, tag: [36, 1044, 60, 1900], clock: [64, 388, 128, 370, 408], bug: [77, 155, 1], score: 560, note: 1560, big: 560, word: 690, pov: [70, 420, 1010, 1230, 350, 860], shade: [1080, 420] };
 export const WIDE = { W: 1920, H: 1080, cap: { y: 1000, s: 54, w: 1640, gap: 18, join: 1, en: 38 }, tag: [30, 1890, 40, 1060], clock: [66, 262, 112, 350, 284], bug: [76, 76, .92], score: 330, note: 1054, big: 330, word: 300, pov: [90, 170, 1830, 880, 128, 520], shade: [700, 240] };
 
 export class Hud {
@@ -16,6 +16,10 @@ export class Hud {
   clear() { const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(this.k, 0, 0, this.k, 0, 0); g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; this.rects = []; this.clk = 0; }
   under(img) { const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(img, 0, 0, this.c.width, this.c.height); g.setTransform(this.k, 0, 0, this.k, 0, 0); }
   proj(p, cam) { const v = (Array.isArray(p) ? W3(...p) : p.clone()).project(cam); return { x: (v.x * .5 + .5) * this.W, y: (.5 - v.y * .5) * this.H, ok: v.z < 1 && v.z > -1 }; }
+  // the finished picture smeared sideways (px = page pixels): a fast pan
+  smear(img, px) { const g = this.g, n = 32, W = this.c.width, H = this.c.height, L = Math.abs(px) * this.k; if (L < 2) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < n; i++) { const o = (i / (n - 1) - .5) * L; g.globalAlpha = 1 / (i + 1); g.drawImage(img, o, 0, W, H); if (o > 0) g.drawImage(img, 0, 0, 2, img.height, 0, 0, o + 1, H); else g.drawImage(img, img.width - 2, 0, 2, img.height, W + o - 1, 0, 1 - o, H); } g.restore(); }
+  // a red cross drawn in two strokes: this would not have worked.  k = seconds since its start
+  no(k, o = {}) { if (k <= 0) return; const g = this.g, x = o.x ?? this.W / 2, y = o.y ?? 760, s = o.s ?? 250, j = 1 + .10 * Math.exp(-k * 14) * Math.cos(k * 40); g.save(); g.translate(x, y); g.scale(j, j); g.globalAlpha = o.a ?? 1; g.lineCap = 'round'; for (const [w, c] of [[o.w ? o.w * 1.6 : 74, 'rgba(5,8,18,.60)'], [o.w ?? 46, '#ff3b2f']]) { g.lineWidth = w; g.strokeStyle = c; for (const [a, b, d] of [[-1, -1, 0], [1, -1, .09]]) { const q = clamp((k - d) / .09); if (q <= 0) continue; g.beginPath(); g.moveTo(a * s, b * s); g.lineTo(lerp(a * s, -a * s, q), lerp(b * s, -b * s, q)); g.stroke(); } } g.restore(); }
   text(s, x, y, o = {}) {
     if (o.en !== 0) this.below(s, x, y, o); const g = this.g; g.save(); g.globalAlpha *= clamp(o.a ?? 1); g.font = o.font; g.textAlign = o.align || 'left'; if (o.ls) g.letterSpacing = o.ls + 'px';
     if (o.shadow !== 0) { g.shadowColor = 'rgba(2,5,14,.85)'; g.shadowBlur = (o.shadow ?? 22) * this.k; g.shadowOffsetY = 3 * this.k; }
@@ -25,8 +29,9 @@ export class Hud {
   below(s, x, y, o) { const min = o.font.includes('Mincho'), e = en(s, o.lv ?? (min ? 1 : 2)); if (!e) return; const z = +o.font.match(/([\d.]+)px/)[1], q = clamp(z * (min ? .40 : .60), 24, 58); this.text(e, x, y + z * .16 + q * .90, { a: o.a, align: o.align, en: 0, ls: q * .03, font: `700 ${q}px ${NUM}`, c: COL.en, stroke: o.stroke ? Math.max(6, q * .19) : 0, shadow: o.shadow === 0 ? 0 : 14 }); }
   // ---- captions.  '*key*' = emphasis, one entry per printed line: [[time, 'text'], ...]
   caption(lines, t, end, o = {}) {
+    if (this.L.cap.one) { let i = lines.length - 1; while (i > 0 && t < lines[i][0] - .02) i--; o = { ...o, en: (o.en || '').split('|')[i] || '' }; if (lines[i + 1]) end = Math.min(end, lines[i + 1][0] - .02 + .10); lines = [lines[i]]; } // tall films: one phrase at a time, large
     const g = this.g, K = this.L.cap, el = EN.mode ? (o.en || '').split('|') : [], ez = K.en, each = EN.mode > 1, y1 = (o.y ?? K.y) - (EN.mode && !each ? ez * 1.24 : 0), out = 1 - sstep(end - .10, end, t); if (out <= 0 || !lines.some(l => t >= l[0] - .02)) return;
-    const S = o.size ?? K.s, E = S * 1.36, sp = S * .5, font = (k, z) => (k ? `800 ${E * z}px ${MIN}` : `900 ${S * z}px ${GO}`); const parse = q => q.split('*').map((x, i) => ({ x, k: i % 2 })).filter(q => q.x);
+    const S = o.size ?? K.s, E = S * (K.k ?? 1.36), sp = S * .5, font = (k, z) => (k ? `800 ${E * z}px ${MIN}` : `900 ${S * z}px ${GO}`); const parse = q => q.split('*').map((x, i) => ({ x, k: i % 2 })).filter(q => q.x);
     const rows = []; for (const l of lines) { const L = parse(l[1]); let w = 0, h = 0; for (const q of L) { g.font = font(q.k, 1); q.w = g.measureText(q.x).width; w += q.w; h = Math.max(h, q.k ? E : S); } const it = { t: l[0], L, c: l[2], e: each ? el[lines.indexOf(l)] : '' }, r = rows[rows.length - 1]; if (K.join && r && r.w + sp + w <= K.w) { r.items.push(it); r.w += sp + w; r.h = Math.max(r.h, h); } else rows.push({ items: [it], w, h }); }
     let y = y1; for (let i = rows.length - 1; i >= 0; i--) { const r = rows[i]; r.k = Math.min(1, K.w / r.w); if (each) y -= ez * 1.2; r.y = y; y -= r.h * r.k + K.gap; }
     for (const r of rows) { let x = this.W / 2 - r.w * r.k / 2; for (const it of r.items) { const a = ease.out((t - it.t) / .16), dy = (1 - a) * 20; for (const q of it.L) { if (t >= it.t - .02) this.text(q.x, x, r.y + dy, { font: font(q.k, r.k), c: q.k ? (it.c || o.key || COL.gold) : COL.white, a: a * out, stroke: q.k ? 13 : 12, shadow: 26, en: 0 }); x += q.w * r.k; } if (it.e) this.english([[it.t, it.e]], (x - it.L.reduce((n, q) => n + q.w, 0) * r.k + x) / 2, r.y + ez * 1.16, ez, t, out); x += sp * r.k; } }

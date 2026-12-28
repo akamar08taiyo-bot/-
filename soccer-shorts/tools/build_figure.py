@@ -621,6 +621,9 @@ if __name__ == '__main__':
     for n, (h, b, hr) in todo.items():
         if only and n not in only: continue
         build(n, h, b, hr)
+    # the same man with closed fists:  build_figure.py <data> <out> jpn_tall_fist
+    for n in [k for k in only if k.endswith('_fist')]:
+        h, b, hr = todo[n[:-5]]; build(n, h, b, hr, hands=2.45)
     gk = dict(gk_eur=(1.96, dict(muscle=.70, weight=.45, height=.6, prop=.8, race=cau), HAIRS['medium']),
               gk_jpn=(1.85, dict(muscle=.70, weight=.48, height=.5, prop=.75, race=asi), HAIRS['short']))
     for n, (h, b, hr) in gk.items():
