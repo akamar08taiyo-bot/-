@@ -176,6 +176,12 @@
    - 12月30日 18:00 ランキング4本目「人づきあいに疲れた時の本 ベスト10」（`rank004_yu/`、相手は同じ日の本編 OWrc7NFxz8A）：銭湯。桶の本が10位から流れてくる。**完成版（83秒、`out/rank004_v1.mp4`・`_phone`、表紙 `out/hyoshi.jpg`、説明文 `gaiyo.txt`）を送付 → 本人「お願いします」（2026-12-28）→ 予約ずみ dr4kijEWnMY**。作り直す順番：`python3 koe.py 1.24` → `music.py` → `audio.py` → `PAGE=main.html node scan.cjs` → `PAGE=main.html OUT=tmp/full S=1 N=4 node render.cjs video` → `sh finish.sh out/rank004_v1`
    - 12月31日 18:00 ランキング5本目「2026年 話題の本 ベスト10」（`rank005_2026/`、相手 n2ceawBUpps）：空港の案内板。**完成版（85秒、`out/rank005_v1.mp4`・`_phone`、表紙 `out/hyoshi.jpg`、説明文 `gaiyo.txt`）を送付、予約のOK待ち**（2026-12-29）。作り直す順番：`python3 koe.py 1.28` → `music.py` → `audio.py` → `PAGE=main.html node scan.cjs` → `PAGE=main.html OUT=tmp/full S=1 N=4 node render.cjs video` → `sh finish.sh out/rank005_v1`
    - **声の読みは、この環境の中で無料で確かめられる**（2026-12-28。faster-whisper＋Whisper small。vidIQ の文字起こし1クレジットがいらない）。12月31日のショートの読みもこれで確かめて、間違いなし
+   - 1月1日 18:00 ショート「わが家の天気予報」（`ep008_sensai/short01/`、相手 OWrc7NFxz8A）：お天気コーナーの磁石。**完成版（64秒、`out/ep008_sensai_short01_v1.mp4`・`_phone`、表紙 `out/hyoshi.jpg`、説明文 `gaiyo.txt`）を送付、予約のOK待ち**（2026-12-29）。作り直す順番は12月31日の18:00と同じ（速さは `cues.json` のまま）
+   - 1月2日 2:00 本編『科学的に証明された やめる習慣大百科』（`ep009_yameru/`）：金びょうぶのひつじ。声は録音ずみ。**始まりの見本（58秒、`long01/out/ep009_yameru_mihon_phone.mp4`）を送付、形のOK待ち**。OKのあと：`python3 koe.py 1.12` で全部の時刻を作り、残りの場面を足す
+   - 1月4日 2:00 本編『人は話し方が9割』（`ep011_hanashi/`）：ブリキのおもちゃの町。声は録音ずみ。**始まりの見本（85秒、`long01/out/ep011_hanashi_mihon_phone.mp4`）を送付、形のOK待ち**。部品は `buri.js`、場面は `ba1.js`、まとめは `matome.js`。「ぜんまい」は動画のオリジナルのたとえで、本には出てこない（動画の中でも言う）
+   - 1月3日 2:00 本編『世界の一流は「休日」に何をしているのか』（`ep010_kyujitsu/`）：裏付け集 `urazuke.md` まで。台本はこれから
+   - 1月11日 10:00 ランキング「20代から30代に絶対に読んでほしい本 ベスト10」（`rank006_2030/`、相手 q9uq9CbMPnU）：声は録音ずみ、絵はこれから
+   - 1月4日までの新しい動画のクレジットは最大350（本人「お願いします」、2026-12-28）。使ったのは178
    - 台本4本は、別のAIが原文と2回照らし、指摘を反映ずみ
    - 声は、何本分かを1回の依頼にまとめると安い（最大50行・2万字。`dogu/rokuon.py`）。2026-12-28 は5本分6,709字で98クレジット（録音の読みは、文字起こしで全部確かめて間違いなし）
    - 声を録る前の絵づくり：`python3 ../../dogu/kari.py 1.1` で仮の時刻（`cues.json`・`cues.js`）を作れる。ゲーム機ふうの音は `dogu/pico.py`
