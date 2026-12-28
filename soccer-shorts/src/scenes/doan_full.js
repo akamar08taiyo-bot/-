@@ -46,7 +46,7 @@ const shots = [
   under('g1', c => { place(c, '国歌', c.tt < 2 ? 1 : 0); if (c.t > ph('d13', 0) + .5) score(c, '0 – 1', { a: clamp((c.t - ph('d13', 0) - .5) / .14), top: '前半11分　モラタ' }); }),
   under('man', c => { place(c, '失点のあと　本物の映像', c.tt / .2); const k = pop(c.t, ph('d14', 1), .2), g = c.hud.g; if (k > 0) { g.save(); g.globalAlpha = clamp(k); g.restore(); } if (c.t > ph('d14', 2)) c.hud.title([['前田大然', 150, GOLD]], 300, { x: 1400, t: c.t - ph('d14', 2) + .05 }); }),
   under('subs', c => { const a = c.t < X.subs + 1.98; c.hud.title([[a ? '堂安' : '三笘', 210, a ? GOLD : JP]], 480, { x: 560, t: a ? c.t - ph('d15', 1) + .05 : c.t - X.subs - 2.0 }); label(c, '後半開始から 出場', 560, 640, c.t - X.subs - .5, { size: 46, lv: 1 }); }),
-  under('ready', c => place(c, 'スペインのゴール前', 1)),
+  under('ready', c => place(c, '前半　日本の攻撃', 1)),
   shot('once', { ...real(LONGFLY), play: t => START + t, hud: (c, P) => { clock(c, P, { a: 1 - sstep(GOAL, GOAL + .1, P) }); if (P < 13.3) nm(c, 'maeda', '前田', { c: GOLD, size: 46, big: 1, t: c.tt - .3 }); if (P > 14.9 && P < 17.2) nm(c, 'ito', '伊東', { c: GOLD, size: 46, big: 1, t: P - 14.9 }); if (P > 17.3 && P < 20.3) nm(c, 'doan', '堂安', { c: GOLD, size: 54, big: 1, t: P - 17.3 }); c.hud.flash(.5 * Math.exp(-Math.max(0, P - GOAL) * 9) * (P >= GOAL ? 1 : 0)); } }),
   under('boom', c => { score(c, '1 – 1', { y: 880, a: clamp((c.tt - .3) / .14), top: '後半3分　堂安律' }); place(c, 'ハリーファ国際スタジアム　2022年11月', 1); }),
   under('why', c => { if (c.t < ph('l50', 1) + 1.3) c.hud.title([['堂安？', 200, WHITE]], 480, { x: 560, t: c.t - at('l50') }); else c.hud.title([['始めたのは、', 100, '#e6edfa']], 420, { x: 560, t: 9 }), c.hud.title([['この男', 190, GOLD]], 600, { x: 560, t: c.t - ph('l50', 1) - 1.25 }); }),
