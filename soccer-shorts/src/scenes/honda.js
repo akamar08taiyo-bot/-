@@ -104,7 +104,7 @@ const shots = [
     fx: (c, P) => { const a = c.t < TW2, p = a ? c.film.ball.h1 : c.film.ball.s0, T1 = a ? HON : SHOT; ballFx(c, { len: .22 }); spark(c, [p[0], p[1], .15], (P - T1) / .12); blast(c, P, T1, p); }, hud: c => { word(c, '1回目', TWO + .03, { y: 480, size: 210, c: GOLD, a: c.t < TW2 ? 1 : 0 }); word(c, '2回目', TW2 + .03, { y: 480, size: 210, c: GOLD }); } }),
   // ---- the same stadium today, and the man in the country where he had grown up as a player
   shot('town', { play: () => -3, hud: c => place(c, 'ゲンク（ベルギー）　2026年の映像', clamp((c.tt - .1) / .2)) }),
-  shot('dutch', { play: () => -3, hud: c => { const k = c.t - ph('y03', 2); place(c, 'オランダの 古巣で　2019年の映像', 1); if (k > 0) c.hud.num('21', '歳', 540, 1000, { size: 330, align: 'center', c: GOLD, a: clamp(k / .14) }); } }),
+  shot('dutch', { play: () => -3, hud: c => { const k = c.t - ph('y03', 2); place(c, 'オランダの 古巣で　2019年の映像', 1); if (k > 0) c.hud.num('21', '歳', 540, 1190, { size: 300, align: 'center', c: GOLD, a: clamp(k / .14) }); } }),
   shot('champ', { play: () => -3, hud: c => { place(c, '本田圭佑　2019年の映像', 1); const a = c.t < ph('y04', 1), k = c.t - (a ? at('y04') + 1.0 : ph('y04', 1) + .9); c.hud.title([[a ? '2部 降格' : '優勝', a ? 150 : 230, a ? WHITE : GOLD]], 1060, { t: k }); } }),
   // ---- match card: the real stadium
   shot('card', { play: () => -2, hud: c => { const k = clamp((c.tt - .08) / .25); score(c, k, '2 – 1', '後半15分'); place(c, 'ゲンク（ベルギー）　クリスタル・アレナ', k); } }),
