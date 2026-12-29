@@ -29,6 +29,7 @@
   "ものさし": "THE RULER",
   "ノルウェーの一手": "NORWAY'S MOVE",
   "セルロート": "SORLOTH",
+  "ヌサ": "NUSA",
   "左の 外": "OUT ON THE LEFT",
   "右の 外": "OUT ON THE RIGHT",
   "高さより": "NOT HEIGHT",
@@ -651,7 +652,7 @@
   "w40": ["Late on, *Brazil* too", "pull one back from the spot"],
   "w41": ["Yet the better chances", "*fell to Brazil*"],
   "w42": ["Had that first-half *penalty* gone in,", "it could have ended *the other way*"],
-  "w43": ["So this is *not* about", "blaming *number 4 or number 3*"],
+  "w43": ["So this is *not* about blaming number 4 or number 3"],
   "w44": ["Because *two men* spread wide,", "the middle was *too far away*"],
   "w45": ["*One goal* wide,", "or *two goals* wide?"]
 }
