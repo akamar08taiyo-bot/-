@@ -213,4 +213,4 @@ export default { name: 'honda', TL, sound, whips: WHIPS, photos: PHOTOS, tracks:
       h.flash(.20 * Math.exp(-Math.max(0, q) * 14) * (q >= 0 ? 1 : 0) + .34 * Math.exp(-Math.max(0, r) * 12) * (r >= 0 ? 1 : 0)); }
     else if (t < X.last) h.bug(sstep(X.two, X.two + .3, t));
     if (t >= X.last && t < X.more) { const m = ph('l16', 1); h.title([['ボールの外側に', 112]], 330, { t: t - at('l16') + .05, ez: 44 }); h.title([['もう一人の主役がいる', 100, GOLD]], 520, { t: t - m + .05, ez: 44 }); }
-    captions(c, TL, ['h01', 'l16', 'h17']); } };
+    captions(c, TL, ['h01', 'l16', 'h17', ...(t >= X.quote ? ['y14'] : [])]); } };

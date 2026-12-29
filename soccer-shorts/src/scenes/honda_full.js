@@ -155,4 +155,4 @@ const sound = {
 export { X, inv, goal1, goal2 };
 export default { ...base, name: 'honda_full', TL, sound, whips: [[X.cs, 1, 1], [X.men2, 1, .7], [X.if1, 1, 1]], shots, photos: PHOTOS,
   over: c => { const t = c.t, h = c.hud, g = h.g; if (t < X.where) { const x = 600, bump = (q, y, f) => { const z = q < 0 ? 1 : 1 + .14 * Math.exp(-q * 9); g.save(); g.translate(x, y); g.scale(z, z); g.translate(-x, -y); f(); g.restore(); }, r = t - X.cn - .3; h.title([['なぜ、本田はフリーだった？', 64, '#e6edfa', 3]], 196, { x, t: 9 }); bump(t - X.cs - .42, 370, () => h.title([['日本一綺麗な', 150]], 410, { x, t: 9 })); bump(r, 640, () => h.title([['ゴール', 250, GOLD]], 700, { x, t: 9, key: '日本一綺麗なゴール' })); h.flash(.3 * Math.exp(-Math.max(0, r) * 12) * (r >= 0 ? 1 : 0)); } h.bug(1);
-    for (const [k, n, s, e] of PARTS) if (t >= X[k] && t < X[e]) chap(c, n, s, X[k]); captions(c, TL, ['y01', 'l16', 'y19', 'y17']); } };
+    for (const [k, n, s, e] of PARTS) if (t >= X[k] && t < X[e]) chap(c, n, s, X[k]); captions(c, TL, ['y01', 'l16', 'y19', 'y17', ...(t >= X.quote ? ['y14'] : [])]); } };
