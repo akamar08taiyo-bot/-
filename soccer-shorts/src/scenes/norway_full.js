@@ -106,7 +106,7 @@ const shots = [
   under('sorB', c => { label(c, '交代で ベンチへ', 560, 330, 1, { size: 60 }); c.hud.title([['ヌサ', 200, '#c9d2e2']], 570, { x: 560, t: c.tt + .05 }); }),
   under('schP', c => { label(c, 'ピッチへ', 560, 330, c.tt - .1, { size: 60 }); c.hud.title([['シェルデルップ', 128, GOLD]], 510, { x: 560, t: c.t - ph('w18', 1) + .02 }); }),
   under('bobP2', c => { label(c, 'ピッチへ', 560, 330, 1, { size: 60 }); c.hud.title([['ボブ', 210, GOLD]], 575, { x: 560, t: c.tt + .05 }); }),
-  under('duo', c => { c.hud.title([['左の 外', 110, WHITE]], 830, { x: 480, t: c.tt + .05 }); c.hud.title([['右の 外', 110, WHITE]], 830, { x: 1440, t: c.tt - .15 }); }),
+  under('duo', c => { c.hud.title([['左の 外', 110, WHITE]], 740, { x: 480, t: c.tt + .05 }); c.hud.title([['右の 外', 110, WHITE]], 740, { x: 1440, t: c.tt - .15 }); }),
   shot('w41', { play: t => -.95 + t * .10, mb: 2, look: c => { hide(c, 'ref'); dim(c.film, .40, ['schjelderup', 'bobb']); for (const n of ['schjelderup', 'bobb']) glow(c.A[n], .2); }, cam: (c, P) => { const near = [...feet(c.A, ['schjelderup', 'bobb'], -.6), [52.5, 4, 2.4]], all = [[33, 34], [33, -34], [52.5, 34], [52.5, -34]], B = { box: [230, 470, 1690, 840] }, e = ease.io(clamp((c.t - at('w21') + .5) / 1.0)); return mixCam(mixCam(FRONT(near, 185, 22, B), FRONT(near, 179, 26, B), ease.io(clamp(c.tt / 4))), FRONT(all, 180, 30, { box: [90, 470, 1830, 850] }), e); },
     fx: (c, P) => { const k = ease.io(clamp((c.t - ph('w20', 1) + .5) / .7)), A = c.A.schjelderup.at(P), B = c.A.bobb.at(P), m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], q = ease.io(clamp((c.t - at('w21') - .05) / .7)); for (const n of ['schjelderup', 'bobb']) hero(c, n, P, { h: 7, pa: .7 }); if (k > 0) for (const Q of [A, B]) c.fx.path([m, [lerp(m[0], Q[0], .95 * k), lerp(m[1], Q[1], .95 * k)]], { c: GOLD, w: .28, a: .95, head: 1.3 }); if (q > 0) { c.fx.path([[34, 34 * q], [34, -34 * q]], { c: WHITE, w: .30, a: .95 }); c.fx.path([[34, Math.min(34 * q, A[1])], [34, Math.max(-34 * q, B[1])]], { c: GOLD, w: .55, a: 1 }); } ballFx(c, { len: .1, r: .6, px: 20 }); },
     hud: (c, P) => { nm(c, 'schjelderup', 'シェルデルップ', { c: GOLD, size: 50, t: c.tt - .1 }); nm(c, 'bobb', 'ボブ', { c: GOLD, size: 50, t: c.tt - .2 }); const s = ph('w20', 1) + .85; if (c.t < ph('w21', 1)) num(c, String(Math.round(dist(c.A, 'schjelderup', 'bobb', -.6))), 'm', s, 960, 380, 290); else num(c, '6', '割', ph('w21', 1), 960, 380, 290); } }),
@@ -138,7 +138,7 @@ const shots = [
   under('haaP2', c => c.hud.title([['ハーランド', 170, WHITE]], 530, { x: 560, t: c.tt + .03 })),
 
   // ---- 5  what if
-  under('gry', c => { place(c, '試合のあと　ブラジルの サポーター', c.tt / .2); }),
+  under('gry', c => { place(c, '試合のあと　選手と サポーター', c.tt / .2); }),
   shot('if1', { grade: () => GREY, play: t => -.35 + .14 * t, look: c => { hide(c, 'ref', 'marquinhos', 'b18'); dim(c.film, .5, ['wolfe', 'haaland', 'gabriel', 'm4_g']); ghost(c, 'm4_g'); }, cam: c => { const pt = [[46.5, 15], [43, -6], [52.5, 4, 2.4]], B = { box: [420, 480, 1640, 850] }; return mixCam(FRONT(pt, 184, 19, B), FRONT(pt, 177, 24, B), ease.io(c.u)); },
     fx: (c, P) => { const A = c.A.m4_g.at(P), B = c.A.gabriel.at(P), k = clamp((c.tt - .12) / .3), q = clamp((c.t - at('w35') - .1) / .35); ring(c, 'm4_g', P, BR, { r: 1.2 * ease.back(k), fill: .45, w: .12 }); ring(c, 'gabriel', P, BR, { r: 1.05, w: .10 }); ring(c, 'haaland', P, NO, { r: 1.05, w: .10 }); if (q > 0) { c.fx.path([[A[0], A[1] + 4.6], A], { c: BR, w: .5, a: .55 * q }); c.fx.path([A, B], { c: BR, w: .5, a: .55 * q }); } ballFx(c, { len: .02 }); },
     hud: c => { const f = at('w35') + .5; if (c.t < f) maybe(c, .05, { x: 330, y: 400, size: 210 }); nm(c, 'm4_g', '4番', { c: BR, size: 66, t: c.tt - .12, dx: 120 }); word(c, '埋まる', f, { x: 380, y: 400, size: 180, c: BR }); } }),
@@ -206,11 +206,11 @@ const PHOTOS = [
   [X.bra0, X.marP, 'norw_pen', { ...V, skip: 2.5, k: 1.06 }], [X.marP, X.bra, 'martinelli', { ...OUT, at: R, k: .60 }], [X.bra, X.back4, 'norw_bra', { ...V, top: .5, topTo: .9 }],
   [X.c4, X.m79, 'norw_final0', { ...V, skip: 5.6, k: 1.16, look: [640, 440], top: .4, topTo: .5 }], [X.wolP2, X.four, 'wolfe', { ...MEN, at: R, k: .62 }], [X.bobP3, X.b16, 'bobb', { ...MEN, at: R, k: .60 }], [X.haaP2, X.gry, 'haaland', { ...MEN, at: [1430, 440], k: .60, left: 190, dim: .5 }],
   // people who have just seen the result: real, grey
-  [X.gry, X.if1, 'norw_fans', { ...V, sat: .08, gain: .8, skip: .3, k: 1.24, look: [700, 330], top: .4, topTo: .5 }], [X.wolP3, X.if3, 'wolfe', { ...MEN, at: R, k: .64 }], [X.bobP4, X.any, 'bobb', { ...MEN, at: R, k: .62 }], [X.any, X.real2, 'norw_bra', { ...V, sat: .08, gain: .8, skip: 1.6, k: 1.1, look: [500, 640], top: .5, topTo: .6 }],
+  [X.gry, X.if1, 'norw_after', { ...V, sat: .08, gain: .8, top: .4, topTo: .5 }], [X.wolP3, X.if3, 'wolfe', { ...MEN, at: R, k: .64 }], [X.bobP4, X.any, 'bobb', { ...MEN, at: R, k: .62 }], [X.any, X.real2, 'norw_bra', { ...V, sat: .08, gain: .8, skip: 1.6, k: 1.1, look: [500, 640], top: .5, topTo: .6 }],
   [X.joy, X.ney, 'norw_joy', { ...V, k: t => lerp(1.12, 1.28, clamp(t / 3.2)), look: [620, 240], push: 0 }], [X.ney, X.xg, 'norw_ney', { ...V, k: 1.06, look: [800, 420], push: .02 }],
-  [X.xg, X.save2, 'norw_pen', { ...V, skip: .2, top: .5, topTo: .6 }], [X.save2, X.nylP, 'norw_save', { ...V, time: t => lerp(.95, 2.3, clamp(t / 3.9)), look: [1060, 460], k: t => lerp(1.22, 1.40, clamp(t / 2.6)), push: 0 }], [X.nylP, X.rowc, 'nyland', { ...MEN, at: R, k: .60 }],
+  [X.xg, X.save2, 'norw_miss', { ...V, top: .5, topTo: .6 }], [X.save2, X.nylP, 'norw_save', { ...V, time: t => lerp(.95, 2.3, clamp(t / 3.9)), look: [1060, 460], k: t => lerp(1.22, 1.40, clamp(t / 2.6)), push: 0 }], [X.nylP, X.rowc, 'nyland', { ...MEN, at: R, k: .60 }],
   [X.rowc, X.far, 'norw_rowc', { ...V, k: 1.04, speed: .97 }], [X.row, X.next, 'norw_row', { ...V, k: 1.12, look: [760, 520], skip: .4 }],
-  [X.next, X.next2, 'norw_scarf', { ...V, top: .5, topTo: .6 }], [X.next2, X.law, 'norw_fans', { ...V, skip: 2.6, k: 1.24, look: [760, 330], top: .5, topTo: .6 }],
+  [X.next, X.next2, 'norw_scarf', { ...V, top: .5, topTo: .6 }], [X.next2, X.law, 'norw_fans2', { ...V, speed: .81, top: .5, topTo: .6 }],
   [X.law, X.last, 'norw_roll', { ...V, k: 1.05 }], [X.last, X.end + .1, 'wolfe', { ...MEN, at: R, k: .60, colour: .7, dim: .34, push: .06 }],
 ];
 

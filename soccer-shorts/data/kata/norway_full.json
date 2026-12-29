@@ -384,7 +384,7 @@
     {
      "type": "clip",
      "sec": 3.3,
-     "what": "norw_fans"
+     "what": "norw_after"
     },
     {
      "type": "3d",
@@ -432,7 +432,7 @@
     {
      "type": "clip",
      "sec": 14.8,
-     "what": "norw_joy norw_ney norw_pen norw_save"
+     "what": "norw_joy norw_ney norw_miss norw_save"
     },
     {
      "type": "photo",
@@ -478,7 +478,7 @@
     {
      "type": "clip",
      "sec": 8.3,
-     "what": "norw_scarf norw_fans"
+     "what": "norw_scarf norw_fans2"
     }
    ]
   },
