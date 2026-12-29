@@ -86,6 +86,8 @@ YouTube Studio → コンテンツ → ショートを開く → **関連動画*
    - 15分を超える動画と自分で作ったサムネイルには、電話番号の確認が要る（Studio → 設定 → チャンネル → 機能の利用資格）。本人にしかできない。
 2. **動画を渡す。** 送るのはスマホ用ではなく原本（`*_short*.mp4`）。`vidiq_video_upload` に `localFile {path, sizeBytes, contentType:'video/mp4'}` → 返ってきたコマンドを1回だけ動かす → 同じ道具を `uploadId` で呼んで完了を確かめる（0クレジット）。
 3. **下書き。** 1本ずつ `vidiq_social_post_draft_create`。YOUTUBE：`title`（100字まで、`<>` は使えない）、`text`＝説明文（5,000字まで。クレジット込み）、`tags`（30個・合計500字まで）、`categoryId: 17`（スポーツ）、`privacyStatus: 'public'`、`publishAt: '2027-01-05T07:30:00+09:00'`。AI表示（`containsSyntheticMedia`）は本人の答えを入れる。推測で埋めない。
+   - 一覧と、上げる文は `python3 tools/posts.py work/out/投稿セット 2027-01-02 田中碧,ノルウェー,… work/posts.json` で作る。題名100字・**説明文5,000バイト（日本語は1字3バイト）**・タグの長さを調べ、超えていたら止まる。タグは `data/tags.json`。
+   - 高画質の原本が500MBを超えるときは、`-crf 18 -maxrate 14M`（231秒）〜`16M`（190秒）で送る用を作る。音は納品した版からそのまま写し、画が同じかを数か所で確かめる。
 4. **一覧を見せる。** 日時・題名・説明文の頭・使った実写とそのライセンス・AI表示を1つの表にして、最後に「この内容で予約してよいですか？」と聞く。最初の「自動投稿して」は、この一覧への了解ではない。
 5. **予約。** 返事をもらった分だけ `vidiq_social_post_publish`。1本ずつ結果を見て、`vidiq_social_post_list` で日時とチャンネルを読み返して報告する。直すときは `vidiq_social_post_draft_update`（予約の差し替え）。
 6. **vidIQ のチャンネル枠が埋まっているとき**（プランごとに1〜3チャンネル）は、次の順で考える。
