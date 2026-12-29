@@ -10,8 +10,8 @@ const face = (f, w, dir) => { const d = path.join(root, 'node_modules/@fontsourc
   await shot(2560, 1440, `<img src="${img}" style="position:absolute;inset:0;width:2560px;height:1440px;filter:saturate(1.05) contrast(1.05)">
     <div style="position:absolute;inset:0;background:radial-gradient(ellipse 720px 300px at 1390px 640px,rgba(4,8,22,.80),rgba(4,8,22,.42) 58%,rgba(4,8,22,0) 100%),linear-gradient(rgba(4,8,22,.55),rgba(4,8,22,0) 34%,rgba(4,8,22,0) 66%,rgba(4,8,22,.6))"></div>
     <div style="position:absolute;left:960px;top:528px;width:820px;text-align:center;white-space:nowrap">
-      <div style="font:800 128px/1.05 'Shippori Mincho B1';color:#fff;letter-spacing:0;text-shadow:0 4px 30px #04081a,0 0 60px #04081a">ゴールの<span style="color:#ffc145">外側</span></div>
-      <div style="font:700 44px/1 'Barlow Condensed';color:#c9d6f5;letter-spacing:9px;margin-top:8px;text-shadow:0 2px 14px #04081a">BEYOND THE GOAL</div></div>
+      <div style="font:800 128px/1.05 'Shippori Mincho B1';color:#fff;letter-spacing:0;text-shadow:0 4px 30px #04081a,0 0 60px #04081a">ゴールの<span style="color:#ffc145">裏側</span></div>
+      <div style="font:700 44px/1 'Barlow Condensed';color:#c9d6f5;letter-spacing:9px;margin-top:8px;text-shadow:0 2px 14px #04081a">BEHIND THE GOAL</div></div>
     <div style="position:absolute;left:700px;top:858px;width:1220px;text-align:center;font:900 34px/1 'Zen Kaku Gothic New';color:#fff;letter-spacing:2px;text-shadow:0 2px 16px #04081a,0 0 30px #04081a">あの1点は、なぜ生まれたのか。　実写×3Dで読み解く</div>`, 'banner_2560x1440.jpg', 'jpeg');
   // icon: a goal, and outside it the light
   const net = []; for (let i = 1; i < 8; i++) net.push(`<path d="M${150 + i * 47} 262 L${190 + i * 37} 560"/>`); for (let i = 1; i < 6; i++) net.push(`<path d="M${150 + i * 7} ${262 + i * 50} L${526 - i * 7} ${262 + i * 50}"/>`);
