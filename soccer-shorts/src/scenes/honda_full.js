@@ -55,7 +55,7 @@ const shots = [
   under('half', c => { c.hud.title([['遠藤', 190, GOLD]], 400, { x: 560, t: c.t - at('y08') - .55 }); c.hud.title([['香川', 190, JP]], 690, { x: 560, t: c.t - at('y08') - 1.15 }); }),
   shot('once', { ...real(WFLY), play: t => START + t, hud: (c, P) => { passes(c, P); flash(c, P); if (P < 1.6) nm(c, 'endo', '遠藤', { c: JP, size: 46, big: 1, t: c.tt - .1 }); if (P > 3.3 && P < 5.2) nm(c, 'uchida', '内田', { c: GOLD, size: 46, big: 1, t: P - 3.3 }); if (P > 9.7 && P < 11) nm(c, 'honda', '本田', { c: GOLD, size: 54, big: 1, t: P - 9.7 }); } }),
   under('boom', c => { score(c, '2 – 2', { y: 800, a: clamp((c.tt - .25) / .14), top: '後半15分　本田圭佑' }); place(c, 'ゲンクの スタジアム　2026年の映像', 1); }),
-  under('why', c => { if (c.t < ph('y09', 1)) c.hud.title([['おかしい', 170, WHITE]], 480, { x: 560, t: c.t - at('y09') }); else c.hud.title([['なぜ、', 100, '#e6edfa']], 400, { x: 560, t: c.t - ph('y09', 1) + .05 }), c.hud.title([['フリー？', 210, GOLD]], 610, { x: 560, t: c.t - ph('y09', 2) + .05 }); }),
+  under('why', c => { if (c.t < ph('y09', 1)) c.hud.title([['おかしい', 170, WHITE]], 480, { x: 560, t: c.t - at('y09') }); else c.hud.title([['なぜ、', 100, '#e6edfa']], 400, { x: 560, t: c.t - ph('y09', 1) + .05 }), c.hud.title([['フリー？', 210, GOLD]], 690, { x: 560, t: c.t - ph('y09', 2) + .05 }); }),
 
   // ---- 1  the long pass
   shot('c1', W('long', { play: 0, cam: (c, P) => ({ ...camPath([[-.75, { p: [-18.9, 15.6, 2.0], l: [-9.6, 8.0, 1.2], fov: 34, up: 0 }], [-.04, { p: [-17.6, 14.7, 2.1], l: [-8.2, 7.4, 1.3], fov: 34, up: 0 }], [.6, { p: [-9.6, 9.2, 5.6], l: [3.6, -5.4, 4.6], fov: 38, up: 0 }], [1.5, { p: [2.6, -5.0, 10.4], l: [14.4, -18.4, 4.0], fov: 38, up: 0 }], [2.8, { p: [13.6, -19.0, 7.6], l: [22.6, -28.2, .9], fov: 36, up: 0 }]], P), sh: 40 }), hud: (c, P) => { const k = ease.io(clamp((P - ENDO) / (DROP - ENDO - .55))); if (P > ENDO) c.hud.num(String(Math.round(45 * k)), 'm', 960, 330, { size: 260, align: 'center', c: k > .98 ? GOLD : WHITE, a: clamp((P - ENDO) / .2) }); else nm(c, 'endo', '遠藤', { c: JP, size: 56, big: 1, t: c.t - at('h04') }); } })),
@@ -103,7 +103,7 @@ const shots = [
   under('last', c => { c.hud.title([['ボールの外側に', 110]], 420, { x: 600, t: c.t - at('l16') + .05 }); c.hud.title([['もう一人の主役がいる', 100, GOLD]], 600, { x: 600, t: c.t - ph('l16', 1) + .05 }); }),
   under('bel', c => { if (c.t > ph('y21', 2)) c.hud.score({ y: 400, x: 1440, l: 'ベルギー', r: '日本', s: '2 – 3', lc: '#d8323c', rc: '#3f55d8', a: clamp((c.t - ph('y21', 2)) / .14), top: '2013年11月19日' }); }),
   under('ros', c => { if (c.t > ph('y22', 2) - .1) c.hud.title([['ロストフ', 210, GOLD]], 500, { x: 560, t: c.t - ph('y22', 2) + .1 }); }),
-  under('outro', c => { c.hud.title([['あなたの 日本一綺麗なゴールは？', 88, '#e6edfa']], 400, { t: c.t - at('y19') + .05 }); c.hud.title([['コメントで教えてください', 110, GOLD]], 580, { t: c.t - ph('y19', 2) + .05 }); }),
+  under('outro', c => { c.hud.title([['あなたの 日本一綺麗なゴールは？', 88, '#e6edfa']], 400, { t: c.t - at('y19') + .05 }); c.hud.title([['コメントで教えてください', 110, GOLD]], 605, { t: c.t - ph('y19', 2) + .05 }); }),
 ];
 const NEAR = ph('h09', 1) - .06, LINE = t => (t - X.same - .35) / .42;
 
