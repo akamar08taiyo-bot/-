@@ -97,7 +97,7 @@ const shots = [
   ...[['s1', '前田が追い', GOLD], ['s2', '鎌田が閉じ', JP], ['s3', '三笘が閉じ', JP], ['s4', '伊東が競る', GOLD]].map(([k, s, col]) => under(k, c => c.hud.title([[s, 150, col]], 560, { x: 560, t: c.tt + .02 }))),
   under('quote', c => { const e = ph('l63', 1); if (c.t > e - .02) { c.hud.title([['「あそこは', 110], ['俺のコースなので」', 110, GOLD]], 420, { x: 600, lh: 160, t: c.t - e + .05, key: '「あそこは俺のコースなので」' }); label(c, '堂安律　試合後', 600, 720, c.t - e - .3, { size: 44, lv: 1 }); } }),
   under('last', c => { c.hud.title([['ボールの外側から', 104]], 420, { x: 600, t: c.t - at('l65') + .05 }); c.hud.title([['ゴールは始まっていた', 104, GOLD]], 600, { x: 600, t: c.t - ph('l65', 1) + .05 }); }),
-  under('next', c => { c.hud.title([['次は、オランダ戦', 84, '#e6edfa']], 420, { x: 560, t: c.t - at('d28') + .05 }); if (c.t > ph('d28', 1) - .05) c.hud.title([['本田圭佑', 200, GOLD]], 600, { x: 560, t: c.t - ph('d28', 1) + .05 }); }),
+  under('next', c => { c.hud.title([['次は、オランダ戦', 84, '#e6edfa']], 420, { x: 560, t: c.t - at('d28') + .05 }); if (c.t > ph('d28', 1) - .05) c.hud.title([['本田圭佑', 200, GOLD]], 690, { x: 560, t: c.t - ph('d28', 1) + .05 }); }),
   under('outro', c => { c.hud.title([['あなたが選ぶ、この試合の主役は？', 84, '#e6edfa']], 400, { t: c.tt - .3 }); c.hud.title([['コメントで教えてください', 110, GOLD]], 580, { t: c.tt - .6 }); }),
 ];
 const D1 = X.exits + .5, D2 = X.exits + 1.2, RUN = 1.5, LEN = t => ease.io(clamp((t - X.trail - .02) / RUN)), CUT = at('d09') + 1.35;
