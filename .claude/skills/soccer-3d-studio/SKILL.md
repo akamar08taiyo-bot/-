@@ -78,6 +78,7 @@ bash .claude/skills/soccer-3d-studio/scripts/setup.sh      # スキル単体で�
 | 競技場の写真からカメラ位置を出す | `tools/measure/photocam.py` |
 | 音 | `tools/cues.mjs` → `tools/mix.py`、曲の切り貼りは `tools/music.py` |
 | できた動画の検査 | `tools/check_video.py` |
+| 型の表に本当の秒と絵を入れる／横長のサムネイル | `tools/katafill.mjs`、`tools/thumb.cjs` |
 | 書き出しのあとの仕上げを一度に（音・合体・検査・スマホ用・一覧） | `tools/finish.sh` |
 | チャンネルのアイコンとバナー | `tools/brand.cjs` |
 
