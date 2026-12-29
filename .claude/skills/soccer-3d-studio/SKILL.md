@@ -61,14 +61,14 @@ bash .claude/skills/soccer-3d-studio/scripts/setup.sh      # スキル単体で�
 | 10 | 納品、投稿セット、自動投稿の予約 | `references/publish.md` | 予約は無料 |
 | 11 | 横長の本編 | `references/longform.md` | 3〜5分の動画で約40分の書き出し |
 
-新しい回は `src/scenes/_template.js` を写して始める。見本：`rostov.js`（逆算の14秒、悔しがる場面）、`kamada.js`（空中戦）、`brazil.js`（奪い合い・転倒・時間停止）、`doan.js`（88mの走り、客席の映像から3Dへ飛び降りる）、`honda.js`（一番新しい。6本のパス、本物の背中⇔3D、最後が表紙につながる）。
+新しい回は `src/scenes/_template.js` を写して始める。絵の試し作りだけなら `scene.md`・`motion.md`・`render.md` の3つで足りる。見本：`rostov.js`（逆算の14秒、悔しがる場面）、`kamada.js`（空中戦）、`brazil.js`（奪い合い・転倒・時間停止）、`doan.js`（88mの走り、客席の映像から3Dへ飛び降りる）、`honda.js`（一番新しい。6本のパス、本物の背中⇔3D、最後が表紙につながる）。
 
 ## 道具の早見（全部 `soccer-shorts/` の中で動かす）
 
 | 目的 | 道具 |
 |---|---|
 | 絵を見る／書き出す／直した所だけ書き出す | `tools/render.cjs <場面> stills・video`、`tools/patch.py` |
-| 人とボールが実際にどこにいるか（位置・画面・距離） | `tools/render.cjs <場面> where 名前,名前 "秒,秒"`、`tools/pos.mjs`、`tools/fly.mjs` |
+| 人とボールが実際にどこにいるか（位置・画面・距離） | `tools/render.cjs <場面> where 名前,名前 "秒,秒"`、`tools/fly.mjs`。`tools/pos.mjs` は `meet` で足を合わせる前の位置なので、仕上がりの確認は `where` で |
 | 英語の抜け／写真の引きのばし／クレジットの抜け | `tools/render.cjs <場面> english`、`tools/photocheck.mjs`、`tools/credits.mjs` |
 | 再利用OKの動画を探す・確かめる | `tools/find/ccsearch.py`、`cclicence.py`、`ccpreview.py` |
 | 写真・映像を場面用にする | `tools/photo.py`、`tools/clip.py`、`tools/restill.py`（粗い動画を戻す） |

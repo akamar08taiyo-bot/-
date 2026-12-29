@@ -35,7 +35,9 @@ ffmpeg -v error -y -i work/out/cover.jpg -vf "scale=600:-1" work/out/cover_small
 node tools/render.cjs brazil english .3        # 20秒ほど。英語の無い文字と、その秒が出る。0件で合格（終了コード0）
 ```
 
-次の行に英語がまとめて出るとき（題字の1行目など）は、`data/en.json` に `""` で書いておくと、抜けに数えない。
+英語を別の文字の下にまとめて出すとき（`word` を2つ並べた場面など）は、`data/en.json` に `""` で書いておくと、抜けに数えない。`hud.title` は全部の行をつなげた言葉で引くので、この書き方はいらない。
+
+動画を書き出す前に、必ず `node tools/cues.mjs <場面>` を動かす。動画の長さは `data/<場面>.timeline.json` から読むので、古いままだと途中で切れるおそれがある。
 
 ## 下書き動画
 

@@ -1,9 +1,10 @@
 // A small complete film (12 s) to copy for a new one:  cp src/scenes/_template.js src/scenes/<name>.js ; cp data/_template.timeline.json data/<name>.timeline.json
+// then change three things: the timeline import below, `name:` at the end, and add the scene to SC in src/main.js. With a voice, use plan() (references/scene.md) in place of X and the timeline file.
 // The play here is invented; a real one reads its tracks from data/<name>.json (see references/measuring.md).
 // Play clock 0 = the pass.  1.00 the shot.  1.62 goal.
 import TL from '../../data/_template.timeline.json';                       // { dur, vo: [[line id, start], …] }
 import { J26, NED, GK, HAIR } from './kits.js';
-import { Ball, roll, fly, free, carry, meet } from '../engine/ball.js';
+import { Ball, roll, fly, free, carry, meet, toe } from '../engine/ball.js';
 import { orbit, fit, mixCam } from '../engine/film.js';
 import { clamp, lerp, sstep, ease } from '../engine/util.js';
 import { dense } from '../engine/track.js';
@@ -24,7 +25,8 @@ const cast = [
 ];
 // ---------------------------------------------------------------- ball: one piece after the other, each starts where the last one ended
 const NET = [53.7, -2.4, .9], p0 = [31.4, -6.6, .11], p1 = [41.0, 3.1, .11], s0 = [43.0, 2.5, .11];
-function makeBall(A) { const k = carry(A.ten, -4, PASS, [20.6, -8.8], { side: 'Right' }); return new Ball([...k.segs, roll(PASS, REC, k.end, p1, .3), roll(REC, SHOT, p1, s0, .2), fly(SHOT, GOAL, s0, NET, { spin: 3 }), free(GOAL, 60, t => [NET[0], NET[1], .11 + Math.max(0, .8 - 4 * (t - GOAL) ** 2)])]); }
+function makeBall(A) { const k = carry(A.ten, -4, PASS, [20.6, -8.8], { side: 'Right' }), foot = toe(A.ten, 'Right', PASS); // the last touch of carry() comes before PASS: roll the ball on to the foot that passes
+  return new Ball([...k.segs, roll(k.t, PASS, k.end, foot, .2), roll(PASS, REC, foot, p1, .3), roll(REC, SHOT, p1, s0, .2), fly(SHOT, GOAL, s0, NET, { spin: 3 }), free(GOAL, 60, t => [NET[0], NET[1], .11 + Math.max(0, .8 - 4 * (t - GOAL) ** 2)])]); }
 function setup(film) { const A = film.A, B = film.ball; meet(A.ten, PASS, B.pos(PASS), { side: 'Right', w: .35 }); meet(A.run, SHOT, B.pos(SHOT), { side: 'Right', w: .3 }); }
 
 // ---------------------------------------------------------------- film: X = where each shot starts

@@ -7,7 +7,7 @@ export function timeline(TL) { const at = id => TL.vo.find(v => v[0] === id)[1];
 // the whole film as one ordered list:  [name, seconds, [voice id, seconds after the start of the shot], ...]
 // -> X (film time at which every shot starts, X.end = length), TL ({dur, vo}) and shot(name, {...}) = that stretch of the film as a shot;  a sentence that would run into the next one stops the build
 export function plan(list) {
-  const X = {}, V = []; let t = 0; for (const [n, d, ...v] of list) { if (n in X) throw new Error('two shots are called ' + n); X[n] = +t.toFixed(3); for (const [id, o] of v) V.push([id, +(t + o).toFixed(3)]); t += d; } X.end = +t.toFixed(3);
+  const X = {}, V = []; let t = 0; for (const [n, d, ...v] of list) { if (n in X || n === 'end') throw new Error(n === 'end' ? 'a shot cannot be called end (X.end is the length of the film)' : 'two shots are called ' + n); X[n] = +t.toFixed(3); for (const [id, o] of v) V.push([id, +(t + o).toFixed(3)]); t += d; } X.end = +t.toFixed(3);
   V.forEach(([id, a], i) => { if (!vo[id]) throw new Error('no recording of ' + id); const n = V[i + 1], e = a + vo[id].d; if (n && e > n[1] - .03) throw new Error(`${id} ends at ${e.toFixed(2)} but ${n[0]} starts at ${n[1]}`); if (!n && e > X.end) throw new Error(`${id} is longer than the film`); });
   const N = Object.keys(X); return { X, TL: { dur: X.end, vo: V }, shot: (n, o) => ({ a: X[n], b: X[N[N.indexOf(n) + 1]], ...o }) };
 }

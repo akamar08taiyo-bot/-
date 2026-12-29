@@ -55,3 +55,5 @@ Q="s=0&preview=1&dbg=tanaka&az=-95&el=9&d=4.8&hide=endrick" node tools/render.cj
 - 測った走りの速さと体の動きが合わないとき（倒れているのに滑り続けるなど）は、体の位置を `hip()` で取り、輪やカメラもそこに合わせる。
 - 接触の瞬間は、両方の選手に小さな動き（腕が上がる、体が沈む）を同時に付ける。
 - 近くで見せるのは、動きに自信のある選手だけ。それ以外は引く・ぼかす・輪で示す。
+
+キーパーの横っ飛びの例：`acts: [keyed([[蹴る時刻, POSES.crouch], [届く時刻, POSES.dive('Right', 1, .35)]])]`。−Xを向いたキーパーの `'Right'` は＋Y側。`keyed` と `POSES` は `engine/player.js` から読み込む。
