@@ -73,6 +73,7 @@ bash .claude/skills/soccer-3d-studio/scripts/setup.sh      # スキル単体で�
 | 絵を見る／書き出す／直した所だけ書き出す | `tools/render.cjs <場面> stills・video`、`tools/patch.py` |
 | 人とボールが実際にどこにいるか（位置・画面・距離） | `tools/render.cjs <場面> where 名前,名前 "秒,秒"`、`tools/fly.mjs`。`tools/pos.mjs` は `meet` で足を合わせる前の位置なので、仕上がりの確認は `where` で |
 | 英語の抜け／写真の引きのばし／クレジットの抜け | `tools/render.cjs <場面> english`、`tools/photocheck.mjs`、`tools/credits.mjs` |
+| 実写に子どもの顔が映っていないか（公開の前に必ず） | `tools/faces.py`（全部の人の顔を大きく並べる。小さい縮小表では見落とす） |
 | 再利用OKの動画を探す・確かめる | `tools/find/ccsearch.py`、`cclicence.py`、`ccpreview.py` |
 | 写真・映像を場面用にする | `tools/photo.py`、`tools/clip.py`、`tools/restill.py`（粗い動画を戻す） |
 | 競技場の写真からカメラ位置を出す | `tools/measure/photocam.py` |
@@ -115,6 +116,7 @@ bash .claude/skills/soccer-3d-studio/scripts/setup.sh      # スキル単体で�
 - **使えるのは「自由に使える」と確かめたものだけ。** Wikimedia Commons（CC BY / BY-SA / CC0）と、投稿者が「クリエイティブ・コモンズ表示（再利用を許可）」で公開し本人が撮ったYouTube動画。大会映像・放送・通信社の写真は、測るために見るだけで、動画にも公開リポジトリにも入れない。画面の録画も勧めない。
 - **FIFAなどの公式映像は、YouTubeアプリの「切り抜き」だけ。** 利用者本人がアプリで1〜2秒を足す（`photos.md` と `publish.md`）。
 - **本物の人を作り替えない。** AIで動かす、別の場所や別の試合に置く、顔を描き直す、けなす加工は禁止。切り抜き・明るさ・白黒・ゆっくり・文字を重ねるのはよい。別の日の写真を「この試合」と見せない。
+- **子どもの顔は出さない。** 観客席や応援会場の映像は、大人だけの場面か、大人だけになる切り取り方にする。奥の席・場面が変わる最初の1〜3コマ・切り取りの端に残りやすい。年齢が分からない若い人も外す。`tools/faces.py` の一覧を1枚ずつ見てから書き出す。
 - **3Dの顔は似せない。** 髪の色・体格・背番号まで。エンブレム・メーカーの線・スポンサーは3Dに入れない。
 - **参考動画の写しにしない。** 考え方と順番は学んでよいが、台詞・造語・たとえ・題字・色・カメラ・曲はすべて自分で作る。2人の意見を、確かめずに事実として使わない。
 - **分からないことは「不明」と書く。** 記事を開けていない発言は引用しない。

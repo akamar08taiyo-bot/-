@@ -114,11 +114,11 @@ const V = { push: .03, slam: .03, flash: .35, hud: 1, top: .5, topTo: .3 }, cut 
 const PHOTOS = [
   [0, 2.75, 'tanaka_a', { ...cut, at: [1420, 640], k: .62, name: 0, gain: 1.08, blur: 5, dim: .5, push: .06, slam: .04, flash: 0 }], [2.75, X.where, 'c_end', { ...V, gain: 1.15, top: .3, slam: .05, flash: .6, time: t => .1 + t }],
   [X.where, ph('b13', 1) - .1, 'h_city', V], [ph('b13', 1) - .1, X.opp, 'c_watch', V],
-  [X.opp, ph('b14', 1) - .05, 'brazil_team', { ...V, push: .06, gain: .95 }], [ph('b14', 1) - .05, X.g1, 'n_old', V],
-  [X.g1, X.g2, 'n_up', { ...V, time: t => Math.min(t * .82, 4.6) }], [X.g2, X.g2 + 1.95, 'c_joy', { ...V, gain: .85 }], [X.g2 + 1.95, X.g2 + 3.55, 'c_arm', { ...V, gain: .85 }], [X.g2 + 3.55, X.nik, 'n_hands', V],
-  [X.nik, X.nik + 4.3, 'n_cheer', V], [X.nik + 4.3, X.sub, 'n_table', { ...V, slam: 0 }],
+  [X.opp, ph('b14', 1) - .05, 'brazil_team', { ...V, push: .06, gain: .95 }], [ph('b14', 1) - .05, ph('b14', 3) - .06, 'n_flags', V], [ph('b14', 3) - .06, X.g1, 'n_men', { ...V, slam: .02, time: t => t * .70 }],
+  [X.g1, X.g2, 'n_up', { ...V, time: t => Math.min(t * .82, 4.6) }], [X.g2, X.g2 + 1.95, 'c_joy', { ...V, gain: .85 }], [X.g2 + 1.95, X.g2 + 3.55, 'c_arm', { ...V, gain: .85 }], [X.g2 + 3.55, X.nik, 'n_side', V],
+  [X.nik, X.nik + 2.2, 'n_all', { ...V, slam: .02 }], [X.nik + 2.2, X.nik + 4.3, 'n_flags', { ...V, skip: 1.15 }], [X.nik + 4.3, X.sub, 'n_table', { ...V, slam: 0 }],
   [X.sub, X.late, 'tanaka_c', { ...cut, at: [1420, 650], k: .60, name: 0, gain: 1.02, blur: 5, dim: .45, push: .05 }],
-  [X.late, X.late + 1.7, 'c_watch', { ...V, skip: 1.2, gain: .8 }], [X.late + 1.7, X.once, 'n_tense', { ...V, gain: .85 }],
+  [X.late, X.late + 1.7, 'c_watch', { ...V, skip: 1.2, gain: .8 }], [X.late + 1.7, X.once, 'n_tbl', { ...V, skip: .9, gain: .9 }],
   [X.boom, X.miss, 'c_end', { ...V, slam: .06, flash: .6, gain: 1.15 }],
   [X.quote, X.c2, 'tanaka_b', { ...cut, at: [1420, 640], k: .72, name: 0, gain: 1.0, blur: 5, dim: .42, push: .05, sat: .85 }],
   [X.mart, X.save, 'martinelli', { ...cut, at: [1400, 620], k: .78, name: 0, c: RED, gain: 1.02, blur: 5, dim: .5, push: .06 }],
@@ -127,7 +127,7 @@ const PHOTOS = [
   [X.tese, X.nov, 'h_city', { ...V, gain: .75, time: t => Math.min(t * .82, 4.9) }],
   [ph('b27', 3) - .05, X.two0, 'tanaka_c', { ...cut, at: [1420, 650], k: .60, name: 0, gain: 1.05, blur: 5, dim: .45, push: .06 }],
   [ph('l47', 1) - .05, X.outro, 'houston_w', { ...V, gain: .72, slam: .02 }],
-  [X.outro, X.outro + 2.4, 'n_table', { ...V, gain: .6 }], [X.outro + 2.4, X.end + .1, 'n_cheer', { ...V, gain: .5, time: t => Math.min(t, 4.3) }],
+  [X.outro, X.outro + 2.4, 'n_table', { ...V, gain: .6 }], [X.outro + 2.4, X.outro + 4.65, 'n_tbl', { ...V, skip: 1.75, gain: .5 }], [X.outro + 4.65, X.end + .1, 'n_all', { ...V, gain: .5, slam: 0, time: t => Math.min(t, 2.35) }],
 ];
 
 // ---------------------------------------------------------------- sound
