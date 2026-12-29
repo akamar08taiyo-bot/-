@@ -251,4 +251,4 @@ export default { name: 'doan', TL, sound, whips: WHIPS, photos: PHOTOS, tracks: 
       const g = h.g, col = (s, x, y, z, c0, t0) => { const k = ease.out(clamp((t - t0) / .35)); if (k <= 0) return; g.save(); g.globalAlpha = k; g.textAlign = 'center'; g.font = `800 ${z}px ${MIN}`; g.fillStyle = c0; g.shadowColor = 'rgba(2,5,14,.9)'; g.shadowBlur = 34 * h.k; vertical(g, s, x, y + (1 - k) * 26, z); g.restore(); };
       col('ボールの外側から', 918, 330, 118, '#ffffff', at('l65') - .05); col('始まっていた', 716, 430, 158, GOLD, last2 - .05);
       const e = ease.out(clamp((t - at('l65') - .10) / .3)); if (e > 0 && EN.mode) h.text('AWAY FROM THE BALL, THE GOAL HAD ALREADY BEGUN', 540, 1490, { font: '700 47px "Barlow Condensed"', align: 'center', c: '#dbe6ff', a: e, stroke: 9, shadow: 14, en: 0, ls: .6 }); }
-    captions(c, TL, t >= X.real && t < X.s1 ? ['d09', 'l63#1', 'l65', 'd10', 'd14#1'] : ['l63#1', 'l65', 'd10', 'd14#1']); } };
+    captions(c, TL, ['l63#1', 'l65', 'd10', 'd14#1', ...(t >= X.real && t < X.s1 ? ['d09'] : []), ...(t >= X.fuego ? ['d21'] : [])]); } };
