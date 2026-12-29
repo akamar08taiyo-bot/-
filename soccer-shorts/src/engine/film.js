@@ -13,7 +13,7 @@ export const FPS = 30;
 // the page: tall (Shorts, 1080 x 1920) or wide (the long version, 1920 x 1080).  box = where fit() puts things, up = usual height of the subject above the middle, sh = shadows must reach further to the sides
 export const VIEW = { W: 1080, H: 1920, box: [90, 420, 990, 1230], up: .18, sh: 1 }; export const setView = wide => Object.assign(VIEW, wide ? { W: 1920, H: 1080, box: [200, 190, 1720, 900], up: .05, sh: 1.6 } : { W: 1080, H: 1920, box: [90, 420, 990, 1230], up: .18, sh: 1 });
 // camera: {p:[x,y,z], l:[x,y,z], fov, roll, up, side}  (pitch metres);  up = how far the target sits above the middle (0..1 of half height),  side = the same to the right (off-axis, for a camera worked out from a photograph)
-export const mixCam = (a, b, k) => ({ p: a.p.map((v, i) => lerp(v, b.p[i], k)), l: a.l.map((v, i) => lerp(v, b.l[i], k)), fov: lerp(a.fov ?? 40, b.fov ?? 40, k), roll: lerp(a.roll || 0, b.roll || 0, k), up: lerp(a.up ?? VIEW.up, b.up ?? VIEW.up, k) });
+export const mixCam = (a, b, k) => ({ p: a.p.map((v, i) => lerp(v, b.p[i], k)), l: a.l.map((v, i) => lerp(v, b.l[i], k)), fov: lerp(a.fov ?? 40, b.fov ?? 40, k), roll: lerp(a.roll || 0, b.roll || 0, k), side: lerp(a.side || 0, b.side || 0, k), up: lerp(a.up ?? VIEW.up, b.up ?? VIEW.up, k) });
 // orbit: azimuth in degrees (0 = camera on the +x side, 90 = far side), elevation in degrees
 export const orbit = (l, az, el, d, o = {}) => { const A = az * Math.PI / 180, E = el * Math.PI / 180; return { p: [l[0] + d * Math.cos(E) * Math.cos(A), l[1] + d * Math.cos(E) * Math.sin(A), (l[2] || 0) + d * Math.sin(E)], l: [l[0], l[1], l[2] || 0], ...o }; };
 
