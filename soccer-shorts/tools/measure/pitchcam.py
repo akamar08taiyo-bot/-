@@ -216,7 +216,8 @@ def people(path, names, d, teams, out=None, near=0, skip=()):
         lin = np.zeros(m.shape, bool)
         for u, v in (lambda q: q[vis(q)])(project(C, *c, k1, MP)): lin[max(0, int(v) - 5):int(v) + 6, max(0, int(u) - 6):int(u) + 7] = True
         m &= ~(lin & (im.min(2) > 120) & (np.ptp(im, axis=2) < 60)); m &= inp; m = binary_opening(binary_closing(m, np.ones((19, 7) if near else (7, 3))), np.ones((2, 2)))
-        for x0, y0, x1, y1 in skip: m[y0:y1, x0:x1] = False; lab, _ = label(m, np.ones((3, 3)))
+        for x0, y0, x1, y1 in skip: m[y0:y1, x0:x1] = False
+        lab, _ = label(m, np.ones((3, 3)))
         I = Image.open(os.path.join(d, n + '.jpg')).convert('RGB'); dr = ImageDraw.Draw(I); k = 0; res[n] = []; print('##', n)
         for i, s in enumerate(find_objects(lab), 1):
             h, w, a = s[0].stop - s[0].start, s[1].stop - s[1].start, (lab[s] == i).sum()
