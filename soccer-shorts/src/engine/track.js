@@ -1,0 +1,5 @@
+// key positions [t, x, y] -> dense smooth track (25 samples per second)
+import { curve } from './util.js';
+export function dense(k, t0, t1, dt = .04, blur = 3) { const n = Math.round((t1 - t0) / dt) + 1, K = k.map(([t, x, y]) => [t, [x, y]]); let x = [], y = []; for (let i = 0; i < n; i++) { const p = curve(K, t0 + i * dt); x.push(p[0]); y.push(p[1]); } for (let r = 0; r < blur; r++) { const f = a => a.map((v, i) => (i === 0 || i === n - 1 ? v : (a[i - 1] + 2 * v + a[i + 1]) / 4)); x = f(x); y = f(y); } return { t0, dt, x, y }; }
+// shift a stretch of a track so that it passes through given points (smooth weights)
+export function nudge(T, fixes) { const n = T.x.length, x = T.x.slice(), y = T.y.slice(); for (const [t, X, Y, w = .5] of fixes) { const i0 = (t - T.t0) / T.dt, j = Math.max(0, Math.min(n - 1, Math.round(i0))), dx = X - x[j], dy = Y - y[j]; for (let i = 0; i < n; i++) { const g = Math.exp(-((((i - i0) * T.dt) / w) ** 2)); x[i] += dx * g; y[i] += dy * g; } } return { ...T, x, y }; }

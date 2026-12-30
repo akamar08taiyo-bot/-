@@ -1,0 +1,23 @@
+// channel art: node tools/brand.cjs <outdir>   ->  banner 2560x1440 (words inside the middle 1546x423, the part a phone shows) and icon 800x800
+const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'); const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..'), out = path.resolve(process.argv[2] || path.join(root, 'work/out')); fs.mkdirSync(out, { recursive: true });
+const face = (f, w, dir) => { const d = path.join(root, 'node_modules/@fontsource', dir), css = fs.readFileSync(`${d}/${w}.css`, 'utf8'); return css.replace(/url\(\.\/files\/([^)]+?)\)/g, (_, n) => `url(data:font/woff2;base64,${fs.existsSync(`${d}/files/${n}`) && /woff2$/.test(n) ? fs.readFileSync(`${d}/files/${n}`).toString('base64') : ''})`); };
+(async () => {
+  const pic = `${out}/_banner3d.jpg`; execFileSync('node', ['tools/render.cjs', '_brand', 'stills', pic, '0', '2560', '1440', '1'], { cwd: root, env: { ...process.env, Q: 's=4&en=0' } });
+  const F = [['Shippori Mincho B1', 800, 'shippori-mincho-b1'], ['Zen Kaku Gothic New', 900, 'zen-kaku-gothic-new'], ['Barlow Condensed', 700, 'barlow-condensed']].map(q => face(...q)).join('\n');
+  const b = await chromium.launch(), shot = async (w, h, body, file, type) => { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.setContent(`<!doctype html><meta charset=utf8><style>${F} *{margin:0;box-sizing:border-box} body{width:${w}px;height:${h}px;overflow:hidden;position:relative;background:#050a18}</style>${body}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/${file}`, type, ...(type === 'jpeg' ? { quality: 93 } : {}) }); await p.close(); };
+  const img = 'data:image/jpeg;base64,' + fs.readFileSync(pic).toString('base64');
+  await shot(2560, 1440, `<img src="${img}" style="position:absolute;inset:0;width:2560px;height:1440px;filter:saturate(1.05) contrast(1.05)">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 720px 300px at 1390px 640px,rgba(4,8,22,.80),rgba(4,8,22,.42) 58%,rgba(4,8,22,0) 100%),linear-gradient(rgba(4,8,22,.55),rgba(4,8,22,0) 34%,rgba(4,8,22,0) 66%,rgba(4,8,22,.6))"></div>
+    <div style="position:absolute;left:960px;top:528px;width:820px;text-align:center;white-space:nowrap">
+      <div style="font:800 128px/1.05 'Shippori Mincho B1';color:#fff;letter-spacing:0;text-shadow:0 4px 30px #04081a,0 0 60px #04081a">ゴールの<span style="color:#ffc145">裏側</span></div>
+      <div style="font:700 44px/1 'Barlow Condensed';color:#c9d6f5;letter-spacing:9px;margin-top:8px;text-shadow:0 2px 14px #04081a">BEHIND THE GOAL</div></div>
+    <div style="position:absolute;left:700px;top:858px;width:1220px;text-align:center;font:900 34px/1 'Zen Kaku Gothic New';color:#fff;letter-spacing:2px;text-shadow:0 2px 16px #04081a,0 0 30px #04081a">あの1点は、なぜ生まれたのか。　実写×3Dで読み解く</div>`, 'banner_2560x1440.jpg', 'jpeg');
+  // icon: a goal, and outside it the light
+  const net = []; for (let i = 1; i < 8; i++) net.push(`<path d="M${150 + i * 47} 262 L${190 + i * 37} 560"/>`); for (let i = 1; i < 6; i++) net.push(`<path d="M${150 + i * 7} ${262 + i * 50} L${526 - i * 7} ${262 + i * 50}"/>`);
+  await shot(800, 800, `<svg width="800" height="800" viewBox="0 0 800 800"><defs><radialGradient id="a" cx=".62" cy=".42" r=".8"><stop offset="0" stop-color="#1b2c66"/><stop offset=".6" stop-color="#0b1434"/><stop offset="1" stop-color="#050a18"/></radialGradient><radialGradient id="g"><stop offset="0" stop-color="#fff3d2"/><stop offset=".16" stop-color="#ffcf6a"/><stop offset=".36" stop-color="#ffb52e" stop-opacity=".62"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0" /></radialGradient><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc145" stop-opacity="0" /><stop offset="1" stop-color="#ffc145" stop-opacity=".62"/></linearGradient></defs>
+    <rect width="800" height="800" fill="url(#a)"/><rect x="588" y="40" width="88" height="540" fill="url(#p)" style="filter:blur(16px)"/>
+    <g stroke="#8fa3d6" stroke-width="5" opacity=".62">${net.join('')}</g><path d="M150 590 V262 H526 V590" fill="none" stroke="#fff" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M96 600 H704" stroke="#e7eeff" stroke-width="12" stroke-linecap="round" opacity=".9" /><ellipse cx="632" cy="600" rx="112" ry="26" fill="#0b1434" fill-opacity=".55" stroke="#ffc145" stroke-width="12" /><circle cx="632" cy="470" r="190" fill="url(#g)"/><circle cx="632" cy="470" r="52" fill="#fff6df"/></svg>`, 'icon_800x800.png', 'png');
+  await b.close(); fs.unlinkSync(pic); console.log('wrote', out);
+})();
