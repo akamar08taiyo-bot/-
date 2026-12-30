@@ -186,7 +186,7 @@ const inv = clocks(shots, {
 const LUKA = [712, 78], BALL = [591, 490], name = ph('r03', 0) + .68;
 const PHOTOS = [   // k: a photo stays sharp up to about 1.9 of its own size (tools/photocheck.mjs)
   [0, X.open, 'shoji', { at: [520, 1090], k: 1.04, name: 0, shade: { luka: .62 }, dim: .40, sat: .55, tone: .62, push: .07, slam: .03, flash: 0, fade: { luka: 52 }, top: .80 }],
-  [X.two, X.card, 'r_shib', { box: [0, 560, 1080, 1180], k: 1.1, push: .03, slam: .04, gain: .85, hud: 1 }],
+  [X.two, X.card, 'r_shib', { time: t => 1.28 + t * .69, box: [0, 560, 1080, 1180], k: 1.1, push: .03, slam: .04, gain: .85, hud: 1 }],
   [X.card, X.corner, 'ros_arena', { box: [0, 700, 1080, 980], k: 1.11, look: [1080, 420], skip: .62, push: .03, slam: .05, gain: .98, sat: 1.05, hud: 1 }],   // the arena on the evening of the match, filmed by a passer-by
   [COU, TURN, 'cou_catch', { scan: CSCAN, time: t => Math.floor(Math.min(t + CSKIP, HOLD) * 25 + .01) / 25, nz: 165, ny: 250, nx: 104, push: 0, slam: .05, flash: .35, gain: .90, sat: .74, con: 1.12, top: .50, topTo: .40 }],
   [ph('l04', 1), X.bruyne, 'debruyne', { at: [700, 590], k: 1.12, nz: 186, ny: 250, flash: .6 }],

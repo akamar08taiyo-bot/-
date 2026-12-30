@@ -148,7 +148,7 @@ const LK = [712, 78], real = (max, fps) => t => Math.floor(Math.min(t, max) * fp
 const PHOTOS = [
   [0, X.russia, 'shoji', { at: [1390, 560], k: .80, name: 0, shade: { luka: .62 }, dim: .42, sat: .55, tone: .62, push: .06, slam: .03, flash: 0, fade: { luka: 40 }, rim: { luka: 150 }, top: .5, hud: 1 }],
   [X.russia, X.two, 'w_walk', { push: .03, slam: .03, flash: .35, hud: 1 }],
-  [X.two, X.level, 'w_shib', { push: .03, slam: .03, flash: .35, hud: 1, gain: .8 }],
+  [X.two, X.level, 'w_shib', { time: t => 1.28 + t * .75, push: .03, slam: .03, flash: .35, hud: 1, gain: .8 }],
   [X.level, X.level + 1.9, 'w_bru2', { push: .03, slam: .03, flash: .35, hud: 1, sat: .9, gain: .8 }],
   [X.joy, X.rewind, 'w_bru', { push: .02, slam: .05, flash: .35, hud: 1, sat: 1.1, con: 1.15 }],
   [X.c1, X.c1 + 2.2, 'w_cou', { scan: .45, time: real(1.02, 25), name: 0, push: 0, slam: .03, flash: .35, sat: .8, gain: t => .92 - .30 * (1 - sstep(.9, 1.3, t)) * 0, hud: 1 }],
