@@ -348,7 +348,7 @@
    "music": "70年代ふうファンク（シンセベース・クラビ・ホーン・手拍子）。29枚まで音が1段ずつのぼる",
    "caption": "Zen Kaku Gothic Antique 900",
    "thumb": "ドミノの列と大きな数字",
-   "status": "1-5 10:00。完成・送付ずみ。予約のOK待ち"
+   "status": "1-5 10:00 予約ずみ mRCaPOoOgt8"
   },
   {
    "ep": "ep012_short02",
@@ -363,7 +363,7 @@
    "music": "放課後の教室の曲（ガットギター・ハーモニカ・グロッケン・ウッドベース・机をたたく音）",
    "caption": "Klee One・Yomogi",
    "thumb": "赤ペンの点数",
-   "status": "1-5 18:00。完成・送付ずみ。予約のOK待ち"
+   "status": "1-5 18:00 予約ずみ rzJk9pWWED8"
   },
   {
    "ep": "ep013_short01",
@@ -378,7 +378,7 @@
    "music": "しのび足のピチカートとバスーン、正体がわかると明るいスウィング",
    "caption": "Darumadrop One・Mochiy Pop One・Stick",
    "thumb": "通帳とゆうれい",
-   "status": "1-6 18:00。完成・送付ずみ。予約のOK待ち"
+   "status": "1-6 18:00 予約ずみ 5G4tOSdXTg4"
   },
   {
    "ep": "rank007",
@@ -393,7 +393,7 @@
    "music": "手回しオルガンとアコーディオンのワルツ。1冊ごとに調が上がる",
    "caption": "Monomaniac One・Hachi Maru Pop・Noto Sans JP 900",
    "thumb": "気球と「お金の不安」",
-   "status": "1-6 10:00。完成・送付ずみ。予約のOK待ち"
+   "status": "1-6 10:00 予約ずみ Q-xB24XvHTs"
   },
   {
    "ep": "ep014_short01",
@@ -408,7 +408,7 @@
    "music": "口笛とウクレレの朝のサンバ",
    "caption": "M PLUS 1p 900・Yomogi",
    "thumb": "「いくつ届いた？」とふせん4枚",
-   "status": "1-7 10:00。完成・送付ずみ。予約のOK待ち"
+   "status": "1-7 10:00 予約ずみ 7cHhgBtMskw"
   },
   {
    "ep": "ep014_short02",
@@ -423,7 +423,7 @@
    "music": "ローファイ。絵がゆがむ間は、曲もテープみたいにゆがむ",
    "caption": "M PLUS 1 Code 700",
    "thumb": "ゆがんだ「ちゃんと見なさい」と「読めますか？」",
-   "status": "1-7 18:00。完成・送付ずみ。予約のOK待ち"
+   "status": "1-7 18:00 予約ずみ 8SqJHQxGUmE"
   },
   {
    "ep": "ep012",
@@ -431,14 +431,14 @@
    "world": "木の積み木のドミノ倒し",
    "core_verb": "倒す・つながる",
    "material": "木の積み木",
-   "hook": "（始まりの見本まで）",
+   "hook": "「今年こそ、変わりたい」。それ、去年も、言いませんでしたか？",
    "format": "16:9 本編 約10分",
    "character": "積み木のゾウ",
    "voice": "語り手は全作共通の Kyoko（1人だけ）",
    "music": "木の合奏（マリンバ・木琴・カリンバ・ギター・リコーダー）",
    "caption": "LINE Seed JP",
-   "thumb": "これから",
-   "status": "1-5 2:00。始まりの見本を送付、返事待ち"
+   "thumb": "「今年こそ」を毎年言っている人へ（daimei.txt・out/samune.jpg）",
+   "status": "1-5 2:00 予約ずみ hoKFj56qvVs"
   },
   {
    "ep": "ep013",
@@ -446,14 +446,14 @@
    "world": "家の設計図（青焼き）。家計＝家",
    "core_verb": "線を引く・建てる",
    "material": "青焼きの紙と白い線",
-   "hook": "（始まりの見本まで）",
+   "hook": "「お正月、お金、使いすぎたかも」",
    "format": "16:9 本編 約10分",
    "character": "線の犬と、白い添景の人",
    "voice": "語り手は全作共通の Kyoko（1人だけ）",
    "music": "真夜中の水もれ探偵（ウッドベース・ブラシ・ビブラフォン・トランペット）",
    "caption": "Rampart One・Zen Kurenaido・M PLUS 2 900",
-   "thumb": "これから",
-   "status": "1-6 2:00。始まりの見本を送付、返事待ち"
+   "thumb": "お正月の使いすぎと、だまって出ていくお金（daimei.txt・out/samune.jpg）",
+   "status": "1-6 2:00 予約ずみ TxZsScVwsr4"
   },
   {
    "ep": "ep014",
@@ -467,8 +467,8 @@
    "voice": "語り手は全作共通の Kyoko（1人だけ）",
    "music": "リコーダー・けんばんハーモニカ・木琴・オルガン",
    "caption": "Kosugi Maru・BIZ UDGothic 700",
-   "thumb": "これから",
-   "status": "1-7 2:00。始まりの見本を送付、返事待ち"
+   "thumb": "「その子、サボりじゃない、かも。」",
+   "status": "1-7 2:00 予約ずみ PkM2qbgnTJc"
   }
  ],
  "rule": "型を作らない。本ごとに、キャラ・舞台・たとえ・絵の作り・曲・字幕の見た目を全く新しく作る。ここにある回と似せない",
