@@ -8,11 +8,11 @@
 | [UDrBfdlOGqo](https://www.youtube.com/shorts/UDrBfdlOGqo) | ランキング：これだけは読んでほしい本 ベスト10【2026年】 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 同上（1位の本） | 付いている（12-30 18:33） |
 | [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（12-30 18:33） |
 | [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I) | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 付いている（12-30 18:33） |
-| [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開ずみ） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 18:00 公開ずみ） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **付いていない**（12-30 18:47 に確認。本人に知らせた） |
-| [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開ずみ） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **付いていない**（12-30 18:47 に確認。本人に知らせた） |
-| [8VHwOZmQtSk](https://www.youtube.com/shorts/8VHwOZmQtSk)（12-29 10:00 公開ずみ） | 【世界1100万部】帰省がしんどい人へ。親のひと言、ぜんぶ受け取らなくていい。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | **付いていない**（12-30 18:47 に確認。本人に知らせた） |
-| [dr4kijEWnMY](https://www.youtube.com/shorts/dr4kijEWnMY)（12-30 18:00 公開ずみ） | ランキング：人づきあいに疲れた時の本 ベスト10 | [OWrc7NFxz8A](https://www.youtube.com/watch?v=OWrc7NFxz8A)（12-30 2:00 公開ずみ） | 『「繊細さん」の本』の本編 | **付いていない**（12-30 18:47 に確認。本人に知らせた） |
-| [Bu3TCgxyBwQ](https://www.youtube.com/shorts/Bu3TCgxyBwQ)（12-31 10:00 公開予約） | 【2026年 年間1位】来年の目標は、足すより「抜く」。｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | **まだ**。本編は公開ずみなので、いますぐ付けられる |
+| [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開ずみ） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 18:00 公開ずみ） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
+| [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開ずみ） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
+| [8VHwOZmQtSk](https://www.youtube.com/shorts/8VHwOZmQtSk)（12-29 10:00 公開ずみ） | 【世界1100万部】帰省がしんどい人へ。親のひと言、ぜんぶ受け取らなくていい。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
+| [dr4kijEWnMY](https://www.youtube.com/shorts/dr4kijEWnMY)（12-30 18:00 公開ずみ） | ランキング：人づきあいに疲れた時の本 ベスト10 | [OWrc7NFxz8A](https://www.youtube.com/watch?v=OWrc7NFxz8A)（12-30 2:00 公開ずみ） | 『「繊細さん」の本』の本編 | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
+| [Bu3TCgxyBwQ](https://www.youtube.com/shorts/Bu3TCgxyBwQ)（12-31 10:00 公開ずみ） | 【2026年 年間1位】来年の目標は、足すより「抜く」。｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
 | 1-1 10:00 [DuD0hy5p1vk](https://www.youtube.com/watch?v=DuD0hy5p1vk)（予約ずみ） | 今年いちばん最初にさわったもの、スマホですよね？｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 予約のあとに付ける |
 | 1-2 10:00 [uV7OlHEUP4k](https://www.youtube.com/watch?v=uV7OlHEUP4k)（予約ずみ） | 「みんな、もう結婚してるよ」。その「みんな」って、だれ？ | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 2:00 の本編、予約ずみ） | 『頭のいい人が話す前に考えていること』の本編 | 本編の公開のあとに付ける |
 | 1-3 10:00 [XzcRsdRjKtE](https://www.youtube.com/watch?v=XzcRsdRjKtE)（予約ずみ） | ランキング：行きたくない夜の4冊 | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
@@ -28,12 +28,12 @@
 | 1-6 18:00 [5G4tOSdXTg4](https://www.youtube.com/watch?v=5G4tOSdXTg4)（予約ずみ） | その通帳、ゆうれい住んでない？ | [TxZsScVwsr4](https://www.youtube.com/watch?v=TxZsScVwsr4)（1月6日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
 | 1-7 10:00 [7cHhgBtMskw](https://www.youtube.com/watch?v=7cHhgBtMskw)（予約ずみ） | 「何回言わせるの！」の前に。朝のひとこと、いくつ届いた？ | [PkM2qbgnTJc](https://www.youtube.com/watch?v=PkM2qbgnTJc)（1月7日 2:00 の本編、予約ずみ） | 『ケーキの切れない非行少年たち』の本編 | 本編の公開のあとに付ける |
 | 1-7 18:00 [8SqJHQxGUmE](https://www.youtube.com/watch?v=8SqJHQxGUmE)（予約ずみ） | 「ちゃんと見なさい」が、届かない理由 | [PkM2qbgnTJc](https://www.youtube.com/watch?v=PkM2qbgnTJc)（1月7日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
-| 1-8 10:00（完成・送付ずみ。★予約のOK待ち） | お客さん、終点です。嫌なひと言を、頭の中から降ろす方法 | 1月8日 2:00 の本編『頭に来てもアホとは戦うな！』 | 同上 | 本編の公開のあとに付ける |
-| 1-8 18:00（完成・送付ずみ。★予約のOK待ち） | 「ヒマそうで、いいね」は、釣り針です。言い返さなくていい理由 | 1月8日 2:00 の本編『頭に来てもアホとは戦うな！』 | 同上 | 本編の公開のあとに付ける |
-| 1-9 10:00（完成・送付ずみ。★予約のOK待ち） | ランキング：「いつか使う」が、手放せない人へ。部屋も心も軽くなる本 ベスト10 | 1月9日 2:00 の本編『人生がときめく片づけの魔法』 | 同上 | 本編の公開のあとに付ける |
-| 1-9 18:00（完成・送付ずみ。★予約のOK待ち） | 被告人、3年間着ていない服。クローゼット裁判、開廷します | 1月9日 2:00 の本編『人生がときめく片づけの魔法』 | 同上 | 本編の公開のあとに付ける |
-| 1-10 10:00（完成・送付ずみ。★予約のOK待ち） | それ、上品な「つもり」かも。日曜日のまちがいさがし3問 | 1月10日 2:00 の本編『「育ちがいい人」だけが知っていること』 | 同上 | 本編の公開のあとに付ける |
-| 1-10 18:00（完成・送付ずみ。★予約のOK待ち） | ほめられて「いえいえ、安物です」は、スマッシュです。ほめ言葉の返し方 | 1月10日 2:00 の本編『「育ちがいい人」だけが知っていること』 | 同上 | 本編の公開のあとに付ける |
+| 1-8 10:00 [Hxy0BD8KOmk](https://www.youtube.com/watch?v=Hxy0BD8KOmk)（予約ずみ） | お客さん、終点です。嫌なひと言を、頭の中から降ろす方法 | [TSij64eK2ms](https://www.youtube.com/watch?v=TSij64eK2ms)（1月8日 2:00 の本編、予約ずみ） | 『頭に来てもアホとは戦うな！』の本編 | 本編の公開のあとに付ける |
+| 1-8 18:00 [RxVv0ZMvr3Q](https://www.youtube.com/watch?v=RxVv0ZMvr3Q)（予約ずみ） | 「ヒマそうで、いいね」は、釣り針です。言い返さなくていい理由 | [TSij64eK2ms](https://www.youtube.com/watch?v=TSij64eK2ms)（1月8日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
+| 1-9 10:00 [XtcSPATHbrQ](https://www.youtube.com/watch?v=XtcSPATHbrQ)（予約ずみ） | ランキング：「いつか使う」が、手放せない人へ。部屋も心も軽くなる本 ベスト10 | [D-5uNwhfRiM](https://www.youtube.com/watch?v=D-5uNwhfRiM)（1月9日 2:00 の本編、予約ずみ） | 『人生がときめく片づけの魔法』の本編（1位の本） | 本編の公開のあとに付ける |
+| 1-9 18:00 [gHl3I40MzhY](https://www.youtube.com/watch?v=gHl3I40MzhY)（予約ずみ） | 被告人、3年間着ていない服。クローゼット裁判、開廷します | [D-5uNwhfRiM](https://www.youtube.com/watch?v=D-5uNwhfRiM)（1月9日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
+| 1-10 10:00 [ocqpOtyT2mw](https://www.youtube.com/watch?v=ocqpOtyT2mw)（予約ずみ） | それ、上品な「つもり」かも。日曜日のまちがいさがし3問 | [7yVyitNQ7RQ](https://www.youtube.com/watch?v=7yVyitNQ7RQ)（1月10日 2:00 の本編、予約ずみ） | 『「育ちがいい人」だけが知っていること』の本編 | 本編の公開のあとに付ける |
+| 1-10 18:00 [iy1KFIIIGIQ](https://www.youtube.com/watch?v=iy1KFIIIGIQ)（予約ずみ） | ほめられて「いえいえ、安物です」は、スマッシュです。ほめ言葉の返し方 | [7yVyitNQ7RQ](https://www.youtube.com/watch?v=7yVyitNQ7RQ)（1月10日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
 | 1-11 10:00 [SKfDwMoJYIc](https://www.youtube.com/watch?v=SKfDwMoJYIc)（予約ずみ） | ランキング：もっと早く読めばよかった本。20代・30代 ベスト10 | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12月29日 18:00 の本編） | 『DIE WITH ZERO』の本編 | 公開のあとに付ける |
 
 ## 新しい出し方の予定表（2026-12-28 夜。本編 2時・ショート 10時と18時。★＝本人のOK待ち）
@@ -41,7 +41,7 @@
 |---|---|---|---|
 | 12-29（火） | （なし） | 8VHwOZmQtSk 帰省（予約ずみ） | 本編 q9uq9CbMPnU『DIE WITH ZERO』（公開ずみ。この日だけ18:00） |
 | 12-30（水） | OWrc7NFxz8A『「繊細さん」の本』本編（公開ずみ） | IWU_kDUyrss そのがまん（公開ずみ） | dr4kijEWnMY ランキング：人づきあいに疲れた時の本 ベスト10（公開ずみ。相手＝同じ日の本編 OWrc7NFxz8A） |
-| 12-31（木） | （なし） | Bu3TCgxyBwQ だるま落とし（予約ずみ） | 5Of2iTh2kNQ ランキング：2026年 話題の本 ベスト10（予約ずみ。相手 n2ceawBUpps） |
+| 12-31（木） | （なし） | Bu3TCgxyBwQ だるま落とし（公開ずみ） | 5Of2iTh2kNQ ランキング：2026年 話題の本 ベスト10（予約ずみ。相手 n2ceawBUpps） |
 | 1-1（金） | stz8_Sy1SFc『頭のいい人が〜』（予約ずみ） | DuD0hy5p1vk スマホ（予約ずみ） | wsOuIiXNUhA わが家の天気予報（予約ずみ。相手 OWrc7NFxz8A） |
 | 1-2（土） | uLyGIk56TMM『やめる習慣大百科』本編（予約ずみ） | uV7OlHEUP4k みんなって、だれ？（予約ずみ） | R2BsYYlE4aA お正月、食べすぎた人（星座盤。予約ずみ。相手 uLyGIk56TMM） |
 | 1-3（日） | ZPzbJHPiZV0『世界の一流は「休日」に何をしているのか』本編（予約ずみ） | XzcRsdRjKtE 行きたくない夜の4冊（予約ずみ） | uo0i0Rt4_-Y わが家が、旅館（千代紙の飛び出す絵本。予約ずみ。相手 ZPzbJHPiZV0） |
@@ -49,9 +49,9 @@
 | 1-5（火） | hoKFj56qvVs『夢をかなえるゾウ』本編（予約ずみ） | mRCaPOoOgt8 ドミノ（予約ずみ。相手 hoKFj56qvVs） | rzJk9pWWED8 答案用紙（予約ずみ。相手 hoKFj56qvVs） |
 | 1-6（水） | TxZsScVwsr4『お金の大学』本編（予約ずみ） | Q-xB24XvHTs ランキング7本目：お金の不安が、少し軽くなる本 ベスト10（気球。予約ずみ。相手 TxZsScVwsr4） | 5G4tOSdXTg4 通帳のゆうれい（予約ずみ。相手 TxZsScVwsr4） |
 | 1-7（木） | PkM2qbgnTJc『ケーキの切れない非行少年たち』本編（予約ずみ） | 7cHhgBtMskw 冷蔵庫とふせん（予約ずみ。相手 PkM2qbgnTJc） | 8SqJHQxGUmE 方眼ノート（予約ずみ。相手 PkM2qbgnTJc） |
-| 1-8（金） | 『頭に来てもアホとは戦うな！』本編（完成・送付ずみ。★予約のOK待ち） | 夜のタクシー（完成・送付ずみ。★。相手＝同じ日の本編） | 釣り針と魚（完成・送付ずみ。★。相手＝同じ日の本編） |
-| 1-9（土） | 『人生がときめく片づけの魔法』本編（完成・送付ずみ。★予約のOK待ち） | ランキング8本目：部屋も心も、軽くなる本 ベスト10（コインランドリー。完成・送付ずみ。★。相手＝同じ日の本編） | クローゼット裁判（完成・送付ずみ。★。相手＝同じ日の本編） |
-| 1-10（日） | 『「育ちがいい人」だけが知っていること』本編（完成・送付ずみ。★予約のOK待ち） | まちがいさがし（完成・送付ずみ。★。相手＝同じ日の本編） | 卓球のラリー（完成・送付ずみ。★。相手＝同じ日の本編） |
+| 1-8（金） | TSij64eK2ms『頭に来てもアホとは戦うな！』本編（予約ずみ） | Hxy0BD8KOmk 夜のタクシー（予約ずみ。相手 TSij64eK2ms） | RxVv0ZMvr3Q 釣り針と魚（予約ずみ。相手 TSij64eK2ms） |
+| 1-9（土） | D-5uNwhfRiM『人生がときめく片づけの魔法』本編（予約ずみ） | XtcSPATHbrQ ランキング8本目：部屋も心も、軽くなる本 ベスト10（コインランドリー。予約ずみ。相手 D-5uNwhfRiM） | gHl3I40MzhY クローゼット裁判（予約ずみ。相手 D-5uNwhfRiM） |
+| 1-10（日） | 7yVyitNQ7RQ『「育ちがいい人」だけが知っていること』本編（予約ずみ） | ocqpOtyT2mw まちがいさがし（予約ずみ。相手 7yVyitNQ7RQ） | iy1KFIIIGIQ 卓球のラリー（予約ずみ。相手 7yVyitNQ7RQ） |
 | 1-11（月・成人の日） | | SKfDwMoJYIc ランキング：20代から30代に絶対に読んでほしい本 ベスト10（予約ずみ。相手 q9uq9CbMPnU） | |
 
 ## ショートの問い → 本編の答え（2026-12-28、本人「ショートの最も重要なことは本編でわかるようにする」）
