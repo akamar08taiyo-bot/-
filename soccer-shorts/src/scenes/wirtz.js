@@ -10,7 +10,7 @@ import { dense } from '../engine/track.js';
 import { plan, timeline, captions, dim, glow, headOf, dive, ballFx, GOLD } from './common.js';
 import { WHITE, PI, C, hold, clocks, hide, mid, count, arms, cheer, spark, netHit, word, label, maybe, steps, GREY } from './helpers.js';
 
-export const KICK = 0, GOAL = .97, NETT = 1.055, SEEN = .29, GE = '#eef2ff', NI = '#8df0b4', LC = '#e9ecf4', RC = '#1f9a57';
+export const KICK = 0, GOAL = .97, NETT = 1.055, SEEN = .29, GE = "#eef2ff", NI = "#8df0b4"; const LC = "#e9ecf4", RC = "#1f9a57";
 const T = { ...tracks };
 const still = (x, y) => dense([[-5, x, y], [5, x, y]], -5, 5);
 // "what if": the wall is three men longer and closes the gap itself
@@ -187,7 +187,7 @@ const PHOTOS = [
   [X.loop, X.end, 'wt_cov', { ...COVER, flash: .4, time: t => .3 + t * .4 }],
 ];
 export const SH = Object.fromEntries(Object.keys(X).filter(k => k !== 'end').map(k => [k, shots.find(s => s.a === X[k])]));
-export { X, inv, G, NET, B0, T, CAM, EYE, GAP, eye, seat, onReal, ringOn, spotOn, BEHIND, ring, net, sight, ghost, far, lit, cast, makeBall, setup, handAt3, ghosts, THREE, FOUR, at3 };
+export { X, inv, G, NET, B0, T, CAM, EYE, GAP, eye, seat, onReal, ringOn, spotOn, BEHIND, ring, net, sight, ghost, far, lit, cast, makeBall, setup, handAt3, ghosts, THREE, FOUR, at3, WT, head, LC, RC };
 const hit = (t, g = -4, o = {}) => [[t, 'tom', g, { wet: -8, ...o }], [t, 'sub', g - 3]], KT2 = X.real + 1.44, WIN = X.real + 2.41, k0 = inv(X.strike, 0), see0 = inv(X.seen, SEEN), flyK = flyT(0), flyG = flyT(GOAL), three = i => ph('v18', 1) + i * .28, w4 = i => at('v12') + .06 + i * .14, win0 = ph('u05', 1) + .3;
 const sound = {
   // v5w.wav = the piece up to the goal at real speed, silence, its great lift exactly when the ball is in the net (tools/music.py --join)
