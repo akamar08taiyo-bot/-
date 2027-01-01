@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/ep002_80dai/short01/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// 1作目のきぐるみのおじいちゃん・おばあちゃんを、背景なしの絵にする
+import * as W from '/ep002_80dai/short01/world.js';import {Kigu} from '/ep002_80dai/short01/kigu.js';import {CASTK} from '/ep002_80dai/short01/cast.js';import {RoomEnvironment} from '/ep002_80dai/short01/node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+const THREE=W.T3,R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setClearColor(0,0);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setSize(1500,1500,false);
+const S=new THREE.Scene(),pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.5;const C=new THREE.PerspectiveCamera(20,1,.1,100);
+const key=new THREE.DirectionalLight('#fff4e4',2.6);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.radius=6;key.shadow.bias=-.0005;key.shadow.normalBias=.04;key.position.set(-4,8,9);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-2,near:1,far:30});S.add(key,new THREE.HemisphereLight('#ffffff','#ffd9b4',.8));
+const P={
+ old_shock:['old',{rot:.10,hl:[-1.15,.85,.35],hr:[1.15,.85,.35],fl:[-.5,.15,.2],fr:[.5,.1,.2],f:{eye:'wide',mouth:'o',m:1,browY:22,brow:-.8,sweat:.6}}],
+ gma_mad:['gma',{rot:-.05,hl:[-1.1,.8,.4],hr:[1.1,.85,.4],f:{eye:'n',lid:.8,brow:1,browY:-3,mouth:'shout',m:.75,blush:1}}],
+ gma_joy:['gma',{rot:-.06,hl:[-1.05,.9,.3],hr:[1.05,.55,.4],f:{eye:'happy',mouth:'grin'}}],
+ hero_joy:['hero',{rot:.06,hl:[-1.05,.5,.4],hr:[1.05,.95,.3],f:{eye:'happy',mouth:'grin'}}],
+ old_joy:['old',{rot:.04,hl:[-1.05,.95,.3],hr:[1.05,.2,.4],f:{eye:'happy',mouth:'grin'}}]};
+window.names=Object.keys(P);window.shot=n=>{const [k,o]=P[n],q=new Kigu(CASTK[k]);S.add(q.g);q.pose({x:0,ry:0,...o});C.position.set(0,1.75,11);C.lookAt(0,1.5,0);R.render(S,C);S.remove(q.g);return R.domElement.toDataURL('image/png').split(',')[1]};window.ready=true;
+</script>

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Kl;src:url(fonts/klee-l.woff2);unicode-range:U+0-2FF}@font-face{font-family:Kl;src:url(fonts/klee.woff2);unicode-range:U+300-FFFF}
+@font-face{font-family:Ka;src:url(fonts/kai-l.woff2);unicode-range:U+0-2FF}@font-face{font-family:Ka;src:url(fonts/kai.woff2);unicode-range:U+300-FFFF}
+body{margin:0}canvas{display:block}</style><canvas></canvas><script src="hcues.js"></script><script src="sui.js"></script><script src="iki.js"></script><script>const base=(col,a=.5)=>{c.drawImage(PAPER,0,0);seed(1);if(col)wash(col,150,900,a)};</script>
+<script src="buhin.js"></script><script src="h0.js"></script><script src="h1.js"></script><script src="h2.js"></script><script src="h3.js"></script><script src="h4.js"></script><script>
+const CAP=Q.map(q=>[q[4],q[2]]);
+const CUT=[['0',s1],['ta',a2,960,500],['aa',s3,960,500],['n1a',a4,960,300],['n4a',a5,560,500],['w1a',s4,1340,720],['w2a',a7,960,470],['p1a',b1,960,470],
+ ['m1a',c1],['m2a',c2,500,600],['m3a',c3],['m5a',c4,960,600],['m6a',c5,300,700],['m7ba',c6,560,500],['m8a',c7,900,600],['m9a',c8,800,500],['m11a',c9,1200,400],['m13a',c10,700,500],['m14a',c11],
+ ...(window.CUT3||[]),...(window.CUT4||[])].map(([i,f,x,y])=>[i=='0'?0:K(i)-.13,f,x||960,y||500]),D=.34;
+function draw(t){c.setTransform(S,0,0,S,0,0);B=Math.floor(t*8);let i=0;CUT.forEach((x,j)=>{if(t>=x[0])i=j});const k=i?(t-CUT[i][0])/D:1;if(k<1)CUT[i-1][1](t);bleed(k,CUT[i][2],CUT[i][3],()=>CUT[i][1](t));kazu(t);cap(t)}
+Promise.all([['Kl','あ堀言語学者明治大学教授電子版発表½⅓'],['Kl','A10'],['Ka','あ習慣大百科堀田秀吾言葉心万部秒'],['Ka','112']].map(([f,s])=>document.fonts.load('20px '+f,s))).then(()=>window.ready=true);
+async function shot(t,q=.95){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}
+</script>

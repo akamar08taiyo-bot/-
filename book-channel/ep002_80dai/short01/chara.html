@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:ZK;font-weight:900;src:url(fonts/ZenKakuGothicNew_900Black.ttf)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as W from './world.js';import {Cute,CAST} from './cute.js';import {burst} from './world2.js';import {RoomEnvironment} from './node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+const THREE=W.T3,{clamp,lerp,ss,back,easeOut,rnd,mesh}=W,{PI,sin,cos,min,max,abs,floor}=Math;await document.fonts.load('900 40px ZK','あ80');const TM=await (await fetch('timing.json')).json();
+const Q=new URLSearchParams(location.search),SC=+(Q.get('s')||1),A0=TM.turns[2].start-.12,LEN=119/24;window.END=LEN*3;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.55;const C=new THREE.PerspectiveCamera(24,1,.1,100);
+const key=new THREE.DirectionalLight('#fff4e4',2.0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=9;key.shadow.blurSamples=20;key.shadow.bias=-.0005;key.shadow.normalBias=.04;key.position.set(-4,9,8);Object.assign(key.shadow.camera,{left:-6,right:6,top:7,bottom:-4,near:1,far:30});S.add(key);S.add(new THREE.HemisphereLight('#ffffff','#ffd9c4',1.25));const rim=new THREE.DirectionalLight('#fff',1.1);rim.position.set(5,6,-6);S.add(rim);
+const TH={A:['#ffd9dc','#ffeef0','もちもちクッキー','#ff7f8f'],B:['#cfeee2','#eafaf3','どうぶつクッキー','#3fb391'],C:['#d9e4ff','#eff3ff','クッキーのきぐるみ','#6d8df0']};
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({toneMapped:false}));wall.position.set(0,0,-7);wall.scale.setScalar(.62);S.add(wall);const wt={};for(const k in TH){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');g.fillStyle=TH[k][0];g.fillRect(0,0,2048,2048);g.fillStyle=TH[k][1];for(let y=0;y<24;y++)for(let x=0;x<24;x++){g.beginPath();g.arc(x*88+(y%2)*44,y*88,19,0,7);g.fill()}wt[k]=new THREE.CanvasTexture(c);wt[k].colorSpace=THREE.SRGBColorSpace}
+const disc=mesh(new THREE.CylinderGeometry(3.5,3.6,.4,96),W.M('#fff',.7),[0,-.2,-.5]);S.add(disc);const disc2=mesh(new THREE.CylinderGeometry(3.85,3.9,.3,96),W.M('#fff',.7),[0,-.42,-.5]);S.add(disc2);const bs=burst();bs.position.z=-6.5;bs.scale.setScalar(1.3);S.add(bs);
+const K={};for(const k in CAST){K[k]={};for(const [r,o] of CAST[k]){const c=new Cute({type:k,role:r,...o});K[k][r]=c;S.add(c.g)}}
+const pf=new THREE.MeshStandardMaterial({color:'#fff',roughness:1}),puffs=Array.from({length:14},()=>{const p=mesh(W.sph,pf,[0,0,0],.1,false);S.add(p);return p});
+const ov=document.createElement('canvas'),g=ov.getContext('2d'),F=s=>`900 ${s}px ZK`;
+const set=v=>{for(const k in K)for(const r in K[k])K[k][r].g.visible=k===v;wall.material.map=wt[v];wall.material.needsUpdate=true;disc.material.color.set(TH[v][1]);disc2.material.color.set(TH[v][3]).lerp(new THREE.Color('#fff'),.45);bs.visible=false;puffs.forEach(p=>p.visible=false)};
+const cam=(p,q,f)=>{C.fov=f;C.position.set(...p);C.lookAt(...q);C.updateProjectionMatrix()};
+const lip=t=>TM.lip[min(TM.lip.length-1,floor(t*30))]||0,bl=(t,o)=>{const k=(t+o)%2.7;return k<.15?sin(k/.15*PI):0};
+function tx(s,x,y,z,{fill='#fff',stroke='#4a2616',sw=.22,scale=1,rot=0}={}){g.save();g.translate(x,y);g.rotate(rot);g.scale(scale,scale);g.font=F(z);g.textAlign='center';g.lineJoin='round';g.strokeStyle=stroke;g.lineWidth=z*sw;g.strokeText(s,0,0);g.fillStyle=fill;g.fillText(s,0,0);g.restore()}
+function tag(v,x,y,z,al='center'){g.save();g.font=F(z);const n=TH[v][2],w=g.measureText(n).width+z*2.6;const X=al==='left'?x:x-w/2;g.fillStyle='#fff';g.beginPath();g.roundRect(X,y-z*.85,w,z*1.7,z*.85);g.fill();g.fillStyle=TH[v][3];g.beginPath();g.arc(X+z*.85,y,z*.85,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(v,X+z*.85,y+z*.36);g.fillStyle='#5a3420';g.textAlign='left';g.fillText(n,X+z*2.0,y+z*.36);g.restore()}
+const size=(w,h)=>{R.setPixelRatio(1);R.setSize(w*SC,h*SC,false);C.aspect=w/h;ov.width=w*SC;ov.height=h*SC;g.setTransform(SC,0,0,SC,0,0)};
+const out=(q=.93)=>ov.toDataURL('image/jpeg',q).split(',')[1];
+// 見くらべ表の1段：3人が並ぶ
+window.row=v=>{size(1080,600);set(v);const k=K[v];
+ k.old.pose({x:-2.5,z:-.2,ry:.22,al:.15,ar:.62,rot:.03,f:{}});k.hero.pose({x:0,y:0,z:.25,al:.82,ar:.82,rot:-.03,f:{eye:'happy',mouth:'grin'}});k.gma.pose({x:2.55,z:-.2,ry:-.22,al:.62,ar:.15,rot:-.03,f:{}});
+ cam([0,2.15,15.5],[0,v==='A'?1.22:1.62,0],v==='A'?16.6:17.2);R.render(S,C);g.drawImage(R.domElement,0,0,1080,600);tag(v,34,62,40,'left');return out(.95)};
+window.shot=(t,q=.93)=>{size(1080,1920);const i=min(2,floor(t/LEN+1e-6)),v='ABC'[i],u=t-i*LEN,at=A0+u,k=K[v];set(v);const m=lip(at),s1=1.88+.12-.12,s2=3.08,A=v==='A',hd=A?1.05:1.62;
+ const by=(o)=>({sq:.035*sin(u*9+o),rot:.03*sin(u*4.5+o)});
+ if(u<s1){const p=back(u/.35);k.gma.pose({x:0,z:.9,...by(0),y:.5*(1-min(1,p))+.10*abs(sin(u*5)),al:.25+.1*sin(u*9),ar:.72+.12*sin(u*11),f:{mouth:'talk',m,mad:1,blink:bl(u,.4)}});k.old.pose({x:-1.35,z:-1.0,ry:.25,...by(1),f:{mouth:'o',lx:.6,blink:bl(u,1.5)}});k.hero.pose({x:1.35,z:-1.0,ry:-.25,...by(2),f:{mouth:'o',lx:-.6,blink:bl(u,2.2)}});cam([0,2.2,17.5-u*.5],[0,A?1.35:1.75,0],24)}
+ else if(u<s2){const w=u-s1;k.gma.pose({x:0,z:.9,sq:.05*sin(u*10)+.1*(1-ss(0,.2,w)),rot:.05*sin(u*8),al:.3,ar:.55+.2*sin(u*14),wb:.1*sin(u*12),f:{mouth:'talk',m,mad:1}});k.old.g.visible=k.hero.g.visible=false;cam([.25,hd+.35,10.2-w*.8],[0,hd-.12,.6],19.5);bs.visible=true;bs.set(...({A:['#ffc2c8','#ffd9dc','#fff6f0'],B:['#a9e3cf','#cfeee2','#fbfff8'],C:['#b9caff','#d9e4ff','#fdfdff']})[v],u*.15,1,12)}
+ else{const w=u-s2,hit=[.18,.58,.98,1.38];let y=0,sq=0,last=-1;hit.forEach((h,j)=>{if(w>=h)last=j});const nx=last+1<4?hit[last+1]:9,a=last<0?0:hit[last],du=nx===9?.4:nx-a||.18,pz=clamp((w-a)/du);if(nx!==9){y=.62*sin(PI*pz);sq=last>=0?.30*(1-ss(0,.09,w-a)):.1}else sq=.30*(1-ss(0,.16,w-a));
+  k.gma.pose({x:0,y,z:.9,sq,rot:.09*sin(w*7.8),al:.80+.1*sin(w*16),ar:.80-.1*sin(w*16),wb:.35*cos(PI*pz)*(nx!==9),f:{mouth:'talk',m,mad:1}});
+  [['old',-1.45,.06],['hero',1.45,.10]].forEach(([r,x,d])=>{const q=last<0?0:clamp((w-a-d)/.26);k[r].pose({x,z:-1.0,ry:-Math.sign(x)*.22,y:.26*sin(PI*q)*(last>=0),sq:.1*(q>=1||q<=0),al:.45,ar:.45,wb:.2*sin(w*20),f:{mouth:'o',lx:-Math.sign(x)*.5}})});
+  if(last>=0&&w-a<.38){const e=(w-a)/.38;puffs.forEach((p,j)=>{const h=j/14*PI*2;p.visible=true;p.position.set(cos(h)*(.7+1.1*easeOut(e)),.12+.25*e*rnd(j),.9+sin(h)*(.5+.7*easeOut(e)));p.scale.setScalar(.2*(1-e)*(.6+.6*rnd(j+3))+.001)})}
+  const sk=last>=0?.10*Math.exp(-(w-a)*13)*sin((w-a)*70):0;cam([0,2.1+sk,16.2],[0,(A?1.45:1.8)+sk,0],24);bs.visible=true;bs.set(...({A:['#ff9aa6','#ffb9c1','#fff3e6'],B:['#6fd0b0','#9ce2ca','#fffce8'],C:['#8ea9ff','#b4c6ff','#fffdf0']})[v],w*.25,1,12);
+  if(last>=0){const e=w-a;window._d=[last,e]}else window._d=null}
+ R.render(S,C);g.drawImage(R.domElement,0,0,1080,1920);
+ tag(v,540,250,62);if(u>=s2&&window._d&&window._d[1]<.36){const [l,e]=window._d;tx('ドン！',l%2?850:230,l%2?560:600,118,{fill:'#fff',stroke:TH[v][3],rot:l%2?.14:-.14,scale:back(e/.12)})}
+ const L=u<s1?['わたし、80代だけど！',0]:u<s2?['ボケてないし、',s1]:['死んでないわよ！',s2],z=lerp(.8,1,back((u-L[1])/.2));tx(L[0],540,1500,86,{scale:z,sw:.26});return out(q)};
+window.ready=true;
+</script>

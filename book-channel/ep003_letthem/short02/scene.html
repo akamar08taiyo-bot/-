@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:De;src:url(fonts/dela.woff2)}@font-face{font-family:Ma;src:url(fonts/maru.woff2);font-weight:900}@font-face{font-family:De;src:url(fonts/dela-l.woff2);unicode-range:U+0000-00FF}@font-face{font-family:Ma;src:url(fonts/maru-l.woff2);font-weight:900;unicode-range:U+0000-00FF}@font-face{font-family:Yu;src:url(fonts/yusei.woff2)}body{margin:0;background:#333}</style><canvas id=cv></canvas><script src=toon.js></script><script src=toon2.js></script><script src=cues.js></script><script>
+const QS=new URLSearchParams(location.search),S=+(QS.get('s')||1),W=1080,H=1920;const cv=document.getElementById('cv');cv.width=W*S;cv.height=H*S;c=cv.getContext('2d');const GY=1310;
+</script><script src=base.js></script><script src=base2.js></script><script src=toon3.js></script><script src=toon4.js></script><script src=fast.js></script><script src=fast2.js></script><script src=fast3.js></script><script>
+// ---- 並び ----
+const CUT=[[0,A],[K('b1')-.12,B],[K('b3')-.10,B2],[K('p1')-.12,Au],[K('s1')-.10,S1],[K('s4')-.10,S2],[K('c1')-.10,C1],[K('d1')-.10,C2],[K('e1')-.10,C3],[K('f1')-.14,D1],[K('f2')-.10,D2],...(QM.g1?[['g1',G1],['g7',G1b],['g5',G2],['h1',H1],['t1',T1],['h3',H2],['h5',T2],['i1',I1],['i3',I2],['j1',J1],['m1',M1],['j3',J2],['j5',J3],['l1',L1],['k1',Kk],['z1',Z]].map(([k,f])=>[K(k)-.10,f]):[])];
+function draw(t){c.setTransform(S,0,0,S,0,0);c.globalAlpha=1;let f=A,s0=0;for(const [s,g] of CUT)if(t>=s){f=g;s0=s}f(t);
+ CUT.slice(1).forEach(([s],i)=>{const u=(t-s+.10)/.22;if(u>0&&u<1){const d=i%2?1:-1,x=lp(-900,W+900,d>0?u:1-u);P(`M${x-420} -40L${x+260} -40L${x+60} ${H+40}L${x-620} ${H+40}Z`,['#fff','#ffd91f'][i%2],14);const y=x-470*d;P(`M${y-60} -40L${y+30} -40L${y-170} ${H+40}L${y-260} ${H+40}Z`,'#ff3d7f',12)}});
+ capsAll(t)}
+Promise.all(['10px De','900 10px Ma','10px Yu'].map(f=>document.fonts.load(f,'あ放他人返事LET1100'))).then(()=>window.ready=true);
+async function shot(t,q=.95){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}
+</script>
