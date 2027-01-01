@@ -18,9 +18,10 @@ import honda_full from './scenes/honda_full.js';
 import norway_full from './scenes/norway_full.js';
 import neves_full from './scenes/neves_full.js';
 import wirtz_full from './scenes/wirtz_full.js';
+import mitoma_full from './scenes/mitoma_full.js';
 import _brand from './scenes/_brand.js';
 import _template from './scenes/_template.js';
-const SC = { rostov, kamada, brazil, doan, honda, norway, neves, wirtz, mitoma, rostov_full, rostov_cine, kamada_full, brazil_full, doan_full, honda_full, norway_full, neves_full, wirtz_full, _brand, _template };
+const SC = { rostov, kamada, brazil, doan, honda, norway, neves, wirtz, mitoma, rostov_full, rostov_cine, kamada_full, brazil_full, doan_full, honda_full, norway_full, neves_full, wirtz_full, mitoma_full, _brand, _template };
 const q = new URLSearchParams(location.search), W = +q.get('w') || 1080, H = +q.get('h') || 1920; const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 let film, hud, cv; const px = new Uint8Array(4);
 window.init = async () => { cv = mk(); hud = mk(); document.body.appendChild(hud); film = new Film(cv, hud, SC[q.get('scene')]); film.preview = q.get('preview') === '1'; if (q.get('mb')) film.mbMax = +q.get('mb'); if (q.get('gain')) film.gain = +q.get('gain'); if (q.get('en')) EN.mode = +q.get('en'); // pose check: ?dbg=<player>&az=&el=&d=&z=&fov=  -> the times given to the render tool are play times, the camera circles that player (hide=a,b leaves players out)

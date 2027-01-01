@@ -118,27 +118,27 @@
  "rows": [
   {
    "role": "zure",
-   "sec": 6,
+   "sec": 4.1,
    "say": "三笘の、一ミリ。でも、それだけでは、点になりません。",
    "facts": [
     "f4"
    ],
    "see": [
     {
-     "type": "clip",
-     "sec": 3,
-     "what": "客席"
+     "type": "photo",
+     "sec": 1.8,
+     "what": "mitoma"
     },
     {
-     "type": "photo",
-     "sec": 3,
-     "what": "三笘"
+     "type": "3d",
+     "sec": 2.3,
+     "what": "line0"
     }
    ]
   },
   {
    "role": "answer",
-   "sec": 7,
+   "sec": 5,
    "say": "赤い選手が足をゆるめた一秒。田中碧は、走り続けていました。",
    "facts": [
     "f10"
@@ -146,19 +146,24 @@
    "see": [
     {
      "type": "3d",
-     "sec": 4,
-     "what": "真上"
+     "sec": 2.7,
+     "what": "ease"
     },
     {
      "type": "photo",
-     "sec": 3,
-     "what": "田中、ロドリ"
+     "sec": 0.9,
+     "what": "tanaka_b"
+    },
+    {
+     "type": "3d",
+     "sec": 1.4,
+     "what": "tanR"
     }
    ]
   },
   {
    "role": "ruler",
-   "sec": 12,
+   "sec": 10.9,
    "say": "でも、全部が線をこえるまで、ボールは外に出ていません。 真上から見ると、ふちが二ミリ足らず、線に重なります。",
    "facts": [
     "f3",
@@ -166,41 +171,41 @@
    ],
    "see": [
     {
-     "type": "3d",
-     "sec": 9,
-     "what": "ボールと線"
+     "type": "clip",
+     "sec": 4.1,
+     "what": "q_anthem e_check"
     },
     {
-     "type": "clip",
-     "sec": 3,
-     "what": "確認の画面"
+     "type": "3d",
+     "sec": 6.8,
+     "what": "ball top"
     }
    ]
   },
   {
    "role": "rival",
-   "sec": 8,
-   "say": "スペインは、人数も足りていました。 ペナルティエリアは、しゅびじん、じゅうにん。こうげきじん、ろくにん。",
+   "sec": 5,
+   "say": "ペナルティエリアは、しゅびじん、じゅうにん。こうげきじん、ろくにん。",
    "facts": [
     "f6"
    ],
    "see": [
     {
-     "type": "3d",
-     "sec": 6,
-     "what": "人数"
+     "type": "clip",
+     "sec": 1.4,
+     "what": "q_maeda"
     },
     {
-     "type": "clip",
-     "sec": 2,
-     "what": "スペインの客席"
+     "type": "3d",
+     "sec": 3.6,
+     "what": "box"
     }
    ]
   },
   {
    "role": "turn",
-   "sec": 24,
-   "say": "ここに来たのが三笘です。反対の外から、約二十八メートル。 三笘がけり返した瞬間。ロドリは、両手をあげていました。 この前後約一秒で、ロドリが進んだのは三メートル。 田中は、六メートルです。 けり返した時、並びます。れいてんろく秒後、一メートル前へ。",
+   "sec": 26.4,
+   "say": "ここに来たのが三笘です。反対の外から、約二十八メートル。 三笘がけり返した瞬間。ロドリは、両手をあげていました。 この前後約一秒で、ロドリが進んだのは三メートル。 田中は、六メートルです。 一秒半前、田中はロドリの、二メートル半うしろ。 けり返した時、並びます。れいてんろく秒後、一メートル前へ。",
    "facts": [
     "f8",
     "f9",
@@ -209,63 +214,78 @@
    ],
    "see": [
     {
+     "type": "photo",
+     "sec": 1.4,
+     "what": "mitoma"
+    },
+    {
      "type": "3d",
-     "sec": 16,
-     "what": "1秒の中"
+     "sec": 5.9,
+     "what": "mitR hook"
     },
     {
      "type": "photo",
-     "sec": 4,
-     "what": "三笘、ロドリ、田中"
+     "sec": 0.9,
+     "what": "rodri_b"
     },
     {
-     "type": "clip",
-     "sec": 4,
-     "what": "客席"
+     "type": "3d",
+     "sec": 6.4,
+     "what": "rod sec"
+    },
+    {
+     "type": "photo",
+     "sec": 0.9,
+     "what": "tanaka_c"
+    },
+    {
+     "type": "3d",
+     "sec": 10.9,
+     "what": "six beh pass"
     }
    ]
   },
   {
    "role": "choice",
-   "sec": 10,
+   "sec": 7.3,
    "say": "もしロドリが、手をあげずに走っていたら。 田中と同じ速さなら、ボールより先に着いていた計算です。",
    "facts": [
     "f13"
    ],
    "see": [
     {
-     "type": "3d",
-     "sec": 8,
-     "what": "もし"
+     "type": "photo",
+     "sec": 0.9,
+     "what": "rodri_c"
     },
     {
-     "type": "clip",
-     "sec": 2,
-     "what": "客席"
+     "type": "3d",
+     "sec": 6.4,
+     "what": "if1 if2"
     }
    ]
   },
   {
    "role": "replay",
-   "sec": 8,
+   "sec": 8.6,
    "say": "",
    "facts": [],
    "see": [
     {
      "type": "3d",
-     "sec": 4,
-     "what": "等速"
+     "sec": 7.3,
+     "what": "real again"
     },
     {
      "type": "clip",
-     "sec": 4,
-     "what": "客席"
+     "sec": 1.4,
+     "what": "e_check"
     }
    ]
   },
   {
    "role": "fair",
-   "sec": 5,
+   "sec": 7.3,
    "say": "外に見えたのは、ロドリだけではない。最初の判定も、ノーゴール。",
    "facts": [
     "f15"
@@ -273,27 +293,27 @@
    "see": [
     {
      "type": "clip",
-     "sec": 5,
-     "what": "確認を待つ客席"
+     "sec": 7.3,
+     "what": "m_up_s e_bibs e_table"
     }
    ]
   },
   {
    "role": "next",
-   "sec": 5,
+   "sec": 4.5,
    "say": "次の試合で、ボールが外へ出そうになったら、ゴール前を見てください。",
    "facts": [],
    "see": [
     {
      "type": "clip",
-     "sec": 5,
-     "what": "客席から見た芝"
+     "sec": 4.5,
+     "what": "e_fans"
     }
    ]
   },
   {
    "role": "law",
-   "sec": 8,
+   "sec": 9.1,
    "say": "一ミリをゴールに変えたのは、止まらなかった田中の足でした。 ボールの外側に、もう一人の主役がいる。",
    "facts": [
     "f10"
@@ -301,13 +321,18 @@
    "see": [
     {
      "type": "photo",
-     "sec": 4,
-     "what": "田中"
+     "sec": 1.4,
+     "what": "tanaka_b"
     },
     {
      "type": "3d",
-     "sec": 4,
-     "what": "田中"
+     "sec": 3.2,
+     "what": "lawR"
+    },
+    {
+     "type": "photo",
+     "sec": 4.5,
+     "what": "tanaka_a mitoma"
     }
    ]
   }

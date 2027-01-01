@@ -118,7 +118,7 @@
  "rows": [
   {
    "role": "zure",
-   "sec": 9,
+   "sec": 7.6,
    "say": "三笘の、一ミリ。スペイン戦の、逆転ゴールです。 でも、一ミリ残しただけでは、点になりません。",
    "facts": [
     "f1",
@@ -126,20 +126,20 @@
    ],
    "see": [
     {
-     "type": "clip",
-     "sec": 4,
-     "what": "客席の歓声"
+     "type": "photo",
+     "sec": 1.9,
+     "what": "mitoma"
     },
     {
-     "type": "photo",
-     "sec": 5,
-     "what": "三笘、田中"
+     "type": "3d",
+     "sec": 5.7,
+     "what": "cov2 spot"
     }
    ]
   },
   {
    "role": "answer",
-   "sec": 13,
+   "sec": 12.2,
    "say": "この時、ゴール前の赤い選手の多くは、足をゆるめていました。 止まらなかったのは、田中碧。戻ったボールの先へ、走りこんでいました。 全員の位置を測って、確かめます。",
    "facts": [
     "f10"
@@ -147,19 +147,24 @@
    "see": [
     {
      "type": "3d",
-     "sec": 8,
-     "what": "真上"
+     "sec": 4.7,
+     "what": "ease"
     },
     {
      "type": "photo",
-     "sec": 5,
-     "what": "ロドリ、田中"
+     "sec": 1.6,
+     "what": "tanaka_b"
+    },
+    {
+     "type": "3d",
+     "sec": 5.9,
+     "what": "tanR meas"
     }
    ]
   },
   {
    "role": "setting",
-   "sec": 20,
+   "sec": 14.1,
    "say": "二〇二二年、カタール。勝てば自力で決勝トーナメントです。 前半十一分、先に決めたのはスペイン。 後半三分、堂安が同点にします。 その、わずか三分後。",
    "facts": [
     "f1",
@@ -168,14 +173,24 @@
    "see": [
     {
      "type": "clip",
-     "sec": 20,
-     "what": "スタジアムへの道、国歌、点数"
+     "sec": 8.4,
+     "what": "e_street e_anthem e_fire"
+    },
+    {
+     "type": "photo",
+     "sec": 3.1,
+     "what": "doan"
+    },
+    {
+     "type": "clip",
+     "sec": 2.6,
+     "what": "e_44"
     }
    ]
   },
   {
    "role": "once",
-   "sec": 14,
+   "sec": 15,
    "say": "まず、そのまま見てください。",
    "facts": [
     "f1"
@@ -183,19 +198,19 @@
    "see": [
     {
      "type": "3d",
-     "sec": 10,
-     "what": "等速"
+     "sec": 9.1,
+     "what": "dist once"
     },
     {
      "type": "clip",
-     "sec": 4,
-     "what": "客席"
+     "sec": 5.9,
+     "what": "e_check e_tan"
     }
    ]
   },
   {
    "role": "ruler",
-   "sec": 24,
+   "sec": 19.3,
    "say": "ボールは、外に出たように見えます。 でも、全部が線をこえるまで、ボールは外に出ていません。 芝にさわる点は、線の外へ約十一センチ。横からは、外に見えます。 真上から見ると、ふちが二ミリ足らず、線に重なります。",
    "facts": [
     "f3",
@@ -204,40 +219,50 @@
    ],
    "see": [
     {
+     "type": "clip",
+     "sec": 1.9,
+     "what": "e_bibs"
+    },
+    {
      "type": "3d",
-     "sec": 20,
-     "what": "ボールと線"
+     "sec": 11,
+     "what": "out ball side"
     },
     {
      "type": "clip",
-     "sec": 6,
-     "what": "確認の画面"
+     "sec": 1.9,
+     "what": "m_up"
+    },
+    {
+     "type": "3d",
+     "sec": 4.5,
+     "what": "top"
     }
    ]
   },
   {
    "role": "rival",
-   "sec": 11,
+   "sec": 7.4,
    "say": "スペインは、人数も足りていました。 ペナルティエリアは、しゅびじん、じゅうにん。こうげきじん、ろくにん。",
    "facts": [
     "f6"
    ],
    "see": [
     {
-     "type": "3d",
-     "sec": 7,
-     "what": "人数"
+     "type": "clip",
+     "sec": 2.8,
+     "what": "e_maeda"
     },
     {
-     "type": "clip",
-     "sec": 4,
-     "what": "スペインの客席"
+     "type": "3d",
+     "sec": 4.6,
+     "what": "box"
     }
    ]
   },
   {
    "role": "fix",
-   "sec": 17,
+   "sec": 13.3,
    "say": "田中の走りは、四秒前、ペナルティエリアの手前から。 右の堂安へ渡す。でも、渡して終わりにしませんでした。 ゴールの線まで、約二十二メートル。走りだします。",
    "facts": [
     "f7"
@@ -245,19 +270,24 @@
    "see": [
     {
      "type": "3d",
-     "sec": 13,
-     "what": "田中の走り"
+     "sec": 6.9,
+     "what": "f0 give"
     },
     {
      "type": "photo",
+     "sec": 2.4,
+     "what": "tanaka_a"
+    },
+    {
+     "type": "3d",
      "sec": 4,
-     "what": "田中、堂安"
+     "what": "run22"
     }
    ]
   },
   {
    "role": "turn",
-   "sec": 62,
+   "sec": 47.6,
    "say": "堂安がゴール前へ。前田が飛びこむ。届きません。 ボールは、反対側のゴールラインへ。 ここに来たのが三笘です。反対の外から、約二十八メートル。 けり返した瞬間で、止めます。 ロドリは、両手をあげていました。 外に出た、という合図に見えます。 この前後約一秒で、ロドリが進んだのは三メートル。 そばの赤い選手、二人は、約二メートル。 田中は、六メートルです。 一秒半前、田中はロドリの、二メートル半うしろ。 けり返した時、並びます。れいてんろく秒後、一メートル前へ。",
    "facts": [
     "f8",
@@ -268,25 +298,75 @@
    ],
    "see": [
     {
+     "type": "clip",
+     "sec": 1.7,
+     "what": "e_fans"
+    },
+    {
      "type": "3d",
-     "sec": 36,
-     "what": "1秒の中"
+     "sec": 1.6,
+     "what": "cross"
     },
     {
      "type": "photo",
-     "sec": 8,
-     "what": "前田、三笘、ロドリ"
+     "sec": 1.3,
+     "what": "maeda_a"
+    },
+    {
+     "type": "3d",
+     "sec": 4.5,
+     "what": "miss far"
+    },
+    {
+     "type": "photo",
+     "sec": 1.9,
+     "what": "mitoma"
+    },
+    {
+     "type": "3d",
+     "sec": 6.3,
+     "what": "mitR hook"
+    },
+    {
+     "type": "photo",
+     "sec": 1.5,
+     "what": "rodri_b"
+    },
+    {
+     "type": "3d",
+     "sec": 4.1,
+     "what": "rod"
     },
     {
      "type": "clip",
-     "sec": 6,
-     "what": "客席"
+     "sec": 1.7,
+     "what": "m_up"
+    },
+    {
+     "type": "3d",
+     "sec": 8.3,
+     "what": "sec two"
+    },
+    {
+     "type": "photo",
+     "sec": 1.4,
+     "what": "tanaka_c"
+    },
+    {
+     "type": "3d",
+     "sec": 11.6,
+     "what": "six beh pass"
+    },
+    {
+     "type": "clip",
+     "sec": 1.7,
+     "what": "e_dark"
     }
    ]
   },
   {
    "role": "choice",
-   "sec": 17,
+   "sec": 11.3,
    "say": "もしロドリが、手をあげずに走っていたら。 田中と同じ速さなら、ボールより先に着いていた計算です。 ただその時は、うしろで、鎌田が空いていました。",
    "facts": [
     "f13",
@@ -294,38 +374,43 @@
    ],
    "see": [
     {
+     "type": "photo",
+     "sec": 1.4,
+     "what": "rodri_c"
+    },
+    {
      "type": "3d",
-     "sec": 14,
-     "what": "もし"
+     "sec": 8,
+     "what": "if1 if2 if3"
     },
     {
      "type": "photo",
-     "sec": 3,
-     "what": "鎌田"
+     "sec": 1.9,
+     "what": "kamada"
     }
    ]
   },
   {
    "role": "replay",
-   "sec": 12,
+   "sec": 12.5,
    "say": "",
    "facts": [],
    "see": [
     {
      "type": "3d",
-     "sec": 8,
-     "what": "別の角度"
+     "sec": 10.2,
+     "what": "slow again"
     },
     {
      "type": "clip",
-     "sec": 4,
-     "what": "客席"
+     "sec": 2.3,
+     "what": "e_44"
     }
    ]
   },
   {
    "role": "fair",
-   "sec": 13,
+   "sec": 8.2,
    "say": "外に見えたのは、ロドリだけではない。最初の判定も、ノーゴール。 約二分の確認で、判定が変わります。",
    "facts": [
     "f15"
@@ -333,14 +418,14 @@
    "see": [
     {
      "type": "clip",
-     "sec": 13,
-     "what": "確認を待つ客席"
+     "sec": 8.2,
+     "what": "e_fuego e_bibs e_tan"
     }
    ]
   },
   {
    "role": "root",
-   "sec": 14,
+   "sec": 11.4,
    "say": "三笘と田中は、川崎の同じ少年チーム出身。三笘が、ひとつ年上。 先輩が残して、後輩が決めました。 笛が鳴るまで、ボールは生きています。",
    "facts": [
     "f16",
@@ -349,46 +434,66 @@
    "see": [
     {
      "type": "photo",
-     "sec": 8,
-     "what": "二人"
+     "sec": 5.8,
+     "what": "mitoma tanaka_b"
+    },
+    {
+     "type": "3d",
+     "sec": 2.9,
+     "what": "ro3"
     },
     {
      "type": "clip",
-     "sec": 6,
-     "what": "客席"
+     "sec": 2.7,
+     "what": "e_maeda"
     }
    ]
   },
   {
    "role": "next",
-   "sec": 9,
+   "sec": 7,
    "say": "次の試合で、ボールが外へ出そうになったら、ゴール前を見てください。 だれが、まだ走っているか。",
    "facts": [],
    "see": [
     {
      "type": "clip",
-     "sec": 9,
-     "what": "客席から見た芝"
+     "sec": 4.6,
+     "what": "e_fans"
+    },
+    {
+     "type": "3d",
+     "sec": 2.4,
+     "what": "nx2"
     }
    ]
   },
   {
    "role": "law",
-   "sec": 10,
+   "sec": 11.7,
    "say": "一ミリをゴールに変えたのは、止まらなかった田中の足でした。 ボールの外側に、もう一人の主役がいる。",
    "facts": [
     "f10"
    ],
    "see": [
     {
+     "type": "photo",
+     "sec": 1.6,
+     "what": "tanaka_c"
+    },
+    {
      "type": "3d",
-     "sec": 4,
-     "what": "田中"
+     "sec": 2.8,
+     "what": "lawR"
+    },
+    {
+     "type": "clip",
+     "sec": 2.4,
+     "what": "e_table"
     },
     {
      "type": "photo",
-     "sec": 6,
-     "what": "田中"
+     "sec": 4.9,
+     "what": "tanaka_a"
     }
    ]
   }
