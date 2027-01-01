@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """measured positions -> smooth tracks (penalised least squares on the jerk), 25 samples per second
 usage: smooth_tracks.py <src.json {name: [[t,x,y(,w)],...]}> <out.json> [t0 t1] [rms]"""
-import sys, json
+import os, sys, json
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # many threads beside a running render make this 100 times slower
 import numpy as np
 src = json.load(open(sys.argv[1])); t0 = float(sys.argv[3]) if len(sys.argv) > 3 else None; t1 = float(sys.argv[4]) if len(sys.argv) > 4 else None; goal = float(sys.argv[5]) if len(sys.argv) > 5 else .35
 dt = .04; out = {}

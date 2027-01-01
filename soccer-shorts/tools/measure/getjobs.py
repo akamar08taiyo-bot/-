@@ -7,7 +7,13 @@ import argparse, glob, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('pairs', nargs='*'); a.add_argument('--voice'); a.add_argument('--music'); a.add_argument('--first', type=int, default=0); a.add_argument('--to', default='.'); o = a.parse_args()
 files = sorted(glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'), recursive=True), key=os.path.getmtime)[-60:]
-txt = '\n'.join(open(f, encoding='utf-8', errors='ignore').read() for f in files).replace('\\', '')  # results are stored as escaped text
+ids = [re.sub(r'^.*?=', '', p) for p in o.pairs] + [j for j in (o.voice, o.music) if j]
+def lines():  # line by line: after some days the record of a session is larger than the memory
+    for f in files:
+        with open(f, 'rb') as h:
+            for l in h:
+                if len(l) < 4_000_000 and any(i.encode() in l for i in ids): yield l.decode('utf-8', 'ignore')
+txt = '\n'.join(lines()).replace('\\', '')  # results are stored as escaped text
 def curl(url, out): r = subprocess.run(['curl', '-sfL', '-m', '90', '-o', out, url]); return r.returncode == 0 and os.path.getsize(out) > 500
 def after(job, pat, span): # the last answer about this job that holds what we look for
     hit = None
