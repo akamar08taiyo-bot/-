@@ -186,6 +186,8 @@ void main(){
   } else if(part==1){ // shirt
     alb=uShirt;
     if(uPattern>.5&&uPattern<1.5){ float s=smoothstep(.42,.58,fract(b.x*7.2+.25*sin(b.y*9.))); alb=mix(uShirt,uShirt2,s*.35); }
+    else if(uPattern>4.5){ float s=smoothstep(.44,.52,abs(fract(b.x*6.4+.25)-.5)*2.); alb=mix(uShirt,uShirt2,s); } // 5 = broad upright stripes
+    else if(uPattern>3.5){ float s=smoothstep(.055,.030,abs(fract(b.x*16.)-.5)); alb=mix(uShirt,uShirt2,s*.55); } // 4 = thin pinstripes
     else if(uPattern>2.5){ if(vBN.z>0.){ vec2 q=abs(vec2(b.x+.052,b.y-(uCollar-.165)))-vec2(.026,.030); float d=min(q.x,q.y); alb=mix(alb,vec3(.80),smoothstep(.0135,.0115,d)); alb=mix(alb,uShirt2,smoothstep(.001,-.001,d)); } } // 3 = a Nordic cross on the chest, edged in white
     else if(uPattern>1.5){ float s=smoothstep(.46,.54,fract(b.y*9.)); alb=mix(uShirt,uShirt2,s*.25); }
     // collar and cuffs
@@ -193,7 +195,7 @@ void main(){
     // numbers: large on the back, small on the chest
     vec3 bn=normalize(vBN);
     if(bn.z<-.12&&abs(b.x)<.2){ vec2 uv=vec2(.5-b.x/.40,(b.y-(uCollar-.52))/.40); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,vec2(uv.x,uv.y)).r; alb=mix(alb,uNumC*.80,a); } }
-    float nx=uPattern>2.5?.072:0.; if(bn.z>.15&&abs(b.x-nx)<.10){ vec2 uv=vec2(.5+(b.x-nx)/(uPattern>2.5?.12:.17),(b.y-(uCollar-(uPattern>2.5?.345:.32)))/(uPattern>2.5?.12:.17)); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,uv).r; alb=mix(alb,uNumC*.80,a); } }
+    bool pc=uPattern>2.5&&uPattern<3.5; float nx=pc?.072:0.; if(bn.z>.15&&abs(b.x-nx)<.10){ vec2 uv=vec2(.5+(b.x-nx)/(pc?.12:.17),(b.y-(uCollar-(pc?.345:.32)))/(pc?.12:.17)); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ float a=texture(uNum,uv).r; alb=mix(alb,uNumC*.80,a); } }
     sheen=.35;
   } else if(part==2){ alb=uShorts; sheen=.3;
     vec3 bn=normalize(vBN); if(bn.z>.1&&b.x>.03){ vec2 uv=vec2(.5+(b.x-.125)/.12,(b.y-(uKnee+.13))/.12); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) alb=mix(alb,uNumS,texture(uNum,uv).r); }
