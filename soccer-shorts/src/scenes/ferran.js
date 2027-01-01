@@ -169,7 +169,35 @@ const PHOTOS = [
 ];
 export const SH = Object.fromEntries(Object.keys(X).filter(k => k !== 'end').map(k => [k, shots.find(s => s.a === X[k])]));
 export { X, inv, T, VIEW, DEF, ATT, MID, FAR, AREA, hero, ring, net, way, off, box18, ballPath, ghosts, cast, makeBall, setup };
-const sound = { music: null, sfx: [], amb: [[0, 0]] };
+const hit = (t, g = -4, o = {}) => [[t, 'tom', g, { wet: -8, ...o }], [t, 'sub', g - 3]], cut = (t, g = -9, r = 1) => [t - .02, 'swipe', g, { peak: 1, rate: r }], photo = t => [[t - .02, 'shutter', -2], ...hit(t, -3)];
+// BOOM = when the stand understands (1.5 s into the real clip); RG = the goal of the run at real speed
+const BOOM = X.zg + 1.45, RG = X.again + 2.95, KICKT = inv(X.shoot, 0), NETS = inv(X.shoot, NETT);
+const sound = {
+  music: { f: 'v1f.wav', at: 0, from: 0, duck: 7, g: [[0, 1], [X.seven, 0], [X.runF, 0], [X.ferP, 1], [X.line, -1], [X.run5, 0], [X.nicP, 1], [X.head, -2], [X.away, 0], [X.run13, 0], [X.shoot - .1, -2], [KICKT, -6], [NETS, -12], [X.zg, -14], [BOOM - .05, -12], [BOOM, 1], [X.if0 - .05, 0], [X.if0 + .15, -7], [X.again - .5, -9], [X.again - .02, -60], [RG - .03, -60], [RG - .005, .8], [X.enzP, -1], [X.next, -1], [X.stay, 0], [X.lawP, 1], [X.end - .5, 1], [X.end, -8]] },
+  amb: [[0, -8], [X.goal0 - .05, -6], [X.goal0, 2], [X.goal0 + .55, 7], [X.seven - .05, 4], [X.seven + .1, -13], [X.runF, -6], [X.ferP, -10], [X.line, -12], [X.four, -13], [X.run5, -7], [X.fk, 1], [X.nicP, -10], [X.head, -6], [X.away, -7], [X.run13, -6], [X.shoot, -3], [NETS, 1], [X.zg, 1], [BOOM, 8], [X.zj, 7], [X.if0, -6], [X.if0 + .2, -15], [X.if1, -17], [X.again - .1, -17], [X.again + .03, 1], [RG - .7, 4], [RG, 6], [RG + .25, 8], [X.enzP - .05, 3], [X.enzP, -9], [X.zenz, 1], [X.next, -1], [X.stay, -8], [X.lawC, 4], [X.lawP, 3], [X.last - .05, 1], [X.last + .15, -13], [X.loop, -6], [X.end, -6]],
+  mute: [[0, .6], [X.goal0, 0], [X.seven, .9], [X.runF, .5], [X.ferP, .9], [X.line, .9], [X.run5, .6], [X.fk, 0], [X.nicP, .9], [X.head, .4], [X.away, .5], [X.run13, .4], [X.shoot, .2], [X.zg, 0], [X.if0, .7], [X.if0 + .2, 1], [X.again - .05, 1], [X.again + .02, 0], [X.enzP, .8], [X.zenz, 0], [X.next, .2], [X.stay, .6], [X.lawC, 0], [X.lawP, .1], [X.last, .9], [X.loop, .5], [X.end, .5]],
+  sfx: [
+    [.02, 'sub', -6], [.02, 'tom', -5, { wet: -8 }], [.05, 'heart2', -8, { len: 2.2, fo: .3, lp: 300 }], cut(X.goal0, -8), [X.goal0 + .55, 'cheer_l', 0, { len: 2.0, fo: .5, hp: 160 }], ...hit(X.goal0 + .55, -4),
+    cut(X.seven), [X.seven + .1, 'air', -9, { peak: .6, rate: .8 }], ...count(7, i => [ph('g61', 0) + .55 + i * .12, 'pop2', -7 + i * .2, { rate: .85 + i * .05 }]), ...hit(ph('g61', 0) + 1.3, -4), [ph('g61', 2) - .1, 'gold', -6], [ph('g61', 2) - .1, 'pop', -7],
+    [X.runF - .25, 'vacuum', -11, { len: .5, fo: .1 }], cut(X.runF, -7), ...steps(X.runF + .4, X.runF + 3.4, 20, -8), ...hit(ph('g04', 0) + .35, -4), ...hit(ph('g04', 1), -3), [ph('g04', 1), 'gold', -7],
+    ...photo(X.ferP), ...photo(X.porP),
+    cut(X.line, -9, .8), [ph('g14', 1) - .2, 'metal', -11, { peak: 1, rate: .8 }], ...hit(ph('g14', 2) - .05, -2), [ph('g14', 2) - .05, 'gold', -6], cut(X.four, -11, .7), [ph('g15', 0) + .7, 'metal', -11, { peak: 1, rate: .95 }], ...hit(ph('g15', 1) - .05, -3), [ph('g15', 1) - .05, 'pop', -7],
+    cut(X.run5), ...steps(X.run5 + .5, X.run5 + 3.2, 16, -7), ...hit(ph('g62', 1) - .05, -3), cut(X.fk, -10), ...photo(X.nicP),
+    cut(X.head), [X.head + .2, 'air', -10, { peak: .7, rate: .8 }], [inv(X.head, HEAD), 'kick', -1, { rate: .72, wet: -5 }], ...hit(inv(X.head, HEAD), -4), ...hit(ph('g18', 1), -3), [ph('g18', 2) - .05, 'pop', -8],
+    cut(X.away, -9, .8), [ph('g19', 1) - .2, 'air', -9, { peak: .5 }], ...count(4, i => [ph('g19', 2) - .1 + i * .05, 'pop2', -9, { rate: .9 + i * .05 }]), ...hit(ph('g19', 3) - .05, -1), [ph('g19', 3) - .05, 'gold', -5],
+    cut(X.run13), ...steps(X.run13 + 1.0, X.run13 + 4.2, 18, -6), [X.run13 + .3, 'heart', -8, { len: 3.4, fo: .3, lp: 300 }], ...hit(ph('g21', 1) + .1, -3),
+    cut(X.shoot, -9), [X.shoot + .1, 'vacuum', -9, { len: .75, fo: .1 }], [KICKT, 'kick', 2, { rate: .85, wet: -5 }], ...hit(KICKT, -3), [NETS, 'net', 0, { wet: -7 }],
+    // seen from the stand: a breath, then the whole block goes up
+    cut(X.zg, -9), [X.zg + .1, 'gasp', -6], [BOOM, 'cheer_l', 2, { fo: 2.0, len: 4.6, hp: 150 }], [BOOM + .3, 'cheer_m', -3, { fo: 1.6 }], ...hit(BOOM, -1), [BOOM, 'sub2', -4, { fo: .8 }], cut(X.zj, -12), [X.zj + .05, 'pop', -7], ...hit(X.zj + .05, -4),
+    [X.if0 - .01, 'shutter', -4, { rate: .8 }], [X.if0, 'swipe', -6, { peak: 1, rate: .7 }], [X.if0 + .02, 'stop', -4], cut(X.if1, -10, .7), ...steps(X.if1 + .2, X.if2 - .1, 9, -11), cut(X.if2, -12, .7), ...hit(ph('g25', 1) - .05, -5), cut(X.if3, -12, .7), ...count(2, i => [ph('g26', 2) + i * .25, 'pop', -6, { rate: .9 + i * .15 }]), ...hit(ph('g26', 2), -4, { rate: .9 }),
+    // real speed, no music and no voice: cross, header, bounce, shot, net
+    cut(X.again), [X.again + 2.95 + CROSS, 'kick', 0, { rate: .95, wet: -6 }], [X.again + 2.95 + CROSS + .2, 'air', -10, { peak: .5 }], [X.again + 1.1, 'gasp', -8], [RG + HEAD, 'kick', -4, { rate: .75, wet: -6 }], [RG + DROP, 'sand', -12], [RG, 'kick', 1, { rate: .9, wet: -6 }], [RG + NETT, 'net', 0, { wet: -7 }], [RG + .25, 'cheer_l', 1, { fo: 1.2, len: 2.2, hp: 160 }],
+    ...photo(X.enzP), [ph('g27', 1) - .1, 'pop', -7], ...hit(ph('g27', 1) - .1, -4), cut(X.zenz, -10), [X.zenz + .1, 'groan1', -9, { len: 1.8, fo: .4 }],
+    cut(X.next), ...hit(ph('g31', 1) - .05, -5), ...hit(ph('g31', 2) - .05, -2), [ph('g31', 2) - .05, 'gold', -6], cut(X.stay, -10, .8), ...hit(ph('g32', 1) - .1, -3), [ph('g32', 1) - .1, 'pop', -8],
+    cut(X.lawC, -9), [X.lawC + .05, 'cheer_m', -6, { fo: 1.2, len: 3.2, hp: 160 }], [X.lawP - .02, 'shutter', -2], ...hit(X.lawP, -2), [X.lawP, 'gold', -6],
+    [X.last - .02, 'shutter', -3], ...hit(X.last, -4), ...hit(ph('l16', 1), -2), [ph('l16', 1), 'gold', -5], cut(X.loop, -9),
+  ],
+};
 export default { name: 'ferran', TL, sound, whips: [[X.runF, -1, .8], [X.if1, 1, 1.1]], photos: PHOTOS, tracks: T, cast, face: t => { const k = [[-4.4, -32, 19], [CROSS, -31.3, 18.6], [-1.9, -41, 7], [HEAD, -49.7, -4], [DROP, -47.6, -4.5], [SHOT, -46.2, -5.1], [NETT, -52.5, -1.3], [3, -53.5, -.5]]; let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++; const u = clamp((t - k[i][0]) / (k[i + 1][0] - k[i][0])); return [lerp(k[i][1], k[i + 1][1], u), lerp(k[i][2], k[i + 1][2], u)]; }, ball: makeBall, setup, world: { home: ['#c2202b', '#f2c230', '#8f1620'], away: ['#8fc8ee', '#f4f7fb', '#5f9fd0'] }, shots,
   over: (c, P) => { const t = c.t, h = c.hud;
     if (t < X.seven || t >= X.loop) { if (t < X.seven) veil(c, .5, 700); h.title([['スペイン 1–0 アルゼンチン', 62, '#e6edfa', 2]], 140, { t: 9 }); h.title([['守備陣 7人', 180, WHITE]], 384, { t: 9 }); h.title([['なぜ、空いた？', 126, GOLD]], 590, { t: 9, ez: 50 }); }

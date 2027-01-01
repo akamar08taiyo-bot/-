@@ -97,6 +97,7 @@ YouTube Studio → コンテンツ → ショートを開く → **関連動画*
    **Metricool で予約する手順（2026年12月に通した形）**
    0. **最初に、その月に公開済みの本数を数える。** `getScheduledPosts` を月初から今日まで呼び、`PUBLISHED` を数える（前につないでいた別チャンネルの分も入る）。無料プランは月20本で、数は毎月1日に戻る。上限に達していても予約は受け付けられ、**公開の時刻になって初めて `ERROR`（You have reached your Metricool account limit）になる**。2026年12月30日の初回は、これを数えずに日程を早めて失敗した。
    1. 本編は、サムネイルの絵を**動画の最後の0.2秒**に足し、その時刻をミリ秒で `videoCoverMilliseconds` に入れる（コマ数÷30＋0.1秒）。画像の住所を渡す `videoThumbnailUrl` は、署名つきのリンクだと「公開されていない」と断られる。サムネイルが出るのは、電話番号の確認が済んだチャンネルだけ。
+      予約用の2本は `bash tools/bookcopy_long.sh <原本> <表紙.jpg> <出力>`（表紙を足し、その時刻と大きさを出す）と `bash tools/bookcopy_short.sh <原本> <出力>` で作る。表紙の問いは「なぜ？」の3字まで短くすると、スマホの一覧でも読める。
    2. 動画の住所は vidIQ に置いて作る：`vidiq_video_upload`（`localFile`）→ 返ったコマンドを動かす → `uploadId` で呼んで `ready` と `videoUrl` をもらう（0クレジット。336MBが5秒）。リンクは7日で切れるが、予約したときに Metricool が自分の置き場へ写すので問題ない。
    3. `python3 tools/book.py 番号 動画の住所 ミリ秒` が、予約に渡す中身（説明文・タグ・公開設定）を `work/posts.json` から作る。`createScheduledPost` の `date` は `2027-01-02T19:30:00+09:00` の形。
    4. **1本だけ先に入れて**、`python3 -I tools/readback.py` で全項目を読み比べる。`OK` と、動画の住所が `static.metricool.com` に変わったことを見てから、残りを入れる。最後に `getScheduledPosts` で全部を読み返す。
