@@ -16,3 +16,5 @@ export const BRA26 = (no, hair = HAIR.bk, o = {}) => BRA(no, hair, { shorts: '#2
 export const REF = c => ({ skin: sk.eu2, hair: HAIR.db, shirt: c, shirt2: '#14161c', shorts: '#14161c', socks: '#14161c', socks2: c, boots: '#111', num: c, no: '', beard: .1 });
 export const GK = (no, c, hair, o = {}) => ({ skin: sk.eu, hair, shirt: c, shirt2: '#15181f', shorts: c, socks: c, socks2: '#15181f', boots: '#e8e8e8', num: '#15181f', glove: '#eef2f6', beard: .15, no, ...o });
 export { sk };
+export const POR25 = (no, hair = HAIR.db, o = {}) => ({ skin: sk.eu2, hair, shirt: '#dc2f28', shirt2: '#0f3a30', shorts: '#0f362d', socks: '#dc2f28', socks2: '#0f3a30', boots: '#eceef0', num: '#ffffff', numS: '#ffffff', beard: .3, no, ...o });
+export const IRL25 = (no, hair = HAIR.br, o = {}) => ({ skin: sk.eu, hair, shirt: '#eceeed', shirt2: '#1b8a4c', shorts: '#eceeed', socks: '#eceeed', socks2: '#1b8a4c', boots: '#e8642f', num: '#15803f', numS: '#15803f', beard: .2, no, ...o });
