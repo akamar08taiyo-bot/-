@@ -18,3 +18,5 @@ export const GK = (no, c, hair, o = {}) => ({ skin: sk.eu, hair, shirt: c, shirt
 export { sk };
 export const POR25 = (no, hair = HAIR.db, o = {}) => ({ skin: sk.eu2, hair, shirt: '#dc2f28', shirt2: '#0f3a30', shorts: '#0f362d', socks: '#dc2f28', socks2: '#0f3a30', boots: '#eceef0', num: '#ffffff', numS: '#ffffff', beard: .3, no, ...o });
 export const IRL25 = (no, hair = HAIR.br, o = {}) => ({ skin: sk.eu, hair, shirt: '#eceeed', shirt2: '#1b8a4c', shorts: '#eceeed', socks: '#eceeed', socks2: '#1b8a4c', boots: '#e8642f', num: '#15803f', numS: '#15803f', beard: .2, no, ...o });
+export const GER25 = (no, hair = HAIR.db, o = {}) => ({ skin: sk.eu, hair, shirt: '#eef0f1', shirt2: '#16181e', shorts: '#14161b', socks: '#15171c', socks2: '#eef0f1', boots: '#ef6a8e', num: '#16181e', numS: '#f2f3f4', beard: .2, no, ...o });
+export const NIR25 = (no, hair = HAIR.br, o = {}) => ({ skin: sk.eu, hair, shirt: '#1f9653', shirt2: '#0e5c34', pattern: 1, shorts: '#f0f2f1', socks: '#f0f2f1', socks2: '#1f9653', boots: '#f2f4f5', num: '#ffffff', numS: '#157a42', beard: .15, no, ...o });
