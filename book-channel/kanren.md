@@ -4,19 +4,19 @@
 
 | ショート | 題名 | 相手の本編 | 本編の題名 | 状態（確かめた日時） |
 |---|---|---|---|---|
-| [5-3pshB2I98](https://www.youtube.com/shorts/5-3pshB2I98) | 【世界1100万部】他人のことは、放っておけ。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | 付いている（12-30 18:33） |
-| [UDrBfdlOGqo](https://www.youtube.com/shorts/UDrBfdlOGqo) | ランキング：これだけは読んでほしい本 ベスト10【2026年】 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 同上（1位の本） | 付いている（12-30 18:33） |
-| [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（12-30 18:33） |
-| [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I) | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 付いている（12-30 18:33） |
-| [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開ずみ） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 18:00 公開ずみ） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
-| [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開ずみ） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
-| [8VHwOZmQtSk](https://www.youtube.com/shorts/8VHwOZmQtSk)（12-29 10:00 公開ずみ） | 【世界1100万部】帰省がしんどい人へ。親のひと言、ぜんぶ受け取らなくていい。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
-| [dr4kijEWnMY](https://www.youtube.com/shorts/dr4kijEWnMY)（12-30 18:00 公開ずみ） | ランキング：人づきあいに疲れた時の本 ベスト10 | [OWrc7NFxz8A](https://www.youtube.com/watch?v=OWrc7NFxz8A)（12-30 2:00 公開ずみ） | 『「繊細さん」の本』の本編 | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
-| [Bu3TCgxyBwQ](https://www.youtube.com/shorts/Bu3TCgxyBwQ)（12-31 10:00 公開ずみ） | 【2026年 年間1位】来年の目標は、足すより「抜く」。｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | **付いていない**（12-31 10:34 に確認。本人に知らせた） |
-| 1-1 10:00 [DuD0hy5p1vk](https://www.youtube.com/watch?v=DuD0hy5p1vk)（予約ずみ） | 今年いちばん最初にさわったもの、スマホですよね？｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 予約のあとに付ける |
-| 1-2 10:00 [uV7OlHEUP4k](https://www.youtube.com/watch?v=uV7OlHEUP4k)（予約ずみ） | 「みんな、もう結婚してるよ」。その「みんな」って、だれ？ | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 2:00 の本編、予約ずみ） | 『頭のいい人が話す前に考えていること』の本編 | 本編の公開のあとに付ける |
-| 1-3 10:00 [XzcRsdRjKtE](https://www.youtube.com/watch?v=XzcRsdRjKtE)（予約ずみ） | ランキング：行きたくない夜の4冊 | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
-| 12-31 18:00 [5Of2iTh2kNQ](https://www.youtube.com/watch?v=5Of2iTh2kNQ)（予約ずみ） | ランキング：2026年、話題の本。1冊だけ持っていくなら？ ベスト10 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい（2位の本） | 公開のあとに付ける |
+| [5-3pshB2I98](https://www.youtube.com/shorts/5-3pshB2I98) | 【世界1100万部】他人のことは、放っておけ。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | 付いている（1-1 10:09） |
+| [UDrBfdlOGqo](https://www.youtube.com/shorts/UDrBfdlOGqo) | ランキング：これだけは読んでほしい本 ベスト10【2026年】 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 同上（1位の本） | 付いている（1-1 10:09） |
+| [YC6liNrZQlw](https://www.youtube.com/shorts/YC6liNrZQlw) | 意志が弱いからじゃない。脳が動きだすコツ10個｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | 付いている（1-1 10:09） |
+| [0CFYHA2tx1I](https://www.youtube.com/shorts/0CFYHA2tx1I) | 寝る前のスマホ、やめられない人へ｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | 付いている（1-1 10:09） |
+| [IWU_kDUyrss](https://www.youtube.com/shorts/IWU_kDUyrss)（12-30 10:00 公開ずみ） | そのがまん、タダ働きかも。｜DIE WITH ZERO | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12-29 18:00 公開ずみ） | 老後が不安で、お金を使えない人へ。｜DIE WITH ZERO | **付いていない**（1-1 10:09 に2回目の確認。本人に知らせた） |
+| [jGKSgmWkNL0](https://www.youtube.com/shorts/jGKSgmWkNL0)（12-28 10:00 公開ずみ） | ランキング：踏まれたら、立たなくていい。自分を少し好きになれる本 ベスト4 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個（2枚目の本） | **付いていない**（1-1 10:09 に2回目の確認。本人に知らせた） |
+| [8VHwOZmQtSk](https://www.youtube.com/shorts/8VHwOZmQtSk)（12-29 10:00 公開ずみ） | 【世界1100万部】帰省がしんどい人へ。親のひと言、ぜんぶ受け取らなくていい。 | [IbDweT65ZgE](https://www.youtube.com/watch?v=IbDweT65ZgE) | 縁を切れない人が苦しいなら｜「放っておこう」 | **付いていない**（1-1 10:09 に2回目の確認。本人に知らせた） |
+| [dr4kijEWnMY](https://www.youtube.com/shorts/dr4kijEWnMY)（12-30 18:00 公開ずみ） | ランキング：人づきあいに疲れた時の本 ベスト10 | [OWrc7NFxz8A](https://www.youtube.com/watch?v=OWrc7NFxz8A)（12-30 2:00 公開ずみ） | 『「繊細さん」の本』の本編 | 付いている（1-1 10:09） |
+| [Bu3TCgxyBwQ](https://www.youtube.com/shorts/Bu3TCgxyBwQ)（12-31 10:00 公開ずみ） | 【2026年 年間1位】来年の目標は、足すより「抜く」。｜すごい習慣大百科 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい。明日できる22個 | **付いていない**（1-1 10:09 に2回目の確認。本人に知らせた） |
+| 1-1 10:00 [DuD0hy5p1vk](https://www.youtube.com/watch?v=DuD0hy5p1vk)（公開ずみ） | 今年いちばん最初にさわったもの、スマホですよね？｜スマホ脳 | [pygw3rFi_4s](https://www.youtube.com/watch?v=pygw3rFi_4s) | スマホ脳の本編 | **付いていない**（1-1 10:09 に2回目の確認。本人に知らせた） |
+| 1-2 10:00 [uV7OlHEUP4k](https://www.youtube.com/watch?v=uV7OlHEUP4k)（予約ずみ） | 「みんな、もう結婚してるよ」。その「みんな」って、だれ？ | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 2:00 の本編、公開ずみ） | 『頭のいい人が話す前に考えていること』の本編 | 本編の公開のあとに付ける |
+| 1-3 10:00 [XzcRsdRjKtE](https://www.youtube.com/watch?v=XzcRsdRjKtE)（予約ずみ） | ランキング：行きたくない夜の4冊 | [stz8_Sy1SFc](https://www.youtube.com/watch?v=stz8_Sy1SFc)（1月1日 2:00 の本編、公開ずみ） | 同上 | 本編の公開のあとに付ける |
+| 12-31 18:00 [5Of2iTh2kNQ](https://www.youtube.com/watch?v=5Of2iTh2kNQ)（公開ずみ） | ランキング：2026年、話題の本。1冊だけ持っていくなら？ ベスト10 | [n2ceawBUpps](https://www.youtube.com/watch?v=n2ceawBUpps) | 習慣が続かないのは、脳のせい（2位の本） | **付いていない**（1-1 10:09 に2回目の確認。本人に知らせた） |
 | 1-1 18:00 [wsOuIiXNUhA](https://www.youtube.com/watch?v=wsOuIiXNUhA)（予約ずみ） | 家族が不機嫌だと、ドキドキする人へ。わが家の天気予報 | [OWrc7NFxz8A](https://www.youtube.com/watch?v=OWrc7NFxz8A)（12月30日 2:00 の本編） | 『「繊細さん」の本』の本編 | 公開のあとに付ける |
 | 1-2 18:00 [R2BsYYlE4aA](https://www.youtube.com/watch?v=R2BsYYlE4aA)（予約ずみ） | お正月、食べすぎた人へ | [uLyGIk56TMM](https://www.youtube.com/watch?v=uLyGIk56TMM)（1月2日 2:00 の本編、予約ずみ） | 『やめる習慣大百科』の本編 | 本編の公開のあとに付ける |
 | 1-3 18:00 [uo0i0Rt4_-Y](https://www.youtube.com/watch?v=uo0i0Rt4_-Y)（予約ずみ） | 日曜の夕方、心だけ会社に行ってる人へ。わが家が旅館になる | [ZPzbJHPiZV0](https://www.youtube.com/watch?v=ZPzbJHPiZV0)（1月3日 2:00 の本編、予約ずみ） | 『世界の一流は「休日」に何をしているのか』の本編 | 本編の公開のあとに付ける |
@@ -41,8 +41,8 @@
 |---|---|---|---|
 | 12-29（火） | （なし） | 8VHwOZmQtSk 帰省（予約ずみ） | 本編 q9uq9CbMPnU『DIE WITH ZERO』（公開ずみ。この日だけ18:00） |
 | 12-30（水） | OWrc7NFxz8A『「繊細さん」の本』本編（公開ずみ） | IWU_kDUyrss そのがまん（公開ずみ） | dr4kijEWnMY ランキング：人づきあいに疲れた時の本 ベスト10（公開ずみ。相手＝同じ日の本編 OWrc7NFxz8A） |
-| 12-31（木） | （なし） | Bu3TCgxyBwQ だるま落とし（公開ずみ） | 5Of2iTh2kNQ ランキング：2026年 話題の本 ベスト10（予約ずみ。相手 n2ceawBUpps） |
-| 1-1（金） | stz8_Sy1SFc『頭のいい人が〜』（予約ずみ） | DuD0hy5p1vk スマホ（予約ずみ） | wsOuIiXNUhA わが家の天気予報（予約ずみ。相手 OWrc7NFxz8A） |
+| 12-31（木） | （なし） | Bu3TCgxyBwQ だるま落とし（公開ずみ） | 5Of2iTh2kNQ ランキング：2026年 話題の本 ベスト10（公開ずみ。相手 n2ceawBUpps） |
+| 1-1（金） | stz8_Sy1SFc『頭のいい人が〜』（公開ずみ） | DuD0hy5p1vk スマホ（公開ずみ） | wsOuIiXNUhA わが家の天気予報（予約ずみ。相手 OWrc7NFxz8A） |
 | 1-2（土） | uLyGIk56TMM『やめる習慣大百科』本編（予約ずみ） | uV7OlHEUP4k みんなって、だれ？（予約ずみ） | R2BsYYlE4aA お正月、食べすぎた人（星座盤。予約ずみ。相手 uLyGIk56TMM） |
 | 1-3（日） | ZPzbJHPiZV0『世界の一流は「休日」に何をしているのか』本編（予約ずみ） | XzcRsdRjKtE 行きたくない夜の4冊（予約ずみ） | uo0i0Rt4_-Y わが家が、旅館（千代紙の飛び出す絵本。予約ずみ。相手 ZPzbJHPiZV0） |
 | 1-4（月） | 4bYWnhU9fOU『人は話し方が9割』本編（予約ずみ） | NoM5gz4uJ5g そうなんですかー（カラオケの採点画面。予約ずみ。相手 4bYWnhU9fOU） | 1r8YYNvskpU ひとり反省会（消しゴムはんこ。予約ずみ。相手 4bYWnhU9fOU） |
