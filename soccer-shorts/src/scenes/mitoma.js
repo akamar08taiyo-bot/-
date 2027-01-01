@@ -224,7 +224,7 @@ const sound = {
 };
 export default { name: 'mitoma', TL, sound, whips: [[X.mitR, -1, .8], [X.if1, 1, 1.1]], photos: PHOTOS, tracks: T, cast, face: t => { const k = [[-4.4, -30.6, 8.2], [-3.5, -37, 14], [-1.5, -43.6, 14.6], [-.6, -50.3, -1], [0, -52.6, -5.9], [1.05, -51.9, 2], [3, -53.6, 1.6]]; let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++; const u = clamp((t - k[i][0]) / (k[i + 1][0] - k[i][0])); return [lerp(k[i][1], k[i + 1][1], u), lerp(k[i][2], k[i + 1][2], u)]; }, ball: makeBall, setup, world: { home: ['#1f49b5', '#eef1f7', '#173a94'], away: ['#c4212c', '#f0c53a', '#a81a25'] }, shots,
   over: (c, P) => { const t = c.t, h = c.hud;
-    if (t < X.ease || t >= X.loop) { h.title([['日本 2–1 スペイン', 62, '#e6edfa', 2]], 150, { t: 9 }); h.title([['三笘の1ミリ', 176, WHITE]], 350, { t: 9 }); h.title([['なぜ、点になった？', 110, GOLD]], 556, { t: 9, ez: 54 }); }
+    if (t < X.ease || t >= X.loop) { h.title([['日本 2–1 スペイン', 62, '#e6edfa', 2]], 140, { t: 9 }); h.title([['三笘の1ミリ', 170, WHITE]], 374, { t: 9 }); h.title([['なぜ、点になった？', 110, GOLD]], 568, { t: 9, ez: 54 }); }
     else if (t < X.last) h.bug(sstep(X.ease, X.ease + .3, t));
     if (t >= X.last && t < X.loop) { const m = ph('l16', 1); h.title([['ボールの外側に', 112]], 330, { t: t - at('l16') + .05, ez: 44 }); h.title([['もう一人の主役がいる', 100, GOLD]], 520, { t: t - m + .05, ez: 44 }); }
     captions(c, TL, ['l16', ...(t < X.ease ? ['t61#0'] : [])]); } };

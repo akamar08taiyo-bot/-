@@ -56,7 +56,7 @@ const gameCam = t => { const o = { box: [260, 330, 1660, 900] }, K = [B([[-26, -
 
 const shots = [
   under('cover'),
-  shot('cov2', { play: 0, mb: 4, shutter: .5, look: c => { hide(c, 'carvajal', 'maeda', 'gk'); dim(c.film, .74, ['mitoma']); }, cam: c => mixCam({ p: [-57.0, -11.2, .85], l: [-51.6, -4.4, .9], fov: 30, up: -.02, near: .08, sh: 10 }, { p: [-56.2, -10.2, .55], l: [-51.8, -4.5, .8], fov: 28, up: -.02, near: .08, sh: 10 }, ease.io(c.u)), fx: (c, P) => spark(c, c.film.ball.spot, (P - HOOK) / .10) }),
+  shot('cov2', { play: 0, mb: 4, shutter: .5, look: c => { hide(c, 'carvajal', 'maeda', 'gk'); dim(c.film, .74, ['mitoma']); }, cam: c => mixCam({ p: [-57.0, -11.2, .85], l: [-52.15, -3.97, .9], fov: 30, up: -.02, near: .08, sh: 10 }, { p: [-56.2, -10.2, .55], l: [-52.35, -4.07, .8], fov: 28, up: -.02, near: .08, sh: 10 }, ease.io(c.u)), fx: (c, P) => spark(c, c.film.ball.spot, (P - HOOK) / .10) }),
   shot('spot', { play: () => 70, mb: 2, look: c => { nobody(c); c.film.st.S.uCalm.value = .6; }, cam: c => mixCam({ p: [-53.4, -8.6, .42], l: [-52.4, -2.6, .30], fov: 26, up: 0, near: .05, sh: 4 }, { p: [-53.2, -8.1, .34], l: [-52.4, -2.6, .32], fov: 24, up: 0, near: .05, sh: 4 }, c.u), hud: c => word(c, '点に ならない', ph('t02', 1) + .1, { x: 1300, y: 420, size: 120, c: GOLD }) }),
   shot('ease', { play: 0, mb: 3, look: SH.ease.look, cam: c => mixCam(B(MOUTH, -26, 30), B(MOUTH, -4, 46), ease.io(c.u)), fx: SH.ease.fx, hud: c => word(c, '足が ゆるむ', ph('t03', 2) + .05, { x: 1480, y: 330, size: 120, c: ES }) }),
   under('tanP'),
