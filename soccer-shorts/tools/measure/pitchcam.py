@@ -117,9 +117,9 @@ def together(dets, C, k1, cams, loss=2.0):
 def fit(picks, out):
     F = json.load(open(picks)); N = list(F); best = None
     P = {n: np.array([q[:2] for q in F[n]], float) for n in N}; Q = {n: np.array([[*q[2:], 0][:3] if len(q) < 5 else q[2:5] for q in F[n]], float) for n in N}
-    for y0, z0 in ((-75, 25), (-60, 18), (-95, 35), (-50, 14)):
-        x0 = [0, y0, z0]
-        for n in N: g = Q[n][:, :2].mean(0); dx, dy = g[0], g[1] - y0; x0 += [np.arctan2(dy, dx), np.arctan2(z0, np.hypot(dx, dy)), 0, np.log(2600.)]
+    for X0, y0, z0 in ((0, -75, 25), (0, -60, 18), (0, -95, 35), (0, -50, 14), (85, -5, 22), (95, 10, 30), (75, 0, 14), (-85, 5, 22), (-95, -10, 30)):  # the TV side, and a seat behind either goal
+        x0 = [X0, y0, z0]
+        for n in N: g = Q[n][:, :2].mean(0); dx, dy = g[0] - X0, g[1] - y0; x0 += [np.arctan2(dy, dx), np.arctan2(z0, np.hypot(dx, dy)), 0, np.log(2600.)]
         e = lambda x: np.concatenate([np.nan_to_num((project(x[:3], *x[3 + 4 * i:6 + 4 * i], np.exp(x[6 + 4 * i]), 0, Q[n]) - P[n]).ravel(), nan=1e3) for i, n in enumerate(N)])
         s = least_squares(e, x0, x_scale=[1, 1, 1] + [1e-2, 1e-2, 1e-2, .1] * len(N), max_nfev=400); r = np.sqrt((e(s.x) ** 2).mean())
         if best is None or r < best[0]: best = (r, s.x)
