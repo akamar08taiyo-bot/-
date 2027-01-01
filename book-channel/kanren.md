@@ -35,6 +35,11 @@
 | 1-10 10:00 [ocqpOtyT2mw](https://www.youtube.com/watch?v=ocqpOtyT2mw)（予約ずみ） | それ、上品な「つもり」かも。日曜日のまちがいさがし3問 | [7yVyitNQ7RQ](https://www.youtube.com/watch?v=7yVyitNQ7RQ)（1月10日 2:00 の本編、予約ずみ） | 『「育ちがいい人」だけが知っていること』の本編 | 本編の公開のあとに付ける |
 | 1-10 18:00 [iy1KFIIIGIQ](https://www.youtube.com/watch?v=iy1KFIIIGIQ)（予約ずみ） | ほめられて「いえいえ、安物です」は、スマッシュです。ほめ言葉の返し方 | [7yVyitNQ7RQ](https://www.youtube.com/watch?v=7yVyitNQ7RQ)（1月10日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
 | 1-11 10:00 [SKfDwMoJYIc](https://www.youtube.com/watch?v=SKfDwMoJYIc)（予約ずみ） | ランキング：もっと早く読めばよかった本。20代・30代 ベスト10 | [q9uq9CbMPnU](https://www.youtube.com/watch?v=q9uq9CbMPnU)（12月29日 18:00 の本編） | 『DIE WITH ZERO』の本編 | 公開のあとに付ける |
+| 1-11 18:00 [7MhoFpVqNZc](https://www.youtube.com/watch?v=7MhoFpVqNZc)（予約ずみ） | 「さっき、言ったよね？」その言葉、切手を貼ってないかも。言葉の郵便局 | [GqrNR0fkeKM](https://www.youtube.com/watch?v=GqrNR0fkeKM)（1月11日 2:00 の本編、予約ずみ） | 『バカの壁』の本編 | 本編の公開のあとに付ける |
+| 1-12 10:00 [PNhaXEgQ_so](https://www.youtube.com/watch?v=PNhaXEgQ_so)（予約ずみ） | 「よし、覚えた！」それ、3日後も覚えてますか？ 記憶のうさぎとかめ | [M_6B0AXLZoc](https://www.youtube.com/watch?v=M_6B0AXLZoc)（1月12日 2:00 の本編、予約ずみ） | 『アウトプット大全』の本編 | 本編の公開のあとに付ける |
+| 1-12 18:00 [DT-lfIzA7p4](https://www.youtube.com/watch?v=DT-lfIzA7p4)（予約ずみ） | この3つの言葉、最後まで覚えていられますか？ ひらめきの勝負は30秒 | [M_6B0AXLZoc](https://www.youtube.com/watch?v=M_6B0AXLZoc)（1月12日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
+| 1-13 10:00 [yGPsOPKDAmA](https://www.youtube.com/watch?v=yGPsOPKDAmA)（予約ずみ） | 「がんばってるのに、咲けない」そんな日、植物は地下で何をしてる？ | [iThRAE4xJv4](https://www.youtube.com/watch?v=iThRAE4xJv4)（1月13日 2:00 の本編、予約ずみ） | 『置かれた場所で咲きなさい』の本編 | 本編の公開のあとに付ける |
+| 1-13 18:00 [AA2VXXIXq-0](https://www.youtube.com/watch?v=AA2VXXIXq-0)（予約ずみ） | 「神は耐えられない試練を与えない」この言葉、つづきがあります | [iThRAE4xJv4](https://www.youtube.com/watch?v=iThRAE4xJv4)（1月13日 2:00 の本編、予約ずみ） | 同上 | 本編の公開のあとに付ける |
 
 ## 新しい出し方の予定表（2026-12-28 夜。本編 2時・ショート 10時と18時。★＝本人のOK待ち）
 | 日 | 2:00 本編 | 10:00 ショート | 18:00 ショート |
@@ -52,9 +57,9 @@
 | 1-8（金） | TSij64eK2ms『頭に来てもアホとは戦うな！』本編（予約ずみ） | Hxy0BD8KOmk 夜のタクシー（予約ずみ。相手 TSij64eK2ms） | RxVv0ZMvr3Q 釣り針と魚（予約ずみ。相手 TSij64eK2ms） |
 | 1-9（土） | D-5uNwhfRiM『人生がときめく片づけの魔法』本編（予約ずみ） | XtcSPATHbrQ ランキング8本目：部屋も心も、軽くなる本 ベスト10（コインランドリー。予約ずみ。相手 D-5uNwhfRiM） | gHl3I40MzhY クローゼット裁判（予約ずみ。相手 D-5uNwhfRiM） |
 | 1-10（日） | 7yVyitNQ7RQ『「育ちがいい人」だけが知っていること』本編（予約ずみ） | ocqpOtyT2mw まちがいさがし（予約ずみ。相手 7yVyitNQ7RQ） | iy1KFIIIGIQ 卓球のラリー（予約ずみ。相手 7yVyitNQ7RQ） |
-| 1-11（月・成人の日） | 『バカの壁』本編（完成・送付ずみ。予約のOK待ち ★） | SKfDwMoJYIc ランキング：20代から30代に絶対に読んでほしい本 ベスト10（予約ずみ。相手 q9uq9CbMPnU） | 切手と郵便局（完成・予約のOKずみ。本編の予約のあとに予約する。相手＝同じ日の本編『バカの壁』） |
-| 1-12（火） | 『学びを結果に変えるアウトプット大全』本編（完成・送付ずみ。予約のOK待ち ★） | 折り紙のうさぎとかめ（完成・予約のOKずみ。本編の予約のあとに予約する。相手＝同じ日の本編） | 夜店の金魚すくい（完成・予約のOKずみ。本編の予約のあとに予約する。相手＝同じ日の本編） |
-| 1-13（水） | 『置かれた場所で咲きなさい』本編（完成・送付ずみ。予約のOK待ち ★） | 地下鉄の路線図（完成・予約のOKずみ。本編の予約のあとに予約する。相手＝同じ日の本編） | ステンドグラス（完成・予約のOKずみ。本編の予約のあとに予約する。相手＝同じ日の本編） |
+| 1-11（月・成人の日） | GqrNR0fkeKM『バカの壁』本編（予約ずみ） | SKfDwMoJYIc ランキング：20代から30代に絶対に読んでほしい本 ベスト10（予約ずみ。相手 q9uq9CbMPnU） | 7MhoFpVqNZc 切手と郵便局（予約ずみ。相手 GqrNR0fkeKM） |
+| 1-12（火） | M_6B0AXLZoc『学びを結果に変えるアウトプット大全』本編（予約ずみ） | PNhaXEgQ_so 折り紙のうさぎとかめ（予約ずみ。相手 M_6B0AXLZoc） | DT-lfIzA7p4 夜店の金魚すくい（予約ずみ。相手 M_6B0AXLZoc） |
+| 1-13（水） | iThRAE4xJv4『置かれた場所で咲きなさい』本編（予約ずみ） | yGPsOPKDAmA 地下鉄の路線図（予約ずみ。相手 iThRAE4xJv4） | AA2VXXIXq-0 ステンドグラス（予約ずみ。相手 iThRAE4xJv4） |
 
 ## ショートの問い → 本編の答え（2026-12-28、本人「ショートの最も重要なことは本編でわかるようにする」）
 声を録る前に、必ずこの表を埋める。答えが本編の台本に無いショートは、録らない。
