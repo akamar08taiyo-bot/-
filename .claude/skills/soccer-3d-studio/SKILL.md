@@ -74,6 +74,7 @@ bash .claude/skills/soccer-3d-studio/scripts/setup.sh      # スキル単体で�
 | 人とボールが実際にどこにいるか（位置・画面・距離） | `tools/render.cjs <場面> where 名前,名前 "秒,秒"`、`tools/fly.mjs`。`tools/pos.mjs` は `meet` で足を合わせる前の位置なので、仕上がりの確認は `where` で |
 | 英語の抜け／写真の引きのばし／クレジットの抜け | `tools/render.cjs <場面> english`、`tools/photocheck.mjs`、`tools/credits.mjs` |
 | 実写に子どもの顔が映っていないか（公開の前に必ず） | `tools/faces.py`（全部の人の顔を大きく並べる。小さい縮小表では見落とす） |
+| どうしても外せない映像で、子どもの顔をぼかす | `tools/hideface.py`（顔を追う値を出す）→ `data/clips.json` の `hide` → `tools/clip.py` |
 | 再利用OKの動画を探す・確かめる | `tools/find/ccsearch.py`、`cclicence.py`、`ccpreview.py` |
 | 写真・映像を場面用にする | `tools/photo.py`、`tools/clip.py`、`tools/restill.py`（粗い動画を戻す） |
 | 競技場の写真からカメラ位置を出す | `tools/measure/photocam.py` |
