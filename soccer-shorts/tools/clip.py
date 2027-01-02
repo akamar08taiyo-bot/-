@@ -10,6 +10,7 @@ data/clips.json holds, for every clip:
   width 1080, fps 30, denoise 0..3, sharp 0..1.5
   slow 2                real slow motion: the pictures in between are worked out from the movement (about 20 s of computing for one second); look at them, hands and faces can tear
   and who made it: name, en, day, by, licence, page, source.  Only framing, light and colour change.
+  hide                  [[picture no., x, y, radius], ...] in pixels of the written pictures: softens a child's face there (keys from tools/hideface.py)
 Writes <id>_001.jpg ... and <id>.json.  In the scene:  photos: [[from, to, 'endrick', { box: [0, 505, 1080, 1415], look: [x, y], push: .05 }], ...]"""
 import argparse, json, os, re, subprocess, sys
 import numpy as np
@@ -52,6 +53,10 @@ def main():
             if sh:
                 from PIL import ImageFilter
                 im = im.filter(ImageFilter.UnsharpMask(radius=2.2, percent=int(sh * 100), threshold=1))
+            if (H_ := c.get('hide')) and H_[0][0] <= i + 1 <= H_[-1][0]:   # a child's face is softened: [[picture, x, y, radius], ...] from tools/hideface.py
+                from PIL import ImageDraw, ImageFilter
+                fx, fy, fr = (float(np.interp(i + 1, [q[0] for q in H_], [q[j] for q in H_])) for j in (1, 2, 3)); m = Image.new('L', im.size); ImageDraw.Draw(m).ellipse([fx - fr, fy - fr * 1.1, fx + fr, fy + fr * 1.1], fill=255)
+                im.paste(im.filter(ImageFilter.GaussianBlur(fr * .3)), (0, 0), m.filter(ImageFilter.GaussianBlur(fr * .12)))
             im.save(os.path.join(o.out, f'{k}_{i + 1:03d}.jpg'), quality=91)
         json.dump({'clip': 1, 'n': n, 'fps': fps, 'w': w, 'h': h, 'name': c.get('name', ''), 'en': c.get('en', ''), 'layers': []}, open(os.path.join(o.out, f'{k}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
         print(f'{k}: {n} pictures {w}x{h} = {n / fps:.2f} s   moved {np.ptp(D[:, 0]):.0f} x {np.ptp(D[:, 1]):.0f} px, out of the picture by {lost:.0f} px   {c.get("licence")}   {c.get("by")}')

@@ -143,8 +143,8 @@ const FAN = { push: .02, slam: .03, flash: .35, hud: 1, gain: 1.02, sat: 1.02, b
 const PHOTOS = [
   [0, X.cov2, 'ferran', { ...MEN, at: [1440, 590], k: .72, flash: 0, slam: 0 }], [X.cov2, X.seven, 'z_goal', { ...FAN, box: [1030, 240, 832, 468], time: t => .75 + t }],
   [X.ferP, X.meas, 'ferran_k', { ...MEN, at: [1420, 520], k: .60, name: 'フェラン', c: GOLD, ...NM }],
-  [X.s1, X.s2, 'z_flags', { ...FAN, time: t => .1 + t }], [X.s2, X.s2b, 'z_warm', { ...FAN, time: t => .5 + t }], [X.s2b, X.s3, 'z_messi', { ...FAN, time: t => Math.min(2.3, t) }], [X.s3, X.s3b, 'z_miss', { ...FAN, time: t => .5 + t }], [X.s3b, X.s4, 'dibu', { name: 0, push: .05, slam: .04, flash: .5, hud: 1, top: .3, topTo: .4 }],
-  [X.s4, X.s4b, 'z_enzo', { ...FAN, time: t => .2 + t }], [X.s4b, X.s5, 'enzo', { ...MEN, at: [1420, 470], k: .62, name: 'エンソ', c: AR, ...NM, ny: 300 }], [X.s5, X.min, 'z_wait', { ...FAN, time: t => .3 + t }],
+  [X.s1, X.s2, 'z_flags', { ...FAN, time: t => .1 + t * .82 }], [X.s2, X.s2b, 'z_warm', { ...FAN, time: t => .5 + t }], [X.s2b, X.s3, 'z_messi', { ...FAN, time: t => Math.min(2.3, t) }], [X.s3, X.s3b, 'z_miss', { ...FAN, time: t => 4.3 + t * .95 }], [X.s3b, X.s4, 'dibu', { name: 0, push: .05, slam: .04, flash: .5, hud: 1, top: .3, topTo: .4 }],
+  [X.s4, X.s4b, 'z_enzo', { ...FAN, time: t => .2 + t }], [X.s4b, X.s5, 'enzo', { ...MEN, at: [1420, 470], k: .62, name: 'エンソ', c: AR, ...NM, ny: 300 }], [X.s5, X.min, 'z_wait', { ...FAN, time: t => 3.1 + t * .78 }],
   [X.boom, X.r0, 'z_joy', { ...FAN, time: t => .05 + t }],
   [X.porP, X.cross, 'porro', { ...MEN, at: [1420, 470], k: .60, name: 'ポロ', c: WHITE, ...NM }], [X.nicP, X.far, 'nico', { ...MEN, at: [1420, 560], k: .60, name: 'ニコ', c: WHITE, ...NM, without: ['main'] }],
   [X.fkR, X.right, 'z_fk', { ...FAN, time: t => .1 + t }], [X.ferQ, X.line, 'ferran_k', { ...MEN, at: [1420, 470], k: .54, name: 0 }], [X.nicQ, X.head, 'nico', { ...MEN, at: [1420, 560], k: .56, name: 0, without: ['main'] }],
