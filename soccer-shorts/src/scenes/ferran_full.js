@@ -71,7 +71,7 @@ const shots = [
   shot('min', { play: () => -3.9, mb: 2, look: c => { off(c); dim(c.film, .6, []); }, cam: c => mixCam(gameCam(-4), B([[-52.5, -13], [-52.5, 23], [-28, -13], [-28, 25]], 46, 30), c.u * .5), hud: c => num(c, '106', '分', ph('g10', 0) + .55, 960, 420, 330) }),
   shot('dist', { play: () => -3.9, mb: 2, look: c => { off(c); dim(c.film, .8, ['ferran', 'porro']); }, cam: () => gameCam(-3.9), fx: (c, P) => { hero(c, 'ferran', P, { h: 5, a: sstep(.3, .6, c.tt) }); ring(c, 'porro', P, ES, { r: 1.1, fill: .35, dash: 5, a: sstep(.8, 1.1, c.tt) }); ballFx(c, { len: .2, r: .5, px: 20 }); }, hud: c => { nm(c, 'ferran', 'フェラン', GOLD, { t: c.tt - .3, dx: 60 }); nm(c, 'porro', 'ポロ', ES, { t: c.tt - .8, dx: -50 }); } }),
   shot('once', { play: t => -4.4 + t, mb: 4, look: c => { off(c); dim(c.film, .94, []); }, cam: (c, P) => gameCam(P), fx: (c, P) => { net(c, P); ballFx(c, { len: .16 }); }, hud: (c, P) => { if (P > NETT) c.hud.flash(.5 * Math.exp(-(P - NETT) * 9)); } }),
-  under('boom', c => { score(c, '1 – 0', { a: clamp((c.tt - .15) / .14), x: 960, y: 880, sub: '延長 106分　フェラン' }); }),
+  under('boom', c => { score(c, '1 – 0', { a: clamp((c.tt - .15) / .14), x: 960, y: 806, sub: '延長 106分　フェラン' }); }),
   // ---- 1  where everybody stood
   shot('r0', { play: () => CROSS - .3, mb: 2, look: c => { off(c); dim(c.film, .55, []); }, cam: c => mixCam(B([[-52.5, -16], [-52.5, 24], [-28, -16], [-28, 24]], 30, 30), B([[-52.5, -14], [-52.5, 24], [-28, -14], [-28, 24]], 22, 34), c.u) }),
   under('porP'),
